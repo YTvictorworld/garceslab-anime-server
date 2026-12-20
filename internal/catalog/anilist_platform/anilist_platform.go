@@ -34,12 +34,12 @@ type (
 		offlinePlatformEnabled bool
 		helper                 *PlatformHelper
 		db                     *db.Database
-		extensionBankRef       *util.Ref[*extension.UnifiedBank]
+		extensionBankRef       *util.Ref[extension.UnifiedBank]
 	}
 )
 
 // health is the process-wide AniList health state given to the platform's cache layer.
-func NewAnilistPlatform(health *anilistcache.Health, anilistClientRef *util.Ref[anilist.AnilistClient], extensionBankRef *util.Ref[*extension.UnifiedBank], logger *zerolog.Logger, db *db.Database, logoutFunc ...func()) platform.Platform {
+func NewAnilistPlatform(health *anilistcache.Health, anilistClientRef *util.Ref[anilist.AnilistClient], extensionBankRef *util.Ref[extension.UnifiedBank], logger *zerolog.Logger, db *db.Database, logoutFunc ...func()) platform.Platform {
 	_, useFixtureCollections := anilistClientRef.Get().(*anilistfixture.FixtureAnilistClient)
 
 	ap := &AnilistPlatform{

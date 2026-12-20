@@ -1,7 +1,7 @@
 package plugin_ui
 
 import (
-	"seanime/internal/goja/goja_bindings"
+	goja_bindings "seanime/internal/modules/extensions/application/gojabindings"
 
 	"github.com/dop251/goja"
 )

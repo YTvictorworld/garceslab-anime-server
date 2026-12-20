@@ -3,11 +3,11 @@ package plugin
 import (
 	cataloganime "seanime/internal/catalog/anime"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/goja/goja_bindings"
 	"seanime/internal/hook"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
+	goja_bindings "seanime/internal/modules/extensions/application/gojabindings"
 	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"
 

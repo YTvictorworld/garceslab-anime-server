@@ -3,9 +3,9 @@ package plugin
 import (
 	"context"
 	"seanime/internal/database/db_bridge"
-	"seanime/internal/goja/goja_bindings"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
+	goja_bindings "seanime/internal/modules/extensions/application/gojabindings"
 	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"
 

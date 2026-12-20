@@ -16,6 +16,7 @@ import (
 	"seanime/internal/notifier"
 	"seanime/internal/player"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/shared/eventbus"
 	"seanime/internal/shared/logging"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
@@ -569,6 +570,10 @@ func (a *App) performActionsOnce() {
 
 // PlaybackParts returns the playback module's parts (nil without ConfigOptions.NewPlayback).
 func (a *App) PlaybackParts() *PlaybackParts { return a.playbackParts }
+
+// EventBus returns the server's event bus between modules, created by NewApp (the extension bank
+// sends its notices through it); internal/host gives it to the modules and closes it on shutdown.
+func (a *App) EventBus() *eventbus.Bus { return a.eventBus }
 
 // ExtensionsParts returns the extensions module's parts (ConfigOptions.NewExtensions).
 func (a *App) ExtensionsParts() *ExtensionsParts { return a.extensionsParts }

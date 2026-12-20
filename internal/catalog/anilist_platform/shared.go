@@ -23,10 +23,10 @@ type PlatformHelper struct {
 	baseAnimeCache      *result.BoundedCache[int, *anilist.BaseAnime]
 	baseMangaCache      *result.BoundedCache[int, *anilist.BaseManga]
 	completeAnimeCache  *result.BoundedCache[int, *anilist.CompleteAnime]
-	extensionBankRef    *util.Ref[*extension.UnifiedBank]
+	extensionBankRef    *util.Ref[extension.UnifiedBank]
 }
 
-func NewPlatformHelper(extensionBankRef *util.Ref[*extension.UnifiedBank], db *db.Database, logger *zerolog.Logger) *PlatformHelper {
+func NewPlatformHelper(extensionBankRef *util.Ref[extension.UnifiedBank], db *db.Database, logger *zerolog.Logger) *PlatformHelper {
 	helper := &PlatformHelper{
 		logger:              logger,
 		baseAnimeCache:      result.NewBoundedCache[int, *anilist.BaseAnime](50),

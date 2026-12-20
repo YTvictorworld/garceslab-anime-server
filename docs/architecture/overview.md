@@ -192,9 +192,13 @@ followed (S-18b (b)): `application/plugin` (was `internal/plugin`, with `plugin/
 `plugin/prompt`), without package variables: the repository builds the plugin app context (it was
 the global `plugin.GlobalAppContext`) and core gives it the app's modules through
 `ExtensionsParts.SetPluginModules`, which `internal/host` passes on field by field; the plugins'
-storage table `plugin_data` is the module's `infrastructure/sqlite`. The JavaScript runtime
-(`internal/goja`) and the hook manager (`internal/hook`, a global) are still legacy packages the
-repository uses; they move next.
+storage table `plugin_data` is the module's `infrastructure/sqlite`. Then (S-18b (c)) the
+JavaScript runtime: `application/gojaruntime` and `application/gojabindings` (were
+`internal/goja`), without package variables; and the extension bank became an interface in the
+contracts, implemented by `application/bank`, whose change notices go through the server's event
+bus (`core.NewApp` creates the bus because the bank is built there; host gives the modules the
+same bus). The hook manager (`internal/hook`, a global) is still a legacy package the repository
+uses; it moves next.
 
 - **Layers only when they are needed.** A small module may be flat: `module.go`, `service.go`,
   `contracts/` and `webapi/`. `domain/` appears when there are rules worth testing without network

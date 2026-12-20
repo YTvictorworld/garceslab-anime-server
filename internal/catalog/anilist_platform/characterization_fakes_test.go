@@ -11,6 +11,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/modules/catalog/infrastructure/catalogcache"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibikecustomsource "seanime/internal/modules/extensions/contracts/hibike/customsource"
 	"seanime/internal/testutil"
@@ -352,7 +353,7 @@ func newTestPlatform(t *testing.T, keepCacheLayer bool) *testPlatform {
 		anime:      map[int]*anilist.BaseAnime{7: {ID: 7, Title: &anilist.BaseAnime_Title{English: new("Custom Anime")}}},
 		manga:      map[int]*anilist.BaseManga{8: {ID: 8, Title: &anilist.BaseManga_Title{English: new("Custom Manga")}}},
 	}
-	bank := extension.NewUnifiedBank()
+	var bank extension.UnifiedBank = extbank.NewStandalone()
 	ext := extension.NewCustomSourceExtension(&extension.Extension{
 		ID: fakeExtID, Name: fakeExtID, Version: "1.0.0", ManifestURI: "builtin",
 		Language: extension.LanguageGo, Type: extension.TypeCustomSource,

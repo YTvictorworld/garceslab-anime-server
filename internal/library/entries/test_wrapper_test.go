@@ -8,6 +8,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/modules/catalog/contracts/platform"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/testutil"
@@ -41,12 +42,12 @@ func newAnimeTestWrapper(t *testing.T) *animeTestWrapper {
 	logger := util.NewLogger()
 	database := env.MustNewDatabase(logger)
 	metadataProvider := &animeTestMetadataProvider{
-		Provider:  metadata_provider.NewTestProviderWithEnv(env, database),
+		Provider:  metadata_provider.NewTestProviderWithEnv(env, database, extbank.NewStandalone()),
 		overrides: make(map[int]*metadata.AnimeMetadata),
 		errors:    make(map[int]error),
 	}
 	anilistClient := anilistfixture.NewTestAnilistClient()
-	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), util.NewRef(anilistClient), util.NewRef(extension.NewUnifiedBank()), logger, database)
+	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), util.NewRef(anilistClient), util.NewRef[extension.UnifiedBank](extbank.NewStandalone()), logger, database)
 	animeCollection, err := anilistPlatform.GetAnimeCollection(t.Context(), false)
 	require.NoError(t, err)
 

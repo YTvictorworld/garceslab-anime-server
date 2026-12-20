@@ -8,6 +8,7 @@ import (
 	"seanime/internal/catalog/anilist_platform"
 	"seanime/internal/catalog/anilistcache"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/testutil"
 	"seanime/internal/testutil/anilistfixture"
@@ -28,7 +29,7 @@ func newAnimeTestWrapper(t *testing.T) *animeTestWrapper {
 	logger := util.NewLogger()
 	database := env.MustNewDatabase(logger)
 	anilistClient := anilistfixture.NewTestAnilistClient()
-	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), util.NewRef(anilistClient), util.NewRef(extension.NewUnifiedBank()), logger, database)
+	anilistPlatform := anilist_platform.NewAnilistPlatform(anilistcache.NewHealth(), util.NewRef(anilistClient), util.NewRef[extension.UnifiedBank](extbank.NewStandalone()), logger, database)
 	animeCollection, err := anilistPlatform.GetAnimeCollection(t.Context(), false)
 	require.NoError(t, err)
 

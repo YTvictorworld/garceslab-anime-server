@@ -1,8 +1,9 @@
 // Package eventbus is the in-process bus for events between modules ("tell without waiting").
 //
 // A module publishes an event on a Topic; any module that cares subscribes to it. The publisher
-// doesn't know who listens. The bus is created by internal/host and passed to the modules; it is
-// not a global.
+// doesn't know who listens. The bus is not a global: core.NewApp creates the server's bus (the
+// extensions module's extension bank, built there, sends its change notices through it; refactor
+// step S-18b (c)) and internal/host passes it to the modules and closes it on shutdown.
 //
 // The bus WebSocket events sent to the TV and the web (internal/events) and the plugin hooks
 // (internal/hook) are public contracts and stay as they are; this bus is only for events between

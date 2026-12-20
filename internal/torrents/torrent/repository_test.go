@@ -6,6 +6,7 @@ import (
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/modules/extensions/contracts/hook_resolver"
@@ -539,7 +540,7 @@ func (s *stubAnimeProvider) lastSmartOptions() hibiketorrent.AnimeSmartSearchOpt
 }
 
 func newTorrentRepositoryForTests(providers map[string]*stubAnimeProvider, metadataProvider metadata_provider.Provider) *Repository {
-	bank := extension.NewUnifiedBank()
+	var bank extension.UnifiedBank = extbank.NewStandalone()
 	for id, provider := range providers {
 		bank.Set(id, extension.NewAnimeTorrentProviderExtension(&extension.Extension{
 			ID:          id,

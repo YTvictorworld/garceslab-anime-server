@@ -43,8 +43,8 @@ const (
 
 type (
 	Manager struct {
-		extensionBankRef        *util.Ref[*extension.UnifiedBank]
-		extensionBankSubscriber *extension.BankSubscriber
+		extensionBankRef        *util.Ref[extension.UnifiedBank]
+		extensionBankSubscriber extension.BankSubscriber
 		// sources is the loaded custom sources. A reload builds a new snapshot and swaps it in, so a
 		// lookup never sees a half-built list.
 		// Garceslab Anime: replaces two maps that a reload emptied and then filled again, which made
@@ -64,7 +64,7 @@ type (
 )
 
 // loadCustomSources builds a snapshot of the custom sources currently in the bank.
-func loadCustomSources(bank *extension.UnifiedBank, logger *zerolog.Logger, managerId string) *customSourceSnapshot {
+func loadCustomSources(bank extension.UnifiedBank, logger *zerolog.Logger, managerId string) *customSourceSnapshot {
 	snap := &customSourceSnapshot{
 		byIdentifier: make(map[int]extension.CustomSourceExtension),
 		byId:         make(map[string]extension.CustomSourceExtension),
@@ -99,11 +99,13 @@ func (m *Manager) findIdentifierById(extId string) (int, bool) {
 
 // NewManager creates a new custom source manager.
 // Should be created each time the extension bank is updated.
-func NewManager(extensionBankRef *util.Ref[*extension.UnifiedBank], db *db.Database, logger *zerolog.Logger) *Manager {
+func NewManager(extensionBankRef *util.Ref[extension.UnifiedBank], db *db.Database, logger *zerolog.Logger) *Manager {
 	id := uuid.New().String()
+	// Garceslab Anime (refactor S-18b (c)): the subscriber asks only for the custom source
+	// notices, the only ones the manager reads.
 	ret := &Manager{
 		extensionBankRef:        extensionBankRef,
-		extensionBankSubscriber: extensionBankRef.Get().Subscribe(id),
+		extensionBankSubscriber: extensionBankRef.Get().Subscribe(id, extension.NoticeCustomSourcesChanged),
 		closedCh:                make(chan struct{}),
 		db:                      db,
 		logger:                  logger,
@@ -135,7 +137,7 @@ func NewManager(extensionBankRef *util.Ref[*extension.UnifiedBank], db *db.Datab
 func (m *Manager) Close() {
 	m.once.Do(func() {
 		close(m.closedCh)
-		m.extensionBankRef.Get().Unsubscribe(m.extensionBankSubscriber.ID())
+		m.extensionBankSubscriber.Unsubscribe()
 	})
 }
 

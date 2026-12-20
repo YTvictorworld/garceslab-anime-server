@@ -7,7 +7,7 @@ import (
 	"io"
 	"reflect"
 	"seanime/internal/events"
-	goja_bindings "seanime/internal/goja/goja_bindings"
+	goja_bindings "seanime/internal/modules/extensions/application/gojabindings"
 	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/releases/localfile"

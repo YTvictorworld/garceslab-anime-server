@@ -1,8 +1,10 @@
 // Package extensions is the extensions module: the extension repository (installing, loading and
 // listing the JavaScript extensions and plugins), the plugin API (application/plugin, with its UI
-// and prompts; since S-18b (b)), the plugins' storage table (infrastructure/sqlite) and the
-// extension routes, refactor step S-18b (see README.md). The JavaScript runtime (internal/goja)
-// and the hook manager (internal/hook) are still legacy packages the repository uses.
+// and prompts; since S-18b (b)), the JavaScript runtime and its bindings (application/gojaruntime
+// and application/gojabindings) and the extension bank on the event bus (application/bank; since
+// S-18b (c)), the plugins' storage table (infrastructure/sqlite) and the extension routes,
+// refactor step S-18b (see README.md). The hook manager (internal/hook) is still a legacy package
+// the repository uses.
 //
 // This file wires the module (only internal/host imports it): New builds the extension repository
 // from what host passes in Deps, with the plugin app context that core gives the app's modules
@@ -13,11 +15,13 @@ import (
 	"context"
 	"seanime/internal/events"
 	"seanime/internal/hook"
+	"seanime/internal/modules/extensions/application/bank"
 	extension_repo "seanime/internal/modules/extensions/application/extensionrepo"
 	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/modules/extensions/infrastructure/sqlite"
 	"seanime/internal/modules/extensions/webapi"
+	"seanime/internal/shared/eventbus"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 
@@ -25,8 +29,8 @@ import (
 	"github.com/rs/zerolog"
 )
 
-// Deps is what the module needs. core.NewApp builds them (the extension bank is shared with the
-// catalog's platforms and metadata provider), so internal/host passes New to core as a
+// Deps is what the module needs. core.NewApp builds them (and shares the module's extension bank
+// with the catalog's platforms and metadata provider), so internal/host passes New to core as a
 // constructor (core.ConfigOptions.NewExtensions).
 type Deps struct {
 	Logger *zerolog.Logger
@@ -36,8 +40,8 @@ type Deps struct {
 	// FileCacher keeps the extension and plugin settings and the extensions' user config.
 	FileCacher  *filecache.Cacher
 	HookManager hook.Manager
-	// ExtensionBankRef is the bank of loaded extensions the rest of the server reads.
-	ExtensionBankRef *util.Ref[*extension.UnifiedBank]
+	// Bus is the server's event bus: the extension bank sends its change notices through it.
+	Bus *eventbus.Bus
 }
 
 // Ports are what the module's routes need from legacy code (the request checks of
@@ -48,21 +52,27 @@ type Ports = webapi.Ports
 // Module is the extensions module. Its routes are the extension routes; its only background work
 // is the repository's update check, which core stops on cleanup (Repository().Close), as before.
 type Module struct {
+	// bankRef is the extension bank (the loaded extensions), which the rest of the server reads
+	// through the contract.
+	bankRef        *util.Ref[extension.UnifiedBank]
 	repository     *extension_repo.Repository
 	wsEventManager events.WSEventManagerInterface
 	handler        *webapi.Handler
 }
 
-// New builds the module: the extension repository on the extension folder.
+// New builds the module: the extension bank on the server's event bus and the extension
+// repository on the extension folder.
 func New(deps Deps) *Module {
+	bankRef := util.NewRef[extension.UnifiedBank](bank.New(deps.Bus))
 	return &Module{
+		bankRef: bankRef,
 		repository: extension_repo.NewRepository(&extension_repo.NewRepositoryOptions{
 			Logger:           deps.Logger,
 			ExtensionDir:     deps.ExtensionDir,
 			WSEventManager:   deps.WSEventManager,
 			FileCacher:       deps.FileCacher,
 			HookManager:      deps.HookManager,
-			ExtensionBankRef: deps.ExtensionBankRef,
+			ExtensionBankRef: bankRef,
 			PluginDataStore:  sqlite.PluginDataStore{},
 		}),
 		wsEventManager: deps.WSEventManager,
@@ -71,6 +81,9 @@ func New(deps Deps) *Module {
 
 // Repository is the extension repository, through the module's contract.
 func (m *Module) Repository() extension.Repository { return m.repository }
+
+// ExtensionBankRef is the extension bank, through the contract (extension.UnifiedBank).
+func (m *Module) ExtensionBankRef() *util.Ref[extension.UnifiedBank] { return m.bankRef }
 
 // PluginModules are the app's modules and actions the plugin API uses (the fields of its plugin
 // app context), with the types of their action groups. Core gives them through internal/host

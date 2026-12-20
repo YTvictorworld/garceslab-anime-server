@@ -1,0 +1,45 @@
+empty bank
+  bank: []
+subscribed early
+  bank: []
+  early: added=false removed=false custom=false
+set torrent-a (external)
+  bank: [torrent-a(anime-torrent-provider,https://example.com/a.json)]
+  early: added=true removed=false custom=false
+subscribed late, after torrent-a: nothing pending for late
+  bank: [torrent-a(anime-torrent-provider,https://example.com/a.json)]
+  early: added=false removed=false custom=false
+  late: added=false removed=false custom=false
+set custom-a (external custom source)
+  bank: [custom-a(custom-source,https://example.com/c.json) torrent-a(anime-torrent-provider,https://example.com/a.json)]
+  early: added=true removed=false custom=true
+  late: added=true removed=false custom=true
+set torrent-a again (replaced)
+  bank: [custom-a(custom-source,https://example.com/c.json) torrent-a(anime-torrent-provider,https://example.com/a2.json)]
+  early: added=true removed=false custom=false
+  late: added=true removed=false custom=false
+set builtin-t, builtin-c, builtin-p (builtin) and plugin-a (no manifest)
+  bank: [builtin-c(custom-source,builtin) builtin-p(plugin,builtin) builtin-t(anime-torrent-provider,builtin) custom-a(custom-source,https://example.com/c.json) plugin-a(plugin,) torrent-a(anime-torrent-provider,https://example.com/a2.json)]
+  early: added=true removed=false custom=true
+  late: added=true removed=false custom=true
+delete an id the bank doesn't hold: no notice
+  bank: [builtin-c(custom-source,builtin) builtin-p(plugin,builtin) builtin-t(anime-torrent-provider,builtin) custom-a(custom-source,https://example.com/c.json) plugin-a(plugin,) torrent-a(anime-torrent-provider,https://example.com/a2.json)]
+  early: added=false removed=false custom=false
+  late: added=false removed=false custom=false
+delete torrent-a
+  bank: [builtin-c(custom-source,builtin) builtin-p(plugin,builtin) builtin-t(anime-torrent-provider,builtin) custom-a(custom-source,https://example.com/c.json) plugin-a(plugin,)]
+  early: added=false removed=true custom=false
+  late: added=false removed=true custom=false
+remove external extensions
+  bank: [builtin-c(custom-source,builtin) builtin-p(plugin,builtin) builtin-t(anime-torrent-provider,builtin)]
+  early: added=false removed=true custom=true
+  late: added=false removed=true custom=true
+late unsubscribed: channels closed=true
+set custom-b after late unsubscribed
+  bank: [builtin-c(custom-source,builtin) builtin-p(plugin,builtin) builtin-t(anime-torrent-provider,builtin) custom-b(custom-source,https://example.com/b.json)]
+  early: added=true removed=false custom=true
+GetExtension torrent builtin-t=true plugin-a=false missing=false
+RangeExtensions plugins: [builtin-p]
+Range stops when f returns false: visited=1
+Get builtin-c ok=true id=builtin-c
+early unsubscribed twice: channels closed=true

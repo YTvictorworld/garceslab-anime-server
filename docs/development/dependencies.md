@@ -21,7 +21,8 @@ Actions and the Docker base images are kept up to date by Dependabot
 
 [chromedp](https://github.com/chromedp/chromedp) drives a headless Chrome/Chromium. Only the
 extension (goja plugin) API uses it: the `ChromeDP` global that extensions call, in
-[`internal/goja/goja_bindings/chromedp.go`](../../internal/goja/goja_bindings/chromedp.go).
+[`internal/modules/extensions/application/gojabindings/chromedp.go`](../../internal/modules/extensions/application/gojabindings/chromedp.go)
+(was `internal/goja/goja_bindings` until refactor step S-18b (c)).
 The server itself never starts a browser. An extension that uses `ChromeDP` needs Chrome or
 Chromium on the machine that runs the server. The Docker image doesn't include one.
 
@@ -65,7 +66,7 @@ nothing) if they can't reach the browser. Error messages that come from chromedp
 
   ```sh
   # Chrome or Chromium in PATH (chromium, google-chrome, ...)
-  GARCESLAB_CHROMEDP_TESTS=1 go test -run 'ChromeDP|BrowserAPI' ./internal/goja/goja_bindings/
+  GARCESLAB_CHROMEDP_TESTS=1 go test -run 'ChromeDP|BrowserAPI' ./internal/modules/extensions/application/gojabindings/
   ```
 
   In a container, Chromium needs `--no-sandbox`: put a small `chromium` wrapper that runs

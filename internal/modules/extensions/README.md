@@ -5,15 +5,19 @@ JavaScript code run by the server. This module holds what the rest of the server
 them (the contracts, refactor step S-18a) and, since S-18b, the code that installs, loads and lists
 them, with its routes. S-18b goes in several PRs; the first one (#269) moved the extension
 repository and the routes, the second (#295) the plugin API (`internal/plugin`, with its UI and
-prompt manager) without its global `plugin.GlobalAppContext`. Still legacy packages the
-repository uses, to move in the next PRs: the JavaScript runtime and its bindings
-(`internal/goja`) and the hook manager (`internal/hook`, the global `hook.GlobalHookManager`).
-Making the extension bank an interface on the event bus is also left.
+prompt manager) without its global `plugin.GlobalAppContext`, the third (#299) the JavaScript
+runtime and its bindings (`internal/goja`, without their package variables) and made the
+extension bank an interface whose change notices go through the event bus. Still a legacy
+package the repository uses, to move in the next PR: the hook manager (`internal/hook`, the
+global `hook.GlobalHookManager`). The runtime helpers the plugin API and the bindings share
+(`internal/util/goja`: schedulers, the runtime lock) also stay where they are for now.
 
-- `module.go` (only `internal/host` imports it): `New(Deps)` builds the extension repository;
-  `core.NewApp` calls host's `newExtensions` (`core.ConfigOptions.NewExtensions`, also on mobile)
-  with the extension folder, the websocket events, the file cache, the hook manager and the
-  extension bank, and keeps `Repository()` (the contract) and `SetPluginModules`, through which
+- `module.go` (only `internal/host` imports it): `New(Deps)` builds the extension bank (on the
+  server's event bus) and the extension repository; `core.NewApp` calls host's `newExtensions`
+  (`core.ConfigOptions.NewExtensions`, also on mobile) with the extension folder, the websocket
+  events, the file cache, the hook manager and the event bus, and keeps `ExtensionBankRef()` (the
+  bank, which core shares with the catalog's platforms, the metadata provider and the torrent
+  repository), `Repository()` (the contract) and `SetPluginModules`, through which
   core gives the plugin API the app's modules (`core.PluginModules`, which host passes on field
   by field as `PluginModules`, the plugin app context's `AppContextModules`). Host sets the
   routes' ports (`SetPorts`: the legacy privileged-access check, the request's client id, the
@@ -29,6 +33,27 @@ Making the extension bank an interface on the event bus is also left.
   the name from the import line); its TypeScript names keep `ExtensionRepo_`. It builds the
   plugin app context (`PluginContext()`, with its logger, prompt manager and storage table) and
   passes it to every plugin and provider it loads.
+- `application/bank` (S-18b (c)): the extension bank (`extension.UnifiedBank`): the loaded
+  extensions, and their change notices on the event bus, three topics
+  (`extensions.extension-added`, `extensions.extension-removed`,
+  `extensions.custom-sources-changed`) with keep-latest subscriptions: a notice only says
+  "something changed", the subscriber reads the bank again, so a newer notice replacing an unread
+  one loses nothing. A subscriber asks only for the notices it reads
+  (`Subscribe(name, extension.NoticeCustomSourcesChanged)`), and its channels close with the bus
+  on shutdown. `core.NewApp` creates the server's bus because the bank is built there; host gives
+  the modules the same bus (`core.App.EventBus`) and closes it after stopping them. Tests and
+  tools without the server's bus use `bank.NewStandalone()`.
+- `application/gojaruntime` (package `goja_runtime`, was `internal/goja/goja_runtime`, S-18b (c)):
+  the pools of JavaScript VMs: one private pool per load of an extension or plugin
+  (`NewPrivatePool`, `Pool.Run` under the VM's `RuntimeLock`, `DeletePool` only of the load's own
+  pool, #285), and the shared pool. `application/gojabindings` (package `goja_bindings`, was
+  `internal/goja/goja_bindings`): what extensions get besides the plugin API: `fetch` (its
+  promises settled on the VM's own scheduler or under its `RuntimeLock`, #283), ChromeDP (also in
+  a scheduler variant for the plugin UI), crypto, the HTML document parser, `FormData`,
+  `AbortController`, the console, `$scannerUtils` and the torrent helpers. Import them with their
+  package names written out. No package variables: the fetch client is built per request (each
+  request used a clone with its own transport and cookie jar anyway), the always-allowed domains
+  and the JavaScript name exception are functions, the search syntax patterns plain loops.
 - `application/plugin` (package `plugin`, was `internal/plugin`, S-18b (b)): the plugin API, what
   plugins call in JavaScript (`$storage`, `$anilist`, `$database`, `$system`, `ctx.anime`,
   `ctx.playback`…), bound from the plugin app context (`AppContext`, `NewAppContext`), which holds
@@ -48,8 +73,10 @@ Making the extension bank an interface on the event bus is also left.
   extension actions) and the custom source routes use of the repository.
 - `contracts/`: the extension types (`Extension`, `Type`, `Language`, user config), the plugin
   manifest and its permissions, the wrappers that pair an extension with its provider, and the
-  extension bank (`UnifiedBank`), which holds the loaded extensions and tells subscribers when
-  one is added or removed.
+  extension bank's interface (`UnifiedBank`, implemented by `application/bank`), which holds the
+  loaded extensions and tells subscribers when one is added or removed (`BankSubscriber`, the
+  notices `ExtensionAdded`, `ExtensionRemoved`, `CustomSourcesChanged`), with
+  `GetExtension`/`RangeExtensions` for typed lookups.
 - `contracts/hibike/{torrent,manga,onlinestream}`: the provider interfaces and the data that
   extensions return (Seanime's "hibike" types). Extensions are written against them, so their
   JSON shapes are a public contract.

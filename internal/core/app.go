@@ -26,6 +26,7 @@ import (
 	profiles "seanime/internal/modules/profiles/contracts"
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/player"
+	"seanime/internal/shared/eventbus"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/updater"
@@ -83,7 +84,7 @@ type (
 		// Extensions
 		// ExtensionRepository is the extensions module's repository (refactor step S-18b).
 		ExtensionRepository extension.Repository
-		ExtensionBankRef    *util.Ref[*extension.UnifiedBank]
+		ExtensionBankRef    *util.Ref[extension.UnifiedBank]
 
 		// Streaming
 		DirectStreamManager     player.DirectStreams
@@ -185,6 +186,11 @@ type (
 		// playbackParts are its parts (nil: none).
 		newPlayback   func(deps PlaybackDeps) *PlaybackParts
 		playbackParts *PlaybackParts
+		// eventBus is the server's event bus between modules (internal/shared/eventbus), created
+		// here because the extension bank, built during NewApp, sends its change notices through
+		// it (refactor step S-18b (c)); internal/host gives it to the modules and closes it on
+		// shutdown (EventBus).
+		eventBus *eventbus.Bus
 		// extensionsParts are the extensions module's parts (ConfigOptions.NewExtensions,
 		// refactor step S-18b).
 		extensionsParts *ExtensionsParts
@@ -213,6 +219,9 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	// Initialize logger with predefined format
 	logger := util.NewLogger()
+
+	// The event bus between modules (internal/host closes it on shutdown, after the modules).
+	eventBus := eventbus.New(*logger)
 
 	// Log application version, OS, architecture and system info
 	logger.Info().Msgf("app: Garceslab Anime %s (based on Seanime %s-%s)", constants.GarceslabVersion, constants.Version, constants.VersionName)
@@ -333,22 +342,26 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		logger.Fatal().Err(err).Msgf("app: Failed to initialize file cacher")
 	}
 
-	// Initialize the extension bank that will be shared across modules
-	extensionBankRef := util.NewRef(extension.NewUnifiedBank())
-
 	// Initialize extension repository (the extensions module's, refactor step S-18b)
 	if configOpts.NewExtensions == nil {
 		logger.Fatal().Msg("app: No extensions module (core.ConfigOptions.NewExtensions)")
 	}
 	extensionsParts := configOpts.NewExtensions(ExtensionsDeps{
-		Logger:           logger,
-		ExtensionDir:     cfg.Extensions.Dir,
-		WSEventManager:   wsEventManager,
-		FileCacher:       fileCacher,
-		HookManager:      hookManager,
-		ExtensionBankRef: extensionBankRef,
+		Logger:         logger,
+		ExtensionDir:   cfg.Extensions.Dir,
+		WSEventManager: wsEventManager,
+		FileCacher:     fileCacher,
+		HookManager:    hookManager,
+		Bus:            eventBus,
 	})
 	extensionRepository := extensionsParts.Repository
+
+	// The extension bank, shared across modules: the extensions module's (refactor step S-18b (c)),
+	// with its change notices on the event bus.
+	extensionBankRef := extensionsParts.ExtensionBankRef
+	if extensionBankRef == nil {
+		logger.Fatal().Msg("app: The extensions module has no extension bank (core.ExtensionsParts.ExtensionBankRef)")
+	}
 
 	// Get anime library paths for plugin context (the extensions module's plugin app context,
 	// refactor step S-18b: given once the module exists)
@@ -441,6 +454,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		FileCacher:                   fileCacher,
 		MetadataProviderRef:          metadataProviderRef,
 		ExtensionRepository:          extensionRepository,
+		eventBus:                     eventBus,
 		extensionsParts:              extensionsParts,
 		ExtensionBankRef:             extensionBankRef,
 		TorrentRepository:            nil, // Initialized in App.initModulesOnce

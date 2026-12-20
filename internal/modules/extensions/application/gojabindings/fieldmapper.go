@@ -29,11 +29,11 @@ func (u DefaultFieldMapper) MethodName(_ reflect.Type, m reflect.Method) string 
 	return convertGoToJSName(m.Name)
 }
 
-var nameExceptions = map[string]string{"OAuth2": "oauth2"}
-
 func convertGoToJSName(name string) string {
-	if v, ok := nameExceptions[name]; ok {
-		return v
+	// Names that don't follow the rules below (a switch: no package-level map, refactor S-18b (c)).
+	switch name {
+	case "OAuth2":
+		return "oauth2"
 	}
 
 	startUppercase := make([]rune, 0, len(name))

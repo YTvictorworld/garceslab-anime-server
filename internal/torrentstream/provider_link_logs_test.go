@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	itorrent "seanime/internal/torrents/torrent"
@@ -28,7 +29,7 @@ func TestManualSelection_ProviderLinkNotLogged(t *testing.T) {
 		logger: &logger,
 		torrentRepository: itorrent.NewRepository(&itorrent.NewRepositoryOptions{
 			Logger:           util.NewLogger(),
-			ExtensionBankRef: util.NewRef(extension.NewUnifiedBank()),
+			ExtensionBankRef: util.NewRef[extension.UnifiedBank](extbank.NewStandalone()),
 		}),
 	}
 	// No magnet: it must be asked to the provider, which isn't installed, so the pick fails

@@ -6,6 +6,7 @@ import (
 	"seanime/internal/catalog/anilistcache"
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/models"
+	extbank "seanime/internal/modules/extensions/application/bank"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/player"
 	"seanime/internal/torrents/torrent"
@@ -83,7 +84,7 @@ func installModuleRefreshDeps(t *testing.T, env *profilesTestEnv) {
 	env.app.TorrentRepository = torrent.NewRepository(&torrent.NewRepositoryOptions{
 		Logger:              &logger,
 		MetadataProviderRef: util.NewRef[metadata_provider.Provider](nil),
-		ExtensionBankRef:    util.NewRef(extension.NewUnifiedBank()),
+		ExtensionBankRef:    util.NewRef[extension.UnifiedBank](extbank.NewStandalone()),
 	})
 	env.app.DirectStreamManager = noopDirectStreams{}
 }

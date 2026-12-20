@@ -26,11 +26,16 @@ type moduleSet struct {
 	profiles echo.MiddlewareFunc
 }
 
-// newModuleSet builds the event bus, the active modules (from core.App) and the parked features'
-// skeletons. A broken module list (two modules with the same name, an empty name) is a
-// programming error and stops the server.
+// newModuleSet builds the active modules (from core.App) and the parked features' skeletons, on
+// the server's event bus. core.NewApp creates the bus, because the extension bank it builds
+// sends its notices through it (refactor step S-18b (c)); the module set closes it on stop. A
+// broken module list (two modules with the same name, an empty name) is a programming error and
+// stops the server.
 func newModuleSet(app *core.App) *moduleSet {
-	bus := eventbus.New(*app.Logger)
+	bus := app.EventBus()
+	if bus == nil { // a core.App built by hand (tests), without core.NewApp
+		bus = eventbus.New(*app.Logger)
+	}
 	deps := legacyDeps(app, bus)
 	set, err := buildModuleSet(*app.Logger, bus, append(activeModules(deps), parkedModules()...))
 	if err != nil {

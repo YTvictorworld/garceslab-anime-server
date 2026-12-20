@@ -30,16 +30,24 @@ const (
 // Fetch
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var (
-	clientWithCloudFlareBypass = req.C().
-					SetUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36").
-					SetTimeout(defaultTimeout).
-					EnableInsecureSkipVerify().
-					ImpersonateChrome()
-
-	clientWithoutBypass = req.C().
-				SetTimeout(defaultTimeout)
-)
+// newFetchClient returns the client one fetch request is sent with: by default one that looks like
+// Chrome (to get past Cloudflare), or a plain one when the extension asks for noCloudflareBypass.
+//
+// Garceslab Anime (refactor S-18b (c)): the two clients were package variables, and every request
+// sent from a clone of one of them. A clone gets its own transport and cookie jar, so the
+// variables were only settings; building the client per request gives the same client without
+// package state.
+func newFetchClient(noCloudflareBypass bool) *req.Client {
+	if noCloudflareBypass {
+		return req.C().
+			SetTimeout(defaultTimeout)
+	}
+	return req.C().
+		SetUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36").
+		SetTimeout(defaultTimeout).
+		EnableInsecureSkipVerify().
+		ImpersonateChrome()
+}
 
 type Fetch struct {
 	vm             *goja.Runtime
@@ -80,22 +88,25 @@ type accessRule struct {
 	port       string
 }
 
-var whitelistedDomains = []string{
-	"api.github.com",
-	"raw.githubusercontent.com",
-	"shikimori.one",
-	"anilist.co",
-	"graphql.anilist.co",
-	"myanimelist.net",
-	"*.myanimelist.net",
-	"seanime.app",
-	"trakt.tv",
-	"*.trakt.tv",
-	"kitsu.io",
-	"api.simkl.com",
-	"simkl.com",
-	"*.gstatic.com",
-	"*.googleapis.com",
+// whitelistedDomains are the domains every extension may reach, whatever its allowed domains.
+func whitelistedDomains() []string {
+	return []string{
+		"api.github.com",
+		"raw.githubusercontent.com",
+		"shikimori.one",
+		"anilist.co",
+		"graphql.anilist.co",
+		"myanimelist.net",
+		"*.myanimelist.net",
+		"seanime.app",
+		"trakt.tv",
+		"*.trakt.tv",
+		"kitsu.io",
+		"api.simkl.com",
+		"simkl.com",
+		"*.gstatic.com",
+		"*.googleapis.com",
+	}
 }
 
 func NewFetch(extensionId string, vm *goja.Runtime, allowedDomains []string) *Fetch {
@@ -107,7 +118,7 @@ func NewFetch(extensionId string, vm *goja.Runtime, allowedDomains []string) *Fe
 		allowedDomains: allowedDomains,
 		extensionId:    extensionId,
 	}
-	f.allowedDomains = lo.Uniq(append(f.allowedDomains, whitelistedDomains...))
+	f.allowedDomains = lo.Uniq(append(f.allowedDomains, whitelistedDomains()...))
 	f.compileRules()
 
 	return f
@@ -503,15 +514,8 @@ func (f *Fetch) Fetch(call goja.FunctionCall) goja.Value {
 
 		log.Trace().Str("id", f.extensionId).Str("url", url).Str("method", options.Method).Msgf("extension: Network request")
 
-		var client *req.Client
-		if options.NoCloudFlareBypass {
-			client = clientWithoutBypass
-		} else {
-			client = clientWithCloudFlareBypass
-		}
-
 		// Create request with timeout
-		reqClient := client.Clone().SetTimeout(time.Duration(options.Timeout) * time.Second)
+		reqClient := newFetchClient(options.NoCloudFlareBypass).SetTimeout(time.Duration(options.Timeout) * time.Second)
 		switch options.Redirect {
 		case "manual":
 			reqClient.SetRedirectPolicy(req.NoRedirectPolicy())

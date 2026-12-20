@@ -102,7 +102,10 @@ is unique per package, so two modules' `domain.Job` types never get mixed up.
      (`infrastructure/sqlite`) have exact rows too; `plugin/ui` keeps `PluginUI_` (its package is
      still `plugin_ui`, imported with that name written out), and `plugin` and `plugin/prompt`
      take `Plugin_` and `PluginPrompt_` (#298: their types are internal and don't reach the
-     TypeScript output, so the prefix only keeps a same-named type elsewhere from clashing).
+     TypeScript output, so the prefix only keeps a same-named type elsewhere from clashing). So do
+     the JavaScript runtime (S-18b (c): `application/gojaruntime`, `application/gojabindings`,
+     packages `goja_runtime` and `goja_bindings`, no prefix as before) and the extension bank
+     (`application/bank`).
    - If a moved package keeps a package name that isn't its folder name (the extension
      contracts keep `package extension` in `contracts/`, `package hibiketorrent` in
      `hibike/torrent/`), every file must import it **with that name written out**
