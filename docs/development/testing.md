@@ -1133,6 +1133,22 @@ it takes):
   event); `TestPlaylistManagerNativeLifecycleAdvancesToNextEpisode` waits for the event itself
   (`waitForPlayEpisode`), not for the current episode.
 
+## Plugin intervals and late playlist events (#314, #310)
+
+- **Plugin intervals run on the timer queue** (#314): `ctx.setInterval` still had a goroutine
+  per interval that queued a run every period. A plugin with 50 intervals ran 49 more goroutines
+  than one with a single interval, the runs queued while an interval's callback was busy still ran
+  after it cancelled itself, and intervals had no order with the timeouts. An interval is now a
+  timer of the context's queue (`plugin/ui/timers.go`, `addInterval`): after each run the drain
+  puts it back for its next deadline (one period after the last one, or after now when the plugin
+  was busy past it: missed periods are skipped, not run in a burst), unless it was cancelled,
+  also from its own callback; an interval that fails or panics keeps running, as in JavaScript,
+  and the context's `Stop` clears it with the other timers. Tests: `plugin/ui/timers_test.go`
+  (`TestTimerQueueInterval*`, `TestTimerQueueClearStopsIntervals`) and, failing on the old code,
+  `TestGojaPluginSetIntervalCancelledInItsCallbackNeverRunsAgain` (28 runs instead of 1),
+  `TestGojaPluginSetIntervalRunsInDeadlineOrderWithTimeouts` (`extensionrepo/goja_plugin_test.go`)
+  and `TestPluginIntervalsUseNoGoroutineEach` (`extensionrepo/goja_plugin_leak_test.go`).
+
 ## Race detector in CI
 
 Every pull request runs the whole Go suite with the race detector in the **Go (race detector)**

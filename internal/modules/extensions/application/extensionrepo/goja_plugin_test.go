@@ -744,6 +744,83 @@ func TestGojaPluginTimersRunInDeadlineOrder(t *testing.T) {
 	require.Equal(t, strings.Join(want, ","), plugin.store.Get("ran"))
 }
 
+// #314: an interval that cancels itself in its callback never runs again, even when the plugin was
+// busy in that callback past several periods. Each interval had a goroutine that kept queueing a
+// run every period, so the runs queued while the callback was busy all ran after the cancel.
+func TestGojaPluginSetIntervalCancelledInItsCallbackNeverRunsAgain(t *testing.T) {
+	payload := `
+	function init() {
+		$ui.register((ctx) => {
+			let runs = 0
+			const cancel = ctx.setInterval(() => {
+				runs++
+				$store.set("runs", runs)
+				// stay busy past many periods before cancelling
+				const start = Date.now()
+				while (Date.now() - start < 30) {}
+				cancel()
+			}, 1)
+			ctx.setTimeout(() => $store.set("done", true), 200)
+		})
+	}
+	`
+
+	opts := DefaultTestPluginOptions()
+	opts.Payload = payload
+
+	plugin, _, _, _, _, err := InitTestPlugin(t, opts)
+	require.NoError(t, err)
+	t.Cleanup(plugin.ClearInterrupt)
+
+	require.Eventually(t, func() bool {
+		return plugin.store.Get("done") == true
+	}, 10*time.Second, 5*time.Millisecond)
+	require.EqualValues(t, 1, plugin.store.Get("runs"), "the interval ran again after cancelling itself")
+}
+
+// #314: intervals run in the order of their deadlines with the timeouts, like JavaScript timers,
+// also when the plugin is busy past several of them: the interval runs once for the periods it
+// missed (no burst), and the timeouts due in between run in their place. Each interval used to
+// queue its runs from its own goroutine, out of order with the timeouts, and a run already queued
+// when the interval was cancelled still ran.
+func TestGojaPluginSetIntervalRunsInDeadlineOrderWithTimeouts(t *testing.T) {
+	payload := `
+	function init() {
+		$ui.register((ctx) => {
+			const ran = []
+			const record = (name) => {
+				ran.push(name)
+				$store.set("ran", ran.join(","))
+			}
+			let ticks = 0
+			const cancel = ctx.setInterval(() => {
+				ticks++
+				record("i" + ticks)
+				if (ticks === 3) cancel()
+			}, 10)
+			ctx.setTimeout(() => record("t25"), 25)
+			ctx.setTimeout(() => record("t5"), 5)
+			ctx.setTimeout(() => $store.set("done", true), 500)
+			// busy past t5, the interval's first period and t25
+			const start = Date.now()
+			while (Date.now() - start < 40) {}
+		})
+	}
+	`
+
+	opts := DefaultTestPluginOptions()
+	opts.Payload = payload
+
+	plugin, _, _, _, _, err := InitTestPlugin(t, opts)
+	require.NoError(t, err)
+	t.Cleanup(plugin.ClearInterrupt)
+
+	require.Eventually(t, func() bool {
+		return plugin.store.Get("done") == true
+	}, 10*time.Second, 5*time.Millisecond)
+	require.Equal(t, "t5,i1,t25,i2,i3", plugin.store.Get("ran"))
+}
+
 func TestGojaPluginContextDXPollImmediateRunsInCurrentTurn(t *testing.T) {
 	payload := `
 	function init() {
