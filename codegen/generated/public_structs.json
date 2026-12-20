@@ -70431,6 +70431,15 @@
         "comments": []
       },
       {
+        "name": "subtitleEventHook",
+        "jsonName": "subtitleEventHook",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "manager",
         "jsonName": "manager",
         "goType": "Manager",
@@ -71319,6 +71328,15 @@
         "usedTypescriptType": "Once",
         "usedStructName": "sync.Once",
         "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "backendEventHook",
+        "jsonName": "backendEventHook",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": false,
         "comments": []
       }
@@ -73376,6 +73394,17 @@
         "usedTypescriptType": "Duration",
         "usedStructName": "time.Duration",
         "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hooks",
+        "jsonName": "hooks",
+        "goType": "testHooks",
+        "typescriptType": "testHooks",
+        "usedTypescriptType": "testHooks",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.testHooks",
+        "required": true,
         "public": false,
         "comments": []
       }
