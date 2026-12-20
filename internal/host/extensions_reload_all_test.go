@@ -88,6 +88,26 @@ func TestReloadAllExtensionsOverHTTP(t *testing.T) {
 	require.Contains(t, list, `"char-torrent"`)
 	require.NotContains(t, list, `"char-added"`)
 
+	// An empty id is a bad request, not "reload all": a single reload with an empty id must not
+	// stop every plugin and provider in use (#294 review).
+	for _, empty := range []string{"", "  "} {
+		code, body = r.raw(http.MethodPost, "/api/v1/extensions/external/reload", map[string]any{"id": empty})
+		require.Equal(t, http.StatusBadRequest, code, string(body))
+	}
+	// A body that isn't JSON is refused too, not taken for "reload all".
+	req, err := http.NewRequest(http.MethodPost, srv.URL+"/api/v1/extensions/external/reload", strings.NewReader("not json"))
+	require.NoError(t, err)
+	for k, v := range r.headers {
+		req.Header[k] = v
+	}
+	req.Header.Set("Origin", srv.URL)
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := http.DefaultClient.Do(req)
+	require.NoError(t, err)
+	_ = resp.Body.Close()
+	require.Equal(t, http.StatusBadRequest, resp.StatusCode)
+	require.NotContains(t, providers(), `"char-added"`, "a reload with an empty id reloaded everything")
+
 	// "Reload all", as the web sends it: a POST without a body.
 	code, body = r.raw(http.MethodPost, "/api/v1/extensions/external/reload", nil)
 	require.Equal(t, http.StatusOK, code, string(body))
@@ -96,6 +116,15 @@ func TestReloadAllExtensionsOverHTTP(t *testing.T) {
 		list := providers()
 		return strings.Contains(list, `"char-torrent"`) && strings.Contains(list, `"char-added"`) && strings.Contains(list, `"char-broken"`)
 	}, 10*time.Second, 50*time.Millisecond, "reload all did not reload every extension")
+
+	// A body without an "id" also means "reload all".
+	second := charExtensions()[0]
+	second["id"], second["name"] = "char-second", "Char Second"
+	writeExt(second)
+	code, body = r.raw(http.MethodPost, "/api/v1/extensions/external/reload", map[string]any{})
+	require.Equal(t, http.StatusOK, code, string(body))
+	require.Eventually(t, func() bool { return strings.Contains(providers(), `"char-second"`) },
+		10*time.Second, 50*time.Millisecond, "a reload without an id did not reload every extension")
 
 	// It is still a privileged route.
 	r.foreign(http.MethodPost, "/api/v1/extensions/external/reload", nil)

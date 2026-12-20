@@ -57,3 +57,11 @@ Files: `internal/events/websocket.go`, `internal/handlers/websocket.go`, `intern
   (`setGojaExtension`); `Set` overwrote it and left it running with its hooks. Tests:
   `TestExtensionLoadsDoNotOverlap`, `TestReloadAllWaitsForStartupLoad`,
   `TestReplacedExtensionLoadIsStopped` in `external_reload_concurrent_test.go`.
+
+## 2026-12 (review of #294: an empty id is not "reload all")
+
+- **A single reload with an empty id is refused** (`internal/modules/extensions/webapi/extensions.go`):
+  the dispatch of #291 treated an empty id as "reload all", which would stop every plugin and
+  provider in use (on the TV too). Now only a request without a body or without an `id` field
+  reloads everything; an empty (or blank) id, or a body that isn't JSON, answers 400. Tests: `TestReloadAllExtensionsOverHTTP`
+  in `internal/host/extensions_reload_all_test.go`.
