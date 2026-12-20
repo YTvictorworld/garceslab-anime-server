@@ -57,6 +57,10 @@ type Coordinator struct {
 	running   map[string]int // the owned goroutines still running, by name (for Shutdown's log)
 	idle      chan struct{}  // closed once Close has been called and no owned goroutine is left
 	closeOnce sync.Once
+
+	// backendEventHook runs for each backend event, under mu (a seam for tests, set before the
+	// first event; nil in production).
+	backendEventHook func(ev player.Event)
 }
 
 type Subscriber struct {
@@ -163,7 +167,7 @@ func (c *Coordinator) Start() {
 				case <-c.stopCh:
 					return
 				case event := <-c.eventBus:
-					c.dispatch(event)
+					safely("dispatch", func() { c.dispatch(event) })
 				}
 			}
 		})
@@ -194,9 +198,19 @@ func (c *Coordinator) goTracked(name string, fn func()) bool {
 			}
 			c.lifeMu.Unlock()
 		}()
+		// A panic ends this goroutine (still counted out above), not the server. The loops also
+		// recover per event (safely), so one bad event doesn't stop them.
+		defer util.HandlePanicInModuleThen("mediacore/"+name, func() {})
 		fn()
 	}()
 	return true
+}
+
+// safely runs fn, logging a panic instead of letting it end the loop that called it: the
+// coordinator's loops go on with the next event.
+func safely(what string, fn func()) {
+	defer util.HandlePanicInModuleThen("mediacore/"+what, func() {})
+	fn()
 }
 
 // Close tells the coordinator to stop and returns at once: it cancels the work it started (the
@@ -300,7 +314,10 @@ func (c *Coordinator) RegisterEventCallback(callback func(player.Event) bool) fu
 	c.goTracked("event callback", func() {
 		defer cancel()
 		for event := range sub.Events() {
-			if !callback(event) {
+			keep := true
+			// A panicking callback misses that event only: it keeps hearing the next ones.
+			safely("event callback", func() { keep = callback(event) })
+			if !keep {
 				return
 			}
 		}
@@ -508,18 +525,22 @@ func (c *Coordinator) listenToBackendEvents(b Backend) {
 			if !ok {
 				return
 			}
-			c.handleBackendEvent(ev)
+			safely("handleBackendEvent", func() { c.handleBackendEvent(ev) })
 		}
 	}
 }
 
-func (c *Coordinator) handleBackendEvent(ev player.Event) {
+// applyBackendEvent updates the session and the cached state for ev under c.mu (released by defer,
+// so a panic recovered by the listener leaves it free). It returns false for an event of another or
+// an older session, which is dropped, and the states the caller acts on once the lock is released.
+func (c *Coordinator) applyBackendEvent(ev player.Event) (finalState *player.PlaybackState, finalStatus *player.PlaybackStatus, completedState *player.PlaybackState, ok bool) {
 	key := ev.GetSessionKey()
-	var finalState *player.PlaybackState
-	var finalStatus *player.PlaybackStatus
-	var completedState *player.PlaybackState
 
 	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.backendEventHook != nil {
+		c.backendEventHook(ev)
+	}
 	_, isLoaded := ev.(*player.PlaybackLoadedEvent)
 	if c.session.Target != key.Target || c.session.ClientID != key.ClientID {
 		if c.session.Target == "" && isLoaded {
@@ -530,8 +551,7 @@ func (c *Coordinator) handleBackendEvent(ev player.Event) {
 				PlaybackID: key.PlaybackID,
 			}
 		} else {
-			c.mu.Unlock()
-			return
+			return nil, nil, nil, false
 		}
 	}
 
@@ -545,8 +565,7 @@ func (c *Coordinator) handleBackendEvent(ev player.Event) {
 	}
 
 	if c.session.PlaybackID != "" && key.PlaybackID != "" && c.session.PlaybackID != key.PlaybackID {
-		c.mu.Unlock()
-		return
+		return nil, nil, nil, false
 	}
 
 	if c.session.PlaybackID == "" && key.PlaybackID != "" {
@@ -593,7 +612,14 @@ func (c *Coordinator) handleBackendEvent(ev player.Event) {
 		c.activePlaybackInfo = nil
 		c.session = player.SessionKey{}
 	}
-	c.mu.Unlock()
+	return finalState, finalStatus, completedState, true
+}
+
+func (c *Coordinator) handleBackendEvent(ev player.Event) {
+	finalState, finalStatus, completedState, ok := c.applyBackendEvent(ev)
+	if !ok {
+		return
+	}
 
 	if finalState != nil && finalStatus != nil && c.ctx.Err() == nil {
 		c.updateContinuityState(*finalState, finalStatus.CurrentTime, finalStatus.Duration)
@@ -627,21 +653,26 @@ func (c *Coordinator) SetupSharedEffects() {
 					event = ev
 				}
 				// The watch history write (and the trim after it) runs here: Shutdown waits for it.
-				switch value := event.(type) {
-				case *player.PausedEvent:
-					c.updateContinuity(value.CurrentTime, value.Duration)
-				case *player.StatusEvent:
-					state, ok := c.GetActivePlaybackState()
-					if !ok || state.PlaybackInfo.Media == nil || state.PlaybackInfo.Episode == nil {
-						continue
-					}
-					c.updateContinuityState(state, value.CurrentTime, value.Duration)
-				case *player.SeekedEvent:
-					c.updateContinuity(value.CurrentTime, value.Duration)
-				}
+				safely("shared effects", func() { c.sharedEffect(event) })
 			}
 		})
 	})
+}
+
+// sharedEffect writes the watch history for one event (SetupSharedEffects).
+func (c *Coordinator) sharedEffect(event player.Event) {
+	switch value := event.(type) {
+	case *player.PausedEvent:
+		c.updateContinuity(value.CurrentTime, value.Duration)
+	case *player.StatusEvent:
+		state, ok := c.GetActivePlaybackState()
+		if !ok || state.PlaybackInfo.Media == nil || state.PlaybackInfo.Episode == nil {
+			return
+		}
+		c.updateContinuityState(state, value.CurrentTime, value.Duration)
+	case *player.SeekedEvent:
+		c.updateContinuity(value.CurrentTime, value.Duration)
+	}
 }
 
 // updateProgressOnCompletion updates the entry progress once the episode has been watched.
