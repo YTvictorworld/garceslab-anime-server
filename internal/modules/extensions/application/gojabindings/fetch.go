@@ -2,10 +2,13 @@ package goja_bindings
 
 import (
 	"context"
+	"crypto/x509"
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"seanime/internal/security"
 	"seanime/internal/util"
@@ -37,16 +40,28 @@ const (
 // sent from a clone of one of them. A clone gets its own transport and cookie jar, so the
 // variables were only settings; building the client per request gives the same client without
 // package state.
-func newFetchClient(noCloudflareBypass bool) *req.Client {
+//
+// Garceslab Anime (#302): the Chrome-like client checked no TLS certificates
+// (EnableInsecureSkipVerify), so anyone between the server and a site could read and change what
+// an extension sent and received. Both clients now check them. The Chrome TLS fingerprint does not
+// need the check off: req hands the certificate authorities and the host name to uTLS, which
+// verifies the server like crypto/tls (TestFetchAcceptsTrustedCertificate,
+// TestFetchRejectsBadCertificate). rootCAs, when set, replaces the system authorities (tests).
+func newFetchClient(noCloudflareBypass bool, rootCAs *x509.CertPool) *req.Client {
+	var c *req.Client
 	if noCloudflareBypass {
-		return req.C().
+		c = req.C().
 			SetTimeout(defaultTimeout)
+	} else {
+		c = req.C().
+			SetUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36").
+			SetTimeout(defaultTimeout).
+			ImpersonateChrome()
 	}
-	return req.C().
-		SetUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36").
-		SetTimeout(defaultTimeout).
-		EnableInsecureSkipVerify().
-		ImpersonateChrome()
+	if rootCAs != nil {
+		c.GetTLSClientConfig().RootCAs = rootCAs
+	}
+	return c
 }
 
 type Fetch struct {
@@ -71,6 +86,12 @@ type Fetch struct {
 	// loop per runtime never ended, because nothing closes the channel when a pool drops its
 	// runtime, and it kept the runtime alive.
 	deliver func(fn func())
+
+	// Garceslab Anime (#302): test seams. rootCAs, when set, replaces the system certificate
+	// authorities (a test trusts its own TLS server); lookupIP, when set, replaces DNS for the
+	// private-address check of redirects.
+	rootCAs  *x509.CertPool
+	lookupIP func(ctx context.Context, host string) ([]netip.Addr, error)
 }
 
 func (f *Fetch) SetAnilistToken(token string) {
@@ -278,12 +299,17 @@ func BindFetchScheduled(extensionId string, vm *goja.Runtime, scheduler gojautil
 }
 
 func (f *Fetch) isURLAllowed(urlStr string) bool {
-	if len(f.rules) == 0 {
-		return false
-	}
-
 	u, err := url.Parse(urlStr)
 	if err != nil {
+		return false
+	}
+	return f.matchesRules(u, true)
+}
+
+// matchesRules reports whether u matches one of the allowed-domain rules. With useWildcard false
+// the "*" rule is skipped: only a rule that names u's host counts.
+func (f *Fetch) matchesRules(u *url.URL, useWildcard bool) bool {
+	if len(f.rules) == 0 {
 		return false
 	}
 
@@ -292,7 +318,10 @@ func (f *Fetch) isURLAllowed(urlStr string) bool {
 
 	for _, rule := range f.rules {
 		if rule.wildcard {
-			return true
+			if useWildcard {
+				return true
+			}
+			continue
 		}
 
 		// 1. Scheme Check (only if rule specifies one)
@@ -348,6 +377,80 @@ func (f *Fetch) isURLAllowed(urlStr string) bool {
 	}
 
 	return false
+}
+
+// maxFetchRedirects is how many redirects a fetch follows, req's default.
+const maxFetchRedirects = 10
+
+// Garceslab Anime (#302): checkRedirect is the redirect policy of every followed redirect. The
+// allowed domains were checked only on the first URL, so a server on an allowed domain (or anyone
+// able to change its answer) could send the extension to any other site, or to the machine and
+// the local network the server runs on. Every hop now goes through the same checks as the first
+// URL (allowed domains, strict mode), and:
+//   - only http and https: no redirect to file:, data: or anything else;
+//   - a redirect from a public address to a private or loopback one is refused unless an
+//     allowed-domain rule names that host (the "*" rule doesn't count). An extension that may
+//     reach every domain can fetch a local address directly, but a site it fetches must not be
+//     able to point it there. A redirect back to the host the extension asked for, or sent by a
+//     host on a private address, is not limited.
+func (f *Fetch) checkRedirect(r *http.Request, via []*http.Request) error {
+	target := r.URL
+	if target.Scheme != "http" && target.Scheme != "https" {
+		return fmt.Errorf("network access denied: redirect to '%s' refused, fetch follows only http and https redirects", target.Redacted())
+	}
+	if !f.matchesRules(target, true) {
+		return fmt.Errorf("network access denied: redirect to '%s' does not match any allowed domain patterns", target.Redacted())
+	}
+	if err := security.ValidateOutboundUrl(target.String()); err != nil {
+		return fmt.Errorf("network access denied: redirect to '%s': %w", target.Redacted(), err)
+	}
+	if len(via) == 0 || via[0].URL == nil || via[len(via)-1].URL == nil {
+		return nil
+	}
+	// The extension asked for via[0] itself; via[len(via)-1] is the hop that sent this redirect.
+	first, from := via[0].URL, via[len(via)-1].URL
+	if strings.EqualFold(target.Hostname(), first.Hostname()) || f.matchesRules(target, false) {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+	// A host that doesn't resolve counts as private: refusing it costs nothing, the request to it
+	// would fail anyway.
+	if targetPrivate, resolved := f.hostIsPrivate(ctx, target.Hostname()); !targetPrivate && resolved {
+		return nil
+	}
+	if fromPrivate, _ := f.hostIsPrivate(ctx, from.Hostname()); fromPrivate {
+		return nil
+	}
+	return fmt.Errorf("network access denied: redirect from '%s' to '%s' refused, a site may not send an extension to a private or local address that isn't in its allowed domains", from.Host, target.Redacted())
+}
+
+// hostIsPrivate reports whether host is a loopback or private network address, or a name that
+// resolves to one; resolved is false when the name could not be resolved.
+func (f *Fetch) hostIsPrivate(ctx context.Context, host string) (private bool, resolved bool) {
+	host = strings.TrimSuffix(strings.ToLower(host), ".")
+	if host == "localhost" || strings.HasSuffix(host, ".localhost") {
+		return true, true
+	}
+	if addr, err := netip.ParseAddr(host); err == nil {
+		return security.IsPrivateNetworkAddr(addr), true
+	}
+	lookup := f.lookupIP
+	if lookup == nil {
+		lookup = func(ctx context.Context, host string) ([]netip.Addr, error) {
+			return net.DefaultResolver.LookupNetIP(ctx, "ip", host)
+		}
+	}
+	addrs, err := lookup(ctx, host)
+	if err != nil || len(addrs) == 0 {
+		return false, false
+	}
+	for _, addr := range addrs {
+		if security.IsPrivateNetworkAddr(addr) {
+			return true, true
+		}
+	}
+	return false, true
 }
 
 func (f *Fetch) Fetch(call goja.FunctionCall) goja.Value {
@@ -515,7 +618,7 @@ func (f *Fetch) Fetch(call goja.FunctionCall) goja.Value {
 		log.Trace().Str("id", f.extensionId).Str("url", url).Str("method", options.Method).Msgf("extension: Network request")
 
 		// Create request with timeout
-		reqClient := newFetchClient(options.NoCloudFlareBypass).SetTimeout(time.Duration(options.Timeout) * time.Second)
+		reqClient := newFetchClient(options.NoCloudFlareBypass, f.rootCAs).SetTimeout(time.Duration(options.Timeout) * time.Second)
 		switch options.Redirect {
 		case "manual":
 			reqClient.SetRedirectPolicy(req.NoRedirectPolicy())
@@ -523,6 +626,9 @@ func (f *Fetch) Fetch(call goja.FunctionCall) goja.Value {
 			reqClient.SetRedirectPolicy(func(req *http.Request, via []*http.Request) error {
 				return fmt.Errorf("redirect mode error: received redirect to %s", req.URL.String())
 			})
+		default:
+			// (#302) Every hop is checked like the first URL.
+			reqClient.SetRedirectPolicy(req.MaxRedirectPolicy(maxFetchRedirects), f.checkRedirect)
 		}
 
 		request := reqClient.R()
@@ -599,6 +705,19 @@ func (f *Fetch) Fetch(call goja.FunctionCall) goja.Value {
 	return f.vm.ToValue(promise)
 }
 
+// Garceslab Anime: finalURL is the URL of the last request, after redirects. f.response.Request is
+// req's own request, which keeps the first URL, so "url" never changed after a redirect and
+// "redirected" was always false (TestFetchRedirectOptions/follow).
+func (f *fetchResult) finalURL() string {
+	if f.response.Response != nil && f.response.Response.Request != nil && f.response.Response.Request.URL != nil {
+		return f.response.Response.Request.URL.String()
+	}
+	if f.response.Request != nil && f.response.Request.URL != nil {
+		return f.response.Request.URL.String()
+	}
+	return f.originalURL
+}
+
 func (f *fetchResult) toGojaObject(vm *goja.Runtime) *goja.Object {
 	obj := vm.NewObject()
 	_ = obj.Set("status", f.response.StatusCode)
@@ -606,7 +725,7 @@ func (f *fetchResult) toGojaObject(vm *goja.Runtime) *goja.Object {
 	_ = obj.Set("method", f.request.Method)
 	_ = obj.Set("rawHeaders", f.response.Header)
 	_ = obj.Set("ok", f.response.IsSuccessState())
-	_ = obj.Set("url", f.response.Request.URL.String())
+	_ = obj.Set("url", f.finalURL())
 	_ = obj.Set("body", f.body)
 
 	headers := make(map[string]string)
@@ -622,7 +741,7 @@ func (f *fetchResult) toGojaObject(vm *goja.Runtime) *goja.Object {
 		cookies[cookie.Name] = cookie.Value
 	}
 	_ = obj.Set("cookies", cookies)
-	_ = obj.Set("redirected", f.originalURL != "" && f.response.Request != nil && f.response.Request.URL.String() != f.originalURL)
+	_ = obj.Set("redirected", f.originalURL != "" && f.finalURL() != f.originalURL)
 	_ = obj.Set("contentType", f.response.Header.Get("Content-Type"))
 	_ = obj.Set("contentLength", f.response.ContentLength)
 

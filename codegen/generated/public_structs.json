@@ -50473,6 +50473,26 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "rootCAs",
+        "jsonName": "rootCAs",
+        "goType": "x509.CertPool",
+        "typescriptType": "CertPool",
+        "usedTypescriptType": "CertPool",
+        "usedStructName": "x509.CertPool",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "lookupIP",
+        "jsonName": "lookupIP",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []

@@ -34,6 +34,7 @@ What Garceslab Anime adds to Seanime, and how each feature behaves.
 |---|---|
 | [Catalog cache: AniList answers from memory and catalog-cache.db first](features/catalog-cache.md) | The two-level, cache-first AniList cache of catalog data (memory LRU and catalog-cache.db): what it keeps, for how long, and how to watch it |
 | [Episode tags: CANON / FILLER / RECAP / MIX](features/episode-tags.md) | CANON / FILLER / RECAP / MIX episode tags from MyAnimeList data, providers and caching |
+| [What extensions may reach on the network](features/extension-network-access.md) | The allowed domains of an extension's fetch, how redirects are checked, private and local addresses, and TLS certificate checks |
 | [Phase 2: up to three people watching at once (direct play)](features/phase2-direct-play.md) | Up to three viewers at once: direct play of debrid streams, viewer sessions, "Now watching", limits, tests |
 | [Profiles and extensions (plugins)](features/profiles-extensions.md) | Which profile a plugin's list reads and writes act for (the owner of the playback), when they are refused, writing plugins for profiles |
 | [Profiles, phase 3: AniList-like features](features/profiles-phase3.md) | Favourites, entry editor, custom lists, stats, private import: endpoints and export format |

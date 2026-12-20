@@ -53,7 +53,9 @@ global `hook.GlobalHookManager`). The runtime helpers the plugin API and the bin
   `AbortController`, the console, `$scannerUtils` and the torrent helpers. Import them with their
   package names written out. No package variables: the fetch client is built per request (each
   request used a clone with its own transport and cookie jar anyway), the always-allowed domains
-  and the JavaScript name exception are functions, the search syntax patterns plain loops.
+  and the JavaScript name exception are functions, the search syntax patterns plain loops. Every
+  redirect a fetch follows is checked like its first URL, and both fetch clients check TLS
+  certificates (#302, see `docs/features/extension-network-access.md`).
 - `application/plugin` (package `plugin`, was `internal/plugin`, S-18b (b)): the plugin API, what
   plugins call in JavaScript (`$storage`, `$anilist`, `$database`, `$system`, `ctx.anime`,
   `ctx.playback`…), bound from the plugin app context (`AppContext`, `NewAppContext`), which holds

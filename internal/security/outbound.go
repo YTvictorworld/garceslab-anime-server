@@ -53,6 +53,12 @@ func ValidateOutboundUrl(rawURL string) error {
 	return nil
 }
 
+// IsPrivateNetworkAddr reports whether addr is a loopback, private, link-local, multicast or
+// unspecified address: one strict mode does not let outbound requests reach.
+func IsPrivateNetworkAddr(addr netip.Addr) bool {
+	return isPrivateNetworkAddr(addr)
+}
+
 func isPrivateNetworkAddr(addr netip.Addr) bool {
 	addr = addr.Unmap()
 	return addr.IsLoopback() || addr.IsPrivate() || addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() || addr.IsMulticast() || addr.IsUnspecified()
