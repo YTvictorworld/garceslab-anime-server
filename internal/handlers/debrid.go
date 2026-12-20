@@ -16,6 +16,10 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
+// errMissingMedia answers a request that should name its anime but has no "media" (a hand-made
+// request; the TV and the web always send it). It used to be a nil dereference and a 500 (#209).
+var errMissingMedia = errors.New("media is required: the request doesn't say which anime it is for")
+
 // Every error these routes answer or log goes through logging.RedactError: a debrid provider's
 // error can hold the service's URL with the user's API token (#272).
 
@@ -146,6 +150,10 @@ func (h *Handler) HandleDebridAddTorrents(c echo.Context) error {
 
 	if err := h.guardStrictFilesystemPath(c, b.Destination); err != nil {
 		return err
+	}
+
+	if b.Media == nil { // #209: was a nil dereference and a 500
+		return h.RespondWithStatusError(c, http.StatusBadRequest, errMissingMedia)
 	}
 
 	if !h.App.DebridClientRepository.HasProvider() {
@@ -389,6 +397,10 @@ func (h *Handler) HandleDebridGetTorrentFilePreviews(c echo.Context) error {
 	var b body
 	if err := c.Bind(&b); err != nil {
 		return h.RespondWithError(c, logging.RedactError(err))
+	}
+
+	if b.Media == nil { // #209: was a nil dereference and a 500
+		return h.RespondWithStatusError(c, http.StatusBadRequest, errMissingMedia)
 	}
 
 	magnet, err := h.App.TorrentRepository.ResolveMagnetLink(b.Torrent)
