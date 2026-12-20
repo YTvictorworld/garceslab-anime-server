@@ -34,13 +34,13 @@ interface FetchResponse {
     rawHeaders: Record<string, string[]>
     /** Whether the response was successful (status in range 200-299) */
     ok: boolean
-    /** Request URL */
+    /** URL of the response: the last URL after followed redirects (the requested URL when there were none) */
     url: string
     /** Response headers */
     headers: Record<string, string>
     /** Response cookies */
     cookies: Record<string, string>
-    /** Whether the response was redirected */
+    /** Whether a redirect was followed (url is not the requested URL) */
     redirected: boolean
     /** Response content type */
     contentType: string
