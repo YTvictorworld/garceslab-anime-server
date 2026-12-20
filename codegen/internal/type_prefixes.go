@@ -177,6 +177,10 @@ var moduleTypePrefixes = []typePrefixRule{
 	// names they had in internal/handlers (no prefix).
 	{ImportPath: modulesImportPath + "/security", TSPrefix: "Security_"},
 	{ImportPath: modulesImportPath + "/security/webapi", TSPrefix: ""},
+	// The settings module (S-19 (b)): the settings and theme routes keep the names they had in
+	// internal/handlers (no prefix).
+	{ImportPath: modulesImportPath + "/settings", TSPrefix: "Settings_"},
+	{ImportPath: modulesImportPath + "/settings/webapi", TSPrefix: ""},
 	// Parked features keep the prefix of their old package (S-16).
 	{ImportPath: parkedImportPath + "/discord", TSPrefix: "DiscordRPC_"}, // discordrpc_presence, discordrpc_client
 	{ImportPath: parkedImportPath + "/report", TSPrefix: "Report_"},

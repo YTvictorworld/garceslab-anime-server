@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"context"
@@ -8,6 +8,7 @@ import (
 	"runtime"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
+	"seanime/internal/shared/httpx"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/util"
 	"strings"
@@ -25,19 +26,19 @@ import (
 //	@returns models.Settings
 func (h *Handler) HandleGetSettings(c echo.Context) error {
 
-	settings, err := h.App.Database.GetSettings()
+	settings, err := h.App.Database().GetSettings()
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 	if settings.ID == 0 {
-		return h.RespondWithError(c, errors.New(runtime.GOOS))
+		return httpx.Error(c, errors.New(runtime.GOOS))
 	}
 
 	clientSettings := db.CloneSettings(settings).ForClient() // never the passwords or API keys (#288)
 	db.VirtualizeSettingsPaths(clientSettings)
 	clientSettings = h.App.EffectiveSettings(c.Request().Context(), clientSettings) // profiles-hook: global + profile overrides
 
-	return h.RespondWithData(c, clientSettings)
+	return httpx.Data(c, clientSettings)
 }
 
 // HandleGettingStarted
@@ -46,7 +47,7 @@ func (h *Handler) HandleGetSettings(c echo.Context) error {
 //	@desc This will update the app settings.
 //	@desc The client should re-fetch the server status after this.
 //	@route /api/v1/start [POST]
-//	@returns handlers.Status
+//	@returns system.Status
 func (h *Handler) HandleGettingStarted(c echo.Context) error {
 
 	type body struct {
@@ -66,7 +67,7 @@ func (h *Handler) HandleGettingStarted(c echo.Context) error {
 	var b body
 
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Resolve incoming virtual paths to physical paths on iOS
@@ -80,11 +81,11 @@ func (h *Handler) HandleGettingStarted(c echo.Context) error {
 		b.Manga.LocalSourceDirectory = util.ResolvePhysicalPath(b.Manga.LocalSourceDirectory)
 	}
 
-	prevSettings, _ := h.App.Database.GetSettings()
-	if err := h.guardStrictSettingsMutation(c, prevSettings, &b.Library, &b.Manga); err != nil {
+	prevSettings, _ := h.App.Database().GetSettings()
+	if err := h.Security.GuardStrictSettingsMutation(c, prevSettings, &b.Library, &b.Manga); err != nil {
 		return err
 	}
-	if err := h.guardPrivilegedSettingsMutation(c, prevSettings, &b.MediaPlayer, &b.Torrent); err != nil {
+	if err := h.Security.GuardPrivilegedSettingsMutation(c, prevSettings, &b.MediaPlayer, &b.Torrent); err != nil {
 		return err
 	}
 
@@ -96,7 +97,7 @@ func (h *Handler) HandleGettingStarted(c echo.Context) error {
 
 	b.Library.IncludeOnlineStreamingInLibrary = b.Library.EnableOnlinestream
 
-	settings, err := h.App.Database.UpsertSettings(&models.Settings{
+	settings, err := h.App.Database().UpsertSettings(&models.Settings{
 		BaseModel: models.BaseModel{
 			ID:        1,
 			UpdatedAt: time.Now(),
@@ -119,19 +120,19 @@ func (h *Handler) HandleGettingStarted(c echo.Context) error {
 	})
 
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	h.saveGettingStartedStreamingChoices(b.EnableTorrentStreaming, b.EnableTranscode, b.DebridProvider, b.DebridApiKey)
 
-	h.App.WSEventManager.SendEvent("settings", settings.ForClient()) // never the passwords or API keys (#288)
+	h.App.WSEventManager().SendEvent("settings", settings.ForClient()) // never the passwords or API keys (#288)
 
 	status := h.NewStatus(c)
 
 	// Refresh modules that depend on the settings
 	h.App.InitOrRefreshModules()
 
-	return h.RespondWithData(c, status)
+	return httpx.Data(c, status)
 }
 
 // saveGettingStartedStreamingChoices turns on, in the background, the streaming the first setup
@@ -139,7 +140,7 @@ func (h *Handler) HandleGettingStarted(c echo.Context) error {
 // background work (#325), which stopping the server waits for; they were bare goroutines that
 // a shutdown right after the first setup could cut off.
 func (h *Handler) saveGettingStartedStreamingChoices(torrentStreaming, transcode bool, debridProvider, debridApiKey string) {
-	database := h.App.Database
+	database := h.App.Database()
 	if torrentStreaming {
 		h.App.RunInBackground("first setup: torrent streaming", func(context.Context) {
 			enableTorrentStreamingFromGettingStarted(database)
@@ -180,7 +181,7 @@ func enableDebridFromGettingStarted(database *db.Database, provider, apiKey stri
 //	@desc The client should re-fetch the server status after this.
 //	@desc An empty password or API key keeps the stored one, a new one replaces it and its clear... field removes it (#288).
 //	@route /api/v1/settings [PATCH]
-//	@returns handlers.Status
+//	@returns system.Status
 func (h *Handler) HandleSaveSettings(c echo.Context) error {
 
 	type body struct {
@@ -196,7 +197,7 @@ func (h *Handler) HandleSaveSettings(c echo.Context) error {
 	var b body
 
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Resolve incoming virtual paths to physical paths on iOS
@@ -212,11 +213,11 @@ func (h *Handler) HandleSaveSettings(c echo.Context) error {
 		}
 	}
 
-	prevSettings, _ := h.App.Database.GetSettings()
-	if err := h.guardStrictSettingsMutation(c, prevSettings, &b.Library, &b.Manga); err != nil {
+	prevSettings, _ := h.App.Database().GetSettings()
+	if err := h.Security.GuardStrictSettingsMutation(c, prevSettings, &b.Library, &b.Manga); err != nil {
 		return err
 	}
-	if err := h.guardPrivilegedSettingsMutation(c, prevSettings, &b.MediaPlayer, &b.Torrent); err != nil {
+	if err := h.Security.GuardPrivilegedSettingsMutation(c, prevSettings, &b.MediaPlayer, &b.Torrent); err != nil {
 		return err
 	}
 
@@ -254,18 +255,18 @@ func (h *Handler) HandleSaveSettings(c echo.Context) error {
 	// Check that any library paths are not subdirectories of each other
 	for i, path1 := range b.Library.LibraryPaths {
 		if util.IsSubdirectory(b.Library.LibraryPath, path1) || util.IsSubdirectory(path1, b.Library.LibraryPath) {
-			return h.RespondWithError(c, errors.New("library paths cannot be subdirectories of each other"))
+			return httpx.Error(c, errors.New("library paths cannot be subdirectories of each other"))
 		}
 		for j, path2 := range b.Library.LibraryPaths {
 			if i != j && util.IsSubdirectory(path1, path2) {
-				return h.RespondWithError(c, errors.New("library paths cannot be subdirectories of each other"))
+				return httpx.Error(c, errors.New("library paths cannot be subdirectories of each other"))
 			}
 		}
 	}
 
 	// profiles-hook: the per-profile fields go to the profile, the rest stays global
-	if err := h.saveProfileSettingsFromBody(c, prevSettings, &b.Library, &b.Anilist); err != nil {
-		return h.respondProfileSettingsError(c, err)
+	if err := h.Profiles.SaveProfileSettingsFromBody(c, prevSettings, &b.Library, &b.Anilist); err != nil {
+		return h.Profiles.RespondProfileSettingsError(c, err)
 	}
 
 	autoDownloaderSettings := models.AutoDownloaderSettings{}
@@ -274,11 +275,11 @@ func (h *Handler) HandleSaveSettings(c echo.Context) error {
 	}
 	// Disable auto-downloader if the torrent provider is set to none
 	if b.Library.TorrentProvider == torrent.ProviderNone && autoDownloaderSettings.Enabled {
-		h.App.Logger.Debug().Msg("app: Disabling auto-downloader because the torrent provider is set to none")
+		h.App.Logger().Debug().Msg("app: Disabling auto-downloader because the torrent provider is set to none")
 		autoDownloaderSettings.Enabled = false
 	}
 
-	settings, err := h.App.Database.UpsertSettings(&models.Settings{
+	settings, err := h.App.Database().UpsertSettings(&models.Settings{
 		BaseModel: models.BaseModel{
 			ID:        1,
 			UpdatedAt: time.Now(),
@@ -295,17 +296,17 @@ func (h *Handler) HandleSaveSettings(c echo.Context) error {
 	})
 
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	h.App.WSEventManager.SendEvent("settings", settings.ForClient()) // never the passwords or API keys (#288)
+	h.App.WSEventManager().SendEvent("settings", settings.ForClient()) // never the passwords or API keys (#288)
 
 	status := h.NewStatus(c)
 
 	// Refresh modules that depend on the settings
 	h.App.InitOrRefreshModules()
 
-	return h.RespondWithData(c, status)
+	return httpx.Data(c, status)
 }
 
 // HandlePatchSetting
@@ -313,7 +314,7 @@ func (h *Handler) HandleSaveSettings(c echo.Context) error {
 //	@summary patches a specific app setting.
 //	@desc This updates a single setting path and refreshes the server status.
 //	@route /api/v1/settings/path [PATCH]
-//	@returns handlers.Status
+//	@returns system.Status
 func (h *Handler) HandlePatchSetting(c echo.Context) error {
 	type body struct {
 		Path  string      `json:"path"`
@@ -322,32 +323,32 @@ func (h *Handler) HandlePatchSetting(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	b.Path = strings.TrimSpace(b.Path)
 	if b.Path == "" {
-		return h.RespondWithError(c, errors.New("settings path is empty"))
+		return httpx.Error(c, errors.New("settings path is empty"))
 	}
 
-	if handled, err := h.patchProfileSetting(c, b.Path, b.Value); handled { // profiles-hook
+	if handled, err := h.Profiles.PatchProfileSetting(c, b.Path, b.Value); handled { // profiles-hook
 		return err
 	}
 
-	prevSettings, err := h.App.Database.GetSettings()
+	prevSettings, err := h.App.Database().GetSettings()
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	nextSettings, err := models.SetSettingsPath(prevSettings, b.Path, b.Value)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardStrictSettingsMutation(c, prevSettings, nextSettings.Library, nextSettings.Manga); err != nil {
+	if err := h.Security.GuardStrictSettingsMutation(c, prevSettings, nextSettings.Library, nextSettings.Manga); err != nil {
 		return err
 	}
-	if err := h.guardPrivilegedSettingsMutation(c, prevSettings, nextSettings.MediaPlayer, nextSettings.Torrent); err != nil {
+	if err := h.Security.GuardPrivilegedSettingsMutation(c, prevSettings, nextSettings.MediaPlayer, nextSettings.Torrent); err != nil {
 		return err
 	}
 
@@ -356,18 +357,18 @@ func (h *Handler) HandlePatchSetting(c echo.Context) error {
 		UpdatedAt: time.Now(),
 	}
 
-	settings, err := h.App.Database.UpsertSettings(nextSettings)
+	settings, err := h.App.Database().UpsertSettings(nextSettings)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	h.App.WSEventManager.SendEvent("settings", settings.ForClient()) // never the passwords or API keys (#288)
+	h.App.WSEventManager().SendEvent("settings", settings.ForClient()) // never the passwords or API keys (#288)
 
 	status := h.NewStatus(c)
 
 	h.App.InitOrRefreshModules()
 
-	return h.RespondWithData(c, status)
+	return httpx.Data(c, status)
 }
 
 // HandleSaveAutoDownloaderSettings
@@ -390,17 +391,17 @@ func (h *Handler) HandleSaveAutoDownloaderSettings(c echo.Context) error {
 	var b body
 
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	currSettings, err := h.App.Database.GetSettings()
+	currSettings, err := h.App.Database().GetSettings()
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Validation
 	if b.Interval < 15 {
-		return h.RespondWithError(c, errors.New("interval must be at least 15 minutes"))
+		return httpx.Error(c, errors.New("interval must be at least 15 minutes"))
 	}
 
 	autoDownloaderSettings := &models.AutoDownloaderSettings{
@@ -422,15 +423,15 @@ func (h *Handler) HandleSaveAutoDownloaderSettings(c echo.Context) error {
 		UpdatedAt: time.Now(),
 	}
 
-	_, err = h.App.Database.UpsertSettings(&nextSettings)
+	_, err = h.App.Database().UpsertSettings(&nextSettings)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Garceslab Anime: the auto-downloader is parked (internal/parked/autodownloader); its settings
 	// are only saved.
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleSaveMediaPlayerSettings
@@ -448,15 +449,15 @@ func (h *Handler) HandleSaveMediaPlayerSettings(c echo.Context) error {
 	var b body
 
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	currSettings, err := h.App.Database.GetSettings()
+	currSettings, err := h.App.Database().GetSettings()
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardPrivilegedSettingsMutation(c, currSettings, b.MediaPlayer, nil); err != nil {
+	if err := h.Security.GuardPrivilegedSettingsMutation(c, currSettings, b.MediaPlayer, nil); err != nil {
 		return err
 	}
 
@@ -470,12 +471,12 @@ func (h *Handler) HandleSaveMediaPlayerSettings(c echo.Context) error {
 		UpdatedAt: time.Now(),
 	}
 
-	_, err = h.App.Database.UpsertSettings(&nextSettings)
+	_, err = h.App.Database().UpsertSettings(&nextSettings)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	h.App.InitOrRefreshModules()
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }

@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import "seanime/internal/database/db"
 

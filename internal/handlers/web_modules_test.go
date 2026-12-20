@@ -6,6 +6,7 @@ import (
 	"seanime/internal/host/legacyapp"
 	"seanime/internal/modules/security"
 	securitywebapi "seanime/internal/modules/security/webapi"
+	"seanime/internal/modules/settings"
 	"seanime/internal/modules/system"
 
 	"github.com/labstack/echo/v4"
@@ -17,30 +18,34 @@ import (
 type testWebModules struct {
 	security *security.Module
 	system   *system.Module
+	settings *settings.Module
 }
 
 func newTestWebModules(app *core.App) *testWebModules {
 	legacy := legacyapp.New(app)
 	w := &testWebModules{}
-	w.security = security.New(security.Deps{App: legacy, Status: func(c echo.Context) any { return w.system.Status(c) }})
+	status := func(c echo.Context) any { return w.system.Status(c) }
+	hooks := NewLegacyProfileHooks(app, status)
+	w.security = security.New(security.Deps{App: legacy, Status: status})
 	w.system = system.New(system.Deps{
 		App:          legacy,
 		Security:     w.security.Guards(),
-		Profiles:     NewLegacyProfileHooks(app),
+		Profiles:     hooks,
 		ClientEvents: (&Handler{App: app}).HandleClientEvents,
 	})
+	w.settings = settings.New(settings.Deps{App: legacy, Security: w.security.Guards(), Profiles: hooks, Status: status})
 	return w
 }
 
 func (w *testWebModules) routes(v1 *echo.Group) {
 	w.security.Routes(v1)
 	w.system.Routes(v1)
+	w.settings.Routes(v1)
 }
 
 func (w *testWebModules) setup(mods ModuleRoutes) ModuleRoutes {
 	mods.Security = w.security.Guards()
 	mods.Events = w.system.Events
-	mods.Status = w.system.Status
 	return mods
 }
 

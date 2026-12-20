@@ -1,7 +1,8 @@
-package handlers
+package webapi
 
 import (
 	"seanime/internal/database/models"
+	"seanime/internal/shared/httpx"
 
 	"github.com/labstack/echo/v4"
 )
@@ -12,14 +13,14 @@ import (
 //	@route /api/v1/theme [GET]
 //	@returns models.Theme
 func (h *Handler) HandleGetTheme(c echo.Context) error {
-	if t, ok := h.profileTheme(c); ok { // profiles-hook
-		return h.RespondWithData(c, t)
+	if t, ok := h.Profiles.ProfileTheme(c); ok { // profiles-hook
+		return httpx.Data(c, t)
 	}
-	theme, err := h.App.Database.GetTheme()
+	theme, err := h.App.Database().GetTheme()
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
-	return h.RespondWithData(c, theme)
+	return httpx.Data(c, theme)
 }
 
 // HandleUpdateTheme
@@ -36,7 +37,7 @@ func (h *Handler) HandleUpdateTheme(c echo.Context) error {
 	var b body
 
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Set the theme ID to 1, so we overwrite the previous settings
@@ -44,22 +45,22 @@ func (h *Handler) HandleUpdateTheme(c echo.Context) error {
 		ID: 1,
 	}
 
-	currentTheme, err := h.App.Database.GetTheme()
+	currentTheme, err := h.App.Database().GetTheme()
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	b.Theme.HomeItems = currentTheme.HomeItems
 
-	if handled, err := h.saveProfileTheme(c, &b.Theme); handled { // profiles-hook
+	if handled, err := h.Profiles.SaveProfileTheme(c, &b.Theme); handled { // profiles-hook
 		return err
 	}
 
 	// Update the theme settings
-	if _, err := h.App.Database.UpsertTheme(&b.Theme); err != nil {
-		return h.RespondWithError(c, err)
+	if _, err := h.App.Database().UpsertTheme(&b.Theme); err != nil {
+		return httpx.Error(c, err)
 	}
 
 	// Send the new theme to the client
-	return h.RespondWithData(c, b.Theme)
+	return httpx.Data(c, b.Theme)
 }

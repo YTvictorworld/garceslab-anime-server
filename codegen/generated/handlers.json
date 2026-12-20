@@ -3857,531 +3857,6 @@
     }
   },
   {
-    "name": "HandleGetSettings",
-    "trimmedName": "GetSettings",
-    "comments": [
-      "HandleGetSettings",
-      "",
-      "\t@summary returns the app settings.",
-      "\t@desc The passwords and API keys are never sent (#288): the ...Configured fields tell whether one is stored.",
-      "\t@route /api/v1/settings [GET]",
-      "\t@returns models.Settings",
-      ""
-    ],
-    "filepath": "internal/handlers/settings.go",
-    "filename": "settings.go",
-    "api": {
-      "summary": "returns the app settings.",
-      "descriptions": [
-        "The passwords and API keys are never sent (#288): the ...Configured fields tell whether one is stored."
-      ],
-      "endpoint": "/api/v1/settings",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "models.Settings",
-      "returnGoType": "models.Settings",
-      "returnTypescriptType": "Models_Settings"
-    }
-  },
-  {
-    "name": "HandleGettingStarted",
-    "trimmedName": "GettingStarted",
-    "comments": [
-      "HandleGettingStarted",
-      "",
-      "\t@summary updates the app settings.",
-      "\t@desc This will update the app settings.",
-      "\t@desc The client should re-fetch the server status after this.",
-      "\t@route /api/v1/start [POST]",
-      "\t@returns handlers.Status",
-      ""
-    ],
-    "filepath": "internal/handlers/settings.go",
-    "filename": "settings.go",
-    "api": {
-      "summary": "updates the app settings.",
-      "descriptions": [
-        "This will update the app settings.",
-        "The client should re-fetch the server status after this."
-      ],
-      "endpoint": "/api/v1/start",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Library",
-          "jsonName": "library",
-          "goType": "models.LibrarySettings",
-          "usedStructType": "models.LibrarySettings",
-          "typescriptType": "Models_LibrarySettings",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "MediaPlayer",
-          "jsonName": "mediaPlayer",
-          "goType": "models.MediaPlayerSettings",
-          "usedStructType": "models.MediaPlayerSettings",
-          "typescriptType": "Models_MediaPlayerSettings",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Torrent",
-          "jsonName": "torrent",
-          "goType": "models.TorrentSettings",
-          "usedStructType": "models.TorrentSettings",
-          "typescriptType": "Models_TorrentSettings",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Anilist",
-          "jsonName": "anilist",
-          "goType": "models.AnilistSettings",
-          "usedStructType": "models.AnilistSettings",
-          "typescriptType": "Models_AnilistSettings",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Discord",
-          "jsonName": "discord",
-          "goType": "models.DiscordSettings",
-          "usedStructType": "models.DiscordSettings",
-          "typescriptType": "Models_DiscordSettings",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Manga",
-          "jsonName": "manga",
-          "goType": "models.MangaSettings",
-          "usedStructType": "models.MangaSettings",
-          "typescriptType": "Models_MangaSettings",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Notifications",
-          "jsonName": "notifications",
-          "goType": "models.NotificationSettings",
-          "usedStructType": "models.NotificationSettings",
-          "typescriptType": "Models_NotificationSettings",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Nakama",
-          "jsonName": "nakama",
-          "goType": "models.NakamaSettings",
-          "usedStructType": "models.NakamaSettings",
-          "typescriptType": "Models_NakamaSettings",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "EnableTranscode",
-          "jsonName": "enableTranscode",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "EnableTorrentStreaming",
-          "jsonName": "enableTorrentStreaming",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "DebridProvider",
-          "jsonName": "debridProvider",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "DebridApiKey",
-          "jsonName": "debridApiKey",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "handlers.Status",
-      "returnGoType": "handlers.Status",
-      "returnTypescriptType": "Status"
-    }
-  },
-  {
-    "name": "HandleSaveSettings",
-    "trimmedName": "SaveSettings",
-    "comments": [
-      "HandleSaveSettings",
-      "",
-      "\t@summary updates the app settings.",
-      "\t@desc This will update the app settings.",
-      "\t@desc The client should re-fetch the server status after this.",
-      "\t@desc An empty password or API key keeps the stored one, a new one replaces it and its clear... field removes it (#288).",
-      "\t@route /api/v1/settings [PATCH]",
-      "\t@returns handlers.Status",
-      ""
-    ],
-    "filepath": "internal/handlers/settings.go",
-    "filename": "settings.go",
-    "api": {
-      "summary": "updates the app settings.",
-      "descriptions": [
-        "This will update the app settings.",
-        "The client should re-fetch the server status after this.",
-        "An empty password or API key keeps the stored one, a new one replaces it and its clear... field removes it (#288)."
-      ],
-      "endpoint": "/api/v1/settings",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Library",
-          "jsonName": "library",
-          "goType": "models.LibrarySettings",
-          "usedStructType": "models.LibrarySettings",
-          "typescriptType": "Models_LibrarySettings",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "MediaPlayer",
-          "jsonName": "mediaPlayer",
-          "goType": "models.MediaPlayerSettings",
-          "usedStructType": "models.MediaPlayerSettings",
-          "typescriptType": "Models_MediaPlayerSettings",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Torrent",
-          "jsonName": "torrent",
-          "goType": "models.TorrentSettings",
-          "usedStructType": "models.TorrentSettings",
-          "typescriptType": "Models_TorrentSettings",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Anilist",
-          "jsonName": "anilist",
-          "goType": "models.AnilistSettings",
-          "usedStructType": "models.AnilistSettings",
-          "typescriptType": "Models_AnilistSettings",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Discord",
-          "jsonName": "discord",
-          "goType": "models.DiscordSettings",
-          "usedStructType": "models.DiscordSettings",
-          "typescriptType": "Models_DiscordSettings",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Manga",
-          "jsonName": "manga",
-          "goType": "models.MangaSettings",
-          "usedStructType": "models.MangaSettings",
-          "typescriptType": "Models_MangaSettings",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Notifications",
-          "jsonName": "notifications",
-          "goType": "models.NotificationSettings",
-          "usedStructType": "models.NotificationSettings",
-          "typescriptType": "Models_NotificationSettings",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Nakama",
-          "jsonName": "nakama",
-          "goType": "models.NakamaSettings",
-          "usedStructType": "models.NakamaSettings",
-          "typescriptType": "Models_NakamaSettings",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "handlers.Status",
-      "returnGoType": "handlers.Status",
-      "returnTypescriptType": "Status"
-    }
-  },
-  {
-    "name": "HandlePatchSetting",
-    "trimmedName": "PatchSetting",
-    "comments": [
-      "HandlePatchSetting",
-      "",
-      "\t@summary patches a specific app setting.",
-      "\t@desc This updates a single setting path and refreshes the server status.",
-      "\t@route /api/v1/settings/path [PATCH]",
-      "\t@returns handlers.Status",
-      ""
-    ],
-    "filepath": "internal/handlers/settings.go",
-    "filename": "settings.go",
-    "api": {
-      "summary": "patches a specific app setting.",
-      "descriptions": [
-        "This updates a single setting path and refreshes the server status."
-      ],
-      "endpoint": "/api/v1/settings/path",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Path",
-          "jsonName": "path",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Value",
-          "jsonName": "value",
-          "goType": "",
-          "usedStructType": "",
-          "typescriptType": "any",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "handlers.Status",
-      "returnGoType": "handlers.Status",
-      "returnTypescriptType": "Status"
-    }
-  },
-  {
-    "name": "HandleSaveAutoDownloaderSettings",
-    "trimmedName": "SaveAutoDownloaderSettings",
-    "comments": [
-      "HandleSaveAutoDownloaderSettings",
-      "",
-      "\t@summary updates the auto-downloader settings.",
-      "\t@route /api/v1/settings/auto-downloader [PATCH]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/settings.go",
-    "filename": "settings.go",
-    "api": {
-      "summary": "updates the auto-downloader settings.",
-      "descriptions": [],
-      "endpoint": "/api/v1/settings/auto-downloader",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Provider",
-          "jsonName": "provider",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Interval",
-          "jsonName": "interval",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Enabled",
-          "jsonName": "enabled",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "DownloadAutomatically",
-          "jsonName": "downloadAutomatically",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "EnableEnhancedQueries",
-          "jsonName": "enableEnhancedQueries",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "EnableSeasonCheck",
-          "jsonName": "enableSeasonCheck",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "UseDebrid",
-          "jsonName": "useDebrid",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleSaveMediaPlayerSettings",
-    "trimmedName": "SaveMediaPlayerSettings",
-    "comments": [
-      "HandleSaveMediaPlayerSettings",
-      "",
-      "\t@summary updates the media player settings.",
-      "\t@desc An empty vlcPassword or vcTranslateApiKey keeps the stored one, a new one replaces it and its clear... field removes it (#288).",
-      "\t@route /api/v1/settings/media-player [PATCH]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/settings.go",
-    "filename": "settings.go",
-    "api": {
-      "summary": "updates the media player settings.",
-      "descriptions": [
-        "An empty vlcPassword or vcTranslateApiKey keeps the stored one, a new one replaces it and its clear... field removes it (#288)."
-      ],
-      "endpoint": "/api/v1/settings/media-player",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaPlayer",
-          "jsonName": "mediaPlayer",
-          "goType": "models.MediaPlayerSettings",
-          "usedStructType": "models.MediaPlayerSettings",
-          "typescriptType": "Models_MediaPlayerSettings",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleGetTheme",
-    "trimmedName": "GetTheme",
-    "comments": [
-      "HandleGetTheme",
-      "",
-      "\t@summary returns the theme settings.",
-      "\t@route /api/v1/theme [GET]",
-      "\t@returns models.Theme",
-      ""
-    ],
-    "filepath": "internal/handlers/theme.go",
-    "filename": "theme.go",
-    "api": {
-      "summary": "returns the theme settings.",
-      "descriptions": [],
-      "endpoint": "/api/v1/theme",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "models.Theme",
-      "returnGoType": "models.Theme",
-      "returnTypescriptType": "Models_Theme"
-    }
-  },
-  {
-    "name": "HandleUpdateTheme",
-    "trimmedName": "UpdateTheme",
-    "comments": [
-      "HandleUpdateTheme",
-      "",
-      "\t@summary updates the theme settings.",
-      "\t@desc The server status should be re-fetched after this on the client.",
-      "\t@route /api/v1/theme [PATCH]",
-      "\t@returns models.Theme",
-      ""
-    ],
-    "filepath": "internal/handlers/theme.go",
-    "filename": "theme.go",
-    "api": {
-      "summary": "updates the theme settings.",
-      "descriptions": [
-        "The server status should be re-fetched after this on the client."
-      ],
-      "endpoint": "/api/v1/theme",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Theme",
-          "jsonName": "theme",
-          "goType": "models.Theme",
-          "usedStructType": "models.Theme",
-          "typescriptType": "Models_Theme",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "models.Theme",
-      "returnGoType": "models.Theme",
-      "returnTypescriptType": "Models_Theme"
-    }
-  },
-  {
     "name": "HandleSearchTorrent",
     "trimmedName": "SearchTorrent",
     "comments": [
@@ -7708,6 +7183,531 @@
       "returns": "system.Status",
       "returnGoType": "system.Status",
       "returnTypescriptType": "Status"
+    }
+  },
+  {
+    "name": "HandleGetSettings",
+    "trimmedName": "GetSettings",
+    "comments": [
+      "HandleGetSettings",
+      "",
+      "\t@summary returns the app settings.",
+      "\t@desc The passwords and API keys are never sent (#288): the ...Configured fields tell whether one is stored.",
+      "\t@route /api/v1/settings [GET]",
+      "\t@returns models.Settings",
+      ""
+    ],
+    "filepath": "internal/modules/settings/webapi/settings.go",
+    "filename": "settings.go",
+    "api": {
+      "summary": "returns the app settings.",
+      "descriptions": [
+        "The passwords and API keys are never sent (#288): the ...Configured fields tell whether one is stored."
+      ],
+      "endpoint": "/api/v1/settings",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "models.Settings",
+      "returnGoType": "models.Settings",
+      "returnTypescriptType": "Models_Settings"
+    }
+  },
+  {
+    "name": "HandleGettingStarted",
+    "trimmedName": "GettingStarted",
+    "comments": [
+      "HandleGettingStarted",
+      "",
+      "\t@summary updates the app settings.",
+      "\t@desc This will update the app settings.",
+      "\t@desc The client should re-fetch the server status after this.",
+      "\t@route /api/v1/start [POST]",
+      "\t@returns system.Status",
+      ""
+    ],
+    "filepath": "internal/modules/settings/webapi/settings.go",
+    "filename": "settings.go",
+    "api": {
+      "summary": "updates the app settings.",
+      "descriptions": [
+        "This will update the app settings.",
+        "The client should re-fetch the server status after this."
+      ],
+      "endpoint": "/api/v1/start",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Library",
+          "jsonName": "library",
+          "goType": "models.LibrarySettings",
+          "usedStructType": "models.LibrarySettings",
+          "typescriptType": "Models_LibrarySettings",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "MediaPlayer",
+          "jsonName": "mediaPlayer",
+          "goType": "models.MediaPlayerSettings",
+          "usedStructType": "models.MediaPlayerSettings",
+          "typescriptType": "Models_MediaPlayerSettings",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Torrent",
+          "jsonName": "torrent",
+          "goType": "models.TorrentSettings",
+          "usedStructType": "models.TorrentSettings",
+          "typescriptType": "Models_TorrentSettings",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Anilist",
+          "jsonName": "anilist",
+          "goType": "models.AnilistSettings",
+          "usedStructType": "models.AnilistSettings",
+          "typescriptType": "Models_AnilistSettings",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Discord",
+          "jsonName": "discord",
+          "goType": "models.DiscordSettings",
+          "usedStructType": "models.DiscordSettings",
+          "typescriptType": "Models_DiscordSettings",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Manga",
+          "jsonName": "manga",
+          "goType": "models.MangaSettings",
+          "usedStructType": "models.MangaSettings",
+          "typescriptType": "Models_MangaSettings",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Notifications",
+          "jsonName": "notifications",
+          "goType": "models.NotificationSettings",
+          "usedStructType": "models.NotificationSettings",
+          "typescriptType": "Models_NotificationSettings",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Nakama",
+          "jsonName": "nakama",
+          "goType": "models.NakamaSettings",
+          "usedStructType": "models.NakamaSettings",
+          "typescriptType": "Models_NakamaSettings",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "EnableTranscode",
+          "jsonName": "enableTranscode",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "EnableTorrentStreaming",
+          "jsonName": "enableTorrentStreaming",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "DebridProvider",
+          "jsonName": "debridProvider",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "DebridApiKey",
+          "jsonName": "debridApiKey",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "system.Status",
+      "returnGoType": "system.Status",
+      "returnTypescriptType": "Status"
+    }
+  },
+  {
+    "name": "HandleSaveSettings",
+    "trimmedName": "SaveSettings",
+    "comments": [
+      "HandleSaveSettings",
+      "",
+      "\t@summary updates the app settings.",
+      "\t@desc This will update the app settings.",
+      "\t@desc The client should re-fetch the server status after this.",
+      "\t@desc An empty password or API key keeps the stored one, a new one replaces it and its clear... field removes it (#288).",
+      "\t@route /api/v1/settings [PATCH]",
+      "\t@returns system.Status",
+      ""
+    ],
+    "filepath": "internal/modules/settings/webapi/settings.go",
+    "filename": "settings.go",
+    "api": {
+      "summary": "updates the app settings.",
+      "descriptions": [
+        "This will update the app settings.",
+        "The client should re-fetch the server status after this.",
+        "An empty password or API key keeps the stored one, a new one replaces it and its clear... field removes it (#288)."
+      ],
+      "endpoint": "/api/v1/settings",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Library",
+          "jsonName": "library",
+          "goType": "models.LibrarySettings",
+          "usedStructType": "models.LibrarySettings",
+          "typescriptType": "Models_LibrarySettings",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "MediaPlayer",
+          "jsonName": "mediaPlayer",
+          "goType": "models.MediaPlayerSettings",
+          "usedStructType": "models.MediaPlayerSettings",
+          "typescriptType": "Models_MediaPlayerSettings",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Torrent",
+          "jsonName": "torrent",
+          "goType": "models.TorrentSettings",
+          "usedStructType": "models.TorrentSettings",
+          "typescriptType": "Models_TorrentSettings",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Anilist",
+          "jsonName": "anilist",
+          "goType": "models.AnilistSettings",
+          "usedStructType": "models.AnilistSettings",
+          "typescriptType": "Models_AnilistSettings",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Discord",
+          "jsonName": "discord",
+          "goType": "models.DiscordSettings",
+          "usedStructType": "models.DiscordSettings",
+          "typescriptType": "Models_DiscordSettings",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Manga",
+          "jsonName": "manga",
+          "goType": "models.MangaSettings",
+          "usedStructType": "models.MangaSettings",
+          "typescriptType": "Models_MangaSettings",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Notifications",
+          "jsonName": "notifications",
+          "goType": "models.NotificationSettings",
+          "usedStructType": "models.NotificationSettings",
+          "typescriptType": "Models_NotificationSettings",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Nakama",
+          "jsonName": "nakama",
+          "goType": "models.NakamaSettings",
+          "usedStructType": "models.NakamaSettings",
+          "typescriptType": "Models_NakamaSettings",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "system.Status",
+      "returnGoType": "system.Status",
+      "returnTypescriptType": "Status"
+    }
+  },
+  {
+    "name": "HandlePatchSetting",
+    "trimmedName": "PatchSetting",
+    "comments": [
+      "HandlePatchSetting",
+      "",
+      "\t@summary patches a specific app setting.",
+      "\t@desc This updates a single setting path and refreshes the server status.",
+      "\t@route /api/v1/settings/path [PATCH]",
+      "\t@returns system.Status",
+      ""
+    ],
+    "filepath": "internal/modules/settings/webapi/settings.go",
+    "filename": "settings.go",
+    "api": {
+      "summary": "patches a specific app setting.",
+      "descriptions": [
+        "This updates a single setting path and refreshes the server status."
+      ],
+      "endpoint": "/api/v1/settings/path",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Path",
+          "jsonName": "path",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Value",
+          "jsonName": "value",
+          "goType": "",
+          "usedStructType": "",
+          "typescriptType": "any",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "system.Status",
+      "returnGoType": "system.Status",
+      "returnTypescriptType": "Status"
+    }
+  },
+  {
+    "name": "HandleSaveAutoDownloaderSettings",
+    "trimmedName": "SaveAutoDownloaderSettings",
+    "comments": [
+      "HandleSaveAutoDownloaderSettings",
+      "",
+      "\t@summary updates the auto-downloader settings.",
+      "\t@route /api/v1/settings/auto-downloader [PATCH]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/settings/webapi/settings.go",
+    "filename": "settings.go",
+    "api": {
+      "summary": "updates the auto-downloader settings.",
+      "descriptions": [],
+      "endpoint": "/api/v1/settings/auto-downloader",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Provider",
+          "jsonName": "provider",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Interval",
+          "jsonName": "interval",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Enabled",
+          "jsonName": "enabled",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "DownloadAutomatically",
+          "jsonName": "downloadAutomatically",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "EnableEnhancedQueries",
+          "jsonName": "enableEnhancedQueries",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "EnableSeasonCheck",
+          "jsonName": "enableSeasonCheck",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "UseDebrid",
+          "jsonName": "useDebrid",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleSaveMediaPlayerSettings",
+    "trimmedName": "SaveMediaPlayerSettings",
+    "comments": [
+      "HandleSaveMediaPlayerSettings",
+      "",
+      "\t@summary updates the media player settings.",
+      "\t@desc An empty vlcPassword or vcTranslateApiKey keeps the stored one, a new one replaces it and its clear... field removes it (#288).",
+      "\t@route /api/v1/settings/media-player [PATCH]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/settings/webapi/settings.go",
+    "filename": "settings.go",
+    "api": {
+      "summary": "updates the media player settings.",
+      "descriptions": [
+        "An empty vlcPassword or vcTranslateApiKey keeps the stored one, a new one replaces it and its clear... field removes it (#288)."
+      ],
+      "endpoint": "/api/v1/settings/media-player",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaPlayer",
+          "jsonName": "mediaPlayer",
+          "goType": "models.MediaPlayerSettings",
+          "usedStructType": "models.MediaPlayerSettings",
+          "typescriptType": "Models_MediaPlayerSettings",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetTheme",
+    "trimmedName": "GetTheme",
+    "comments": [
+      "HandleGetTheme",
+      "",
+      "\t@summary returns the theme settings.",
+      "\t@route /api/v1/theme [GET]",
+      "\t@returns models.Theme",
+      ""
+    ],
+    "filepath": "internal/modules/settings/webapi/theme.go",
+    "filename": "theme.go",
+    "api": {
+      "summary": "returns the theme settings.",
+      "descriptions": [],
+      "endpoint": "/api/v1/theme",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "models.Theme",
+      "returnGoType": "models.Theme",
+      "returnTypescriptType": "Models_Theme"
+    }
+  },
+  {
+    "name": "HandleUpdateTheme",
+    "trimmedName": "UpdateTheme",
+    "comments": [
+      "HandleUpdateTheme",
+      "",
+      "\t@summary updates the theme settings.",
+      "\t@desc The server status should be re-fetched after this on the client.",
+      "\t@route /api/v1/theme [PATCH]",
+      "\t@returns models.Theme",
+      ""
+    ],
+    "filepath": "internal/modules/settings/webapi/theme.go",
+    "filename": "theme.go",
+    "api": {
+      "summary": "updates the theme settings.",
+      "descriptions": [
+        "The server status should be re-fetched after this on the client."
+      ],
+      "endpoint": "/api/v1/theme",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Theme",
+          "jsonName": "theme",
+          "goType": "models.Theme",
+          "usedStructType": "models.Theme",
+          "typescriptType": "Models_Theme",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "models.Theme",
+      "returnGoType": "models.Theme",
+      "returnTypescriptType": "Models_Theme"
     }
   },
   {

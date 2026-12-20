@@ -2179,7 +2179,7 @@ export type ScanLocalFiles_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/settings.go
+ * - Filepath: internal/modules/settings/webapi/settings.go
  * - Filename: settings.go
  * - Endpoint: /api/v1/start
  * @description
@@ -2201,7 +2201,7 @@ export type GettingStarted_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/settings.go
+ * - Filepath: internal/modules/settings/webapi/settings.go
  * - Filename: settings.go
  * - Endpoint: /api/v1/settings
  * @description
@@ -2219,7 +2219,7 @@ export type SaveSettings_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/settings.go
+ * - Filepath: internal/modules/settings/webapi/settings.go
  * - Filename: settings.go
  * - Endpoint: /api/v1/settings/path
  * @description
@@ -2231,7 +2231,7 @@ export type PatchSetting_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/settings.go
+ * - Filepath: internal/modules/settings/webapi/settings.go
  * - Filename: settings.go
  * - Endpoint: /api/v1/settings/auto-downloader
  * @description
@@ -2248,7 +2248,7 @@ export type SaveAutoDownloaderSettings_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/settings.go
+ * - Filepath: internal/modules/settings/webapi/settings.go
  * - Filename: settings.go
  * - Endpoint: /api/v1/settings/media-player
  * @description
@@ -2300,7 +2300,7 @@ export type UpdateHomeItems_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/theme.go
+ * - Filepath: internal/modules/settings/webapi/theme.go
  * - Filename: theme.go
  * - Endpoint: /api/v1/theme
  * @description

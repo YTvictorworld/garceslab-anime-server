@@ -16,7 +16,8 @@ import (
 
 type Handler struct {
 	App *core.App
-	// status builds the server status of a request (the system module's, ModuleRoutes.Status).
+	// status builds the server status of a request (the system module's; the profile hooks'
+	// per-profile settings change answers with it).
 	status func(c echo.Context) any
 	// security is the security module's checks (ModuleRoutes.Security).
 	security Security
@@ -36,9 +37,6 @@ type ModuleRoutes struct {
 	// Events is the event websocket's handler (the system module's, refactor step S-19 (b)),
 	// mounted on /events behind the profiles middleware. nil: no /events route.
 	Events echo.HandlerFunc
-	// Status builds the server status of a request (the system module's), which the legacy routes
-	// that answer with it (a settings save) use.
-	Status func(c echo.Context) any
 	// Security is the security module's checks: the server-wide middleware (the trusted local
 	// boundary, CORS, the client identity, the server password and features checks) and the
 	// legacy routes' guards (refactor step S-19 (b)). Required.
@@ -49,7 +47,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	// Garceslab Anime refactor S-06: InitRoutes plus, at the end, the modules' routes. internal/host
 	// passes them (internal/modules/<m>); they get the same /api/v1 group with the same
 	// middleware (server password, profiles, features) as the routes below.
-	h := &Handler{App: app, status: mods.Status, security: mods.Security}
+	h := &Handler{App: app, security: mods.Security}
 	profilesMiddleware := mods.Profiles
 	if profilesMiddleware == nil {
 		profilesMiddleware = func(next echo.HandlerFunc) echo.HandlerFunc { return next }
@@ -133,16 +131,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 
 	// The AniList login and logout are the security module's routes (S-19 (b)).
 
-	// Settings
-	v1.GET("/settings", h.HandleGetSettings)
-	v1.PATCH("/settings", h.HandleSaveSettings)
-	v1.PATCH("/settings/path", h.HandlePatchSetting)
-	v1.POST("/start", h.HandleGettingStarted)
-	v1.PATCH("/settings/auto-downloader", h.HandleSaveAutoDownloaderSettings)
-	v1.PATCH("/settings/media-player", h.HandleSaveMediaPlayerSettings)
-
-	// The auto-downloader is parked: internal/parked/autodownloader mounts its routes (501).
-	// PATCH /settings/auto-downloader above still saves its settings.
+	// The settings and the theme are the settings module's routes (S-19 (b)).
 
 	// Other
 	// The test dump (POST /test-dump) is parked with the local library scanner.
@@ -257,13 +246,6 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	v1.GET("/auto-select/profile", h.HandleGetAutoSelectProfile)
 	v1.POST("/auto-select/profile", h.HandleSaveAutoSelectProfile)
 	v1.DELETE("/auto-select/profile", h.HandleDeleteAutoSelectProfile)
-
-	//
-	// Theme
-	//
-
-	v1.GET("/theme", h.HandleGetTheme)
-	v1.PATCH("/theme", h.HandleUpdateTheme)
 
 	//
 	// Playback Manager

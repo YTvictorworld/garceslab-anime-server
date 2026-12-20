@@ -1,9 +1,10 @@
-package handlers
+package webapi
 
 import (
 	"context"
 	"seanime/internal/core"
 	"seanime/internal/database/models"
+	"seanime/internal/host/legacyapp"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
 	"sync"
@@ -52,7 +53,7 @@ func TestFirstSetupStreamingSavesAreWaitedForWhenTheServerStops(t *testing.T) {
 	require.NoError(t, err)
 	entered, release := blockMediastreamSaves(t, database.Gorm())
 	app := &core.App{Logger: logger, Database: database}
-	h := withTestSecurity(&Handler{App: app})
+	h := NewHandler(Deps{App: legacyapp.New(app)})
 
 	h.saveGettingStartedStreamingChoices(false, true, "", "")
 	select {

@@ -5,6 +5,7 @@ import (
 	"seanime/internal/handlers"
 	"seanime/internal/host/legacyapp"
 	"seanime/internal/modules/security"
+	"seanime/internal/modules/settings"
 	"seanime/internal/modules/system"
 
 	"github.com/labstack/echo/v4"
@@ -17,19 +18,22 @@ import (
 type webModules struct {
 	security *security.Module
 	system   *system.Module
+	settings *settings.Module
 }
 
 // newWebModules builds the modules on app.
 func newWebModules(app *core.App) *webModules {
 	legacy := legacyapp.New(app)
-	profileHooks := handlers.NewLegacyProfileHooks(app)
 	w := &webModules{}
+	// The status, which the login and the settings saves answer with, is the system module's
+	// (built below; the modules call it only when they answer a request).
+	status := func(c echo.Context) any { return w.system.Status(c) }
+	profileHooks := handlers.NewLegacyProfileHooks(app, status)
 	// The security module's checks are one value for the whole server: its failed-login and
 	// websocket limits count the requests of every route.
 	w.security = security.New(security.Deps{
-		App: legacy,
-		// The login answers with the status, which the system module builds (built next).
-		Status: func(c echo.Context) any { return w.system.Status(c) },
+		App:    legacy,
+		Status: status,
 	})
 	guards := w.security.Guards()
 	w.system = system.New(system.Deps{
@@ -37,6 +41,12 @@ func newWebModules(app *core.App) *webModules {
 		Security:     guards,
 		Profiles:     profileHooks,
 		ClientEvents: (&handlers.Handler{App: app}).HandleClientEvents,
+	})
+	w.settings = settings.New(settings.Deps{
+		App:      legacy,
+		Security: guards,
+		Profiles: profileHooks,
+		Status:   status,
 	})
 	return w
 }
@@ -46,14 +56,13 @@ func (w *webModules) guards() *security.Guards { return w.security.Guards() }
 
 // list returns the modules, in start order.
 func (w *webModules) list() []Module {
-	return []Module{w.security, w.system}
+	return []Module{w.security, w.system, w.settings}
 }
 
 // routeSetup adds what the route setup takes from these modules (the security checks and
-// server-wide middleware, the event websocket, the status) to mods.
+// server-wide middleware, the event websocket) to mods.
 func (w *webModules) routeSetup(mods handlers.ModuleRoutes) handlers.ModuleRoutes {
 	mods.Security = w.guards()
 	mods.Events = w.system.Events
-	mods.Status = w.system.Status
 	return mods
 }

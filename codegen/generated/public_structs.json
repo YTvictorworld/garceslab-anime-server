@@ -10857,15 +10857,6 @@
         "comments": []
       },
       {
-        "name": "Status",
-        "jsonName": "Status",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "Security",
         "jsonName": "Security",
         "goType": "Security",
@@ -83121,6 +83112,138 @@
     ],
     "comments": [
       " Handler is the security checks and the login routes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/settings/module.go",
+    "filename": "module.go",
+    "name": "Module",
+    "formattedName": "Settings_Module",
+    "package": "modules/settings",
+    "fields": [
+      {
+        "name": "handler",
+        "jsonName": "handler",
+        "goType": "webapi.Handler",
+        "typescriptType": "Handler",
+        "usedTypescriptType": "Handler",
+        "usedStructName": "modules/settings/webapi.Handler",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Module is the settings module. It has no background work of its own (the first setup's saves",
+      " run in the legacy app's tracked background work, as before)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/settings/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Deps",
+    "formattedName": "Deps",
+    "package": "modules/settings/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "App",
+        "typescriptType": "App",
+        "usedTypescriptType": "App",
+        "usedStructName": "modules/settings/webapi.App",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Security",
+        "jsonName": "Security",
+        "goType": "Security",
+        "typescriptType": "Security",
+        "usedTypescriptType": "Security",
+        "usedStructName": "modules/settings/webapi.Security",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profiles",
+        "jsonName": "Profiles",
+        "goType": "ProfileHooks",
+        "typescriptType": "ProfileHooks",
+        "usedTypescriptType": "ProfileHooks",
+        "usedStructName": "modules/settings/webapi.ProfileHooks",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "Status",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps are what the routes need."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/settings/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Handler",
+    "formattedName": "Handler",
+    "package": "modules/settings/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "App",
+        "typescriptType": "App",
+        "usedTypescriptType": "App",
+        "usedStructName": "modules/settings/webapi.App",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Security",
+        "jsonName": "Security",
+        "goType": "Security",
+        "typescriptType": "Security",
+        "usedTypescriptType": "Security",
+        "usedStructName": "modules/settings/webapi.Security",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profiles",
+        "jsonName": "Profiles",
+        "goType": "ProfileHooks",
+        "typescriptType": "ProfileHooks",
+        "usedTypescriptType": "ProfileHooks",
+        "usedStructName": "modules/settings/webapi.ProfileHooks",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "status",
+        "jsonName": "status",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Handler serves the settings and theme routes."
     ]
   },
   {

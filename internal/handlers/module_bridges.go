@@ -91,9 +91,10 @@ type LegacyProfileHooks struct {
 	h *Handler
 }
 
-// NewLegacyProfileHooks returns the profile hooks of app.
-func NewLegacyProfileHooks(app *core.App) *LegacyProfileHooks {
-	return &LegacyProfileHooks{h: &Handler{App: app}}
+// NewLegacyProfileHooks returns the profile hooks of app; status builds the server status a
+// per-profile settings change answers with (the system module's).
+func NewLegacyProfileHooks(app *core.App, status func(c echo.Context) any) *LegacyProfileHooks {
+	return &LegacyProfileHooks{h: &Handler{App: app, status: status}}
 }
 
 // TagWebsocketProfile routes the events of the request's profile to a new websocket.
@@ -109,6 +110,23 @@ func (p *LegacyProfileHooks) ProfileTheme(c echo.Context) (*models.Theme, bool) 
 // SaveProfileTheme saves the theme for the request's profile and answers (false: none).
 func (p *LegacyProfileHooks) SaveProfileTheme(c echo.Context, t *models.Theme) (bool, error) {
 	return p.h.saveProfileTheme(c, t)
+}
+
+// SaveProfileSettingsFromBody moves the per-profile fields of a full settings body to the
+// request's profile and restores their global values in the body.
+func (p *LegacyProfileHooks) SaveProfileSettingsFromBody(c echo.Context, prev *models.Settings, lib *models.LibrarySettings, al *models.AnilistSettings) error {
+	return p.h.saveProfileSettingsFromBody(c, prev, lib, al)
+}
+
+// PatchProfileSetting changes one per-profile field and answers (false: not a profile field or
+// no profile).
+func (p *LegacyProfileHooks) PatchProfileSetting(c echo.Context, path string, value any) (bool, error) {
+	return p.h.patchProfileSetting(c, path, value)
+}
+
+// RespondProfileSettingsError answers an error of a profile's settings (400 for an invalid value).
+func (p *LegacyProfileHooks) RespondProfileSettingsError(c echo.Context, err error) error {
+	return p.h.respondProfileSettingsError(c, err)
 }
 
 // NewStatus returns the server status of the request, which the system module builds since
