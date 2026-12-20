@@ -59,16 +59,32 @@ func Schemas(extra ...OwnedModels) []sqlitex.ModuleSchema {
 	}
 	out = append(out, legacy...)
 
+	later := laterMigrations()
 	schemas := make([]sqlitex.ModuleSchema, 0, len(out))
 	for _, o := range out {
+		migrations := []sqlitex.Migration{
+			{Version: 1, Name: "snapshot of the schema (GORM models)", Apply: sqlitex.AutoMigrate(o.Models...)},
+		}
 		schemas = append(schemas, sqlitex.ModuleSchema{
-			Module: o.Owner,
-			Migrations: []sqlitex.Migration{
-				{Version: 1, Name: "snapshot of the schema (GORM models)", Apply: sqlitex.AutoMigrate(o.Models...)},
-			},
+			Module:     o.Owner,
+			Migrations: append(migrations, later[o.Owner]...),
 		})
 	}
 	return schemas
+}
+
+// laterMigrations are the versions after 1, by owner. Never change a released one: add the next.
+func laterMigrations() map[string][]sqlitex.Migration {
+	return map[string][]sqlitex.Migration{
+		"settings": {
+			// #337 dropped gorm's default:true from rich_presence_use_media_title_status. On a
+			// file whose settings version 1 ran before that (version 1 runs only once), the column
+			// still has DEFAULT true; GORM's AutoMigrate of the settings model rebuilds the table
+			// without it, keeping every row and value: the same rebuild the server does on a file
+			// that never ran versioned migrations. Where the DEFAULT is already gone it does nothing.
+			{Version: 2, Name: "settings without the DEFAULT of rich_presence_use_media_title_status (#337)", Apply: sqlitex.AutoMigrate(&models.Settings{})},
+		},
+	}
 }
 
 func migrateTables(db *gorm.DB, schemas []sqlitex.ModuleSchema) error {
