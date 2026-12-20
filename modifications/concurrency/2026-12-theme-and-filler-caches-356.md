@@ -14,7 +14,11 @@ Files: `internal/modules/settings/infrastructure/sqlite/theme.go`, `internal/mod
   `TestThemeReadDuringSaveDoesNotCacheTheOldTheme` and
   `TestThemeCopyReadDuringSaveDoesNotCacheTheOldTheme` in
   `internal/database/db/theme_filler_cache_356_test.go` (a test hook pauses the read before it
-  caches).
+  caches). Two theme saves in flight also wrote the database in one order and the cache in the
+  other, and the cache held the caller's own theme: `UpsertTheme` now holds a save lock across
+  the write and the cache update, and caches a copy. Regression tests:
+  `TestConcurrentThemeSavesLeaveTheCacheEqualToTheDatabase` and
+  `TestThemeCacheKeepsItsOwnCopyOfASavedTheme`.
 - **The filler cache hands out copies** (Seanime code,
   `internal/modules/catalog/infrastructure/sqlite/media_filler.go`,
   `internal/catalog/fillermanager/fillermanager.go`): `GetCachedMediaFillers` and

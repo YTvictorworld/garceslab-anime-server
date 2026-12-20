@@ -34,6 +34,8 @@ type Store struct {
 	// otherwise cache the theme the save replaced).
 	themeGeneration atomic.Uint64
 	themeCacheMu    sync.Mutex
+	// themeSaveMu makes a theme save (the write and the cache update) one unit.
+	themeSaveMu sync.Mutex
 	// testHookMerged is called by a save right after it merged the stored secrets into what it
 	// saves (tests).
 	testHookMerged func()
@@ -42,6 +44,9 @@ type Store struct {
 	// cache it (tests).
 	testHookThemeRead      func()
 	testHookThemeCopyBuilt func()
+	// testHookThemeSaved is called by a theme save after it wrote the database, right before it
+	// updates the caches (tests).
+	testHookThemeSaved func()
 }
 
 // NewStore builds the store on seanime.db (gormdb), caching the app settings in settings (nil:

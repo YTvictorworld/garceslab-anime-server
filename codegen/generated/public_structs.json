@@ -84209,6 +84209,17 @@
         "comments": []
       },
       {
+        "name": "themeSaveMu",
+        "jsonName": "themeSaveMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "testHookMerged",
         "jsonName": "testHookMerged",
         "goType": "",
@@ -84229,6 +84240,15 @@
       {
         "name": "testHookThemeCopyBuilt",
         "jsonName": "testHookThemeCopyBuilt",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "testHookThemeSaved",
+        "jsonName": "testHookThemeSaved",
         "goType": "",
         "typescriptType": "any",
         "required": true,

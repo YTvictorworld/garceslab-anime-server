@@ -2,6 +2,7 @@ package sqlite
 
 import (
 	"seanime/internal/database/models"
+	"slices"
 
 	"github.com/goccy/go-json"
 	"gorm.io/gorm/clause"
@@ -78,7 +79,12 @@ func (db *Store) GetThemeCopy() (*models.Theme, error) {
 }
 
 // UpsertTheme updates the theme settings.
+// The save and the cache update are one unit (themeSaveMu): two saves in flight can't leave the
+// cache holding the one that wrote first. The cache holds its own copy of what was saved.
 func (db *Store) UpsertTheme(settings *models.Theme) (*models.Theme, error) {
+
+	db.themeSaveMu.Lock()
+	defer db.themeSaveMu.Unlock()
 
 	err := db.gormdb.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "id"}},
@@ -92,11 +98,18 @@ func (db *Store) UpsertTheme(settings *models.Theme) (*models.Theme, error) {
 
 	db.Logger.Debug().Msg("db: Theme saved")
 
+	if db.testHookThemeSaved != nil {
+		db.testHookThemeSaved()
+	}
+
+	cached := *settings
+	cached.HomeItems = slices.Clone(settings.HomeItems)
+
 	// The caches change together with the generation, so a read that started before this save
 	// finished cannot store what it read afterwards.
 	db.themeCacheMu.Lock()
 	db.themeGeneration.Add(1)
-	db.themeCache.Store(settings)
+	db.themeCache.Store(&cached)
 	db.themeCopyCache.Store(nil)
 	db.themeCacheMu.Unlock()
 

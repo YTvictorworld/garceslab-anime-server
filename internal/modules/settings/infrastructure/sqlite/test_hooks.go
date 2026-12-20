@@ -18,3 +18,7 @@ func (db *Store) ForgetThemeCacheForTests() {
 	db.themeCache.Store(nil)
 	db.themeCopyCache.Store(nil)
 }
+
+// OnThemeSavedForTests sets the function UpsertTheme calls after it wrote the database, right
+// before it updates the caches (nil: none). Only tests use it, before any save runs.
+func (db *Store) OnThemeSavedForTests(f func()) { db.testHookThemeSaved = f }
