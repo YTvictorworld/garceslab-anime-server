@@ -1,9 +1,10 @@
-package handlers
+package webapi
 
 import (
 	"errors"
 	"seanime/internal/database/models"
 	anime "seanime/internal/library/entries"
+	"seanime/internal/shared/httpx"
 	"strconv"
 
 	"github.com/labstack/echo/v4"
@@ -22,30 +23,30 @@ func (h *Handler) HandlePopulateFillerData(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	animeCollection, err := h.App.GetAnimeCollectionCtx(c.Request().Context(), false)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	media, found := animeCollection.FindAnime(b.MediaId)
 	if !found {
 		// Fetch media
-		media, err = h.App.AnilistPlatformRef.Get().GetAnime(c.Request().Context(), b.MediaId)
+		media, err = h.App.AnilistPlatformRef().Get().GetAnime(c.Request().Context(), b.MediaId)
 		if err != nil {
-			return h.RespondWithError(c, err)
+			return httpx.Error(c, err)
 		}
 	}
 
 	// Fetch filler data
-	err = h.App.FillerManager.FetchAndStoreFillerData(b.MediaId, media.GetAllTitlesDeref())
+	err = h.App.FillerManager().FetchAndStoreFillerData(b.MediaId, media.GetAllTitlesDeref())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleRemoveFillerData
@@ -61,15 +62,15 @@ func (h *Handler) HandleRemoveFillerData(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	err := h.App.FillerManager.RemoveFillerData(b.MediaId)
+	err := h.App.FillerManager().RemoveFillerData(b.MediaId)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleGetMediaMetadataParent
@@ -82,15 +83,15 @@ func (h *Handler) HandleRemoveFillerData(c echo.Context) error {
 func (h *Handler) HandleGetMediaMetadataParent(c echo.Context) error {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		return h.RespondWithError(c, errors.New("invalid id"))
+		return httpx.Error(c, errors.New("invalid id"))
 	}
 
-	parent, err := h.App.Database.GetMediaMetadataParent(id)
+	parent, err := h.App.Database().GetMediaMetadataParent(id)
 	if err != nil {
-		return h.RespondWithData(c, &models.MediaMetadataParent{})
+		return httpx.Data(c, &models.MediaMetadataParent{})
 	}
 
-	return h.RespondWithData(c, parent)
+	return httpx.Data(c, parent)
 }
 
 // HandleSaveMediaMetadataParent
@@ -108,11 +109,11 @@ func (h *Handler) HandleSaveMediaMetadataParent(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	if b.MediaId == 0 {
-		return h.RespondWithError(c, errors.New("invalid media id"))
+		return httpx.Error(c, errors.New("invalid media id"))
 	}
 
 	parent := models.MediaMetadataParent{
@@ -121,15 +122,15 @@ func (h *Handler) HandleSaveMediaMetadataParent(c echo.Context) error {
 		SpecialOffset: b.SpecialOffset,
 	}
 
-	savedParent, err := h.App.Database.InsertMediaMetadataParent(parent)
+	savedParent, err := h.App.Database().InsertMediaMetadataParent(parent)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	h.App.MetadataProviderRef.Get().ClearCache()
+	h.App.MetadataProviderRef().Get().ClearCache()
 	anime.ClearEpisodeCollectionCache()
 
-	return h.RespondWithData(c, savedParent)
+	return httpx.Data(c, savedParent)
 }
 
 // HandleDeleteMediaMetadataParent
@@ -145,16 +146,16 @@ func (h *Handler) HandleDeleteMediaMetadataParent(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	err := h.App.Database.DeleteMediaMetadataParent(b.MediaId)
+	err := h.App.Database().DeleteMediaMetadataParent(b.MediaId)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	h.App.MetadataProviderRef.Get().ClearCache()
+	h.App.MetadataProviderRef().Get().ClearCache()
 	anime.ClearEpisodeCollectionCache()
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }

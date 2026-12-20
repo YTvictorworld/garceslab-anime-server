@@ -10,6 +10,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anime"
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/database/models"
+	entries "seanime/internal/library/entries"
 
 	"github.com/labstack/echo/v4"
 )
@@ -110,4 +111,14 @@ func (h *Handler) deleteProfileAutoSelect(c echo.Context) (bool, error) {
 // per-profile package caches.
 func requestProfileID(c echo.Context) int64 {
 	return profiles.IDFromContext(c.Request().Context())
+}
+
+// Catalog is what the legacy handlers use of the catalog module's routes (the anime episode
+// collection of the playlist routes); internal/host passes them (ModuleRoutes.Catalog).
+type Catalog interface {
+	AnimeEpisodeCollection(c echo.Context, mediaID int) (*entries.EpisodeCollection, error)
+}
+
+func (h *Handler) getAnimeEpisodeCollection(c echo.Context, mediaID int) (*entries.EpisodeCollection, error) {
+	return h.catalog.AnimeEpisodeCollection(c, mediaID)
 }

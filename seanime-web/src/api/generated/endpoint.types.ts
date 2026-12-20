@@ -56,7 +56,7 @@ import type {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/anilist.go
+ * - Filepath: internal/modules/catalog/webapi/anilist.go
  * - Filename: anilist.go
  * - Endpoint: /api/v1/anilist/list-entry
  * @description
@@ -73,7 +73,7 @@ export type EditAnilistListEntry_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anilist.go
+ * - Filepath: internal/modules/catalog/webapi/anilist.go
  * - Filename: anilist.go
  * - Endpoint: /api/v1/anilist/media-details/{id}
  * @description
@@ -87,7 +87,7 @@ export type GetAnilistAnimeDetails_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anilist.go
+ * - Filepath: internal/modules/catalog/webapi/anilist.go
  * - Filename: anilist.go
  * - Endpoint: /api/v1/anilist/studio-details/{id}
  * @description
@@ -101,7 +101,7 @@ export type GetAnilistStudioDetails_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anilist.go
+ * - Filepath: internal/modules/catalog/webapi/anilist.go
  * - Filename: anilist.go
  * - Endpoint: /api/v1/anilist/list-entry
  * @description
@@ -113,7 +113,7 @@ export type DeleteAnilistListEntry_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anilist.go
+ * - Filepath: internal/modules/catalog/webapi/anilist.go
  * - Filename: anilist.go
  * - Endpoint: /api/v1/anilist/list-anime
  * @description
@@ -136,7 +136,7 @@ export type AnilistListAnime_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anilist.go
+ * - Filepath: internal/modules/catalog/webapi/anilist.go
  * - Filename: anilist.go
  * - Endpoint: /api/v1/anilist/list-recent-anime
  * @description
@@ -157,7 +157,7 @@ export type AnilistListRecentAiringAnime_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/anime.go
+ * - Filepath: internal/modules/catalog/webapi/anime.go
  * - Filename: anime.go
  * - Endpoint: /api/v1/anime/episode-collection/{id}
  * @description
@@ -485,7 +485,7 @@ export type GetContinuityWatchHistoryItem_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/custom_source.go
+ * - Filepath: internal/modules/catalog/webapi/custom_source.go
  * - Filename: custom_source.go
  * - Endpoint: /api/v1/custom-source/provider/list/anime
  * @description
@@ -499,7 +499,7 @@ export type CustomSourceListAnime_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/custom_source.go
+ * - Filepath: internal/modules/catalog/webapi/custom_source.go
  * - Filename: custom_source.go
  * - Endpoint: /api/v1/custom-source/provider/list/manga
  * @description
@@ -1131,7 +1131,7 @@ export type DeleteLocalFiles_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/mal.go
+ * - Filepath: internal/modules/catalog/webapi/mal.go
  * - Filename: mal.go
  * - Endpoint: /api/v1/mal/auth
  * @description
@@ -1144,7 +1144,7 @@ export type MALAuth_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/mal.go
+ * - Filepath: internal/modules/catalog/webapi/mal.go
  * - Filename: mal.go
  * - Endpoint: /api/v1/mal/list-entry/progress
  * @description
@@ -1160,7 +1160,7 @@ export type EditMALListEntryProgress_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/manga.go
+ * - Filepath: internal/modules/catalog/webapi/manga.go
  * - Filename: manga.go
  * - Endpoint: /api/v1/manga/anilist/collection
  * @description
@@ -1171,7 +1171,7 @@ export type GetAnilistMangaCollection_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/manga.go
+ * - Filepath: internal/modules/catalog/webapi/manga.go
  * - Filename: manga.go
  * - Endpoint: /api/v1/manga/entry/{id}
  * @description
@@ -1185,7 +1185,7 @@ export type GetMangaEntry_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/manga.go
+ * - Filepath: internal/modules/catalog/webapi/manga.go
  * - Filename: manga.go
  * - Endpoint: /api/v1/manga/entry/{id}/details
  * @description
@@ -1199,7 +1199,7 @@ export type GetMangaEntryDetails_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/manga.go
+ * - Filepath: internal/modules/catalog/webapi/manga.go
  * - Filename: manga.go
  * - Endpoint: /api/v1/manga/anilist/list
  * @description
@@ -1221,7 +1221,7 @@ export type AnilistListManga_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/manga.go
+ * - Filepath: internal/modules/catalog/webapi/manga.go
  * - Filename: manga.go
  * - Endpoint: /api/v1/manga/update-progress
  * @description
@@ -1465,7 +1465,7 @@ export type PreloadMediastreamMediaContainer_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/metadata.go
+ * - Filepath: internal/modules/catalog/webapi/metadata.go
  * - Filename: metadata.go
  * - Endpoint: /api/v1/metadata-provider/filler
  * @description
@@ -1476,7 +1476,7 @@ export type PopulateFillerData_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/metadata.go
+ * - Filepath: internal/modules/catalog/webapi/metadata.go
  * - Filename: metadata.go
  * - Endpoint: /api/v1/metadata-provider/filler
  * @description
@@ -1487,7 +1487,7 @@ export type RemoveFillerData_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/metadata.go
+ * - Filepath: internal/modules/catalog/webapi/metadata.go
  * - Filename: metadata.go
  * - Endpoint: /api/v1/metadata/parent/{id}
  * @description
@@ -1501,7 +1501,7 @@ export type GetMediaMetadataParent_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/metadata.go
+ * - Filepath: internal/modules/catalog/webapi/metadata.go
  * - Filename: metadata.go
  * - Endpoint: /api/v1/metadata/parent
  * @description
@@ -1514,7 +1514,7 @@ export type SaveMediaMetadataParent_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/metadata.go
+ * - Filepath: internal/modules/catalog/webapi/metadata.go
  * - Filename: metadata.go
  * - Endpoint: /api/v1/metadata/parent
  * @description

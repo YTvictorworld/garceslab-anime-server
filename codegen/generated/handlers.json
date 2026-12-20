@@ -1,745 +1,5 @@
 [
   {
-    "name": "HandleGetAnimeCollection",
-    "trimmedName": "GetAnimeCollection",
-    "comments": [
-      "HandleGetAnimeCollection",
-      "",
-      "\t@summary returns the user's AniList anime collection.",
-      "\t@desc Calling GET will return the cached anime collection.",
-      "\t@desc The manga collection is also refreshed in the background, and upon completion, a WebSocket event is sent.",
-      "\t@desc Calling POST will refetch both the anime and manga collections.",
-      "\t@returns anilist.AnimeCollection",
-      "\t@route /api/v1/anilist/collection [GET,POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/anilist.go",
-    "filename": "anilist.go",
-    "api": {
-      "summary": "returns the user's AniList anime collection.",
-      "descriptions": [
-        "Calling GET will return the cached anime collection.",
-        "The manga collection is also refreshed in the background, and upon completion, a WebSocket event is sent.",
-        "Calling POST will refetch both the anime and manga collections."
-      ],
-      "endpoint": "/api/v1/anilist/collection",
-      "methods": [
-        "GET",
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "modules/catalog/contracts/anilist.AnimeCollection",
-      "returnGoType": "modules/catalog/contracts/anilist.AnimeCollection",
-      "returnTypescriptType": "AL_AnimeCollection"
-    }
-  },
-  {
-    "name": "HandleGetRawAnimeCollection",
-    "trimmedName": "GetRawAnimeCollection",
-    "comments": [
-      "HandleGetRawAnimeCollection",
-      "",
-      "\t@summary returns the user's AniList anime collection without filtering out custom lists.",
-      "\t@desc Calling GET will return the cached anime collection.",
-      "\t@returns anilist.AnimeCollection",
-      "\t@route /api/v1/anilist/collection/raw [GET,POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/anilist.go",
-    "filename": "anilist.go",
-    "api": {
-      "summary": "returns the user's AniList anime collection without filtering out custom lists.",
-      "descriptions": [
-        "Calling GET will return the cached anime collection."
-      ],
-      "endpoint": "/api/v1/anilist/collection/raw",
-      "methods": [
-        "GET",
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "modules/catalog/contracts/anilist.AnimeCollection",
-      "returnGoType": "modules/catalog/contracts/anilist.AnimeCollection",
-      "returnTypescriptType": "AL_AnimeCollection"
-    }
-  },
-  {
-    "name": "HandleGetRawAnimeCollectionTags",
-    "trimmedName": "GetRawAnimeCollectionTags",
-    "comments": [
-      "HandleGetRawAnimeCollectionTags",
-      "",
-      "\t@summary returns the AniList tags for the user's raw anime collection.",
-      "\t@desc This runs a dedicated AniList tags query used by the lists page filters.",
-      "\t@returns anilist.MediaTagMap",
-      "\t@route /api/v1/anilist/collection/raw/tags [GET]",
-      ""
-    ],
-    "filepath": "internal/handlers/anilist.go",
-    "filename": "anilist.go",
-    "api": {
-      "summary": "returns the AniList tags for the user's raw anime collection.",
-      "descriptions": [
-        "This runs a dedicated AniList tags query used by the lists page filters."
-      ],
-      "endpoint": "/api/v1/anilist/collection/raw/tags",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "modules/catalog/contracts/anilist.MediaTagMap",
-      "returnGoType": "modules/catalog/contracts/anilist.MediaTagMap",
-      "returnTypescriptType": "AL_MediaTagMap"
-    }
-  },
-  {
-    "name": "HandleEditAnilistListEntry",
-    "trimmedName": "EditAnilistListEntry",
-    "comments": [
-      "HandleEditAnilistListEntry",
-      "",
-      "\t@summary updates the user's list entry on Anilist.",
-      "\t@desc This is used to edit an entry on AniList.",
-      "\t@desc The \"type\" field is used to determine if the entry is an anime or manga and refreshes the collection accordingly.",
-      "\t@desc The client should refetch collection-dependent queries after this mutation.",
-      "\t@returns true",
-      "\t@route /api/v1/anilist/list-entry [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/anilist.go",
-    "filename": "anilist.go",
-    "api": {
-      "summary": "updates the user's list entry on Anilist.",
-      "descriptions": [
-        "This is used to edit an entry on AniList.",
-        "The \"type\" field is used to determine if the entry is an anime or manga and refreshes the collection accordingly.",
-        "The client should refetch collection-dependent queries after this mutation."
-      ],
-      "endpoint": "/api/v1/anilist/list-entry",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Status",
-          "jsonName": "status",
-          "goType": "anilist.MediaListStatus",
-          "usedStructType": "modules/catalog/contracts/anilist.MediaListStatus",
-          "typescriptType": "AL_MediaListStatus",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Score",
-          "jsonName": "score",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Progress",
-          "jsonName": "progress",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "StartDate",
-          "jsonName": "startedAt",
-          "goType": "anilist.FuzzyDateInput",
-          "usedStructType": "modules/catalog/contracts/anilist.FuzzyDateInput",
-          "typescriptType": "AL_FuzzyDateInput",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "EndDate",
-          "jsonName": "completedAt",
-          "goType": "anilist.FuzzyDateInput",
-          "usedStructType": "modules/catalog/contracts/anilist.FuzzyDateInput",
-          "typescriptType": "AL_FuzzyDateInput",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Type",
-          "jsonName": "type",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "true",
-      "returnGoType": "true",
-      "returnTypescriptType": "true"
-    }
-  },
-  {
-    "name": "HandleGetAnilistAnimeDetails",
-    "trimmedName": "GetAnilistAnimeDetails",
-    "comments": [
-      "HandleGetAnilistAnimeDetails",
-      "",
-      "\t@summary returns more details about an AniList anime entry.",
-      "\t@desc This fetches more fields omitted from the base queries.",
-      "\t@param id - int - true - \"The AniList anime ID\"",
-      "\t@returns anilist.AnimeDetailsById_Media",
-      "\t@route /api/v1/anilist/media-details/{id} [GET]",
-      ""
-    ],
-    "filepath": "internal/handlers/anilist.go",
-    "filename": "anilist.go",
-    "api": {
-      "summary": "returns more details about an AniList anime entry.",
-      "descriptions": [
-        "This fetches more fields omitted from the base queries."
-      ],
-      "endpoint": "/api/v1/anilist/media-details/{id}",
-      "methods": [
-        "GET"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "The AniList anime ID"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "modules/catalog/contracts/anilist.AnimeDetailsById_Media",
-      "returnGoType": "modules/catalog/contracts/anilist.AnimeDetailsById_Media",
-      "returnTypescriptType": "AL_AnimeDetailsById_Media"
-    }
-  },
-  {
-    "name": "HandleGetAnilistStudioDetails",
-    "trimmedName": "GetAnilistStudioDetails",
-    "comments": [
-      "HandleGetAnilistStudioDetails",
-      "",
-      "\t@summary returns details about a studio.",
-      "\t@desc This fetches media produced by the studio.",
-      "\t@param id - int - true - \"The AniList studio ID\"",
-      "\t@returns anilist.StudioDetails",
-      "\t@route /api/v1/anilist/studio-details/{id} [GET]",
-      ""
-    ],
-    "filepath": "internal/handlers/anilist.go",
-    "filename": "anilist.go",
-    "api": {
-      "summary": "returns details about a studio.",
-      "descriptions": [
-        "This fetches media produced by the studio."
-      ],
-      "endpoint": "/api/v1/anilist/studio-details/{id}",
-      "methods": [
-        "GET"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "The AniList studio ID"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "modules/catalog/contracts/anilist.StudioDetails",
-      "returnGoType": "modules/catalog/contracts/anilist.StudioDetails",
-      "returnTypescriptType": "AL_StudioDetails"
-    }
-  },
-  {
-    "name": "HandleDeleteAnilistListEntry",
-    "trimmedName": "DeleteAnilistListEntry",
-    "comments": [
-      "HandleDeleteAnilistListEntry",
-      "",
-      "\t@summary deletes an entry from the user's AniList list.",
-      "\t@desc This is used to delete an entry on AniList.",
-      "\t@desc The \"type\" field is used to determine if the entry is an anime or manga and refreshes the collection accordingly.",
-      "\t@desc The client should refetch collection-dependent queries after this mutation.",
-      "\t@route /api/v1/anilist/list-entry [DELETE]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/anilist.go",
-    "filename": "anilist.go",
-    "api": {
-      "summary": "deletes an entry from the user's AniList list.",
-      "descriptions": [
-        "This is used to delete an entry on AniList.",
-        "The \"type\" field is used to determine if the entry is an anime or manga and refreshes the collection accordingly.",
-        "The client should refetch collection-dependent queries after this mutation."
-      ],
-      "endpoint": "/api/v1/anilist/list-entry",
-      "methods": [
-        "DELETE"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Type",
-          "jsonName": "type",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleAnilistListAnime",
-    "trimmedName": "AnilistListAnime",
-    "comments": [
-      "HandleAnilistListAnime",
-      "",
-      "\t@summary returns a list of anime based on the search parameters.",
-      "\t@desc This is used by the \"Discover\" and \"Advanced Search\".",
-      "\t@route /api/v1/anilist/list-anime [POST]",
-      "\t@returns anilist.ListAnime",
-      ""
-    ],
-    "filepath": "internal/handlers/anilist.go",
-    "filename": "anilist.go",
-    "api": {
-      "summary": "returns a list of anime based on the search parameters.",
-      "descriptions": [
-        "This is used by the \"Discover\" and \"Advanced Search\"."
-      ],
-      "endpoint": "/api/v1/anilist/list-anime",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Page",
-          "jsonName": "page",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Search",
-          "jsonName": "search",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "PerPage",
-          "jsonName": "perPage",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Sort",
-          "jsonName": "sort",
-          "goType": "[]anilist.MediaSort",
-          "usedStructType": "modules/catalog/contracts/anilist.MediaSort",
-          "typescriptType": "Array\u003cAL_MediaSort\u003e",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Status",
-          "jsonName": "status",
-          "goType": "[]anilist.MediaStatus",
-          "usedStructType": "modules/catalog/contracts/anilist.MediaStatus",
-          "typescriptType": "Array\u003cAL_MediaStatus\u003e",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Genres",
-          "jsonName": "genres",
-          "goType": "[]string",
-          "usedStructType": "",
-          "typescriptType": "Array\u003cstring\u003e",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Tags",
-          "jsonName": "tags",
-          "goType": "[]string",
-          "usedStructType": "",
-          "typescriptType": "Array\u003cstring\u003e",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "AverageScoreGreater",
-          "jsonName": "averageScore_greater",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Season",
-          "jsonName": "season",
-          "goType": "anilist.MediaSeason",
-          "usedStructType": "modules/catalog/contracts/anilist.MediaSeason",
-          "typescriptType": "AL_MediaSeason",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "SeasonYear",
-          "jsonName": "seasonYear",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Format",
-          "jsonName": "format",
-          "goType": "anilist.MediaFormat",
-          "usedStructType": "modules/catalog/contracts/anilist.MediaFormat",
-          "typescriptType": "AL_MediaFormat",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "IsAdult",
-          "jsonName": "isAdult",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "CountryOfOrigin",
-          "jsonName": "countryOfOrigin",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "modules/catalog/contracts/anilist.ListAnime",
-      "returnGoType": "modules/catalog/contracts/anilist.ListAnime",
-      "returnTypescriptType": "AL_ListAnime"
-    }
-  },
-  {
-    "name": "HandleAnilistListRecentAiringAnime",
-    "trimmedName": "AnilistListRecentAiringAnime",
-    "comments": [
-      "HandleAnilistListRecentAiringAnime",
-      "",
-      "\t@summary returns a list of recently aired anime.",
-      "\t@desc This is used by the \"Schedule\" page to display recently aired anime.",
-      "\t@route /api/v1/anilist/list-recent-anime [POST]",
-      "\t@returns anilist.ListRecentAnime",
-      ""
-    ],
-    "filepath": "internal/handlers/anilist.go",
-    "filename": "anilist.go",
-    "api": {
-      "summary": "returns a list of recently aired anime.",
-      "descriptions": [
-        "This is used by the \"Schedule\" page to display recently aired anime."
-      ],
-      "endpoint": "/api/v1/anilist/list-recent-anime",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Page",
-          "jsonName": "page",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Search",
-          "jsonName": "search",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "PerPage",
-          "jsonName": "perPage",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "AiringAtGreater",
-          "jsonName": "airingAt_greater",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "AiringAtLesser",
-          "jsonName": "airingAt_lesser",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "NotYetAired",
-          "jsonName": "notYetAired",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Sort",
-          "jsonName": "sort",
-          "goType": "[]anilist.AiringSort",
-          "usedStructType": "modules/catalog/contracts/anilist.AiringSort",
-          "typescriptType": "Array\u003cAL_AiringSort\u003e",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "modules/catalog/contracts/anilist.ListRecentAnime",
-      "returnGoType": "modules/catalog/contracts/anilist.ListRecentAnime",
-      "returnTypescriptType": "AL_ListRecentAnime"
-    }
-  },
-  {
-    "name": "HandleAnilistListMissedSequels",
-    "trimmedName": "AnilistListMissedSequels",
-    "comments": [
-      "HandleAnilistListMissedSequels",
-      "",
-      "\t@summary returns a list of sequels not in the user's list.",
-      "\t@desc This is used by the \"Discover\" page to display sequels the user may have missed.",
-      "\t@route /api/v1/anilist/list-missed-sequels [GET]",
-      "\t@returns []anilist.BaseAnime",
-      ""
-    ],
-    "filepath": "internal/handlers/anilist.go",
-    "filename": "anilist.go",
-    "api": {
-      "summary": "returns a list of sequels not in the user's list.",
-      "descriptions": [
-        "This is used by the \"Discover\" page to display sequels the user may have missed."
-      ],
-      "endpoint": "/api/v1/anilist/list-missed-sequels",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "[]modules/catalog/contracts/anilist.BaseAnime",
-      "returnGoType": "modules/catalog/contracts/anilist.BaseAnime",
-      "returnTypescriptType": "Array\u003cAL_BaseAnime\u003e"
-    }
-  },
-  {
-    "name": "HandleGetAniListStats",
-    "trimmedName": "GetAniListStats",
-    "comments": [
-      "HandleGetAniListStats",
-      "",
-      "\t@summary returns the anilist stats.",
-      "\t@desc This returns the AniList stats for the user.",
-      "\t@route /api/v1/anilist/stats [GET]",
-      "\t@returns anilist.Stats",
-      ""
-    ],
-    "filepath": "internal/handlers/anilist.go",
-    "filename": "anilist.go",
-    "api": {
-      "summary": "returns the anilist stats.",
-      "descriptions": [
-        "This returns the AniList stats for the user."
-      ],
-      "endpoint": "/api/v1/anilist/stats",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "modules/catalog/contracts/anilist.Stats",
-      "returnGoType": "modules/catalog/contracts/anilist.Stats",
-      "returnTypescriptType": "AL_Stats"
-    }
-  },
-  {
-    "name": "HandleGetAnilistCacheLayerStatus",
-    "trimmedName": "GetAnilistCacheLayerStatus",
-    "comments": [
-      "HandleGetAnilistCacheLayerStatus",
-      "",
-      "\t@summary returns the status of the AniList cache layer.",
-      "\t@desc This returns the status of the AniList cache layer.",
-      "\t@route /api/v1/anilist/cache-layer/status [GET]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/anilist.go",
-    "filename": "anilist.go",
-    "api": {
-      "summary": "returns the status of the AniList cache layer.",
-      "descriptions": [
-        "This returns the status of the AniList cache layer."
-      ],
-      "endpoint": "/api/v1/anilist/cache-layer/status",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleToggleAnilistCacheLayerStatus",
-    "trimmedName": "ToggleAnilistCacheLayerStatus",
-    "comments": [
-      "HandleToggleAnilistCacheLayerStatus",
-      "",
-      "\t@summary toggles the status of the AniList cache layer.",
-      "\t@desc This toggles the status of the AniList cache layer.",
-      "\t@route /api/v1/anilist/cache-layer/status [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/anilist.go",
-    "filename": "anilist.go",
-    "api": {
-      "summary": "toggles the status of the AniList cache layer.",
-      "descriptions": [
-        "This toggles the status of the AniList cache layer."
-      ],
-      "endpoint": "/api/v1/anilist/cache-layer/status",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleGetAnimeEpisodeCollection",
-    "trimmedName": "GetAnimeEpisodeCollection",
-    "comments": [
-      "HandleGetAnimeEpisodeCollection",
-      "",
-      "\t@summary gets list of main episodes",
-      "\t@desc This returns a list of main episodes for the given AniList anime media id.",
-      "\t@desc It also loads the episode list into the different modules.",
-      "\t@returns anime.EpisodeCollection",
-      "\t@param id - int - true - \"AniList anime media ID\"",
-      "\t@route /api/v1/anime/episode-collection/{id} [GET]",
-      ""
-    ],
-    "filepath": "internal/handlers/anime.go",
-    "filename": "anime.go",
-    "api": {
-      "summary": "gets list of main episodes",
-      "descriptions": [
-        "This returns a list of main episodes for the given AniList anime media id.",
-        "It also loads the episode list into the different modules."
-      ],
-      "endpoint": "/api/v1/anime/episode-collection/{id}",
-      "methods": [
-        "GET"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "AniList anime media ID"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "anime.EpisodeCollection",
-      "returnGoType": "anime.EpisodeCollection",
-      "returnTypescriptType": "Anime_EpisodeCollection"
-    }
-  },
-  {
     "name": "HandleGetLibraryCollection",
     "trimmedName": "GetLibraryCollection",
     "comments": [
@@ -1407,140 +667,6 @@
       "returns": "modules/library/contracts/continuity.WatchHistory",
       "returnGoType": "modules/library/contracts/continuity.WatchHistory",
       "returnTypescriptType": "Continuity_WatchHistory"
-    }
-  },
-  {
-    "name": "HandleCustomSourceListAnime",
-    "trimmedName": "CustomSourceListAnime",
-    "comments": [
-      "HandleCustomSourceListAnime",
-      "",
-      "\t@summary returns a paginated list of anime from the provider.",
-      "\t@desc This will search for media from the provider.",
-      "\t@route /api/v1/custom-source/provider/list/anime [POST]",
-      "\t@returns hibikecustomsource.ListAnimeResponse",
-      ""
-    ],
-    "filepath": "internal/handlers/custom_source.go",
-    "filename": "custom_source.go",
-    "api": {
-      "summary": "returns a paginated list of anime from the provider.",
-      "descriptions": [
-        "This will search for media from the provider."
-      ],
-      "endpoint": "/api/v1/custom-source/provider/list/anime",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Provider",
-          "jsonName": "provider",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Search",
-          "jsonName": "search",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Page",
-          "jsonName": "page",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "PerPage",
-          "jsonName": "perPage",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "modules/extensions/contracts/hibike/customsource.ListAnimeResponse",
-      "returnGoType": "modules/extensions/contracts/hibike/customsource.ListAnimeResponse",
-      "returnTypescriptType": "HibikeCustomSource_ListAnimeResponse"
-    }
-  },
-  {
-    "name": "HandleCustomSourceListManga",
-    "trimmedName": "CustomSourceListManga",
-    "comments": [
-      "HandleCustomSourceListManga",
-      "",
-      "\t@summary returns a paginated list of manga from the provider.",
-      "\t@desc This will search for media from the provider.",
-      "\t@route /api/v1/custom-source/provider/list/manga [POST]",
-      "\t@returns hibikecustomsource.ListMangaResponse",
-      ""
-    ],
-    "filepath": "internal/handlers/custom_source.go",
-    "filename": "custom_source.go",
-    "api": {
-      "summary": "returns a paginated list of manga from the provider.",
-      "descriptions": [
-        "This will search for media from the provider."
-      ],
-      "endpoint": "/api/v1/custom-source/provider/list/manga",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Provider",
-          "jsonName": "provider",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Search",
-          "jsonName": "search",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Page",
-          "jsonName": "page",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "PerPage",
-          "jsonName": "perPage",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "modules/extensions/contracts/hibike/customsource.ListMangaResponse",
-      "returnGoType": "modules/extensions/contracts/hibike/customsource.ListMangaResponse",
-      "returnTypescriptType": "HibikeCustomSource_ListMangaResponse"
     }
   },
   {
@@ -2579,565 +1705,6 @@
     }
   },
   {
-    "name": "HandleMALAuth",
-    "trimmedName": "MALAuth",
-    "comments": [
-      "HandleMALAuth",
-      "",
-      "\t@summary fetches the access and refresh tokens for the given code.",
-      "\t@desc This is used to authenticate the user with MyAnimeList.",
-      "\t@desc It will save the info in the database, effectively logging the user in.",
-      "\t@desc The tokens stay on the server: the answer only says whether it worked (#288).",
-      "\t@desc The client should re-fetch the server status after this.",
-      "\t@route /api/v1/mal/auth [POST]",
-      "\t@returns handlers.MalAuthResponse",
-      ""
-    ],
-    "filepath": "internal/handlers/mal.go",
-    "filename": "mal.go",
-    "api": {
-      "summary": "fetches the access and refresh tokens for the given code.",
-      "descriptions": [
-        "This is used to authenticate the user with MyAnimeList.",
-        "It will save the info in the database, effectively logging the user in.",
-        "The tokens stay on the server: the answer only says whether it worked (#288).",
-        "The client should re-fetch the server status after this."
-      ],
-      "endpoint": "/api/v1/mal/auth",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Code",
-          "jsonName": "code",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "State",
-          "jsonName": "state",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "CodeVerifier",
-          "jsonName": "code_verifier",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "handlers.MalAuthResponse",
-      "returnGoType": "handlers.MalAuthResponse",
-      "returnTypescriptType": "MalAuthResponse"
-    }
-  },
-  {
-    "name": "HandleEditMALListEntryProgress",
-    "trimmedName": "EditMALListEntryProgress",
-    "comments": [
-      "HandleEditMALListEntryProgress",
-      "",
-      "\t@summary updates the progress of a MAL list entry.",
-      "\t@route /api/v1/mal/list-entry/progress [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/mal.go",
-    "filename": "mal.go",
-    "api": {
-      "summary": "updates the progress of a MAL list entry.",
-      "descriptions": [],
-      "endpoint": "/api/v1/mal/list-entry/progress",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Progress",
-          "jsonName": "progress",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleMALLogout",
-    "trimmedName": "MALLogout",
-    "comments": [
-      "HandleMALLogout",
-      "",
-      "\t@summary logs the user out of MyAnimeList.",
-      "\t@desc This will delete the MAL info from the database, effectively logging the user out.",
-      "\t@desc The client should re-fetch the server status after this.",
-      "\t@route /api/v1/mal/logout [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/mal.go",
-    "filename": "mal.go",
-    "api": {
-      "summary": "logs the user out of MyAnimeList.",
-      "descriptions": [
-        "This will delete the MAL info from the database, effectively logging the user out.",
-        "The client should re-fetch the server status after this."
-      ],
-      "endpoint": "/api/v1/mal/logout",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleGetAnilistMangaCollection",
-    "trimmedName": "GetAnilistMangaCollection",
-    "comments": [
-      "HandleGetAnilistMangaCollection",
-      "",
-      "\t@summary returns the user's AniList manga collection.",
-      "\t@route /api/v1/manga/anilist/collection [GET]",
-      "\t@returns anilist.MangaCollection",
-      ""
-    ],
-    "filepath": "internal/handlers/manga.go",
-    "filename": "manga.go",
-    "api": {
-      "summary": "returns the user's AniList manga collection.",
-      "descriptions": [],
-      "endpoint": "/api/v1/manga/anilist/collection",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "BypassCache",
-          "jsonName": "bypassCache",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "modules/catalog/contracts/anilist.MangaCollection",
-      "returnGoType": "modules/catalog/contracts/anilist.MangaCollection",
-      "returnTypescriptType": "AL_MangaCollection"
-    }
-  },
-  {
-    "name": "HandleGetRawAnilistMangaCollection",
-    "trimmedName": "GetRawAnilistMangaCollection",
-    "comments": [
-      "HandleGetRawAnilistMangaCollection",
-      "",
-      "\t@summary returns the user's AniList manga collection.",
-      "\t@route /api/v1/manga/anilist/collection/raw [GET,POST]",
-      "\t@returns anilist.MangaCollection",
-      ""
-    ],
-    "filepath": "internal/handlers/manga.go",
-    "filename": "manga.go",
-    "api": {
-      "summary": "returns the user's AniList manga collection.",
-      "descriptions": [],
-      "endpoint": "/api/v1/manga/anilist/collection/raw",
-      "methods": [
-        "GET",
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "modules/catalog/contracts/anilist.MangaCollection",
-      "returnGoType": "modules/catalog/contracts/anilist.MangaCollection",
-      "returnTypescriptType": "AL_MangaCollection"
-    }
-  },
-  {
-    "name": "HandleGetRawAnilistMangaCollectionTags",
-    "trimmedName": "GetRawAnilistMangaCollectionTags",
-    "comments": [
-      "HandleGetRawAnilistMangaCollectionTags",
-      "",
-      "\t@summary returns the AniList tags for the user's raw manga collection.",
-      "\t@desc This runs a dedicated AniList tags query used by the lists page filters.",
-      "\t@route /api/v1/manga/anilist/collection/raw/tags [GET]",
-      "\t@returns anilist.MediaTagMap",
-      ""
-    ],
-    "filepath": "internal/handlers/manga.go",
-    "filename": "manga.go",
-    "api": {
-      "summary": "returns the AniList tags for the user's raw manga collection.",
-      "descriptions": [
-        "This runs a dedicated AniList tags query used by the lists page filters."
-      ],
-      "endpoint": "/api/v1/manga/anilist/collection/raw/tags",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "modules/catalog/contracts/anilist.MediaTagMap",
-      "returnGoType": "modules/catalog/contracts/anilist.MediaTagMap",
-      "returnTypescriptType": "AL_MediaTagMap"
-    }
-  },
-  {
-    "name": "HandleGetMangaCollection",
-    "trimmedName": "GetMangaCollection",
-    "comments": [
-      "HandleGetMangaCollection",
-      "",
-      "\t@summary returns the user's main manga collection.",
-      "\t@desc This is an object that contains all the user's manga entries in a structured format.",
-      "\t@route /api/v1/manga/collection [GET]",
-      "\t@returns manga.Collection",
-      ""
-    ],
-    "filepath": "internal/handlers/manga.go",
-    "filename": "manga.go",
-    "api": {
-      "summary": "returns the user's main manga collection.",
-      "descriptions": [
-        "This is an object that contains all the user's manga entries in a structured format."
-      ],
-      "endpoint": "/api/v1/manga/collection",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "manga.Collection",
-      "returnGoType": "manga.Collection",
-      "returnTypescriptType": "Manga_Collection"
-    }
-  },
-  {
-    "name": "HandleGetMangaEntry",
-    "trimmedName": "GetMangaEntry",
-    "comments": [
-      "HandleGetMangaEntry",
-      "",
-      "\t@summary returns a manga entry for the given AniList manga id.",
-      "\t@desc This is used by the manga media entry pages to get all the data about the anime. It includes metadata and AniList list data.",
-      "\t@route /api/v1/manga/entry/{id} [GET]",
-      "\t@param id - int - true - \"AniList manga media ID\"",
-      "\t@returns manga.Entry",
-      ""
-    ],
-    "filepath": "internal/handlers/manga.go",
-    "filename": "manga.go",
-    "api": {
-      "summary": "returns a manga entry for the given AniList manga id.",
-      "descriptions": [
-        "This is used by the manga media entry pages to get all the data about the anime. It includes metadata and AniList list data."
-      ],
-      "endpoint": "/api/v1/manga/entry/{id}",
-      "methods": [
-        "GET"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "AniList manga media ID"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "manga.Entry",
-      "returnGoType": "manga.Entry",
-      "returnTypescriptType": "Manga_Entry"
-    }
-  },
-  {
-    "name": "HandleGetMangaEntryDetails",
-    "trimmedName": "GetMangaEntryDetails",
-    "comments": [
-      "HandleGetMangaEntryDetails",
-      "",
-      "\t@summary returns more details about an AniList manga entry.",
-      "\t@desc This fetches more fields omitted from the base queries.",
-      "\t@route /api/v1/manga/entry/{id}/details [GET]",
-      "\t@param id - int - true - \"AniList manga media ID\"",
-      "\t@returns anilist.MangaDetailsById_Media",
-      ""
-    ],
-    "filepath": "internal/handlers/manga.go",
-    "filename": "manga.go",
-    "api": {
-      "summary": "returns more details about an AniList manga entry.",
-      "descriptions": [
-        "This fetches more fields omitted from the base queries."
-      ],
-      "endpoint": "/api/v1/manga/entry/{id}/details",
-      "methods": [
-        "GET"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "AniList manga media ID"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "modules/catalog/contracts/anilist.MangaDetailsById_Media",
-      "returnGoType": "modules/catalog/contracts/anilist.MangaDetailsById_Media",
-      "returnTypescriptType": "AL_MangaDetailsById_Media"
-    }
-  },
-  {
-    "name": "HandleAnilistListManga",
-    "trimmedName": "AnilistListManga",
-    "comments": [
-      "HandleAnilistListManga",
-      "",
-      "\t@summary returns a list of manga based on the search parameters.",
-      "\t@desc This is used by \"Advanced Search\" and search function.",
-      "\t@route /api/v1/manga/anilist/list [POST]",
-      "\t@returns anilist.ListManga",
-      ""
-    ],
-    "filepath": "internal/handlers/manga.go",
-    "filename": "manga.go",
-    "api": {
-      "summary": "returns a list of manga based on the search parameters.",
-      "descriptions": [
-        "This is used by \"Advanced Search\" and search function."
-      ],
-      "endpoint": "/api/v1/manga/anilist/list",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Page",
-          "jsonName": "page",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Search",
-          "jsonName": "search",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "PerPage",
-          "jsonName": "perPage",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Sort",
-          "jsonName": "sort",
-          "goType": "[]anilist.MediaSort",
-          "usedStructType": "modules/catalog/contracts/anilist.MediaSort",
-          "typescriptType": "Array\u003cAL_MediaSort\u003e",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Status",
-          "jsonName": "status",
-          "goType": "[]anilist.MediaStatus",
-          "usedStructType": "modules/catalog/contracts/anilist.MediaStatus",
-          "typescriptType": "Array\u003cAL_MediaStatus\u003e",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Genres",
-          "jsonName": "genres",
-          "goType": "[]string",
-          "usedStructType": "",
-          "typescriptType": "Array\u003cstring\u003e",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Tags",
-          "jsonName": "tags",
-          "goType": "[]string",
-          "usedStructType": "",
-          "typescriptType": "Array\u003cstring\u003e",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "AverageScoreGreater",
-          "jsonName": "averageScore_greater",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Year",
-          "jsonName": "year",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "CountryOfOrigin",
-          "jsonName": "countryOfOrigin",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "IsAdult",
-          "jsonName": "isAdult",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Format",
-          "jsonName": "format",
-          "goType": "anilist.MediaFormat",
-          "usedStructType": "modules/catalog/contracts/anilist.MediaFormat",
-          "typescriptType": "AL_MediaFormat",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "modules/catalog/contracts/anilist.ListManga",
-      "returnGoType": "modules/catalog/contracts/anilist.ListManga",
-      "returnTypescriptType": "AL_ListManga"
-    }
-  },
-  {
-    "name": "HandleUpdateMangaProgress",
-    "trimmedName": "UpdateMangaProgress",
-    "comments": [
-      "HandleUpdateMangaProgress",
-      "",
-      "\t@summary updates the progress of a manga entry.",
-      "\t@desc Note: MyAnimeList is not supported",
-      "\t@route /api/v1/manga/update-progress [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/manga.go",
-    "filename": "manga.go",
-    "api": {
-      "summary": "updates the progress of a manga entry.",
-      "descriptions": [
-        "Note: MyAnimeList is not supported"
-      ],
-      "endpoint": "/api/v1/manga/update-progress",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "MalId",
-          "jsonName": "malId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "ChapterNumber",
-          "jsonName": "chapterNumber",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "TotalChapters",
-          "jsonName": "totalChapters",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
     "name": "HandleGetMediastreamSettings",
     "trimmedName": "GetMediastreamSettings",
     "comments": [
@@ -3394,227 +1961,6 @@
       "returns": "[]util.LocalSubtitleFile",
       "returnGoType": "util.LocalSubtitleFile",
       "returnTypescriptType": "Array\u003cUtil_LocalSubtitleFile\u003e"
-    }
-  },
-  {
-    "name": "HandlePopulateFillerData",
-    "trimmedName": "PopulateFillerData",
-    "comments": [
-      "HandlePopulateFillerData",
-      "",
-      "\t@summary fetches and caches filler data for the given media.",
-      "\t@desc This will fetch and cache filler data for the given media.",
-      "\t@returns true",
-      "\t@route /api/v1/metadata-provider/filler [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/metadata.go",
-    "filename": "metadata.go",
-    "api": {
-      "summary": "fetches and caches filler data for the given media.",
-      "descriptions": [
-        "This will fetch and cache filler data for the given media."
-      ],
-      "endpoint": "/api/v1/metadata-provider/filler",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "true",
-      "returnGoType": "true",
-      "returnTypescriptType": "true"
-    }
-  },
-  {
-    "name": "HandleRemoveFillerData",
-    "trimmedName": "RemoveFillerData",
-    "comments": [
-      "HandleRemoveFillerData",
-      "",
-      "\t@summary removes filler data cache.",
-      "\t@desc This will remove the filler data cache for the given media.",
-      "\t@returns bool",
-      "\t@route /api/v1/metadata-provider/filler [DELETE]",
-      ""
-    ],
-    "filepath": "internal/handlers/metadata.go",
-    "filename": "metadata.go",
-    "api": {
-      "summary": "removes filler data cache.",
-      "descriptions": [
-        "This will remove the filler data cache for the given media."
-      ],
-      "endpoint": "/api/v1/metadata-provider/filler",
-      "methods": [
-        "DELETE"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleGetMediaMetadataParent",
-    "trimmedName": "GetMediaMetadataParent",
-    "comments": [
-      "HandleGetMediaMetadataParent",
-      "",
-      "\t@summary retrieves media metadata parent by media ID.",
-      "\t@desc Returns the media metadata parent information for the given media ID.",
-      "\t@route /api/v1/metadata/parent/{id} [GET]",
-      "\t@param id - int - true - \"The media ID\"",
-      "\t@returns models.MediaMetadataParent",
-      ""
-    ],
-    "filepath": "internal/handlers/metadata.go",
-    "filename": "metadata.go",
-    "api": {
-      "summary": "retrieves media metadata parent by media ID.",
-      "descriptions": [
-        "Returns the media metadata parent information for the given media ID."
-      ],
-      "endpoint": "/api/v1/metadata/parent/{id}",
-      "methods": [
-        "GET"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "The media ID"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "models.MediaMetadataParent",
-      "returnGoType": "models.MediaMetadataParent",
-      "returnTypescriptType": "Models_MediaMetadataParent"
-    }
-  },
-  {
-    "name": "HandleSaveMediaMetadataParent",
-    "trimmedName": "SaveMediaMetadataParent",
-    "comments": [
-      "HandleSaveMediaMetadataParent",
-      "",
-      "\t@summary saves or updates media metadata parent.",
-      "\t@desc Creates or updates the media metadata parent information.",
-      "\t@route /api/v1/metadata/parent [POST]",
-      "\t@returns models.MediaMetadataParent",
-      ""
-    ],
-    "filepath": "internal/handlers/metadata.go",
-    "filename": "metadata.go",
-    "api": {
-      "summary": "saves or updates media metadata parent.",
-      "descriptions": [
-        "Creates or updates the media metadata parent information."
-      ],
-      "endpoint": "/api/v1/metadata/parent",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "ParentId",
-          "jsonName": "parentId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "SpecialOffset",
-          "jsonName": "specialOffset",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "models.MediaMetadataParent",
-      "returnGoType": "models.MediaMetadataParent",
-      "returnTypescriptType": "Models_MediaMetadataParent"
-    }
-  },
-  {
-    "name": "HandleDeleteMediaMetadataParent",
-    "trimmedName": "DeleteMediaMetadataParent",
-    "comments": [
-      "HandleDeleteMediaMetadataParent",
-      "",
-      "\t@summary deletes media metadata parent.",
-      "\t@desc Removes the media metadata parent information for the given media ID.",
-      "\t@route /api/v1/metadata/parent [DELETE]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/metadata.go",
-    "filename": "metadata.go",
-    "api": {
-      "summary": "deletes media metadata parent.",
-      "descriptions": [
-        "Removes the media metadata parent information for the given media ID."
-      ],
-      "endpoint": "/api/v1/metadata/parent",
-      "methods": [
-        "DELETE"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
     }
   },
   {
@@ -4565,6 +2911,1660 @@
           "goType": "string",
           "usedStructType": "",
           "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetAnimeCollection",
+    "trimmedName": "GetAnimeCollection",
+    "comments": [
+      "HandleGetAnimeCollection",
+      "",
+      "\t@summary returns the user's AniList anime collection.",
+      "\t@desc Calling GET will return the cached anime collection.",
+      "\t@desc The manga collection is also refreshed in the background, and upon completion, a WebSocket event is sent.",
+      "\t@desc Calling POST will refetch both the anime and manga collections.",
+      "\t@returns anilist.AnimeCollection",
+      "\t@route /api/v1/anilist/collection [GET,POST]",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/anilist.go",
+    "filename": "anilist.go",
+    "api": {
+      "summary": "returns the user's AniList anime collection.",
+      "descriptions": [
+        "Calling GET will return the cached anime collection.",
+        "The manga collection is also refreshed in the background, and upon completion, a WebSocket event is sent.",
+        "Calling POST will refetch both the anime and manga collections."
+      ],
+      "endpoint": "/api/v1/anilist/collection",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/catalog/contracts/anilist.AnimeCollection",
+      "returnGoType": "modules/catalog/contracts/anilist.AnimeCollection",
+      "returnTypescriptType": "AL_AnimeCollection"
+    }
+  },
+  {
+    "name": "HandleGetRawAnimeCollection",
+    "trimmedName": "GetRawAnimeCollection",
+    "comments": [
+      "HandleGetRawAnimeCollection",
+      "",
+      "\t@summary returns the user's AniList anime collection without filtering out custom lists.",
+      "\t@desc Calling GET will return the cached anime collection.",
+      "\t@returns anilist.AnimeCollection",
+      "\t@route /api/v1/anilist/collection/raw [GET,POST]",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/anilist.go",
+    "filename": "anilist.go",
+    "api": {
+      "summary": "returns the user's AniList anime collection without filtering out custom lists.",
+      "descriptions": [
+        "Calling GET will return the cached anime collection."
+      ],
+      "endpoint": "/api/v1/anilist/collection/raw",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/catalog/contracts/anilist.AnimeCollection",
+      "returnGoType": "modules/catalog/contracts/anilist.AnimeCollection",
+      "returnTypescriptType": "AL_AnimeCollection"
+    }
+  },
+  {
+    "name": "HandleGetRawAnimeCollectionTags",
+    "trimmedName": "GetRawAnimeCollectionTags",
+    "comments": [
+      "HandleGetRawAnimeCollectionTags",
+      "",
+      "\t@summary returns the AniList tags for the user's raw anime collection.",
+      "\t@desc This runs a dedicated AniList tags query used by the lists page filters.",
+      "\t@returns anilist.MediaTagMap",
+      "\t@route /api/v1/anilist/collection/raw/tags [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/anilist.go",
+    "filename": "anilist.go",
+    "api": {
+      "summary": "returns the AniList tags for the user's raw anime collection.",
+      "descriptions": [
+        "This runs a dedicated AniList tags query used by the lists page filters."
+      ],
+      "endpoint": "/api/v1/anilist/collection/raw/tags",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/catalog/contracts/anilist.MediaTagMap",
+      "returnGoType": "modules/catalog/contracts/anilist.MediaTagMap",
+      "returnTypescriptType": "AL_MediaTagMap"
+    }
+  },
+  {
+    "name": "HandleEditAnilistListEntry",
+    "trimmedName": "EditAnilistListEntry",
+    "comments": [
+      "HandleEditAnilistListEntry",
+      "",
+      "\t@summary updates the user's list entry on Anilist.",
+      "\t@desc This is used to edit an entry on AniList.",
+      "\t@desc The \"type\" field is used to determine if the entry is an anime or manga and refreshes the collection accordingly.",
+      "\t@desc The client should refetch collection-dependent queries after this mutation.",
+      "\t@returns true",
+      "\t@route /api/v1/anilist/list-entry [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/anilist.go",
+    "filename": "anilist.go",
+    "api": {
+      "summary": "updates the user's list entry on Anilist.",
+      "descriptions": [
+        "This is used to edit an entry on AniList.",
+        "The \"type\" field is used to determine if the entry is an anime or manga and refreshes the collection accordingly.",
+        "The client should refetch collection-dependent queries after this mutation."
+      ],
+      "endpoint": "/api/v1/anilist/list-entry",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Status",
+          "jsonName": "status",
+          "goType": "anilist.MediaListStatus",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaListStatus",
+          "typescriptType": "AL_MediaListStatus",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Score",
+          "jsonName": "score",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Progress",
+          "jsonName": "progress",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "StartDate",
+          "jsonName": "startedAt",
+          "goType": "anilist.FuzzyDateInput",
+          "usedStructType": "modules/catalog/contracts/anilist.FuzzyDateInput",
+          "typescriptType": "AL_FuzzyDateInput",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "EndDate",
+          "jsonName": "completedAt",
+          "goType": "anilist.FuzzyDateInput",
+          "usedStructType": "modules/catalog/contracts/anilist.FuzzyDateInput",
+          "typescriptType": "AL_FuzzyDateInput",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Type",
+          "jsonName": "type",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "true",
+      "returnGoType": "true",
+      "returnTypescriptType": "true"
+    }
+  },
+  {
+    "name": "HandleGetAnilistAnimeDetails",
+    "trimmedName": "GetAnilistAnimeDetails",
+    "comments": [
+      "HandleGetAnilistAnimeDetails",
+      "",
+      "\t@summary returns more details about an AniList anime entry.",
+      "\t@desc This fetches more fields omitted from the base queries.",
+      "\t@param id - int - true - \"The AniList anime ID\"",
+      "\t@returns anilist.AnimeDetailsById_Media",
+      "\t@route /api/v1/anilist/media-details/{id} [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/anilist.go",
+    "filename": "anilist.go",
+    "api": {
+      "summary": "returns more details about an AniList anime entry.",
+      "descriptions": [
+        "This fetches more fields omitted from the base queries."
+      ],
+      "endpoint": "/api/v1/anilist/media-details/{id}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "The AniList anime ID"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "modules/catalog/contracts/anilist.AnimeDetailsById_Media",
+      "returnGoType": "modules/catalog/contracts/anilist.AnimeDetailsById_Media",
+      "returnTypescriptType": "AL_AnimeDetailsById_Media"
+    }
+  },
+  {
+    "name": "HandleGetAnilistStudioDetails",
+    "trimmedName": "GetAnilistStudioDetails",
+    "comments": [
+      "HandleGetAnilistStudioDetails",
+      "",
+      "\t@summary returns details about a studio.",
+      "\t@desc This fetches media produced by the studio.",
+      "\t@param id - int - true - \"The AniList studio ID\"",
+      "\t@returns anilist.StudioDetails",
+      "\t@route /api/v1/anilist/studio-details/{id} [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/anilist.go",
+    "filename": "anilist.go",
+    "api": {
+      "summary": "returns details about a studio.",
+      "descriptions": [
+        "This fetches media produced by the studio."
+      ],
+      "endpoint": "/api/v1/anilist/studio-details/{id}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "The AniList studio ID"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "modules/catalog/contracts/anilist.StudioDetails",
+      "returnGoType": "modules/catalog/contracts/anilist.StudioDetails",
+      "returnTypescriptType": "AL_StudioDetails"
+    }
+  },
+  {
+    "name": "HandleDeleteAnilistListEntry",
+    "trimmedName": "DeleteAnilistListEntry",
+    "comments": [
+      "HandleDeleteAnilistListEntry",
+      "",
+      "\t@summary deletes an entry from the user's AniList list.",
+      "\t@desc This is used to delete an entry on AniList.",
+      "\t@desc The \"type\" field is used to determine if the entry is an anime or manga and refreshes the collection accordingly.",
+      "\t@desc The client should refetch collection-dependent queries after this mutation.",
+      "\t@route /api/v1/anilist/list-entry [DELETE]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/anilist.go",
+    "filename": "anilist.go",
+    "api": {
+      "summary": "deletes an entry from the user's AniList list.",
+      "descriptions": [
+        "This is used to delete an entry on AniList.",
+        "The \"type\" field is used to determine if the entry is an anime or manga and refreshes the collection accordingly.",
+        "The client should refetch collection-dependent queries after this mutation."
+      ],
+      "endpoint": "/api/v1/anilist/list-entry",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Type",
+          "jsonName": "type",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleAnilistListAnime",
+    "trimmedName": "AnilistListAnime",
+    "comments": [
+      "HandleAnilistListAnime",
+      "",
+      "\t@summary returns a list of anime based on the search parameters.",
+      "\t@desc This is used by the \"Discover\" and \"Advanced Search\".",
+      "\t@route /api/v1/anilist/list-anime [POST]",
+      "\t@returns anilist.ListAnime",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/anilist.go",
+    "filename": "anilist.go",
+    "api": {
+      "summary": "returns a list of anime based on the search parameters.",
+      "descriptions": [
+        "This is used by the \"Discover\" and \"Advanced Search\"."
+      ],
+      "endpoint": "/api/v1/anilist/list-anime",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Page",
+          "jsonName": "page",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Search",
+          "jsonName": "search",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "PerPage",
+          "jsonName": "perPage",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Sort",
+          "jsonName": "sort",
+          "goType": "[]anilist.MediaSort",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaSort",
+          "typescriptType": "Array\u003cAL_MediaSort\u003e",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Status",
+          "jsonName": "status",
+          "goType": "[]anilist.MediaStatus",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaStatus",
+          "typescriptType": "Array\u003cAL_MediaStatus\u003e",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Genres",
+          "jsonName": "genres",
+          "goType": "[]string",
+          "usedStructType": "",
+          "typescriptType": "Array\u003cstring\u003e",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Tags",
+          "jsonName": "tags",
+          "goType": "[]string",
+          "usedStructType": "",
+          "typescriptType": "Array\u003cstring\u003e",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "AverageScoreGreater",
+          "jsonName": "averageScore_greater",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Season",
+          "jsonName": "season",
+          "goType": "anilist.MediaSeason",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaSeason",
+          "typescriptType": "AL_MediaSeason",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "SeasonYear",
+          "jsonName": "seasonYear",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Format",
+          "jsonName": "format",
+          "goType": "anilist.MediaFormat",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaFormat",
+          "typescriptType": "AL_MediaFormat",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "IsAdult",
+          "jsonName": "isAdult",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "CountryOfOrigin",
+          "jsonName": "countryOfOrigin",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/catalog/contracts/anilist.ListAnime",
+      "returnGoType": "modules/catalog/contracts/anilist.ListAnime",
+      "returnTypescriptType": "AL_ListAnime"
+    }
+  },
+  {
+    "name": "HandleAnilistListRecentAiringAnime",
+    "trimmedName": "AnilistListRecentAiringAnime",
+    "comments": [
+      "HandleAnilistListRecentAiringAnime",
+      "",
+      "\t@summary returns a list of recently aired anime.",
+      "\t@desc This is used by the \"Schedule\" page to display recently aired anime.",
+      "\t@route /api/v1/anilist/list-recent-anime [POST]",
+      "\t@returns anilist.ListRecentAnime",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/anilist.go",
+    "filename": "anilist.go",
+    "api": {
+      "summary": "returns a list of recently aired anime.",
+      "descriptions": [
+        "This is used by the \"Schedule\" page to display recently aired anime."
+      ],
+      "endpoint": "/api/v1/anilist/list-recent-anime",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Page",
+          "jsonName": "page",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Search",
+          "jsonName": "search",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "PerPage",
+          "jsonName": "perPage",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "AiringAtGreater",
+          "jsonName": "airingAt_greater",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "AiringAtLesser",
+          "jsonName": "airingAt_lesser",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "NotYetAired",
+          "jsonName": "notYetAired",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Sort",
+          "jsonName": "sort",
+          "goType": "[]anilist.AiringSort",
+          "usedStructType": "modules/catalog/contracts/anilist.AiringSort",
+          "typescriptType": "Array\u003cAL_AiringSort\u003e",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/catalog/contracts/anilist.ListRecentAnime",
+      "returnGoType": "modules/catalog/contracts/anilist.ListRecentAnime",
+      "returnTypescriptType": "AL_ListRecentAnime"
+    }
+  },
+  {
+    "name": "HandleAnilistListMissedSequels",
+    "trimmedName": "AnilistListMissedSequels",
+    "comments": [
+      "HandleAnilistListMissedSequels",
+      "",
+      "\t@summary returns a list of sequels not in the user's list.",
+      "\t@desc This is used by the \"Discover\" page to display sequels the user may have missed.",
+      "\t@route /api/v1/anilist/list-missed-sequels [GET]",
+      "\t@returns []anilist.BaseAnime",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/anilist.go",
+    "filename": "anilist.go",
+    "api": {
+      "summary": "returns a list of sequels not in the user's list.",
+      "descriptions": [
+        "This is used by the \"Discover\" page to display sequels the user may have missed."
+      ],
+      "endpoint": "/api/v1/anilist/list-missed-sequels",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "[]modules/catalog/contracts/anilist.BaseAnime",
+      "returnGoType": "modules/catalog/contracts/anilist.BaseAnime",
+      "returnTypescriptType": "Array\u003cAL_BaseAnime\u003e"
+    }
+  },
+  {
+    "name": "HandleGetAniListStats",
+    "trimmedName": "GetAniListStats",
+    "comments": [
+      "HandleGetAniListStats",
+      "",
+      "\t@summary returns the anilist stats.",
+      "\t@desc This returns the AniList stats for the user.",
+      "\t@route /api/v1/anilist/stats [GET]",
+      "\t@returns anilist.Stats",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/anilist.go",
+    "filename": "anilist.go",
+    "api": {
+      "summary": "returns the anilist stats.",
+      "descriptions": [
+        "This returns the AniList stats for the user."
+      ],
+      "endpoint": "/api/v1/anilist/stats",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/catalog/contracts/anilist.Stats",
+      "returnGoType": "modules/catalog/contracts/anilist.Stats",
+      "returnTypescriptType": "AL_Stats"
+    }
+  },
+  {
+    "name": "HandleGetAnilistCacheLayerStatus",
+    "trimmedName": "GetAnilistCacheLayerStatus",
+    "comments": [
+      "HandleGetAnilistCacheLayerStatus",
+      "",
+      "\t@summary returns the status of the AniList cache layer.",
+      "\t@desc This returns the status of the AniList cache layer.",
+      "\t@route /api/v1/anilist/cache-layer/status [GET]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/anilist.go",
+    "filename": "anilist.go",
+    "api": {
+      "summary": "returns the status of the AniList cache layer.",
+      "descriptions": [
+        "This returns the status of the AniList cache layer."
+      ],
+      "endpoint": "/api/v1/anilist/cache-layer/status",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleToggleAnilistCacheLayerStatus",
+    "trimmedName": "ToggleAnilistCacheLayerStatus",
+    "comments": [
+      "HandleToggleAnilistCacheLayerStatus",
+      "",
+      "\t@summary toggles the status of the AniList cache layer.",
+      "\t@desc This toggles the status of the AniList cache layer.",
+      "\t@route /api/v1/anilist/cache-layer/status [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/anilist.go",
+    "filename": "anilist.go",
+    "api": {
+      "summary": "toggles the status of the AniList cache layer.",
+      "descriptions": [
+        "This toggles the status of the AniList cache layer."
+      ],
+      "endpoint": "/api/v1/anilist/cache-layer/status",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetAnimeEpisodeCollection",
+    "trimmedName": "GetAnimeEpisodeCollection",
+    "comments": [
+      "HandleGetAnimeEpisodeCollection",
+      "",
+      "\t@summary gets list of main episodes",
+      "\t@desc This returns a list of main episodes for the given AniList anime media id.",
+      "\t@desc It also loads the episode list into the different modules.",
+      "\t@returns anime.EpisodeCollection",
+      "\t@param id - int - true - \"AniList anime media ID\"",
+      "\t@route /api/v1/anime/episode-collection/{id} [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/anime.go",
+    "filename": "anime.go",
+    "api": {
+      "summary": "gets list of main episodes",
+      "descriptions": [
+        "This returns a list of main episodes for the given AniList anime media id.",
+        "It also loads the episode list into the different modules."
+      ],
+      "endpoint": "/api/v1/anime/episode-collection/{id}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "AniList anime media ID"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "anime.EpisodeCollection",
+      "returnGoType": "anime.EpisodeCollection",
+      "returnTypescriptType": "Anime_EpisodeCollection"
+    }
+  },
+  {
+    "name": "HandleCustomSourceListAnime",
+    "trimmedName": "CustomSourceListAnime",
+    "comments": [
+      "HandleCustomSourceListAnime",
+      "",
+      "\t@summary returns a paginated list of anime from the provider.",
+      "\t@desc This will search for media from the provider.",
+      "\t@route /api/v1/custom-source/provider/list/anime [POST]",
+      "\t@returns hibikecustomsource.ListAnimeResponse",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/custom_source.go",
+    "filename": "custom_source.go",
+    "api": {
+      "summary": "returns a paginated list of anime from the provider.",
+      "descriptions": [
+        "This will search for media from the provider."
+      ],
+      "endpoint": "/api/v1/custom-source/provider/list/anime",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Provider",
+          "jsonName": "provider",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Search",
+          "jsonName": "search",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Page",
+          "jsonName": "page",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "PerPage",
+          "jsonName": "perPage",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/extensions/contracts/hibike/customsource.ListAnimeResponse",
+      "returnGoType": "modules/extensions/contracts/hibike/customsource.ListAnimeResponse",
+      "returnTypescriptType": "HibikeCustomSource_ListAnimeResponse"
+    }
+  },
+  {
+    "name": "HandleCustomSourceListManga",
+    "trimmedName": "CustomSourceListManga",
+    "comments": [
+      "HandleCustomSourceListManga",
+      "",
+      "\t@summary returns a paginated list of manga from the provider.",
+      "\t@desc This will search for media from the provider.",
+      "\t@route /api/v1/custom-source/provider/list/manga [POST]",
+      "\t@returns hibikecustomsource.ListMangaResponse",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/custom_source.go",
+    "filename": "custom_source.go",
+    "api": {
+      "summary": "returns a paginated list of manga from the provider.",
+      "descriptions": [
+        "This will search for media from the provider."
+      ],
+      "endpoint": "/api/v1/custom-source/provider/list/manga",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Provider",
+          "jsonName": "provider",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Search",
+          "jsonName": "search",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Page",
+          "jsonName": "page",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "PerPage",
+          "jsonName": "perPage",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/extensions/contracts/hibike/customsource.ListMangaResponse",
+      "returnGoType": "modules/extensions/contracts/hibike/customsource.ListMangaResponse",
+      "returnTypescriptType": "HibikeCustomSource_ListMangaResponse"
+    }
+  },
+  {
+    "name": "HandleMALAuth",
+    "trimmedName": "MALAuth",
+    "comments": [
+      "HandleMALAuth",
+      "",
+      "\t@summary fetches the access and refresh tokens for the given code.",
+      "\t@desc This is used to authenticate the user with MyAnimeList.",
+      "\t@desc It will save the info in the database, effectively logging the user in.",
+      "\t@desc The tokens stay on the server: the answer only says whether it worked (#288).",
+      "\t@desc The client should re-fetch the server status after this.",
+      "\t@route /api/v1/mal/auth [POST]",
+      "\t@returns webapi.MalAuthResponse",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/mal.go",
+    "filename": "mal.go",
+    "api": {
+      "summary": "fetches the access and refresh tokens for the given code.",
+      "descriptions": [
+        "This is used to authenticate the user with MyAnimeList.",
+        "It will save the info in the database, effectively logging the user in.",
+        "The tokens stay on the server: the answer only says whether it worked (#288).",
+        "The client should re-fetch the server status after this."
+      ],
+      "endpoint": "/api/v1/mal/auth",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Code",
+          "jsonName": "code",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "State",
+          "jsonName": "state",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "CodeVerifier",
+          "jsonName": "code_verifier",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/catalog/webapi.MalAuthResponse",
+      "returnGoType": "modules/catalog/webapi.MalAuthResponse",
+      "returnTypescriptType": "MalAuthResponse"
+    }
+  },
+  {
+    "name": "HandleEditMALListEntryProgress",
+    "trimmedName": "EditMALListEntryProgress",
+    "comments": [
+      "HandleEditMALListEntryProgress",
+      "",
+      "\t@summary updates the progress of a MAL list entry.",
+      "\t@route /api/v1/mal/list-entry/progress [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/mal.go",
+    "filename": "mal.go",
+    "api": {
+      "summary": "updates the progress of a MAL list entry.",
+      "descriptions": [],
+      "endpoint": "/api/v1/mal/list-entry/progress",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Progress",
+          "jsonName": "progress",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleMALLogout",
+    "trimmedName": "MALLogout",
+    "comments": [
+      "HandleMALLogout",
+      "",
+      "\t@summary logs the user out of MyAnimeList.",
+      "\t@desc This will delete the MAL info from the database, effectively logging the user out.",
+      "\t@desc The client should re-fetch the server status after this.",
+      "\t@route /api/v1/mal/logout [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/mal.go",
+    "filename": "mal.go",
+    "api": {
+      "summary": "logs the user out of MyAnimeList.",
+      "descriptions": [
+        "This will delete the MAL info from the database, effectively logging the user out.",
+        "The client should re-fetch the server status after this."
+      ],
+      "endpoint": "/api/v1/mal/logout",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetAnilistMangaCollection",
+    "trimmedName": "GetAnilistMangaCollection",
+    "comments": [
+      "HandleGetAnilistMangaCollection",
+      "",
+      "\t@summary returns the user's AniList manga collection.",
+      "\t@route /api/v1/manga/anilist/collection [GET]",
+      "\t@returns anilist.MangaCollection",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/manga.go",
+    "filename": "manga.go",
+    "api": {
+      "summary": "returns the user's AniList manga collection.",
+      "descriptions": [],
+      "endpoint": "/api/v1/manga/anilist/collection",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "BypassCache",
+          "jsonName": "bypassCache",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/catalog/contracts/anilist.MangaCollection",
+      "returnGoType": "modules/catalog/contracts/anilist.MangaCollection",
+      "returnTypescriptType": "AL_MangaCollection"
+    }
+  },
+  {
+    "name": "HandleGetRawAnilistMangaCollection",
+    "trimmedName": "GetRawAnilistMangaCollection",
+    "comments": [
+      "HandleGetRawAnilistMangaCollection",
+      "",
+      "\t@summary returns the user's AniList manga collection.",
+      "\t@route /api/v1/manga/anilist/collection/raw [GET,POST]",
+      "\t@returns anilist.MangaCollection",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/manga.go",
+    "filename": "manga.go",
+    "api": {
+      "summary": "returns the user's AniList manga collection.",
+      "descriptions": [],
+      "endpoint": "/api/v1/manga/anilist/collection/raw",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/catalog/contracts/anilist.MangaCollection",
+      "returnGoType": "modules/catalog/contracts/anilist.MangaCollection",
+      "returnTypescriptType": "AL_MangaCollection"
+    }
+  },
+  {
+    "name": "HandleGetRawAnilistMangaCollectionTags",
+    "trimmedName": "GetRawAnilistMangaCollectionTags",
+    "comments": [
+      "HandleGetRawAnilistMangaCollectionTags",
+      "",
+      "\t@summary returns the AniList tags for the user's raw manga collection.",
+      "\t@desc This runs a dedicated AniList tags query used by the lists page filters.",
+      "\t@route /api/v1/manga/anilist/collection/raw/tags [GET]",
+      "\t@returns anilist.MediaTagMap",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/manga.go",
+    "filename": "manga.go",
+    "api": {
+      "summary": "returns the AniList tags for the user's raw manga collection.",
+      "descriptions": [
+        "This runs a dedicated AniList tags query used by the lists page filters."
+      ],
+      "endpoint": "/api/v1/manga/anilist/collection/raw/tags",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/catalog/contracts/anilist.MediaTagMap",
+      "returnGoType": "modules/catalog/contracts/anilist.MediaTagMap",
+      "returnTypescriptType": "AL_MediaTagMap"
+    }
+  },
+  {
+    "name": "HandleGetMangaCollection",
+    "trimmedName": "GetMangaCollection",
+    "comments": [
+      "HandleGetMangaCollection",
+      "",
+      "\t@summary returns the user's main manga collection.",
+      "\t@desc This is an object that contains all the user's manga entries in a structured format.",
+      "\t@route /api/v1/manga/collection [GET]",
+      "\t@returns manga.Collection",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/manga.go",
+    "filename": "manga.go",
+    "api": {
+      "summary": "returns the user's main manga collection.",
+      "descriptions": [
+        "This is an object that contains all the user's manga entries in a structured format."
+      ],
+      "endpoint": "/api/v1/manga/collection",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "manga.Collection",
+      "returnGoType": "manga.Collection",
+      "returnTypescriptType": "Manga_Collection"
+    }
+  },
+  {
+    "name": "HandleGetMangaEntry",
+    "trimmedName": "GetMangaEntry",
+    "comments": [
+      "HandleGetMangaEntry",
+      "",
+      "\t@summary returns a manga entry for the given AniList manga id.",
+      "\t@desc This is used by the manga media entry pages to get all the data about the anime. It includes metadata and AniList list data.",
+      "\t@route /api/v1/manga/entry/{id} [GET]",
+      "\t@param id - int - true - \"AniList manga media ID\"",
+      "\t@returns manga.Entry",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/manga.go",
+    "filename": "manga.go",
+    "api": {
+      "summary": "returns a manga entry for the given AniList manga id.",
+      "descriptions": [
+        "This is used by the manga media entry pages to get all the data about the anime. It includes metadata and AniList list data."
+      ],
+      "endpoint": "/api/v1/manga/entry/{id}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "AniList manga media ID"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "manga.Entry",
+      "returnGoType": "manga.Entry",
+      "returnTypescriptType": "Manga_Entry"
+    }
+  },
+  {
+    "name": "HandleGetMangaEntryDetails",
+    "trimmedName": "GetMangaEntryDetails",
+    "comments": [
+      "HandleGetMangaEntryDetails",
+      "",
+      "\t@summary returns more details about an AniList manga entry.",
+      "\t@desc This fetches more fields omitted from the base queries.",
+      "\t@route /api/v1/manga/entry/{id}/details [GET]",
+      "\t@param id - int - true - \"AniList manga media ID\"",
+      "\t@returns anilist.MangaDetailsById_Media",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/manga.go",
+    "filename": "manga.go",
+    "api": {
+      "summary": "returns more details about an AniList manga entry.",
+      "descriptions": [
+        "This fetches more fields omitted from the base queries."
+      ],
+      "endpoint": "/api/v1/manga/entry/{id}/details",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "AniList manga media ID"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "modules/catalog/contracts/anilist.MangaDetailsById_Media",
+      "returnGoType": "modules/catalog/contracts/anilist.MangaDetailsById_Media",
+      "returnTypescriptType": "AL_MangaDetailsById_Media"
+    }
+  },
+  {
+    "name": "HandleAnilistListManga",
+    "trimmedName": "AnilistListManga",
+    "comments": [
+      "HandleAnilistListManga",
+      "",
+      "\t@summary returns a list of manga based on the search parameters.",
+      "\t@desc This is used by \"Advanced Search\" and search function.",
+      "\t@route /api/v1/manga/anilist/list [POST]",
+      "\t@returns anilist.ListManga",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/manga.go",
+    "filename": "manga.go",
+    "api": {
+      "summary": "returns a list of manga based on the search parameters.",
+      "descriptions": [
+        "This is used by \"Advanced Search\" and search function."
+      ],
+      "endpoint": "/api/v1/manga/anilist/list",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Page",
+          "jsonName": "page",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Search",
+          "jsonName": "search",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "PerPage",
+          "jsonName": "perPage",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Sort",
+          "jsonName": "sort",
+          "goType": "[]anilist.MediaSort",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaSort",
+          "typescriptType": "Array\u003cAL_MediaSort\u003e",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Status",
+          "jsonName": "status",
+          "goType": "[]anilist.MediaStatus",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaStatus",
+          "typescriptType": "Array\u003cAL_MediaStatus\u003e",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Genres",
+          "jsonName": "genres",
+          "goType": "[]string",
+          "usedStructType": "",
+          "typescriptType": "Array\u003cstring\u003e",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Tags",
+          "jsonName": "tags",
+          "goType": "[]string",
+          "usedStructType": "",
+          "typescriptType": "Array\u003cstring\u003e",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "AverageScoreGreater",
+          "jsonName": "averageScore_greater",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Year",
+          "jsonName": "year",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "CountryOfOrigin",
+          "jsonName": "countryOfOrigin",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "IsAdult",
+          "jsonName": "isAdult",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Format",
+          "jsonName": "format",
+          "goType": "anilist.MediaFormat",
+          "usedStructType": "modules/catalog/contracts/anilist.MediaFormat",
+          "typescriptType": "AL_MediaFormat",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/catalog/contracts/anilist.ListManga",
+      "returnGoType": "modules/catalog/contracts/anilist.ListManga",
+      "returnTypescriptType": "AL_ListManga"
+    }
+  },
+  {
+    "name": "HandleUpdateMangaProgress",
+    "trimmedName": "UpdateMangaProgress",
+    "comments": [
+      "HandleUpdateMangaProgress",
+      "",
+      "\t@summary updates the progress of a manga entry.",
+      "\t@desc Note: MyAnimeList is not supported",
+      "\t@route /api/v1/manga/update-progress [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/manga.go",
+    "filename": "manga.go",
+    "api": {
+      "summary": "updates the progress of a manga entry.",
+      "descriptions": [
+        "Note: MyAnimeList is not supported"
+      ],
+      "endpoint": "/api/v1/manga/update-progress",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "MalId",
+          "jsonName": "malId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "ChapterNumber",
+          "jsonName": "chapterNumber",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "TotalChapters",
+          "jsonName": "totalChapters",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandlePopulateFillerData",
+    "trimmedName": "PopulateFillerData",
+    "comments": [
+      "HandlePopulateFillerData",
+      "",
+      "\t@summary fetches and caches filler data for the given media.",
+      "\t@desc This will fetch and cache filler data for the given media.",
+      "\t@returns true",
+      "\t@route /api/v1/metadata-provider/filler [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/metadata.go",
+    "filename": "metadata.go",
+    "api": {
+      "summary": "fetches and caches filler data for the given media.",
+      "descriptions": [
+        "This will fetch and cache filler data for the given media."
+      ],
+      "endpoint": "/api/v1/metadata-provider/filler",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "true",
+      "returnGoType": "true",
+      "returnTypescriptType": "true"
+    }
+  },
+  {
+    "name": "HandleRemoveFillerData",
+    "trimmedName": "RemoveFillerData",
+    "comments": [
+      "HandleRemoveFillerData",
+      "",
+      "\t@summary removes filler data cache.",
+      "\t@desc This will remove the filler data cache for the given media.",
+      "\t@returns bool",
+      "\t@route /api/v1/metadata-provider/filler [DELETE]",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/metadata.go",
+    "filename": "metadata.go",
+    "api": {
+      "summary": "removes filler data cache.",
+      "descriptions": [
+        "This will remove the filler data cache for the given media."
+      ],
+      "endpoint": "/api/v1/metadata-provider/filler",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetMediaMetadataParent",
+    "trimmedName": "GetMediaMetadataParent",
+    "comments": [
+      "HandleGetMediaMetadataParent",
+      "",
+      "\t@summary retrieves media metadata parent by media ID.",
+      "\t@desc Returns the media metadata parent information for the given media ID.",
+      "\t@route /api/v1/metadata/parent/{id} [GET]",
+      "\t@param id - int - true - \"The media ID\"",
+      "\t@returns models.MediaMetadataParent",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/metadata.go",
+    "filename": "metadata.go",
+    "api": {
+      "summary": "retrieves media metadata parent by media ID.",
+      "descriptions": [
+        "Returns the media metadata parent information for the given media ID."
+      ],
+      "endpoint": "/api/v1/metadata/parent/{id}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "The media ID"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "models.MediaMetadataParent",
+      "returnGoType": "models.MediaMetadataParent",
+      "returnTypescriptType": "Models_MediaMetadataParent"
+    }
+  },
+  {
+    "name": "HandleSaveMediaMetadataParent",
+    "trimmedName": "SaveMediaMetadataParent",
+    "comments": [
+      "HandleSaveMediaMetadataParent",
+      "",
+      "\t@summary saves or updates media metadata parent.",
+      "\t@desc Creates or updates the media metadata parent information.",
+      "\t@route /api/v1/metadata/parent [POST]",
+      "\t@returns models.MediaMetadataParent",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/metadata.go",
+    "filename": "metadata.go",
+    "api": {
+      "summary": "saves or updates media metadata parent.",
+      "descriptions": [
+        "Creates or updates the media metadata parent information."
+      ],
+      "endpoint": "/api/v1/metadata/parent",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "ParentId",
+          "jsonName": "parentId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "SpecialOffset",
+          "jsonName": "specialOffset",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "models.MediaMetadataParent",
+      "returnGoType": "models.MediaMetadataParent",
+      "returnTypescriptType": "Models_MediaMetadataParent"
+    }
+  },
+  {
+    "name": "HandleDeleteMediaMetadataParent",
+    "trimmedName": "DeleteMediaMetadataParent",
+    "comments": [
+      "HandleDeleteMediaMetadataParent",
+      "",
+      "\t@summary deletes media metadata parent.",
+      "\t@desc Removes the media metadata parent information for the given media ID.",
+      "\t@route /api/v1/metadata/parent [DELETE]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/catalog/webapi/metadata.go",
+    "filename": "metadata.go",
+    "api": {
+      "summary": "deletes media metadata parent.",
+      "descriptions": [
+        "Removes the media metadata parent information for the given media ID."
+      ],
+      "endpoint": "/api/v1/metadata/parent",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
           "required": true,
           "descriptions": []
         }

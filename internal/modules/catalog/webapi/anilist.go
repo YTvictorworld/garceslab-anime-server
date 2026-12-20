@@ -1,13 +1,13 @@
-package handlers
+package webapi
 
 import (
 	"errors"
 	"fmt"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/util/result"
+	profiles "seanime/internal/modules/profiles/contracts"
+	"seanime/internal/shared/httpx"
 	"strconv"
-	"sync/atomic"
 	"time"
 
 	"github.com/labstack/echo/v4"
@@ -29,21 +29,21 @@ func (h *Handler) HandleGetAnimeCollection(c echo.Context) error {
 		// Get the user's anilist collection
 		animeCollection, err := h.App.GetAnimeCollectionCtx(c.Request().Context(), false)
 		if err != nil {
-			return h.RespondWithError(c, err)
+			return httpx.Error(c, err)
 		}
-		return h.RespondWithData(c, animeCollection)
+		return httpx.Data(c, animeCollection)
 	}
 
 	animeCollection, err := h.App.RefreshAnimeCollectionCtx(c.Request().Context())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	go func() {
 		_, _ = h.App.RefreshMangaCollection()
 	}()
 
-	return h.RespondWithData(c, animeCollection)
+	return httpx.Data(c, animeCollection)
 }
 
 // HandleGetRawAnimeCollection
@@ -59,15 +59,11 @@ func (h *Handler) HandleGetRawAnimeCollection(c echo.Context) error {
 	// Get the user's anilist collection
 	animeCollection, err := h.App.GetRawAnimeCollectionCtx(c.Request().Context(), bypassCache)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, animeCollection)
+	return httpx.Data(c, animeCollection)
 }
-
-// tagsCache is the tag list of the raw anime collection; requests read and write it while an
-// AniList refresh clears it (Garceslab Anime: it was a plain variable, a data race).
-var tagsCache atomic.Pointer[anilist.MediaTagMap]
 
 // HandleGetRawAnimeCollectionTags
 //
@@ -76,28 +72,28 @@ var tagsCache atomic.Pointer[anilist.MediaTagMap]
 //	@returns anilist.MediaTagMap
 //	@route /api/v1/anilist/collection/raw/tags [GET]
 func (h *Handler) HandleGetRawAnimeCollectionTags(c echo.Context) error {
-	h.App.OnRefreshAnilistCollectionFuncs.Set("HandleGetRawAnimeCollectionTags", func() {
-		tagsCache.Store(nil)
+	h.App.OnRefreshAnilistCollectionFuncs().Set("HandleGetRawAnimeCollectionTags", func() {
+		h.tagsCache.Store(nil)
 	})
 
-	if tags := tagsCache.Load(); tags != nil {
-		return h.RespondWithData(c, *tags)
+	if tags := h.tagsCache.Load(); tags != nil {
+		return httpx.Data(c, *tags)
 	}
 
 	userName := h.App.GetUsername()
 	if userName == "" || h.App.GetUser().IsSimulated {
-		return h.RespondWithData(c, anilist.MediaTagMap{})
+		return httpx.Data(c, anilist.MediaTagMap{})
 	}
 
-	ret, err := h.App.AnilistPlatformRef.Get().GetAnilistClient().AnimeCollectionTags(c.Request().Context(), &userName)
+	ret, err := h.App.AnilistPlatformRef().Get().GetAnilistClient().AnimeCollectionTags(c.Request().Context(), &userName)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	tags := anilist.MediaTagMapFromAnimeCollectionTags(ret)
-	tagsCache.Store(&tags)
+	h.tagsCache.Store(&tags)
 
-	return h.RespondWithData(c, tags)
+	return httpx.Data(c, tags)
 }
 
 // HandleEditAnilistListEntry
@@ -122,10 +118,10 @@ func (h *Handler) HandleEditAnilistListEntry(c echo.Context) error {
 
 	p := new(body)
 	if err := c.Bind(p); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	err := h.App.AnilistPlatformRef.Get().UpdateEntry(
+	err := h.App.AnilistPlatformRef().Get().UpdateEntry(
 		c.Request().Context(),
 		*p.MediaId,
 		p.Status,
@@ -135,7 +131,7 @@ func (h *Handler) HandleEditAnilistListEntry(c echo.Context) error {
 		p.EndDate,
 	)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	switch p.Type {
@@ -148,14 +144,10 @@ func (h *Handler) HandleEditAnilistListEntry(c echo.Context) error {
 		_, _ = h.App.RefreshMangaCollection()
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------
-
-var (
-	detailsCache = result.NewCache[int, *anilist.AnimeDetailsById_Media]()
-)
 
 // HandleGetAnilistAnimeDetails
 //
@@ -168,24 +160,22 @@ func (h *Handler) HandleGetAnilistAnimeDetails(c echo.Context) error {
 
 	mId, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if details, ok := detailsCache.Get(mId); ok {
-		return h.RespondWithData(c, details)
+	if details, ok := h.detailsCache.Get(mId); ok {
+		return httpx.Data(c, details)
 	}
-	details, err := h.App.AnilistPlatformRef.Get().GetAnimeDetails(c.Request().Context(), mId)
+	details, err := h.App.AnilistPlatformRef().Get().GetAnimeDetails(c.Request().Context(), mId)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
-	detailsCache.Set(mId, details)
+	h.detailsCache.Set(mId, details)
 
-	return h.RespondWithData(c, details)
+	return httpx.Data(c, details)
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------
-
-var studioDetailsMap = result.NewMap[int, *anilist.StudioDetails]()
 
 // HandleGetAnilistStudioDetails
 //
@@ -198,24 +188,24 @@ func (h *Handler) HandleGetAnilistStudioDetails(c echo.Context) error {
 
 	mId, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if details, ok := studioDetailsMap.Get(mId); ok {
-		return h.RespondWithData(c, details)
+	if details, ok := h.studioDetailsMap.Get(mId); ok {
+		return httpx.Data(c, details)
 	}
-	details, err := h.App.AnilistPlatformRef.Get().GetStudioDetails(c.Request().Context(), mId)
+	details, err := h.App.AnilistPlatformRef().Get().GetStudioDetails(c.Request().Context(), mId)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	go func() {
 		if details != nil {
-			studioDetailsMap.Set(mId, details)
+			h.studioDetailsMap.Set(mId, details)
 		}
 	}()
 
-	return h.RespondWithData(c, details)
+	return httpx.Data(c, details)
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -237,11 +227,11 @@ func (h *Handler) HandleDeleteAnilistListEntry(c echo.Context) error {
 
 	p := new(body)
 	if err := c.Bind(p); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	if p.Type == nil || p.MediaId == nil {
-		return h.RespondWithError(c, errors.New("missing parameters"))
+		return httpx.Error(c, errors.New("missing parameters"))
 	}
 
 	var listEntryID int
@@ -251,32 +241,32 @@ func (h *Handler) HandleDeleteAnilistListEntry(c echo.Context) error {
 		// Get the list entry ID
 		animeCollection, err := h.App.GetAnimeCollectionCtx(c.Request().Context(), false)
 		if err != nil {
-			return h.RespondWithError(c, err)
+			return httpx.Error(c, err)
 		}
 
 		listEntry, found := animeCollection.GetListEntryFromAnimeId(*p.MediaId)
 		if !found {
-			return h.RespondWithError(c, errors.New("list entry not found"))
+			return httpx.Error(c, errors.New("list entry not found"))
 		}
 		listEntryID = listEntry.ID
 	case "manga":
 		// Get the list entry ID
 		mangaCollection, err := h.App.GetMangaCollectionCtx(c.Request().Context(), false)
 		if err != nil {
-			return h.RespondWithError(c, err)
+			return httpx.Error(c, err)
 		}
 
 		listEntry, found := mangaCollection.GetListEntryFromMangaId(*p.MediaId)
 		if !found {
-			return h.RespondWithError(c, errors.New("list entry not found"))
+			return httpx.Error(c, errors.New("list entry not found"))
 		}
 		listEntryID = listEntry.ID
 	}
 
 	// Delete the list entry
-	err := h.App.AnilistPlatformRef.Get().DeleteEntry(c.Request().Context(), *p.MediaId, listEntryID)
+	err := h.App.AnilistPlatformRef().Get().DeleteEntry(c.Request().Context(), *p.MediaId, listEntryID)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	switch *p.Type {
@@ -286,15 +276,10 @@ func (h *Handler) HandleDeleteAnilistListEntry(c echo.Context) error {
 		_, _ = h.App.RefreshMangaCollection()
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-var (
-	anilistListAnimeCache       = result.NewCache[string, *anilist.ListAnime]()
-	anilistListRecentAnimeCache = result.NewCache[string, *anilist.ListRecentAnime]() // holds 1 value
-)
 
 // HandleAnilistListAnime
 //
@@ -322,7 +307,7 @@ func (h *Handler) HandleAnilistListAnime(c echo.Context) error {
 
 	p := new(body)
 	if err := c.Bind(p); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	if p.Page == nil || p.PerPage == nil {
@@ -351,13 +336,13 @@ func (h *Handler) HandleAnilistListAnime(c echo.Context) error {
 		p.CountryOfOrigin,
 	)
 
-	cached, ok := anilistListAnimeCache.Get(cacheKey)
+	cached, ok := h.anilistListAnimeCache.Get(cacheKey)
 	if ok {
-		return h.RespondWithData(c, cached)
+		return httpx.Data(c, cached)
 	}
 
 	ret, err := anilistapi.ListAnimeM(
-		h.App.AnilistPlatformRef.Get().GetAnilistClient(),
+		h.App.AnilistPlatformRef().Get().GetAnilistClient(),
 		p.Page,
 		p.Search,
 		p.PerPage,
@@ -371,18 +356,18 @@ func (h *Handler) HandleAnilistListAnime(c echo.Context) error {
 		p.Format,
 		isAdult,
 		p.CountryOfOrigin,
-		h.App.Logger,
+		h.App.Logger(),
 		h.App.GetUserAnilistToken(),
 	)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	if ret != nil {
-		anilistListAnimeCache.SetT(cacheKey, ret, time.Minute*10)
+		h.anilistListAnimeCache.SetT(cacheKey, ret, time.Minute*10)
 	}
 
-	return h.RespondWithData(c, ret)
+	return httpx.Data(c, ret)
 }
 
 // HandleAnilistListRecentAiringAnime
@@ -405,7 +390,7 @@ func (h *Handler) HandleAnilistListRecentAiringAnime(c echo.Context) error {
 
 	p := new(body)
 	if err := c.Bind(p); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	if p.Page == nil || p.PerPage == nil {
@@ -415,13 +400,13 @@ func (h *Handler) HandleAnilistListRecentAiringAnime(c echo.Context) error {
 
 	cacheKey := fmt.Sprintf("%v-%v-%v-%v-%v-%v-%v", p.Page, p.Search, p.PerPage, p.AiringAtGreater, p.AiringAtLesser, p.NotYetAired, p.Sort)
 
-	cached, ok := anilistListRecentAnimeCache.Get(cacheKey)
+	cached, ok := h.anilistListRecentAnimeCache.Get(cacheKey)
 	if ok {
-		return h.RespondWithData(c, cached)
+		return httpx.Data(c, cached)
 	}
 
 	ret, err := anilistapi.ListRecentAiringAnimeM(
-		h.App.AnilistPlatformRef.Get().GetAnilistClient(),
+		h.App.AnilistPlatformRef().Get().GetAnilistClient(),
 		p.Page,
 		p.Search,
 		p.PerPage,
@@ -429,21 +414,19 @@ func (h *Handler) HandleAnilistListRecentAiringAnime(c echo.Context) error {
 		p.AiringAtLesser,
 		p.NotYetAired,
 		p.Sort,
-		h.App.Logger,
+		h.App.Logger(),
 		h.App.GetUserAnilistToken(),
 	)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	anilistListRecentAnimeCache.SetT(cacheKey, ret, time.Hour*1)
+	h.anilistListRecentAnimeCache.SetT(cacheKey, ret, time.Hour*1)
 
-	return h.RespondWithData(c, ret)
+	return httpx.Data(c, ret)
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-var anilistMissedSequelsCache = result.NewCache[int64, []*anilist.BaseAnime]() // profiles-hook: per profile
 
 // HandleAnilistListMissedSequels
 //
@@ -453,36 +436,34 @@ var anilistMissedSequelsCache = result.NewCache[int64, []*anilist.BaseAnime]() /
 //	@returns []anilist.BaseAnime
 func (h *Handler) HandleAnilistListMissedSequels(c echo.Context) error {
 
-	cached, ok := anilistMissedSequelsCache.Get(requestProfileID(c)) // profiles-hook
+	cached, ok := h.anilistMissedSequelsCache.Get(profiles.IDFromContext(c.Request().Context())) // profiles-hook
 	if ok {
-		return h.RespondWithData(c, cached)
+		return httpx.Data(c, cached)
 	}
 
 	// Get complete anime collection
-	animeCollection, err := h.App.AnilistPlatformRef.Get().GetAnimeCollectionWithRelations(c.Request().Context())
+	animeCollection, err := h.App.AnilistPlatformRef().Get().GetAnimeCollectionWithRelations(c.Request().Context())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	ret, err := anilistapi.ListMissedSequels(
-		h.App.HookManager,
-		h.App.AnilistPlatformRef.Get().GetAnilistClient(),
+		h.App.HookManager(),
+		h.App.AnilistPlatformRef().Get().GetAnilistClient(),
 		animeCollection,
-		h.App.Logger,
+		h.App.Logger(),
 		h.App.GetUserAnilistToken(),
 	)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	anilistMissedSequelsCache.SetT(requestProfileID(c), ret, time.Hour*4)
+	h.anilistMissedSequelsCache.SetT(profiles.IDFromContext(c.Request().Context()), ret, time.Hour*4)
 
-	return h.RespondWithData(c, ret)
+	return httpx.Data(c, ret)
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-var anilistStatsCache = result.NewCache[int64, *anilist.Stats]() // profiles-hook: per profile
 
 // HandleGetAniListStats
 //
@@ -491,15 +472,15 @@ var anilistStatsCache = result.NewCache[int64, *anilist.Stats]() // profiles-hoo
 //	@route /api/v1/anilist/stats [GET]
 //	@returns anilist.Stats
 func (h *Handler) HandleGetAniListStats(c echo.Context) error {
-	h.App.AddOnRefreshAnilistCollectionFunc("HandleGetAniListStats", anilistStatsCache.Clear) // profiles-hook: local lists change often
-	cached, ok := anilistStatsCache.Get(requestProfileID(c))                                  // profiles-hook
+	h.App.AddOnRefreshAnilistCollectionFunc("HandleGetAniListStats", h.anilistStatsCache.Clear) // profiles-hook: local lists change often
+	cached, ok := h.anilistStatsCache.Get(profiles.IDFromContext(c.Request().Context()))        // profiles-hook
 	if ok {
-		return h.RespondWithData(c, cached)
+		return httpx.Data(c, cached)
 	}
 
-	stats, err := h.App.AnilistPlatformRef.Get().GetViewerStats(c.Request().Context())
+	stats, err := h.App.AnilistPlatformRef().Get().GetViewerStats(c.Request().Context())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	ret, err := anilistapi.GetStats(
@@ -507,12 +488,12 @@ func (h *Handler) HandleGetAniListStats(c echo.Context) error {
 		stats,
 	)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	anilistStatsCache.SetT(requestProfileID(c), ret, time.Hour*1)
+	h.anilistStatsCache.SetT(profiles.IDFromContext(c.Request().Context()), ret, time.Hour*1)
 
-	return h.RespondWithData(c, ret)
+	return httpx.Data(c, ret)
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -524,7 +505,7 @@ func (h *Handler) HandleGetAniListStats(c echo.Context) error {
 //	@route /api/v1/anilist/cache-layer/status [GET]
 //	@returns bool
 func (h *Handler) HandleGetAnilistCacheLayerStatus(c echo.Context) error {
-	return h.RespondWithData(c, h.App.AnilistHealth.IsWorking.Load())
+	return httpx.Data(c, h.App.AnilistHealth().IsWorking.Load())
 }
 
 // HandleToggleAnilistCacheLayerStatus
@@ -534,6 +515,6 @@ func (h *Handler) HandleGetAnilistCacheLayerStatus(c echo.Context) error {
 //	@route /api/v1/anilist/cache-layer/status [POST]
 //	@returns bool
 func (h *Handler) HandleToggleAnilistCacheLayerStatus(c echo.Context) error {
-	h.App.AnilistHealth.IsWorking.Store(!h.App.AnilistHealth.IsWorking.Load())
-	return h.RespondWithData(c, h.App.AnilistHealth.IsWorking.Load())
+	h.App.AnilistHealth().IsWorking.Store(!h.App.AnilistHealth().IsWorking.Load())
+	return httpx.Data(c, h.App.AnilistHealth().IsWorking.Load())
 }

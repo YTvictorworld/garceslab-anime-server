@@ -4,6 +4,7 @@ import (
 	"seanime/internal/core"
 	"seanime/internal/handlers"
 	"seanime/internal/host/legacyapp"
+	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/profiles"
 	"seanime/internal/modules/security"
 	"seanime/internal/modules/settings"
@@ -12,10 +13,12 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-// webModules are the modules whose routes moved from internal/handlers (refactor step S-19 (b)).
-// Their routes read the legacy app through an adapter (internal/host/legacyapp), and the request
-// checks and profile hooks still in internal/handlers through its bridges, until those move too.
-// The normal server and the mobile server both mount them.
+// webModules are the routes that moved from internal/handlers into modules (refactor step
+// S-19 (b)): the new modules made of them (security, system, settings) and the web routes of
+// existing modules (catalog, ...), which the mobile server mounts too although it doesn't build
+// those modules. Their routes read the legacy app through an adapter (internal/host/legacyapp)
+// and use each other through ports: the security module's checks, the profiles module's hooks,
+// the system module's status.
 type webModules struct {
 	// profileHooks are the profiles module's hooks the other modules' routes call (they do
 	// nothing on a server without profiles).
@@ -23,9 +26,11 @@ type webModules struct {
 	security     *security.Module
 	system       *system.Module
 	settings     *settings.Module
+	// The web routes of existing modules.
+	catalog *catalog.Web
 }
 
-// newWebModules builds the modules on app.
+// newWebModules builds them on app.
 func newWebModules(app *core.App) *webModules {
 	legacy := legacyapp.New(app)
 	w := &webModules{}
@@ -33,42 +38,41 @@ func newWebModules(app *core.App) *webModules {
 	// (built below; the modules call it only when they answer a request).
 	status := func(c echo.Context) any { return w.system.Status(c) }
 	w.profileHooks = profiles.NewHooks(profilesModuleOf(app), legacy, status)
-	profileHooks := w.profileHooks
 	// The security module's checks are one value for the whole server: its failed-login and
 	// websocket limits count the requests of every route.
-	w.security = security.New(security.Deps{
-		App:    legacy,
-		Status: status,
-	})
+	w.security = security.New(security.Deps{App: legacy, Status: status})
 	guards := w.security.Guards()
 	w.system = system.New(system.Deps{
 		App:          legacy,
 		Security:     guards,
-		Profiles:     profileHooks,
+		Profiles:     w.profileHooks,
 		ClientEvents: (&handlers.Handler{App: app}).HandleClientEvents,
 	})
-	w.settings = settings.New(settings.Deps{
-		App:      legacy,
-		Security: guards,
-		Profiles: profileHooks,
-		Status:   status,
-	})
+	w.settings = settings.New(settings.Deps{App: legacy, Security: guards, Profiles: w.profileHooks, Status: status})
+	w.catalog = catalog.NewWeb(catalog.WebDeps{App: legacy})
 	return w
 }
 
 // guards is the security module's checks, which the other modules' routes get as their ports.
 func (w *webModules) guards() *security.Guards { return w.security.Guards() }
 
-// list returns the modules, in start order.
+// list returns the new modules, in start order (host starts and stops them with the others).
 func (w *webModules) list() []Module {
 	return []Module{w.security, w.system, w.settings}
 }
 
+// webRoutes adds the web routes of the existing modules to the /api/v1 group.
+func (w *webModules) webRoutes(v1 *echo.Group) {
+	w.catalog.Routes(v1)
+}
+
 // routeSetup adds what the route setup takes from these modules (the security checks and
-// server-wide middleware, the profile hooks, the event websocket) to mods.
+// server-wide middleware, the profile hooks, the event websocket, the routes the legacy handlers
+// still call) to mods.
 func (w *webModules) routeSetup(mods handlers.ModuleRoutes) handlers.ModuleRoutes {
 	mods.Security = w.guards()
 	mods.ProfileHooks = w.profileHooks
 	mods.Events = w.system.Events
+	mods.Catalog = w.catalog
 	return mods
 }

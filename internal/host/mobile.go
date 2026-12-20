@@ -38,6 +38,7 @@ func MobileModuleRoutes(app *core.App) handlers.ModuleRoutes {
 	for _, m := range web.list() {
 		routes = append(routes, m.Routes)
 	}
+	routes = append(routes, web.webRoutes)
 	if m := playbackModuleOf(app); m != nil {
 		m.SetPorts(playbackPorts(app, web.guards()))
 		routes = append(routes, m.Routes)

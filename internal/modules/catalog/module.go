@@ -15,6 +15,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/modules/catalog/infrastructure/catalogcache"
 	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
+	"seanime/internal/modules/catalog/webapi"
 	"seanime/internal/shared/logging"
 	"seanime/internal/shared/sqlitex"
 
@@ -62,8 +63,21 @@ func New(deps Deps) *Module {
 // Name is the module's name in logs.
 func (m *Module) Name() string { return "catalog" }
 
-// Routes adds nothing yet: the catalog's endpoints are still served by internal/handlers.
+// Routes adds nothing: the catalog's routes (Web, refactor step S-19 (b)) are built by NewWeb and
+// mounted by internal/host, on the mobile server too (which has no catalog module).
 func (m *Module) Routes(*echo.Group) {}
+
+// Web is the catalog's routes that moved from internal/handlers (refactor step S-19 (b)): the
+// AniList collections, lists and details, MyAnimeList, the metadata, the custom sources' lists
+// and the anime episode collection.
+type (
+	Web     = webapi.Handler
+	WebDeps = webapi.Deps
+	WebApp  = webapi.App
+)
+
+// NewWeb builds the catalog's routes from the legacy app (an adapter over core.App).
+func NewWeb(deps WebDeps) *Web { return webapi.NewHandler(deps) }
 
 // Start runs the catalog cache's cleanup in the background (expired rows, the size bound and a
 // stats line in the log, every hour).

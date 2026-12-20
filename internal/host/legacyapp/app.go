@@ -9,14 +9,30 @@
 package legacyapp
 
 import (
+	"seanime/internal/catalog/anilistcache"
+	"seanime/internal/catalog/fillermanager"
+	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/core"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
+	anime "seanime/internal/library/entries"
+	"seanime/internal/library_explorer"
+	"seanime/internal/modules/catalog/contracts/platform"
+	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/modules/extensions/contracts/hook"
+	continuity "seanime/internal/modules/library/contracts/continuity"
+	playback "seanime/internal/modules/playback/contracts"
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/system/contracts/features"
+	"seanime/internal/player"
+	"seanime/internal/torrents/torrent"
+	"seanime/internal/torrentstream"
 	"seanime/internal/updater"
 	"seanime/internal/user"
+	"seanime/internal/util"
+	"seanime/internal/util/filecache"
+	"seanime/internal/util/result"
 
 	"github.com/rs/zerolog"
 )
@@ -72,6 +88,62 @@ func (a *App) SelfUpdater() *updater.SelfUpdater { return a.App.SelfUpdater }
 
 // ServerPasswordHash is the hash of the server password the clients send ("" without a password).
 func (a *App) ServerPasswordHash() string { return a.App.ServerPasswordHash }
+
+// The legacy app's parts the routes use (each the core.App field of the same name).
+
+// AnilistPlatformRef is the AniList platform in use (it changes with the AniList login).
+func (a *App) AnilistPlatformRef() *util.Ref[platform.Platform] { return a.App.AnilistPlatformRef }
+
+// AnilistHealth is the health of the AniList cache layers.
+func (a *App) AnilistHealth() *anilistcache.Health { return a.App.AnilistHealth }
+
+// MetadataProviderRef is the anime metadata provider in use.
+func (a *App) MetadataProviderRef() *util.Ref[metadata_provider.Provider] {
+	return a.App.MetadataProviderRef
+}
+
+// FillerManager fetches and keeps the filler episodes.
+func (a *App) FillerManager() *fillermanager.FillerManager { return a.App.FillerManager }
+
+// HookManager is the server's hook manager (the plugin hooks).
+func (a *App) HookManager() hook.Manager { return a.App.HookManager }
+
+// ExtensionRepository is the extensions module's repository.
+func (a *App) ExtensionRepository() extension.Repository { return a.App.ExtensionRepository }
+
+// FileCacher keeps the file caches.
+func (a *App) FileCacher() *filecache.Cacher { return a.App.FileCacher }
+
+// OnRefreshAnilistCollectionFuncs are the callbacks an AniList collection refresh runs.
+func (a *App) OnRefreshAnilistCollectionFuncs() *result.Map[string, func()] {
+	return a.App.OnRefreshAnilistCollectionFuncs
+}
+
+// TorrentRepository searches the torrent providers.
+func (a *App) TorrentRepository() *torrent.Repository { return a.App.TorrentRepository }
+
+// TorrentstreamRepository is torrent streaming.
+func (a *App) TorrentstreamRepository() *torrentstream.Repository {
+	return a.App.TorrentstreamRepository
+}
+
+// DebridClientRepository is the playback module's debrid client (nil: none).
+func (a *App) DebridClientRepository() playback.DebridClient { return a.App.DebridClientRepository }
+
+// MediastreamRepository is the playback module's transcoder.
+func (a *App) MediastreamRepository() player.Transcoder { return a.App.MediastreamRepository }
+
+// VideoCore is the playback module's video core.
+func (a *App) VideoCore() player.VideoCore { return a.App.VideoCore }
+
+// ContinuityManager is the library module's watch history manager.
+func (a *App) ContinuityManager() continuity.Manager { return a.App.ContinuityManager }
+
+// LibraryExplorer is the library explorer (parked; its routes answer 501).
+func (a *App) LibraryExplorer() *library_explorer.LibraryExplorer { return a.App.LibraryExplorer }
+
+// Playlists saves the playlists (the library module's queries; nil: none, mobile/).
+func (a *App) Playlists() anime.PlaylistStore { return a.App.Playlists }
 
 // The configuration values the routes read ("" or nil without a configuration, as in tests).
 

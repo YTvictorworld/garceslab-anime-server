@@ -83,10 +83,14 @@ func buildModuleSet(logger zerolog.Logger, bus *eventbus.Bus, modules []Module) 
 	return &moduleSet{logger: logger, bus: bus, modules: modules}, nil
 }
 
-// routes adds every module's routes to the /api/v1 group, in list order.
+// routes adds every module's routes to the /api/v1 group, in list order, then the web routes of
+// the existing modules that moved from internal/handlers (S-19 (b)).
 func (s *moduleSet) routes(v1 *echo.Group) {
 	for _, m := range s.modules {
 		m.Routes(v1)
+	}
+	if s.web != nil {
+		s.web.webRoutes(v1)
 	}
 }
 

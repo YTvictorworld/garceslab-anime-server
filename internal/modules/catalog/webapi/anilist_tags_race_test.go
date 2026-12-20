@@ -1,10 +1,11 @@
-package handlers
+package webapi
 
 import (
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
+	"seanime/internal/host/legacyapp"
 	"seanime/internal/util/result"
 	"sync"
 	"testing"
@@ -15,7 +16,8 @@ import (
 
 // The AniList tag lists the handlers keep between requests were plain variables: requests read
 // and wrote them from many goroutines at once, and an AniList refresh cleared them from yet
-// another one. Run with -race: the test fails on the old code with "DATA RACE".
+// another one. Run with -race: the test failed on the old code with "DATA RACE". They are fields
+// of the handler now.
 
 func serveConcurrently(t *testing.T, n int, fn func(i int)) {
 	t.Helper()
@@ -43,7 +45,7 @@ func newCacheRaceContext(method, target string, body io.Reader) (echo.Context, *
 // The anime and manga tag lists: requests read them while an AniList refresh clears them.
 func TestTagListCachesAreSafeForConcurrentRequests(t *testing.T) {
 	refreshFuncs := result.NewMap[string, func()]()
-	h := &Handler{App: &core.App{OnRefreshAnilistCollectionFuncs: refreshFuncs}}
+	h := NewHandler(Deps{App: legacyapp.New(&core.App{OnRefreshAnilistCollectionFuncs: refreshFuncs})})
 
 	serveConcurrently(t, 40, func(i int) {
 		switch i % 4 {

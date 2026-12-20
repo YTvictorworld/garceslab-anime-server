@@ -18,6 +18,8 @@ type Handler struct {
 	App *core.App
 	// profileHooks are the profiles module's hooks (ModuleRoutes.ProfileHooks).
 	profileHooks ProfileHooks
+	// catalog is the catalog module's routes (ModuleRoutes.Catalog).
+	catalog Catalog
 	// security is the security module's checks (ModuleRoutes.Security).
 	security Security
 }
@@ -43,13 +45,16 @@ type ModuleRoutes struct {
 	// ProfileHooks are the profiles module's hooks (the per-profile torrent auto-select of the
 	// legacy routes, refactor step S-19 (b)). Required.
 	ProfileHooks ProfileHooks
+	// Catalog is the catalog module's routes (the anime episode collection of the playlist
+	// routes). Required.
+	Catalog Catalog
 }
 
 func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	// Garceslab Anime refactor S-06: InitRoutes plus, at the end, the modules' routes. internal/host
 	// passes them (internal/modules/<m>); they get the same /api/v1 group with the same
 	// middleware (server password, profiles, features) as the routes below.
-	h := &Handler{App: app, security: mods.Security, profileHooks: mods.ProfileHooks}
+	h := &Handler{App: app, security: mods.Security, profileHooks: mods.ProfileHooks, catalog: mods.Catalog}
 	profilesMiddleware := mods.Profiles
 	if profilesMiddleware == nil {
 		profilesMiddleware = func(next echo.HandlerFunc) echo.HandlerFunc { return next }
@@ -144,49 +149,8 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 
 	// The desktop media players are parked: internal/parked/mediaplayers mounts /media-player/start (501).
 
-	//
-	// AniList
-	//
-
-	v1Anilist := v1.Group("/anilist")
-
-	v1Anilist.GET("/collection", h.HandleGetAnimeCollection)
-	v1Anilist.POST("/collection", h.HandleGetAnimeCollection)
-
-	v1Anilist.GET("/collection/raw", h.HandleGetRawAnimeCollection)
-	v1Anilist.POST("/collection/raw", h.HandleGetRawAnimeCollection)
-	v1Anilist.GET("/collection/raw/tags", h.HandleGetRawAnimeCollectionTags)
-
-	v1Anilist.GET("/media-details/:id", h.HandleGetAnilistAnimeDetails)
-
-	v1Anilist.GET("/studio-details/:id", h.HandleGetAnilistStudioDetails)
-
-	v1Anilist.POST("/list-entry", h.HandleEditAnilistListEntry)
-
-	v1Anilist.DELETE("/list-entry", h.HandleDeleteAnilistListEntry)
-
-	v1Anilist.POST("/list-anime", h.HandleAnilistListAnime)
-
-	v1Anilist.POST("/list-recent-anime", h.HandleAnilistListRecentAiringAnime)
-
-	// Garceslab Anime: prefix suggestions from the local title index are the titleindex module's
-	// route, GET /search/suggest (internal/modules/titleindex; public, like list-anime).
-
-	v1Anilist.GET("/list-missed-sequels", h.HandleAnilistListMissedSequels)
-
-	v1Anilist.GET("/stats", h.HandleGetAniListStats)
-
-	v1Anilist.GET("/cache-layer/status", h.HandleGetAnilistCacheLayerStatus)
-
-	v1Anilist.POST("/cache-layer/status", h.HandleToggleAnilistCacheLayerStatus)
-
-	//
-	// MAL
-	//
-
-	v1.POST("/mal/auth", h.HandleMALAuth)
-
-	v1.POST("/mal/logout", h.HandleMALLogout)
+	// The AniList, MyAnimeList, metadata, manga list, custom source and anime episode collection
+	// routes are the catalog module's (S-19 (b)).
 
 	//
 	// Library
@@ -226,12 +190,6 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	v1Library.POST("/unknown-media", h.HandleAddUnknownMedia)
 
 	// The library explorer is parked: internal/parked/libraryexplorer mounts its routes (501).
-
-	//
-	// Anime
-	//
-	v1.GET("/anime/episode-collection/:id", h.HandleGetAnimeEpisodeCollection)
-	// Garceslab Anime: GET /anime/episode-tags/:id moved to internal/modules/episodetags (S-08)
 
 	//
 	// Torrent / Torrent Client
@@ -274,33 +232,6 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	//
 
 	// Online streaming is parked: internal/parked/onlinestream mounts its routes.
-
-	//
-	// Metadata Provider
-	//
-
-	v1.POST("/metadata-provider/filler", h.HandlePopulateFillerData)
-	v1.DELETE("/metadata-provider/filler", h.HandleRemoveFillerData)
-	v1.GET("/metadata/parent/:id", h.HandleGetMediaMetadataParent)
-	v1.POST("/metadata/parent", h.HandleSaveMediaMetadataParent)
-	v1.DELETE("/metadata/parent", h.HandleDeleteMediaMetadataParent)
-
-	//
-	// Manga
-	//
-
-	v1Manga := v1.Group("/manga")
-	v1Manga.POST("/anilist/collection", h.HandleGetAnilistMangaCollection)
-	v1Manga.GET("/anilist/collection/raw", h.HandleGetRawAnilistMangaCollection)
-	v1Manga.POST("/anilist/collection/raw", h.HandleGetRawAnilistMangaCollection)
-	v1Manga.GET("/anilist/collection/raw/tags", h.HandleGetRawAnilistMangaCollectionTags)
-	v1Manga.POST("/anilist/list", h.HandleAnilistListManga)
-	v1Manga.GET("/collection", h.HandleGetMangaCollection)
-	v1Manga.GET("/entry/:id", h.HandleGetMangaEntry)
-	v1Manga.GET("/entry/:id/details", h.HandleGetMangaEntryDetails)
-	v1Manga.POST("/update-progress", h.HandleUpdateMangaProgress)
-	// The manga reader (chapters, pages, sources, downloads) is parked: internal/parked/manga mounts
-	// its routes (501). The manga list and entry routes above are AniList data and stay.
 
 	//
 	// File Cache
@@ -396,13 +327,6 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 
 	// Nakama is parked (internal/parked/nakama, refactor step S-16c): internal/host mounts its
 	// routes, which answer 501 feature_parked.
-
-	//
-	// Custom Source
-	//
-	v1CustomSource := v1.Group("/custom-source")
-	v1CustomSource.POST("/provider/list/anime", h.HandleCustomSourceListAnime)
-	v1CustomSource.POST("/provider/list/manga", h.HandleCustomSourceListManga)
 
 	if mods.V1 != nil {
 		mods.V1(v1)

@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"seanime/internal/core"
 	"seanime/internal/host/legacyapp"
+	"seanime/internal/modules/catalog"
 	profilesmodule "seanime/internal/modules/profiles"
 	"seanime/internal/modules/security"
 	securitywebapi "seanime/internal/modules/security/webapi"
@@ -21,6 +22,7 @@ type testWebModules struct {
 	security *security.Module
 	system   *system.Module
 	settings *settings.Module
+	catalog  *catalog.Web
 }
 
 func newTestWebModules(app *core.App) *testWebModules {
@@ -41,6 +43,7 @@ func newTestWebModules(app *core.App) *testWebModules {
 		ClientEvents: (&Handler{App: app}).HandleClientEvents,
 	})
 	w.settings = settings.New(settings.Deps{App: legacy, Security: w.security.Guards(), Profiles: hooks, Status: status})
+	w.catalog = catalog.NewWeb(catalog.WebDeps{App: legacy})
 	return w
 }
 
@@ -48,11 +51,13 @@ func (w *testWebModules) routes(v1 *echo.Group) {
 	w.security.Routes(v1)
 	w.system.Routes(v1)
 	w.settings.Routes(v1)
+	w.catalog.Routes(v1)
 }
 
 func (w *testWebModules) setup(mods ModuleRoutes) ModuleRoutes {
 	mods.Security = w.security.Guards()
 	mods.ProfileHooks = w.hooks
+	mods.Catalog = w.catalog
 	mods.Events = w.system.Events
 	return mods
 }

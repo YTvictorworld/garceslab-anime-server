@@ -10681,37 +10681,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/handlers/mal.go",
-    "filename": "mal.go",
-    "name": "MalAuthResponse",
-    "formattedName": "MalAuthResponse",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "Authenticated",
-        "jsonName": "authenticated",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ExpiresIn",
-        "jsonName": "expires_in",
-        "goType": "int32",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " MalAuthResponse is what the client gets after signing in to MyAnimeList: whether it worked,",
-      " never the tokens (#288). The server keeps them and uses them for the client."
-    ]
-  },
-  {
     "filepath": "../internal/handlers/response.go",
     "filename": "response.go",
     "name": "SeaResponse",
@@ -10769,6 +10738,17 @@
         "typescriptType": "ProfileHooks",
         "usedTypescriptType": "ProfileHooks",
         "usedStructName": "handlers.ProfileHooks",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "catalog",
+        "jsonName": "catalog",
+        "goType": "Catalog",
+        "typescriptType": "Catalog",
+        "usedTypescriptType": "Catalog",
+        "usedStructName": "handlers.Catalog",
         "required": true,
         "public": false,
         "comments": []
@@ -10852,6 +10832,17 @@
         "typescriptType": "ProfileHooks",
         "usedTypescriptType": "ProfileHooks",
         "usedStructName": "handlers.ProfileHooks",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Catalog",
+        "jsonName": "Catalog",
+        "goType": "Catalog",
+        "typescriptType": "Catalog",
+        "usedTypescriptType": "Catalog",
+        "usedStructName": "handlers.Catalog",
         "required": true,
         "public": true,
         "comments": []
@@ -43576,6 +43567,188 @@
     ],
     "comments": [
       " Module is the catalog module (a host.Module)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/catalog/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Deps",
+    "formattedName": "Deps",
+    "package": "modules/catalog/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "App",
+        "typescriptType": "App",
+        "usedTypescriptType": "App",
+        "usedStructName": "modules/catalog/webapi.App",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps are what the routes need."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/catalog/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Handler",
+    "formattedName": "Handler",
+    "package": "modules/catalog/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "App",
+        "typescriptType": "App",
+        "usedTypescriptType": "App",
+        "usedStructName": "modules/catalog/webapi.App",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "tagsCache",
+        "jsonName": "tagsCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mangaTagsCache",
+        "jsonName": "mangaTagsCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "detailsCache",
+        "jsonName": "detailsCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "studioDetailsMap",
+        "jsonName": "studioDetailsMap",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "anilistListAnimeCache",
+        "jsonName": "anilistListAnimeCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "anilistListRecentAnimeCache",
+        "jsonName": "anilistListRecentAnimeCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": [
+          " holds 1 value"
+        ]
+      },
+      {
+        "name": "anilistMissedSequelsCache",
+        "jsonName": "anilistMissedSequelsCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": [
+          " profiles-hook: per profile"
+        ]
+      },
+      {
+        "name": "anilistStatsCache",
+        "jsonName": "anilistStatsCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": [
+          " profiles-hook: per profile"
+        ]
+      },
+      {
+        "name": "baseMangaCache",
+        "jsonName": "baseMangaCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mangaDetailsCache",
+        "jsonName": "mangaDetailsCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "anilistListMangaCache",
+        "jsonName": "anilistListMangaCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Handler serves the catalog routes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/catalog/webapi/mal.go",
+    "filename": "mal.go",
+    "name": "MalAuthResponse",
+    "formattedName": "MalAuthResponse",
+    "package": "modules/catalog/webapi",
+    "fields": [
+      {
+        "name": "Authenticated",
+        "jsonName": "authenticated",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ExpiresIn",
+        "jsonName": "expires_in",
+        "goType": "int32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " MalAuthResponse is what the client gets after signing in to MyAnimeList: whether it worked,",
+      " never the tokens (#288). The server keeps them and uses them for the client."
     ]
   },
   {

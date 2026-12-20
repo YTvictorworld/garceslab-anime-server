@@ -111,6 +111,8 @@ var moduleTypePrefixes = []typePrefixRule{
 	// The anime model types without local files (auto-select and auto-downloader profiles, S-17b P4)
 	// keep the prefix of internal/catalog/anime.
 	{ImportPath: modulesImportPath + "/catalog/contracts/anime", TSPrefix: "Anime_"},
+	// The catalog's routes (S-19 (b)) keep the names they had in internal/handlers (no prefix).
+	{ImportPath: modulesImportPath + "/catalog/webapi", TSPrefix: ""},
 	// The debrid module (S-13). Its contracts keep the prefix of internal/debrid/debrid; the
 	// provider adapters (internal/debrid/torbox, realdebrid, alldebrid, premiumize, dummy) had no
 	// prefix and still have none.

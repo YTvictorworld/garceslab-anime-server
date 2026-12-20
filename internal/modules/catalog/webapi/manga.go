@@ -1,24 +1,17 @@
-package handlers
+package webapi
 
 import (
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/manga"
 	"seanime/internal/modules/catalog/contracts/anilist"
-	"seanime/internal/util/result"
+	"seanime/internal/shared/httpx"
 	"strconv"
-	"sync/atomic"
 	"time"
 
 	"github.com/labstack/echo/v4"
 )
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-var (
-	baseMangaCache        = result.NewCache[int, *anilist.BaseManga]()
-	mangaDetailsCache     = result.NewCache[int, *anilist.MangaDetailsById_Media]()
-	anilistListMangaCache = result.NewCache[string, *anilist.ListManga]()
-)
 
 // HandleGetAnilistMangaCollection
 //
@@ -33,15 +26,15 @@ func (h *Handler) HandleGetAnilistMangaCollection(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	collection, err := h.App.GetMangaCollectionCtx(c.Request().Context(), b.BypassCache)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, collection)
+	return httpx.Data(c, collection)
 }
 
 // HandleGetRawAnilistMangaCollection
@@ -56,15 +49,11 @@ func (h *Handler) HandleGetRawAnilistMangaCollection(c echo.Context) error {
 	// Get the user's anilist collection
 	mangaCollection, err := h.App.GetRawMangaCollectionCtx(c.Request().Context(), bypassCache)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, mangaCollection)
+	return httpx.Data(c, mangaCollection)
 }
-
-// mangaTagsCache is the tag list of the raw manga collection; requests read and write it while an
-// AniList refresh clears it (Garceslab Anime: it was a plain variable, a data race).
-var mangaTagsCache atomic.Pointer[anilist.MediaTagMap]
 
 // HandleGetRawAnilistMangaCollectionTags
 //
@@ -73,28 +62,28 @@ var mangaTagsCache atomic.Pointer[anilist.MediaTagMap]
 //	@route /api/v1/manga/anilist/collection/raw/tags [GET]
 //	@returns anilist.MediaTagMap
 func (h *Handler) HandleGetRawAnilistMangaCollectionTags(c echo.Context) error {
-	h.App.OnRefreshAnilistCollectionFuncs.Set("HandleGetRawAnilistMangaCollectionTags", func() {
-		mangaTagsCache.Store(nil)
+	h.App.OnRefreshAnilistCollectionFuncs().Set("HandleGetRawAnilistMangaCollectionTags", func() {
+		h.mangaTagsCache.Store(nil)
 	})
 
-	if tags := mangaTagsCache.Load(); tags != nil {
-		return h.RespondWithData(c, *tags)
+	if tags := h.mangaTagsCache.Load(); tags != nil {
+		return httpx.Data(c, *tags)
 	}
 
 	userName := h.App.GetUsername()
 	if userName == "" || h.App.GetUser().IsSimulated {
-		return h.RespondWithData(c, anilist.MediaTagMap{})
+		return httpx.Data(c, anilist.MediaTagMap{})
 	}
 
-	ret, err := h.App.AnilistPlatformRef.Get().GetAnilistClient().MangaCollectionTags(c.Request().Context(), &userName)
+	ret, err := h.App.AnilistPlatformRef().Get().GetAnilistClient().MangaCollectionTags(c.Request().Context(), &userName)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	tags := anilist.MediaTagMapFromMangaCollectionTags(ret)
-	mangaTagsCache.Store(&tags)
+	h.mangaTagsCache.Store(&tags)
 
-	return h.RespondWithData(c, tags)
+	return httpx.Data(c, tags)
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -109,19 +98,19 @@ func (h *Handler) HandleGetMangaCollection(c echo.Context) error {
 
 	animeCollection, err := h.App.GetMangaCollectionCtx(c.Request().Context(), false)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	collection, err := manga.NewCollection(&manga.NewCollectionOptions{
-		HookManager:     h.App.HookManager,
+		HookManager:     h.App.HookManager(),
 		MangaCollection: animeCollection,
-		PlatformRef:     h.App.AnilistPlatformRef,
+		PlatformRef:     h.App.AnilistPlatformRef(),
 	})
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, collection)
+	return httpx.Data(c, collection)
 }
 
 // HandleGetMangaEntry
@@ -135,31 +124,31 @@ func (h *Handler) HandleGetMangaEntry(c echo.Context) error {
 
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	animeCollection, err := h.App.GetMangaCollectionCtx(c.Request().Context(), false)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	entry, err := manga.NewEntry(c.Request().Context(), &manga.NewEntryOptions{
-		HookManager:     h.App.HookManager,
+		HookManager:     h.App.HookManager(),
 		MediaId:         id,
-		Logger:          h.App.Logger,
-		FileCacher:      h.App.FileCacher,
-		PlatformRef:     h.App.AnilistPlatformRef,
+		Logger:          h.App.Logger(),
+		FileCacher:      h.App.FileCacher(),
+		PlatformRef:     h.App.AnilistPlatformRef(),
 		MangaCollection: animeCollection,
 	})
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	if entry != nil {
-		baseMangaCache.SetT(entry.MediaId, entry.Media, 1*time.Hour)
+		h.baseMangaCache.SetT(entry.MediaId, entry.Media, 1*time.Hour)
 	}
 
-	return h.RespondWithData(c, entry)
+	return httpx.Data(c, entry)
 }
 
 // HandleGetMangaEntryDetails
@@ -173,21 +162,21 @@ func (h *Handler) HandleGetMangaEntryDetails(c echo.Context) error {
 
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if detailsMedia, found := mangaDetailsCache.Get(id); found {
-		return h.RespondWithData(c, detailsMedia)
+	if detailsMedia, found := h.mangaDetailsCache.Get(id); found {
+		return httpx.Data(c, detailsMedia)
 	}
 
-	details, err := h.App.AnilistPlatformRef.Get().GetMangaDetails(c.Request().Context(), id)
+	details, err := h.App.AnilistPlatformRef().Get().GetMangaDetails(c.Request().Context(), id)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	mangaDetailsCache.SetT(id, details, 1*time.Hour)
+	h.mangaDetailsCache.SetT(id, details, 1*time.Hour)
 
-	return h.RespondWithData(c, details)
+	return httpx.Data(c, details)
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -217,7 +206,7 @@ func (h *Handler) HandleAnilistListManga(c echo.Context) error {
 
 	p := new(body)
 	if err := c.Bind(p); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	if p.Page == nil || p.PerPage == nil {
@@ -246,13 +235,13 @@ func (h *Handler) HandleAnilistListManga(c echo.Context) error {
 		isAdult,
 	)
 
-	cached, ok := anilistListMangaCache.Get(cacheKey)
+	cached, ok := h.anilistListMangaCache.Get(cacheKey)
 	if ok {
-		return h.RespondWithData(c, cached)
+		return httpx.Data(c, cached)
 	}
 
 	ret, err := anilistapi.ListMangaM(
-		h.App.AnilistPlatformRef.Get().GetAnilistClient(),
+		h.App.AnilistPlatformRef().Get().GetAnilistClient(),
 		p.Page,
 		p.Search,
 		p.PerPage,
@@ -265,18 +254,18 @@ func (h *Handler) HandleAnilistListManga(c echo.Context) error {
 		p.Format,
 		p.CountryOfOrigin,
 		isAdult,
-		h.App.Logger,
+		h.App.Logger(),
 		h.App.GetUserAnilistToken(),
 	)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	if ret != nil {
-		anilistListMangaCache.SetT(cacheKey, ret, time.Minute*10)
+		h.anilistListMangaCache.SetT(cacheKey, ret, time.Minute*10)
 	}
 
-	return h.RespondWithData(c, ret)
+	return httpx.Data(c, ret)
 }
 
 // HandleUpdateMangaProgress
@@ -296,23 +285,23 @@ func (h *Handler) HandleUpdateMangaProgress(c echo.Context) error {
 
 	b := new(body)
 	if err := c.Bind(b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Update the progress on AniList
-	err := h.App.AnilistPlatformRef.Get().UpdateEntryProgress(
+	err := h.App.AnilistPlatformRef().Get().UpdateEntryProgress(
 		c.Request().Context(),
 		b.MediaId,
 		b.ChapterNumber,
 		&b.TotalChapters,
 	)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	_, _ = h.App.RefreshMangaCollection() // Refresh the AniList collection
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

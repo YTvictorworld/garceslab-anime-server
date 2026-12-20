@@ -1,9 +1,10 @@
-package handlers
+package webapi
 
 import (
 	"errors"
 	"seanime/internal/catalog/customsource"
 	hibikecustomsource "seanime/internal/modules/extensions/contracts/hibike/customsource"
+	"seanime/internal/shared/httpx"
 
 	"github.com/labstack/echo/v4"
 )
@@ -25,26 +26,26 @@ func (h *Handler) HandleCustomSourceListAnime(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	provider, ok := h.App.ExtensionRepository.GetCustomSourceExtensionByID(b.Provider)
+	provider, ok := h.App.ExtensionRepository().GetCustomSourceExtensionByID(b.Provider)
 	if !ok {
-		return h.RespondWithError(c, errors.New("provider extension not found"))
+		return httpx.Error(c, errors.New("provider extension not found"))
 	}
 
 	// Typed with the package named in @returns, so codegen resolves it (docs/development/codegen.md).
 	var res *hibikecustomsource.ListAnimeResponse
 	res, err := provider.GetProvider().ListAnime(c.Request().Context(), b.Search, b.Page, b.PerPage)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	for i := range res.Media {
 		customsource.NormalizeMedia(provider.GetExtensionIdentifier(), provider.GetID(), res.Media[i])
 	}
 
-	return h.RespondWithData(c, res)
+	return httpx.Data(c, res)
 }
 
 // HandleCustomSourceListManga
@@ -64,24 +65,24 @@ func (h *Handler) HandleCustomSourceListManga(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	provider, ok := h.App.ExtensionRepository.GetCustomSourceExtensionByID(b.Provider)
+	provider, ok := h.App.ExtensionRepository().GetCustomSourceExtensionByID(b.Provider)
 	if !ok {
-		return h.RespondWithError(c, errors.New("provider extension not found"))
+		return httpx.Error(c, errors.New("provider extension not found"))
 	}
 
 	// Typed with the package named in @returns, so codegen resolves it (docs/development/codegen.md).
 	var res *hibikecustomsource.ListMangaResponse
 	res, err := provider.GetProvider().ListManga(c.Request().Context(), b.Search, b.Page, b.PerPage)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	for i := range res.Media {
 		customsource.NormalizeMedia(provider.GetExtensionIdentifier(), provider.GetID(), res.Media[i])
 	}
 
-	return h.RespondWithData(c, res)
+	return httpx.Data(c, res)
 }

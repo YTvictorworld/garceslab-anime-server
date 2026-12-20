@@ -1,7 +1,8 @@
-package handlers
+package webapi
 
 import (
 	anime "seanime/internal/library/entries"
+	"seanime/internal/shared/httpx"
 	"strconv"
 
 	"github.com/labstack/echo/v4"
@@ -13,23 +14,23 @@ func (h *Handler) getAnimeEpisodeCollection(c echo.Context, mId int) (*anime.Epi
 		anime.ClearEpisodeCollectionCache()
 	})
 
-	completeAnime, animeMetadata, err := h.App.TorrentstreamRepository.GetMediaInfo(c.Request().Context(), mId)
+	completeAnime, animeMetadata, err := h.App.TorrentstreamRepository().GetMediaInfo(c.Request().Context(), mId)
 	if err != nil {
 		return nil, err
 	}
 
 	ec, err := anime.NewEpisodeCollection(anime.NewEpisodeCollectionOptions{
-		HookManager:         h.App.HookManager,
+		HookManager:         h.App.HookManager(),
 		AnimeMetadata:       animeMetadata,
 		Media:               completeAnime.ToBaseAnime(),
-		MetadataProviderRef: h.App.MetadataProviderRef,
-		Logger:              h.App.Logger,
+		MetadataProviderRef: h.App.MetadataProviderRef(),
+		Logger:              h.App.Logger(),
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	h.App.FillerManager.HydrateEpisodeFillerData(mId, ec.Episodes)
+	h.App.FillerManager().HydrateEpisodeFillerData(mId, ec.Episodes)
 
 	return ec, nil
 }
@@ -45,13 +46,13 @@ func (h *Handler) getAnimeEpisodeCollection(c echo.Context, mId int) (*anime.Epi
 func (h *Handler) HandleGetAnimeEpisodeCollection(c echo.Context) error {
 	mId, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	ec, err := h.getAnimeEpisodeCollection(c, mId)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, ec)
+	return httpx.Data(c, ec)
 }
