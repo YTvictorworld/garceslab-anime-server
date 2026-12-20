@@ -22,3 +22,19 @@ Files: `internal/modules/playback/infrastructure/transcoder/cassette/`, `interna
   download fails, its caller hears it once, and it can be started again. Tests:
   `panic_recovery_test.go` in each of those packages (test hooks as struct fields, nil in
   production; `internal/testutil/leakcheck`). See `../../docs/development/testing.md`.
+- **Review fixes** (#336): a panic must never leave a lock held or a waiter asleep. Video core
+  (`videocore.go`): a status event with `"payload": null` dereferenced the nil payload while the
+  status lock was held and unlocked by hand, so the recovery left the lock held and the player
+  froze; status updates now unlock by defer and work on a copy of the status (its readers hold the
+  pointer), every decoded payload is checked for nil, and sending to a subscriber and closing it are
+  exclusive (the dispatcher could send on a channel `Unsubscribe` was closing). Direct stream
+  (`stream.go`): the stream load takes the playback lock through a helper that remembers it holds
+  it, so the recovery releases it before failing the start (it isn't reentrant). Playlist
+  (`manager.go`): a recovered panic stops its playlist only if it is still the current one, checked
+  with the stop under the manager lock, and a replaced playlist's goroutine no longer resets the
+  newer playlist's state and subscription. Transcoder (`keyframe.go`): a panic right after reading
+  cached keyframes still releases the waiters. Tests: `TestNullStatusPayloadDoesNotJamThePlayer`,
+  `TestPanicInsideAStatusUpdateReleasesTheLock`, `TestPanicInTheDispatcherKeepsItRunning`,
+  `TestUnsubscribeWhileTheDispatcherSendsDoesNotRace`,
+  `TestPanicWhileLoadingAStreamHoldsTheLockFailsTheStart`,
+  `TestPanicOfAnOldPlaylistDoesNotStopANewerOne`, `TestPanicAfterReadingCachedKeyframesStillAnswers`.

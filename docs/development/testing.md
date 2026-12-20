@@ -1072,8 +1072,13 @@ in a clean failed state:
   the player event loops handle each event on its own, release the lock they hold, and go on; a
   panicking subtitle event stops only its subtitle stream; a panicking event callback misses that
   event only.
-- **Playlist and debrid downloads**: the playlist stops with an error toast; a download fails,
-  its caller hears it once and it can be started again.
+- **Playlist and debrid downloads**: the playlist stops with an error toast (only if it is still
+  the current one, checked with the stop under the manager lock); a download fails, its caller
+  hears it once and it can be started again.
+- **No lock left held** (review): code that can panic while holding a lock releases it by defer,
+  or through a helper that remembers it holds it (`playbackLock` in the direct stream), before the
+  recovery takes it again. `TestNullStatusPayloadDoesNotJamThePlayer` sends `"payload": null` on a
+  status event: before, the video core froze with its status lock held.
 
 The tests inject a panic through test hooks kept as struct fields (`Settings.hooks` in the
 transcoder, `BaseStream.subtitleEventHook`, `Coordinator.backendEventHook`; nil in production) or
