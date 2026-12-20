@@ -4281,12 +4281,12 @@
         "comments": []
       },
       {
-        "name": "LibraryDir",
-        "jsonName": "LibraryDir",
-        "goType": "string",
-        "typescriptType": "string",
+        "name": "libraryDir",
+        "jsonName": "libraryDir",
+        "goType": "",
+        "typescriptType": "any",
         "required": true,
-        "public": true,
+        "public": false,
         "comments": []
       },
       {
@@ -4392,6 +4392,17 @@
         "typescriptType": "Bool",
         "usedTypescriptType": "Bool",
         "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "torrentstreamCleanupOnce",
+        "jsonName": "torrentstreamCleanupOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
         "required": false,
         "public": false,
         "comments": []
@@ -100125,19 +100136,21 @@
       {
         "name": "checkForUpdate",
         "jsonName": "checkForUpdate",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
         "public": false,
         "comments": []
       },
       {
-        "name": "UpdateChannel",
-        "jsonName": "UpdateChannel",
-        "goType": "string",
-        "typescriptType": "string",
+        "name": "updateChannel",
+        "jsonName": "updateChannel",
+        "goType": "",
+        "typescriptType": "any",
         "required": true,
-        "public": true,
+        "public": false,
         "comments": []
       },
       {

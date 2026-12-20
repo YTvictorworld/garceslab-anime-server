@@ -26,8 +26,9 @@ func TestCleanupRunsLastAddedFirst(t *testing.T) {
 	}, order)
 }
 
-// A cleanup function can be added while Cleanup runs (the torrent streaming settings add one each
-// time they are saved): neither races, and the one added late is left for a later Cleanup.
+// A cleanup function can be added while Cleanup runs (a module can add one late, e.g. the
+// torrent streaming settings add theirs the first time they load; since #331 only then, not on
+// every save): neither races, and the one added late is left for a later Cleanup.
 func TestCleanupFunctionsCanBeAddedWhileCleanupRuns(t *testing.T) {
 	app := &App{}
 	added := make(chan struct{})

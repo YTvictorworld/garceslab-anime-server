@@ -240,7 +240,7 @@ func (a *App) InitOrRefreshModules() {
 
 	a.settings.Store(settings) // Store settings instance in app
 	if settings.Library != nil {
-		a.LibraryDir = settings.GetLibrary().LibraryPath
+		a.libraryDir.Store(new(settings.GetLibrary().LibraryPath))
 
 		if a.MetadataProviderRef.IsPresent() {
 			a.MetadataProviderRef.Get().SetUseFallbackProvider(settings.GetLibrary().UseFallbackMetadataProvider)
@@ -267,9 +267,9 @@ func (a *App) InitOrRefreshModules() {
 		if a.Updater != nil {
 			a.Updater.SetEnabled(!settings.Library.DisableUpdateCheck)
 			if settings.Library.UpdateChannel != "" {
-				a.Updater.UpdateChannel = settings.Library.UpdateChannel
+				a.Updater.SetUpdateChannel(settings.Library.UpdateChannel)
 			} else {
-				a.Updater.UpdateChannel = "github"
+				a.Updater.SetUpdateChannel("github")
 			}
 		}
 
@@ -430,8 +430,11 @@ func (a *App) InitOrRefreshTorrentstreamSettings() {
 		//})
 	}
 
-	a.AddCleanupFunction(func() {
-		a.TorrentstreamRepository.Shutdown()
+	// Once: this runs on every torrent streaming settings save, and the list grew with each (#331).
+	a.torrentstreamCleanupOnce.Do(func() {
+		a.AddCleanupFunction(func() {
+			a.TorrentstreamRepository.Shutdown()
+		})
 	})
 
 	// Set torrent streaming settings in secondary settings

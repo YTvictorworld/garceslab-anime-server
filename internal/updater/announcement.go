@@ -64,7 +64,7 @@ type Announcement struct {
 
 func (u *Updater) GetAnnouncements(version string, platform string, settings *models.Settings) []Announcement {
 	var filteredAnnouncements []Announcement
-	if !u.checkForUpdate {
+	if !u.checkForUpdate.Load() {
 		return filteredAnnouncements
 	}
 	// filter out

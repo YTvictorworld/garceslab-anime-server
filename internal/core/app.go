@@ -134,7 +134,9 @@ type (
 		// totalLibrarySize is written by UpdateLibrarySize while requests read it: read it
 		// with LibrarySize (Garceslab Anime: it was a plain field, a data race).
 		totalLibrarySize atomic.Uint64
-		LibraryDir       string
+		// libraryDir is the library folder in use, replaced by every settings save while the
+		// tray icon reads it: read it with LibraryDir (#331, it was a plain field).
+		libraryDir       atomic.Pointer[string]
 		AnilistCacheDir  string
 		IsDesktopSidecar bool
 		Flags            SeanimeFlags
@@ -148,6 +150,10 @@ type (
 		ServerPasswordHash   string
 		ClientIdentitySecret string
 		logoutInProgress     atomic.Bool
+
+		// torrentstreamCleanupOnce adds the torrent streaming shutdown to the cleanups once, not
+		// once per torrent streaming settings save (#331).
+		torrentstreamCleanupOnce sync.Once
 
 		// Plugin system
 		HookManager hook.Manager

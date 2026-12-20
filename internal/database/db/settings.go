@@ -89,11 +89,30 @@ func (db *Database) upsertSettingsLocked(settings *models.Settings) (*models.Set
 		return nil, err
 	}
 
+	keepSavedColumnDefaults(settings, dbSettings)
 	ResolveSettingsPathsPhysical(settings)
-	db.settings.Set(settings)
+	// The cache gets its own copy: the caller keeps settings and may change it later (#331).
+	db.settings.Set(copySettings(settings))
 
 	db.Logger.Debug().Msg("db: Settings saved")
 	return settings, nil
+}
+
+// keepSavedColumnDefaults gives settings the column defaults gorm filled in saved (the row it
+// wrote): a zero field whose column has a default (Discord's RichPresenceUseMediaTitleStatus) is
+// saved with the default and set to it in saved. Before #331 the row shared these sections with
+// the caller's value, so the caller and the cache saw the default too; they still do. Library and
+// Manga are left out: saved holds their paths in the database's form, and no column of theirs has a
+// default. saved is the save's own copy, so settings doesn't share the sections with anything.
+func keepSavedColumnDefaults(settings, saved *models.Settings) {
+	settings.MediaPlayer = saved.MediaPlayer
+	settings.Torrent = saved.Torrent
+	settings.Anilist = saved.Anilist
+	settings.ListSync = saved.ListSync
+	settings.AutoDownloader = saved.AutoDownloader
+	settings.Discord = saved.Discord
+	settings.Notifications = saved.Notifications
+	settings.Nakama = saved.Nakama
 }
 
 // Test hooks: called by a save right after it merged the stored secrets into what it saves.
@@ -145,10 +164,14 @@ func sharesSlice(a, b []string) bool {
 	return len(a) > 0 && len(b) > 0 && &a[0] == &b[0]
 }
 
+// GetSettings returns the app settings: a copy of the cached value, the caller's to change
+// (#331). It used to return the cached value itself, which core.App keeps as the settings in use
+// and every other reader holds, so a caller that changed it changed it for everyone while they
+// read it.
 func (db *Database) GetSettings() (*models.Settings, error) {
 
 	if cached := db.settings.Get(); cached != nil {
-		return cached, nil
+		return copySettings(cached), nil
 	}
 
 	var settings models.Settings
@@ -161,7 +184,55 @@ func (db *Database) GetSettings() (*models.Settings, error) {
 	ResolveSettingsPathsPhysical(&settings)
 
 	db.settings.Set(&settings)
-	return &settings, nil
+	return copySettings(&settings), nil
+}
+
+// copySettings returns a copy of s that shares nothing with it: every section and slice is
+// copied, and nil ones stay nil.
+func copySettings(s *models.Settings) *models.Settings {
+	if s == nil {
+		return nil
+	}
+	cp := *s
+	if s.Library != nil {
+		lib := *s.Library
+		if lib.LibraryPaths != nil {
+			lib.LibraryPaths = append(models.LibraryPaths{}, lib.LibraryPaths...)
+		}
+		cp.Library = &lib
+	}
+	if s.MediaPlayer != nil {
+		cp.MediaPlayer = new(*s.MediaPlayer)
+	}
+	if s.Torrent != nil {
+		cp.Torrent = new(*s.Torrent)
+	}
+	if s.Manga != nil {
+		cp.Manga = new(*s.Manga)
+	}
+	if s.Anilist != nil {
+		cp.Anilist = new(*s.Anilist)
+	}
+	if s.ListSync != nil {
+		cp.ListSync = new(*s.ListSync)
+	}
+	if s.AutoDownloader != nil {
+		cp.AutoDownloader = new(*s.AutoDownloader)
+	}
+	if s.Discord != nil {
+		cp.Discord = new(*s.Discord)
+	}
+	if s.Notifications != nil {
+		cp.Notifications = new(*s.Notifications)
+	}
+	if s.Nakama != nil {
+		nakama := *s.Nakama
+		if nakama.HostUnsharedAnimeIds != nil {
+			nakama.HostUnsharedAnimeIds = append(models.IntSlice{}, nakama.HostUnsharedAnimeIds...)
+		}
+		cp.Nakama = &nakama
+	}
+	return &cp
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -457,22 +528,14 @@ func VirtualizeSettingsPaths(settings *models.Settings) {
 	}
 }
 
+// CloneSettings is copySettings (a copy that shares nothing with settings) with a nil
+// LibraryPaths turned into an empty list: what the database row and the client's settings get,
+// where the list is always present. GetSettings and the cache use copySettings, which keeps nil
+// as nil so a reader sees exactly what was saved.
 func CloneSettings(settings *models.Settings) *models.Settings {
-	if settings == nil {
-		return nil
+	clone := copySettings(settings)
+	if clone != nil && clone.Library != nil && clone.Library.LibraryPaths == nil {
+		clone.Library.LibraryPaths = models.LibraryPaths{}
 	}
-	clone := *settings
-	if settings.Library != nil {
-		lib := *settings.Library
-		if settings.Library.LibraryPaths != nil {
-			lib.LibraryPaths = append([]string{}, settings.Library.LibraryPaths...)
-		} else {
-			lib.LibraryPaths = []string{}
-		}
-		clone.Library = &lib
-	}
-	if settings.Manga != nil {
-		clone.Manga = new(*settings.Manga)
-	}
-	return &clone
+	return clone
 }
