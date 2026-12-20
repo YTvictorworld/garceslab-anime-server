@@ -160,6 +160,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 
 ### privacy
 
+- [2026-12 · The startup log says when there is no AniList account (#179)](modifications/privacy/2026-12-anilist-account-log-179.md)
 - [2026-12 · Debrid errors never show the service's link or API key (#272)](modifications/privacy/2026-12-debrid-errors-without-token-272.md)
 - [2026-12 · The debrid API key stays on the server (#277)](modifications/privacy/2026-12-debrid-key-stays-on-server-277.md)
 - [2026-12 · Download links, magnet passkeys and download file names stay private and contained (#278)](modifications/privacy/2026-12-links-passkeys-and-file-names-278.md)
