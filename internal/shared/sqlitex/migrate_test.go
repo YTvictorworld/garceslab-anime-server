@@ -3,6 +3,10 @@ package sqlitex
 import (
 	"context"
 	"errors"
+	"path/filepath"
+	"sync"
+	"sync/atomic"
+	"time"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -182,4 +186,44 @@ func TestMigrateValidatesTheSchemas(t *testing.T) {
 			require.ErrorContains(t, Migrate(context.Background(), db, tc.schemas...), tc.want)
 		})
 	}
+}
+
+// Two processes starting on the same file at once (two handles here): each step runs once, the
+// other waits for the write lock and then finds it done. Before the version was read inside the
+// step's transaction, both ran the slow step and the second failed on the duplicate version row.
+func TestMigrateFromTwoHandlesAtOnce(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "x.db")
+	opts := Options{BusyTimeout: 30 * time.Second}
+	var runs atomic.Int32
+	schema := ModuleSchema{Module: "a", Migrations: []Migration{
+		{Version: 1, Name: "slow", Apply: func(tx *gorm.DB) error {
+			runs.Add(1)
+			time.Sleep(200 * time.Millisecond)
+			return tx.Exec(`CREATE TABLE a (id INTEGER)`).Error
+		}},
+		{Version: 2, Name: "column", Apply: func(tx *gorm.DB) error {
+			runs.Add(1)
+			return tx.Exec(`ALTER TABLE a ADD COLUMN v TEXT`).Error
+		}},
+	}}
+	var wg sync.WaitGroup
+	errs := make([]error, 2)
+	for i := range 2 {
+		db, err := Open(path, opts)
+		require.NoError(t, err)
+		t.Cleanup(func() { _ = db.Close() })
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			errs[i] = Migrate(context.Background(), db.Gorm(), schema)
+		}()
+	}
+	wg.Wait()
+	require.NoError(t, errs[0])
+	require.NoError(t, errs[1])
+	assert.Equal(t, int32(2), runs.Load(), "each step ran once")
+	db, err := Open(path, opts)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close() })
+	assert.Equal(t, map[string][]int{"a": {1, 2}}, versionsOf(t, db.Gorm()))
 }

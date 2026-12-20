@@ -113,16 +113,23 @@ func migrateModule(ctx context.Context, db *gorm.DB, s ModuleSchema) error {
 		return fmt.Errorf("sqlitex: module %s: the database is at schema version %d, newer than this build (%d)", s.Module, current, latest)
 	}
 
+	// Each step runs in its own transaction that first takes the file's write lock and then reads
+	// the version again: another process starting on the same file at the same time waits for it
+	// (busy_timeout) and then finds the step done, instead of running it twice.
 	if current == 0 && len(s.AdoptTables) > 0 {
-		adopt, err := shouldAdopt(db, s)
-		if err != nil {
-			return err
-		}
-		if adopt {
-			if err := record(db.WithContext(ctx), s.Module, s.Migrations[0]); err != nil {
-				return fmt.Errorf("sqlitex: module %s: record the existing schema as version 1: %w", s.Module, err)
+		err := db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+			current, err := lockAndReadVersion(tx, s.Module)
+			if err != nil || current != 0 {
+				return err
 			}
-			current = 1
+			adopt, err := shouldAdopt(tx, s)
+			if err != nil || !adopt {
+				return err
+			}
+			return record(tx, s.Module, s.Migrations[0])
+		})
+		if err != nil {
+			return fmt.Errorf("sqlitex: module %s: record the existing schema as version 1: %w", s.Module, err)
 		}
 	}
 
@@ -131,6 +138,16 @@ func migrateModule(ctx context.Context, db *gorm.DB, s ModuleSchema) error {
 			continue
 		}
 		err := db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+			now, err := lockAndReadVersion(tx, s.Module)
+			if err != nil {
+				return err
+			}
+			if now >= m.Version {
+				return nil // another process applied it meanwhile
+			}
+			if now != m.Version-1 {
+				return fmt.Errorf("the database is at version %d, want %d before this step", now, m.Version-1)
+			}
 			if err := m.Apply(tx); err != nil {
 				return err
 			}
@@ -141,6 +158,15 @@ func migrateModule(ctx context.Context, db *gorm.DB, s ModuleSchema) error {
 		}
 	}
 	return nil
+}
+
+// lockAndReadVersion takes the file's write lock (a write statement that changes nothing, run
+// first in the transaction, so the busy timeout applies) and reads the module's version.
+func lockAndReadVersion(tx *gorm.DB, module string) (int, error) {
+	if err := tx.Exec("UPDATE " + VersionsTable + " SET version = version WHERE 0").Error; err != nil {
+		return 0, fmt.Errorf("take the write lock: %w", err)
+	}
+	return ModuleVersion(tx, module)
 }
 
 // shouldAdopt reports whether all of the module's version 1 tables exist (none: false; some: an
