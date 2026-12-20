@@ -12,6 +12,7 @@ import (
 	mkvparser "seanime/internal/modules/playback/infrastructure/matroska"
 	"seanime/internal/player"
 	"seanime/internal/shared/logging"
+	"seanime/internal/util"
 	"seanime/internal/util/result"
 	"strconv"
 	"strings"
@@ -361,9 +362,21 @@ func (m *Manager) discardCurrentStreamLocked(stream Stream) {
 	}
 }
 
+// loadStreamInBackground is loadStream for the goroutine a stream is loaded on: a panic (a file or
+// a stream in a state nobody expected) fails the start like a load error (the player shows it,
+// the stream is unloaded and its start hears it failed) instead of taking the server down.
+func (m *Manager) loadStreamInBackground(stream Stream) {
+	defer util.HandlePanicInModuleThen("directstream/loadStream", func() {
+		m.preStreamError(stream, errors.New("an unexpected error stopped the stream, please report it"))
+	})
+	m.loadStream(stream)
+}
+
 // loadStream loads a new stream and keeps the control paths responsive while metadata is being prepared.
 func (m *Manager) loadStream(stream Stream) {
-	if !m.UpdateOpenStep(stream.ClientId(), "Loading stream...") {
+	// Read once, outside playbackMu: no stream code runs while the lock is held.
+	clientID := stream.ClientId()
+	if !m.UpdateOpenStep(clientID, "Loading stream...") {
 		return
 	}
 
@@ -409,7 +422,7 @@ func (m *Manager) loadStream(stream Stream) {
 		return
 	}
 	m.playbackMu.Lock()
-	shouldStopOpening := ctx.Err() != nil || m.shouldStopOpeningLocked(stream.ClientId()) || !m.isCurrentStreamLocked(stream)
+	shouldStopOpening := ctx.Err() != nil || m.shouldStopOpeningLocked(clientID) || !m.isCurrentStreamLocked(stream)
 	m.playbackMu.Unlock()
 	if shouldStopOpening {
 		m.clearStreamLoadingState(stream)
@@ -427,14 +440,14 @@ func (m *Manager) loadStream(stream Stream) {
 		return
 	}
 	m.playbackMu.Lock()
-	shouldStopOpening = ctx.Err() != nil || m.shouldStopOpeningLocked(stream.ClientId()) || !m.isCurrentStreamLocked(stream)
+	shouldStopOpening = ctx.Err() != nil || m.shouldStopOpeningLocked(clientID) || !m.isCurrentStreamLocked(stream)
 	if shouldStopOpening {
 		m.playbackMu.Unlock()
 		m.clearStreamLoadingState(stream)
 		return
 	}
 	m.currentPlaybackId = playbackInfo.ID
-	m.currentPlaybackClient = stream.ClientId()
+	m.currentPlaybackClient = clientID
 	m.currentPlaybackTarget = target
 	m.clearPreparationLocked()
 	m.replacedPlaybackId = ""
@@ -463,106 +476,131 @@ func (m *Manager) listenToPlayerEvents() {
 		}()
 
 		for event := range m.mediacoreSubscriber.Events() {
-			key := event.GetSessionKey()
-
-			m.playbackMu.Lock()
-			_, isTerminated := event.(*player.TerminatedEvent)
-			if isTerminated && key.PlaybackID != "" && key.PlaybackID == m.replacedPlaybackId &&
-				(m.replacedPlaybackClient == "" || key.ClientID == "" || key.ClientID == m.replacedPlaybackClient) {
-				m.playbackMu.Unlock()
-				m.Logger.Debug().Str("playbackId", key.PlaybackID).Msg("directstream: Ignoring termination event of replaced playback session during preparation")
-				continue
-			}
-			cs, ok := m.currentStream.Get()
-			if !ok {
-				var cancelFunc func()
-				shouldCancel := false
-				if isTerminated {
-					cancelFunc, shouldCancel = m.cancelPreparationLocked(key.ClientID, true)
-				}
-				m.playbackMu.Unlock()
-				if shouldCancel && cancelFunc != nil {
-					cancelFunc()
-				}
-				continue
-			}
-
-			if isTerminated {
-				if key.ClientID != "" && key.ClientID != cs.ClientId() {
-					m.playbackMu.Unlock()
-					continue
-				}
-				if key.PlaybackID != "" && m.currentPlaybackId != "" && key.PlaybackID != m.currentPlaybackId {
-					m.playbackMu.Unlock()
-					m.Logger.Debug().Str("playbackId", key.PlaybackID).Str("currentPlaybackId", m.currentPlaybackId).Msg("directstream: Ignoring termination event of older playback session for active stream")
-					continue
-				}
-				m.clearPreparationLocked()
-				m.playbackMu.Unlock()
-
-				m.Logger.Debug().Msgf("directstream: Video terminated")
-				m.unloadStream(cs)
-				continue
-			}
-			m.playbackMu.Unlock()
-
-			if key.ClientID != cs.ClientId() {
-				continue
-			}
-			playbackInfo, err := cs.LoadPlaybackInfo()
-			if err != nil || playbackInfo == nil {
-				continue
-			}
-			if playbackInfo.ID != "" && key.PlaybackID != "" && key.PlaybackID != playbackInfo.ID {
-				continue
-			}
-
-			switch ev := event.(type) {
-			case *player.LoadedMetadataEvent:
-				m.Logger.Debug().Msgf("directstream: Video loaded metadata")
-				if key.Target == player.TargetVideoCore {
-					playbackCtx := m.playbackCtx
-					if playbackCtx == nil {
-						continue
-					}
-					switch s := cs.(type) {
-					case *LocalFileStream:
-						reader, err := s.newReader()
-						if err == nil {
-							s.StartSubtitleStream(s, playbackCtx, reader, 0)
-						}
-					case *TorrentStream:
-						s.StartSubtitleStream(s, playbackCtx, s.newSubtitleReader(), 0)
-					case *DebridStream:
-						reader, err := s.newMetadataReader()
-						if err == nil {
-							s.StartSubtitleStream(s, playbackCtx, reader, 0)
-						}
-					case *UrlStream:
-						reader, err := s.newMetadataReader()
-						if err == nil {
-							s.StartSubtitleStream(s, playbackCtx, reader, 0)
-						}
-					}
-				}
-			case *player.SeekedEvent:
-				m.Logger.Trace().Float64("currentTime", ev.CurrentTime).Msg("directstream: Player seeked")
-				if key.Target == player.TargetVideoCore {
-					go m.startSubtitleStreamForTime(cs, playbackInfo, ev.CurrentTime, ev.Duration)
-				}
-			case *player.ErrorEvent:
-				m.Logger.Debug().Msgf("directstream: Video error, Error: %s", ev.Error)
-				cs.StreamError(errors.New(ev.Error))
-			case *player.SubtitleFileUploadedEvent:
-				m.Logger.Debug().Msgf("directstream: Subtitle file uploaded, Filename: %s", ev.Filename)
-				cs.OnSubtitleFileUploaded(ev.Filename, ev.Content)
-			case *player.CompletedEvent:
-				// devnote: the progress update is handled by the mediacore coordinator,
-				// which respects the AutoUpdateProgress setting and the current list entry progress
-				m.Logger.Debug().Msgf("directstream: Video completed")
-			}
+			m.handlePlayerEvent(event)
 		}
 	}()
+}
+
+// handlePlayerEvent handles one event of the player. A panic (a stream or an event in a state
+// nobody expected) is logged and the loop goes on with the next event, with playbackMu released:
+// a dead loop would never stop or update a stream again, and a held lock would freeze playback.
+func (m *Manager) handlePlayerEvent(event player.Event) {
+	locked := false
+	lock := func() {
+		m.playbackMu.Lock()
+		locked = true
+	}
+	unlock := func() {
+		locked = false
+		m.playbackMu.Unlock()
+	}
+	defer util.HandlePanicInModuleThen("directstream/handlePlayerEvent", func() {
+		if locked {
+			unlock()
+		}
+	})
+
+	key := event.GetSessionKey()
+
+	lock()
+	_, isTerminated := event.(*player.TerminatedEvent)
+	if isTerminated && key.PlaybackID != "" && key.PlaybackID == m.replacedPlaybackId &&
+		(m.replacedPlaybackClient == "" || key.ClientID == "" || key.ClientID == m.replacedPlaybackClient) {
+		unlock()
+		m.Logger.Debug().Str("playbackId", key.PlaybackID).Msg("directstream: Ignoring termination event of replaced playback session during preparation")
+		return
+	}
+	cs, ok := m.currentStream.Get()
+	if !ok {
+		var cancelFunc func()
+		shouldCancel := false
+		if isTerminated {
+			cancelFunc, shouldCancel = m.cancelPreparationLocked(key.ClientID, true)
+		}
+		unlock()
+		if shouldCancel && cancelFunc != nil {
+			cancelFunc()
+		}
+		return
+	}
+
+	if isTerminated {
+		if key.ClientID != "" && key.ClientID != cs.ClientId() {
+			unlock()
+			return
+		}
+		if key.PlaybackID != "" && m.currentPlaybackId != "" && key.PlaybackID != m.currentPlaybackId {
+			unlock()
+			m.Logger.Debug().Str("playbackId", key.PlaybackID).Str("currentPlaybackId", m.currentPlaybackId).Msg("directstream: Ignoring termination event of older playback session for active stream")
+			return
+		}
+		m.clearPreparationLocked()
+		unlock()
+
+		m.Logger.Debug().Msgf("directstream: Video terminated")
+		m.unloadStream(cs)
+		return
+	}
+	unlock()
+
+	if key.ClientID != cs.ClientId() {
+		return
+	}
+	playbackInfo, err := cs.LoadPlaybackInfo()
+	if err != nil || playbackInfo == nil {
+		return
+	}
+	if playbackInfo.ID != "" && key.PlaybackID != "" && key.PlaybackID != playbackInfo.ID {
+		return
+	}
+
+	switch ev := event.(type) {
+	case *player.LoadedMetadataEvent:
+		m.Logger.Debug().Msgf("directstream: Video loaded metadata")
+		if key.Target == player.TargetVideoCore {
+			playbackCtx := m.playbackCtx
+			if playbackCtx == nil {
+				return
+			}
+			switch s := cs.(type) {
+			case *LocalFileStream:
+				reader, err := s.newReader()
+				if err == nil {
+					s.StartSubtitleStream(s, playbackCtx, reader, 0)
+				}
+			case *TorrentStream:
+				s.StartSubtitleStream(s, playbackCtx, s.newSubtitleReader(), 0)
+			case *DebridStream:
+				reader, err := s.newMetadataReader()
+				if err == nil {
+					s.StartSubtitleStream(s, playbackCtx, reader, 0)
+				}
+			case *UrlStream:
+				reader, err := s.newMetadataReader()
+				if err == nil {
+					s.StartSubtitleStream(s, playbackCtx, reader, 0)
+				}
+			}
+		}
+	case *player.SeekedEvent:
+		m.Logger.Trace().Float64("currentTime", ev.CurrentTime).Msg("directstream: Player seeked")
+		if key.Target == player.TargetVideoCore {
+			go func() {
+				defer util.RecoverInModule("directstream/startSubtitleStreamForTime")
+				m.startSubtitleStreamForTime(cs, playbackInfo, ev.CurrentTime, ev.Duration)
+			}()
+		}
+	case *player.ErrorEvent:
+		m.Logger.Debug().Msgf("directstream: Video error, Error: %s", ev.Error)
+		cs.StreamError(errors.New(ev.Error))
+	case *player.SubtitleFileUploadedEvent:
+		m.Logger.Debug().Msgf("directstream: Subtitle file uploaded, Filename: %s", ev.Filename)
+		cs.OnSubtitleFileUploaded(ev.Filename, ev.Content)
+	case *player.CompletedEvent:
+		// devnote: the progress update is handled by the mediacore coordinator,
+		// which respects the AutoUpdateProgress setting and the current list entry progress
+		m.Logger.Debug().Msgf("directstream: Video completed")
+	}
 }
 
 func (m *Manager) unloadStream(targets ...Stream) {
@@ -610,6 +648,10 @@ type BaseStream struct {
 
 	// Subtitle stream management
 	activeSubtitleStreams *result.Map[string, *SubtitleStream]
+
+	// subtitleEventHook runs for each subtitle event the parser sends (a seam for tests, set
+	// before the subtitle stream starts; nil in production).
+	subtitleEventHook func(event *mkvparser.SubtitleEvent)
 
 	manager *Manager
 }

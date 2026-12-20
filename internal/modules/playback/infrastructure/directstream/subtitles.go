@@ -461,6 +461,10 @@ func (s *BaseStream) startSubtitleStreamP(stream Stream, playbackCtx context.Con
 
 	// Check every second if we need to end this stream
 	go func() {
+		// A panic stops this subtitle stream (and so the reader below) instead of the server.
+		defer util.HandlePanicInModuleThen("directstream/subtitleStreamWatch", func() {
+			subtitleStream.Stop(false)
+		})
 		ticker := time.NewTicker(1 * time.Second)
 		defer ticker.Stop()
 		for {
@@ -506,6 +510,9 @@ func (s *BaseStream) startSubtitleStreamP(stream Stream, playbackCtx context.Con
 			onFirstEventSent()
 			subtitleStream.Stop(subtitleStream.completed.Load())
 		}()
+		// Subtitle events come from files nobody checked: a panic on one stops this subtitle
+		// stream (the defers above close its reader and cancel its parser) and not the server.
+		defer util.RecoverInModule("directstream/subtitleStream")
 
 		// Keep track if channels are active to manage loop termination
 		subtitleChannelActive := true
@@ -557,6 +564,9 @@ func (s *BaseStream) startSubtitleStreamP(stream Stream, playbackCtx context.Con
 					continue // Continue to wait for errorChannel or ctx.Done()
 				}
 				if subtitle != nil {
+					if hook := s.subtitleEventHook; hook != nil {
+						hook(subtitle)
+					}
 					onFirstEventSent()
 					setLastSubtitleEvent(subtitle)
 					if s.subtitleEventCache != nil {
