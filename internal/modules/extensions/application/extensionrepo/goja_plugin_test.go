@@ -1238,10 +1238,13 @@ func TestGojaPluginStorage(t *testing.T) {
 
 	manager.PrintPluginPoolMetrics(opts.ID)
 
-	// Wait for the 1.5 s timeout to have run (the hook below expects its value), not a fixed 2 s:
-	// on a busy machine a storage write in the 1 s timeout took 4 s, so the hook ran first.
+	// Wait for the LAST value the 1.5 s timeout writes (keysBeforeClear), not the first one
+	// (expectedValue3): the callback sets expectedValue3, finalTheme and keysBeforeClear one
+	// after the other, so on a busy machine the assertions below could run in between.
+	// Also not a fixed 2 s: on a busy machine a storage write in the 1 s timeout took 4 s,
+	// so the hook ran first.
 	require.Eventually(t, func() bool {
-		return plugin.store.Get("expectedValue3") != nil
+		return plugin.store.Get("keysBeforeClear") != nil
 	}, 30*time.Second, 10*time.Millisecond)
 
 	_, err = anilistPlatform.GetAnime(t.Context(), 178022)
