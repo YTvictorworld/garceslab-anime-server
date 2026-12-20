@@ -155,6 +155,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · More values a settings save replaces are read safely (#331)](modifications/concurrency/2026-12-settings-save-races-331.md)
 - [2026-12 · Stopping the server no longer loses the last progress save (#325)](modifications/concurrency/2026-12-shutdown-order-and-background-saves-325.md)
 - [2026-12 · seanime.db really uses WAL mode and the 30 s busy timeout (#162)](modifications/concurrency/2026-12-sqlite-open-options-applied-162.md)
+- [2026-12 · The theme and filler caches no longer hand out stale or shared data (#356)](modifications/concurrency/2026-12-theme-and-filler-caches-356.md)
 - [2026-12 · Data race: torrent search caches (#58)](modifications/concurrency/2026-12-torrent-search-caches-58.md)
 - [2026-12 · Each database caches its own torrent streaming settings (#304)](modifications/concurrency/2026-12-torrentstream-settings-cache-per-database-304.md)
 - [2026-12 · The update check's cached latest release is read and reset safely (#334)](modifications/concurrency/2026-12-update-check-release-cache-334.md)
