@@ -52864,7 +52864,7 @@
         "required": false,
         "public": false,
         "comments": [
-          " One-shot timers (setTimeout, jobs.debounce), run in deadline order (#303)."
+          " Timers (setTimeout, setInterval, jobs.debounce), run in deadline order (#303, #314)."
         ]
       },
       {
@@ -66496,6 +66496,15 @@
         "comments": []
       },
       {
+        "name": "episodeGen",
+        "jsonName": "episodeGen",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "currentPlaybackMethod",
         "jsonName": "currentPlaybackMethod",
         "goType": "ClientPlaybackMethod",
@@ -66681,6 +66690,15 @@
       {
         "name": "beforePanicStop",
         "jsonName": "beforePanicStop",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "pauseAt",
+        "jsonName": "pauseAt",
         "goType": "",
         "typescriptType": "any",
         "required": true,
