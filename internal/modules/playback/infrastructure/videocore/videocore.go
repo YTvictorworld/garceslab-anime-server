@@ -68,10 +68,17 @@ type (
 
 	// Subscriber listens to the player events
 	Subscriber struct {
-		id        string
-		eventCh   chan VideoEvent
-		isClosed  atomic.Bool
-		closeOnce sync.Once
+		id      string
+		eventCh chan VideoEvent
+		// mu makes sending to eventCh and closing it exclusive: a send never hits a closed
+		// channel (the dispatcher sent while Unsubscribe closed it, a data race and a
+		// "send on closed channel" panic). isClosed is set under it.
+		mu       sync.RWMutex
+		isClosed atomic.Bool
+		// done is closed first by close, so a critical send waiting for a full channel gives up at
+		// once and close never waits a second for it.
+		done     chan struct{}
+		doneOnce sync.Once
 	}
 
 	NewVideoCoreOptions struct {
@@ -183,25 +190,50 @@ func (vc *VideoCore) dispatchEvent(event VideoEvent) {
 	//	//vc.logger.Trace().Msgf("videocore: Dispatching status, playbackId: %s, clientId: %s", event.GetPlaybackId(), event.GetClientId())
 	//}
 	vc.subscribers.Range(func(id string, subscriber *Subscriber) bool {
-		if subscriber.isClosed.Load() {
-			return true
-		}
-		if event.IsCritical() {
-			select {
-			case subscriber.eventCh <- event:
-			case <-time.After(1 * time.Second):
-				vc.logger.Warn().Msgf("videocore: Subscriber %s blocked critical event %T", id, event)
-			}
-		} else {
-			// Drop non-critical events if busy
-			select {
-			case subscriber.eventCh <- event:
-			default:
-				//vc.logger.Warn().Msgf("videocore: Subscriber %s dropped non-critical event %T", id, event)
-			}
+		if !subscriber.send(event) {
+			vc.logger.Warn().Msgf("videocore: Subscriber %s blocked critical event %T", id, event)
 		}
 		return true
 	})
+}
+
+// send delivers event to the subscriber unless it is closed. A critical event waits up to a second
+// (or until the subscriber is closed); it reports false when that wait ran out. A non-critical
+// event is dropped when the subscriber is busy.
+func (s *Subscriber) send(event VideoEvent) bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.isClosed.Load() {
+		return true
+	}
+	if !event.IsCritical() {
+		select {
+		case s.eventCh <- event:
+		default:
+		}
+		return true
+	}
+	timer := time.NewTimer(time.Second)
+	defer timer.Stop()
+	select {
+	case s.eventCh <- event:
+		return true
+	case <-s.done:
+		return true
+	case <-timer.C:
+		return false
+	}
+}
+
+// close closes the subscriber's channel once, after any send in progress.
+func (s *Subscriber) close() {
+	s.doneOnce.Do(func() { close(s.done) })
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.isClosed.Swap(true) {
+		return
+	}
+	close(s.eventCh)
 }
 
 // sendPlayerEventTo sends an event of type events.VideoCoreEventType to the client.
@@ -250,6 +282,7 @@ func (vc *VideoCore) Subscribe(id string) *Subscriber {
 	subscriber := &Subscriber{
 		id:      id,
 		eventCh: make(chan VideoEvent, 100),
+		done:    make(chan struct{}),
 	}
 	vc.subscribers.Set(id, subscriber)
 
@@ -259,10 +292,7 @@ func (vc *VideoCore) Subscribe(id string) *Subscriber {
 // Unsubscribe removes a subscriber from the player.
 func (vc *VideoCore) Unsubscribe(id string) {
 	if subscriber, ok := vc.subscribers.Pop(id); ok {
-		subscriber.isClosed.Store(true)
-		subscriber.closeOnce.Do(func() {
-			close(subscriber.eventCh)
-		})
+		subscriber.close()
 	}
 }
 
