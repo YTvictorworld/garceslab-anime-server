@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"seanime/internal/constants"
 	"seanime/internal/core"
-	"seanime/internal/modules/library"
 	"seanime/internal/icon"
+	"seanime/internal/modules/library"
 	"seanime/internal/updater"
 
 	"fyne.io/systray"

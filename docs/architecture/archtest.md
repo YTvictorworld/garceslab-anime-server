@@ -95,12 +95,14 @@ violation to the exceptions list.
 Code that already broke a rule when the test was added is listed in
 [internal/archtest/legacy_allowlist.txt](../../internal/archtest/legacy_allowlist.txt), one
 `<rule> <folder> <import>` per line, sorted. On the first version it had **26 entries**; since
-S-06 it had **25**, since S-18b (b) **12**, and since S-19 (a) it has **8**:
+S-06 it had **25**, since S-18b (b) **12**, since S-19 (a) **8**, and since S-19 (b) it has **7**:
 
-- `core` (3 at first; 1 now): `internal/handlers` imports `internal/core` (`internal/server`
-  became `internal/host` in S-06, which may import it as the bridge; `internal/cron` takes its
-  dependencies through an interface since S-19 (a), and `mobile` builds and runs its server
-  through `internal/host` since S-19 (a));
+- `core` (3 at first; none now): nothing outside `internal/host` imports `internal/core`
+  (`internal/server` became `internal/host` in S-06, which may import it as the bridge;
+  `internal/cron` takes its dependencies through an interface since S-19 (a), `mobile` builds and
+  runs its server through `internal/host` since S-19 (a), and the last routes of
+  `internal/handlers` moved into modules in S-19 (b), which read `core.App` through the adapter
+  in `internal/host/legacyapp`; `internal/handlers` is gone);
 - `gorm` (22 at first; 19 since offline mode was parked, S-16a; 9 since S-18b (b); 7 now):
   `internal/database/db` and the `internal/profiles` packages (`store`, `metadata`) use GORM or
   its SQLite driver (`internal/local` did until S-16a; `internal/plugin` until S-18b (b), when the
