@@ -213,30 +213,30 @@ func (c *Context) createAndBindContextObject(vm *goja.Runtime) {
 	// Bind DOM manager
 	c.domManager.BindToObj(vm, obj)
 	// Bind manga
-	plugin.GlobalAppContext.BindMangaToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+	c.ui.appContext.BindMangaToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 	// Bind anime
-	plugin.GlobalAppContext.BindAnimeToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+	c.ui.appContext.BindAnimeToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 	c.episodeTabManager.bindAnime(obj.Get("anime").ToObject(vm))
 	// Bind continuity
-	plugin.GlobalAppContext.BindContinuityToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+	c.ui.appContext.BindContinuityToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 	// Bind filler manager
-	plugin.GlobalAppContext.BindFillerManagerToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+	c.ui.appContext.BindFillerManagerToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 	// Bind auto downloader
-	plugin.GlobalAppContext.BindAutoDownloaderToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+	c.ui.appContext.BindAutoDownloaderToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 	// Bind auto scanner
-	plugin.GlobalAppContext.BindAutoScannerToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+	c.ui.appContext.BindAutoScannerToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 	// Bind auto select profile helpers
-	plugin.GlobalAppContext.BindAutoSelectToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+	c.ui.appContext.BindAutoSelectToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 	// Bind torrent search helpers
-	plugin.GlobalAppContext.BindTorrentSearchToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+	c.ui.appContext.BindTorrentSearchToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 	// Bind manual scanner helpers
-	plugin.GlobalAppContext.BindScannerToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+	c.ui.appContext.BindScannerToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 	// Bind external player link
-	plugin.GlobalAppContext.BindExternalPlayerLinkToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+	c.ui.appContext.BindExternalPlayerLinkToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 	// Bind onlinestream
-	plugin.GlobalAppContext.BindOnlinestreamToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+	c.ui.appContext.BindOnlinestreamToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 	// Bind mediastream
-	plugin.GlobalAppContext.BindMediastreamToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+	c.ui.appContext.BindMediastreamToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 
 	if c.ext.Plugin != nil {
 		hasPlayback := false
@@ -247,49 +247,49 @@ func (c *Context) createAndBindContextObject(vm *goja.Runtime) {
 				hasPlayback = true
 				if !security.IsStrict() {
 					// playback can bridge into external players or mpv sockets, so keep it out of strict mode
-					plugin.GlobalAppContext.BindPlaybackToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+					c.ui.appContext.BindPlaybackToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 				}
-				plugin.GlobalAppContext.BindTorrentstreamToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
-				plugin.GlobalAppContext.BindVideoCoreToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+				c.ui.appContext.BindTorrentstreamToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+				c.ui.appContext.BindVideoCoreToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 			case extension.PluginPermissionDebrid:
 				hasDebrid = true
-				plugin.GlobalAppContext.BindDebridToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+				c.ui.appContext.BindDebridToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 			case extension.PluginPermissionSystem:
 				if !security.IsStrict() {
-					plugin.GlobalAppContext.BindDownloaderToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+					c.ui.appContext.BindDownloaderToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 				}
 			case extension.PluginPermissionCron:
 				// Bind cron to the context object
-				cron := plugin.GlobalAppContext.BindCronToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+				cron := c.ui.appContext.BindCronToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 				c.cron = mo.Some(cron)
 			case extension.PluginPermissionNotification:
 				// Bind notification to the context object
 				c.notificationManager.bind(obj)
 			case extension.PluginPermissionDiscord:
 				// Bind discord to the context object
-				plugin.GlobalAppContext.BindDiscordToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+				c.ui.appContext.BindDiscordToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 			case extension.PluginPermissionTorrentClient:
 				if !security.IsStrict() {
-					plugin.GlobalAppContext.BindTorrentClientToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+					c.ui.appContext.BindTorrentClientToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 				}
 			case extension.PluginPermissionAuth:
 				if !security.IsStrict() {
-					plugin.GlobalAppContext.BindAuthToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+					c.ui.appContext.BindAuthToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 				}
 			case extension.PluginPermissionSettings:
 				if !security.IsStrict() {
-					plugin.GlobalAppContext.BindAppSettingsToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+					c.ui.appContext.BindAppSettingsToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 				}
 			case extension.PluginPermissionExtensions:
 				if !security.IsStrict() {
-					plugin.GlobalAppContext.BindExtensionsToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+					c.ui.appContext.BindExtensionsToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 					c.marketplaceManager.bindExtensions(obj.Get("extensions").ToObject(vm))
 				}
 			}
 		}
 
 		if hasPlayback && hasDebrid {
-			plugin.GlobalAppContext.BindDebridstreamToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
+			c.ui.appContext.BindDebridstreamToContextObj(vm, obj, c.logger, c.ext, c.scheduler)
 		}
 	}
 

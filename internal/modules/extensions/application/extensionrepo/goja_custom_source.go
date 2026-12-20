@@ -9,6 +9,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/metadata"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibikecustomsource "seanime/internal/modules/extensions/contracts/hibike/customsource"
+	"seanime/internal/plugin"
 	"seanime/internal/util"
 
 	"github.com/rs/zerolog"
@@ -20,8 +21,8 @@ type GojaCustomSource struct {
 	extensionIdentifier int
 }
 
-func NewGojaCustomSource(ext *extension.Extension, language extension.Language, logger *zerolog.Logger, runtimeManager *goja_runtime.Manager, wsEventManager events.WSEventManagerInterface) (hibikecustomsource.Provider, *GojaCustomSource, error) {
-	base, err := initializeProviderBase(ext, language, logger, runtimeManager, wsEventManager)
+func NewGojaCustomSource(ext *extension.Extension, language extension.Language, logger *zerolog.Logger, runtimeManager *goja_runtime.Manager, wsEventManager events.WSEventManagerInterface, appContext plugin.AppContext) (hibikecustomsource.Provider, *GojaCustomSource, error) {
+	base, err := initializeProviderBase(ext, language, logger, runtimeManager, wsEventManager, appContext)
 	if err != nil {
 		return nil, nil, err
 	}

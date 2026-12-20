@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"seanime/internal/plugin"
 	"testing"
 	"time"
 
@@ -185,7 +186,7 @@ class Provider {
 `,
 	}
 
-	_, provider, err := NewGojaAnimeTorrentProvider(ext, ext.Language, logger, goja_runtime.NewManager(logger), events.NewMockWSEventManager(logger))
+	_, provider, err := NewGojaAnimeTorrentProvider(ext, ext.Language, logger, goja_runtime.NewManager(logger), events.NewMockWSEventManager(logger), plugin.NewAppContext())
 	require.NoError(t, err)
 	t.Cleanup(provider.ClearInterrupt)
 

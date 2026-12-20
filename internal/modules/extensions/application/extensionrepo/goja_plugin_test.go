@@ -65,6 +65,9 @@ type TestPluginOptions struct {
 	Development bool
 	// Database is the database the plugin uses; nil means a new empty one.
 	Database *db.Database
+	// Modules are given to the plugin's app context before the test's own (database, AniList
+	// platform, websocket events, library paths).
+	Modules plugin.AppContextModules
 }
 
 // DefaultTestPluginOptions returns default options for a test plugin
@@ -127,14 +130,16 @@ func InitTestPlugin(t testing.TB, opts TestPluginOptions) (*GojaPlugin, *zerolog
 
 	manager := goja_runtime.NewManager(logger)
 
-	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
+	appContext := plugin.NewAppContext()
+	appContext.SetModulesPartial(opts.Modules)
+	appContext.SetModulesPartial(plugin.AppContextModules{
 		Database:           database,
 		AnilistPlatformRef: anilistPlatformRef,
 		WSEventManager:     wsEventManager,
 		AnimeLibraryPaths:  &[]string{},
 	})
 
-	p, _, err := NewGojaPlugin(ext, opts.Language, logger, manager, wsEventManager, func(_ string) {})
+	p, _, err := NewGojaPlugin(ext, opts.Language, logger, manager, wsEventManager, appContext, func(_ string) {})
 	return p, logger, manager, anilistPlatform, wsEventManager, err
 }
 
@@ -198,11 +203,11 @@ func TestGojaPluginAnime(t *testing.T) {
 		DB:     database,
 	})
 
-	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
+	opts.Modules = plugin.AppContextModules{
 		Database:            database,
 		MetadataProviderRef: metadataProviderRef,
 		FillerManager:       fillerManager,
-	})
+	}
 
 	plugin, _, manager, _, _, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)
@@ -898,10 +903,9 @@ func TestGojaPluginAnilistCustomQuery(t *testing.T) {
 	transport := anilistapi.NewTransport()
 	require.NoError(t, transport.UseCustomAPI(anilistapi.CustomClientConfig{Endpoint: server.URL}))
 	t.Cleanup(transport.UseOfficialAPI)
-	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{AnilistTransport: transport})
-
 	opts := DefaultTestPluginOptions()
 	opts.Payload = payload
+	opts.Modules = plugin.AppContextModules{AnilistTransport: transport}
 
 	opts.Permissions = extension.PluginPermissions{
 		Scopes: []extension.PluginPermissionScope{

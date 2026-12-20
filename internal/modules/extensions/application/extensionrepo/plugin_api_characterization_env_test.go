@@ -18,8 +18,9 @@ func newPluginCharacterizationEnv(t *testing.T) *pluginCharacterizationEnv {
 	return &pluginCharacterizationEnv{database: testutil.NewTestEnv(t).MustNewDatabase(util.NewLogger())}
 }
 
-// dropPluginData removes a plugin's data as uninstalling it does (Repository.deletePluginData).
-func (e *pluginCharacterizationEnv) dropPluginData(id string) {
-	r := &Repository{logger: util.NewLogger()}
+// dropPluginData removes a plugin's data as uninstalling it does (Repository.deletePluginData),
+// with p's plugin app context (the repository's in the server).
+func (e *pluginCharacterizationEnv) dropPluginData(p *GojaPlugin, id string) {
+	r := &Repository{logger: util.NewLogger(), pluginContext: p.appContext}
 	r.deletePluginData(id)
 }

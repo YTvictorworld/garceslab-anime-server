@@ -193,8 +193,6 @@ type AppContext interface {
 	DropPluginData(extId string)
 }
 
-var GlobalAppContext = NewAppContext()
-
 ////////////////////////////////////////////////////////////////////////////
 
 type AppContextImpl struct {

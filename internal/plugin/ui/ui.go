@@ -62,6 +62,9 @@ type NewUIOptions struct {
 	Storage   *plugin.Storage
 	Extension *extension.Extension
 	OnCrash   func(reason string)
+	// AppContext is the plugin app context the UI binds the context object's APIs from (it was
+	// the package-level plugin.GlobalAppContext before refactor step S-18b).
+	AppContext plugin.AppContext
 }
 
 func NewUI(options NewUIOptions) *UI {
@@ -70,7 +73,7 @@ func NewUI(options NewUIOptions) *UI {
 		vm:             options.VM,
 		logger:         options.Logger,
 		wsEventManager: options.WSManager,
-		appContext:     plugin.GlobalAppContext, // Get the app context from the global hook manager
+		appContext:     options.AppContext,
 		scheduler:      options.Scheduler,
 		store:          options.Store,
 		storage:        options.Storage,

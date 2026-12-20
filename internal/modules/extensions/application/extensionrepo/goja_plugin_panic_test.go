@@ -23,7 +23,7 @@ func TestNewGojaPluginReturnsAnErrorWhenItPanics(t *testing.T) {
 		err error
 	)
 	require.NotPanics(t, func() {
-		p, ge, err = NewGojaPlugin(ext, ext.Language, env.logger, env.manager, env.ws, func(string) {})
+		p, ge, err = NewGojaPlugin(ext, ext.Language, env.logger, env.manager, env.ws, env.appContext, func(string) {})
 	})
 	require.Error(t, err)
 	require.Nil(t, p)

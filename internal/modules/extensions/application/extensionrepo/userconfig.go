@@ -3,7 +3,6 @@ package extension_repo
 import (
 	"fmt"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/plugin"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 	"strings"
@@ -167,5 +166,5 @@ func (r *Repository) deletePluginData(id string) {
 	defer util.HandlePanicInModuleThen("extension_repo/deletePluginData", func() {
 	})
 
-	plugin.GlobalAppContext.DropPluginData(id)
+	r.pluginContext.DropPluginData(id)
 }

@@ -255,9 +255,55 @@ func newExtensions(deps core.ExtensionsDeps) *core.ExtensionsParts {
 		ExtensionBankRef: deps.ExtensionBankRef,
 	})
 	return &core.ExtensionsParts{
-		Repository:    m.Repository(),
-		PromptManager: m.PromptManager(),
-		Module:        m,
+		Repository: m.Repository(),
+		SetPluginModules: func(modules core.PluginModules) {
+			m.SetPluginModules(pluginModules(modules))
+		},
+		Module: m,
+	}
+}
+
+// pluginModules passes core's modules for the plugin API on to the extensions module, field by
+// field (core can't name the module's types, and the module can't import core).
+func pluginModules(c core.PluginModules) extensions.PluginModules {
+	return extensions.PluginModules{
+		IsOfflineRef:                    c.IsOfflineRef,
+		Database:                        c.Database,
+		AnimeLibraryPaths:               c.AnimeLibraryPaths,
+		AnilistPlatformRef:              c.AnilistPlatformRef,
+		AnilistTransport:                c.AnilistTransport,
+		MetadataProviderRef:             c.MetadataProviderRef,
+		WSEventManager:                  c.WSEventManager,
+		TorrentRepository:               c.TorrentRepository,
+		DebridClientRepository:          c.DebridClientRepository,
+		DebridSettings:                  c.DebridSettings,
+		ContinuityManager:               c.ContinuityManager,
+		FileCacher:                      c.FileCacher,
+		MediastreamRepository:           c.MediastreamRepository,
+		TorrentstreamRepository:         c.TorrentstreamRepository,
+		FillerManager:                   c.FillerManager,
+		VideoCore:                       c.VideoCore,
+		MediacoreCoordinator:            c.MediacoreCoordinator,
+		DirectStreamManager:             c.DirectStreamManager,
+		OnRefreshAnilistAnimeCollection: c.OnRefreshAnilistAnimeCollection,
+		OnRefreshAnilistMangaCollection: c.OnRefreshAnilistMangaCollection,
+		ProfileContext:                  c.ProfileContext,
+		ProfileContextFor:               c.ProfileContextFor,
+		Auth:                            extensions.PluginAuthActions{Login: c.Auth.Login, Logout: c.Auth.Logout},
+		Anilist: extensions.PluginAnilistActions{
+			UseOfficialClient: c.Anilist.UseOfficialClient,
+			UseCustomClient:   c.Anilist.UseCustomClient,
+		},
+		Settings: extensions.PluginSettingsActions{
+			OnSaved:              c.Settings.OnSaved,
+			OnMediastreamSaved:   c.Settings.OnMediastreamSaved,
+			OnTorrentstreamSaved: c.Settings.OnTorrentstreamSaved,
+			OnDebridSaved:        c.Settings.OnDebridSaved,
+		},
+		Extensions: extensions.PluginExtensionActions{
+			SetDisabled: c.Extensions.SetDisabled,
+			GetName:     c.Extensions.GetName,
+		},
 	}
 }
 

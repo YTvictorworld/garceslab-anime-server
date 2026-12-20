@@ -3,7 +3,6 @@ package plugin_ui
 import (
 	"fmt"
 	"seanime/internal/goja/goja_bindings"
-	"seanime/internal/plugin"
 	"seanime/internal/plugin/prompt"
 	"seanime/internal/security"
 	"seanime/internal/util/result"
@@ -39,7 +38,7 @@ func (m *MarketplaceManager) jsGetMarketplaceUrl() goja.Value {
 	requestId := uuid.New().String()
 
 	go func() {
-		err := plugin.GlobalAppContext.Ask(m.ctx.ext, prompt.Options{
+		err := m.ctx.ui.appContext.Ask(m.ctx.ext, prompt.Options{
 			Kind:     "extensions",
 			Action:   "view the marketplace URL",
 			Resource: "marketplace URL",
@@ -91,7 +90,7 @@ func (m *MarketplaceManager) jsSetMarketplaceUrl(url string) goja.Value {
 			}
 		}
 
-		err := plugin.GlobalAppContext.Ask(m.ctx.ext, prompt.Options{
+		err := m.ctx.ui.appContext.Ask(m.ctx.ext, prompt.Options{
 			Kind:     "extensions",
 			Action:   "change the marketplace URL",
 			Resource: url,

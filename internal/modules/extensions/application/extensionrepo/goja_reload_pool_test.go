@@ -2,6 +2,7 @@ package extension_repo
 
 import (
 	"context"
+	"seanime/internal/plugin"
 	"testing"
 
 	"seanime/internal/events"
@@ -52,13 +53,13 @@ func TestProviderReloadRunsTheNewCode(t *testing.T) {
 	}
 
 	ext1 := reloadTestProviderExtension("old")
-	_, old, err := NewGojaAnimeTorrentProvider(ext1, ext1.Language, logger, manager, ws)
+	_, old, err := NewGojaAnimeTorrentProvider(ext1, ext1.Language, logger, manager, ws, plugin.NewAppContext())
 	require.NoError(t, err)
 	require.Equal(t, "old", search(old))
 	old.ClearInterrupt() // unload, as "reload all" does
 
 	ext2 := reloadTestProviderExtension("new")
-	_, reloaded, err := NewGojaAnimeTorrentProvider(ext2, ext2.Language, logger, manager, ws)
+	_, reloaded, err := NewGojaAnimeTorrentProvider(ext2, ext2.Language, logger, manager, ws, plugin.NewAppContext())
 	require.NoError(t, err)
 	t.Cleanup(reloaded.ClearInterrupt)
 

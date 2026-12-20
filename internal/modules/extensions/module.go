@@ -14,7 +14,7 @@ import (
 	extension_repo "seanime/internal/modules/extensions/application/extensionrepo"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/modules/extensions/webapi"
-	"seanime/internal/plugin/prompt"
+	"seanime/internal/plugin"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 
@@ -68,8 +68,22 @@ func New(deps Deps) *Module {
 // Repository is the extension repository, through the module's contract.
 func (m *Module) Repository() extension.Repository { return m.repository }
 
-// PromptManager is the repository's plugin prompt manager (plugins ask the user through it).
-func (m *Module) PromptManager() *prompt.Manager { return m.repository.PromptManager() }
+// PluginModules are the app's modules and actions the plugin API uses (the fields of its plugin
+// app context), with the types of their action groups. Core gives them through internal/host
+// (SetPluginModules); a nil field leaves the value as it is.
+type (
+	PluginModules          = plugin.AppContextModules
+	PluginAuthActions      = plugin.AuthActions
+	PluginAnilistActions   = plugin.AnilistActions
+	PluginSettingsActions  = plugin.SettingsActions
+	PluginExtensionActions = plugin.ExtensionActions
+)
+
+// SetPluginModules gives the plugin API the app's modules (the repository's plugin app context,
+// which was the package-level plugin.GlobalAppContext before refactor step S-18b).
+func (m *Module) SetPluginModules(modules PluginModules) {
+	m.repository.PluginContext().SetModulesPartial(modules)
+}
 
 // SetPorts sets the ports of the module's routes; call it before Routes.
 func (m *Module) SetPorts(ports Ports) {

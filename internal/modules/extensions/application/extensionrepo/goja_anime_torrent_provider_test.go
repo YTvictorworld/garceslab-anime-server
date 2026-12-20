@@ -9,6 +9,7 @@ import (
 	"seanime/internal/goja/goja_runtime"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/plugin"
 	"seanime/internal/util"
 	"testing"
 
@@ -94,7 +95,7 @@ func newTestGojaAnimeTorrentProvider(t testing.TB) *GojaAnimeTorrentProvider {
 		Payload:  asyncAnimeTorrentProviderPayload,
 	}
 
-	_, provider, err := NewGojaAnimeTorrentProvider(ext, ext.Language, logger, runtimeManager, wsEventManager)
+	_, provider, err := NewGojaAnimeTorrentProvider(ext, ext.Language, logger, runtimeManager, wsEventManager, plugin.NewAppContext())
 	require.NoError(t, err)
 
 	return provider
@@ -175,7 +176,7 @@ class Provider {
 `, server.URL),
 	}
 
-	_, provider, err := NewGojaAnimeTorrentProvider(ext, ext.Language, logger, goja_runtime.NewManager(logger), events.NewMockWSEventManager(logger))
+	_, provider, err := NewGojaAnimeTorrentProvider(ext, ext.Language, logger, goja_runtime.NewManager(logger), events.NewMockWSEventManager(logger), plugin.NewAppContext())
 	require.NoError(t, err)
 
 	for i := range 10 {

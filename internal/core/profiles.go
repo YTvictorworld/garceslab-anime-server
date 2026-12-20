@@ -24,7 +24,6 @@ import (
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/profiles/contracts/sessions"
 	"seanime/internal/player"
-	"seanime/internal/plugin"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/shared/sqlitex"
@@ -167,12 +166,8 @@ func NewProfilesRuntime(parts *ProfilesParts, client anilist.AnilistClient,
 	}
 	rt.lanePlatformRef = util.NewRef[platform.Platform](rt.Router.LanePlatform(rt.Lane.Context))
 
-	// Plugins act on behalf of the profile that owns the playback they react to
-	// (viewer session or relayed lane, profiles_attribution.go), or none.
-	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
-		ProfileContext:    rt.PluginProfileContext,
-		ProfileContextFor: rt.PlaybackProfileContext,
-	})
+	// Plugins act on behalf of the profile that owns the playback they react to (NewApp gives
+	// the plugin API rt.PluginProfileContext and rt.PlaybackProfileContext).
 	// Phase 2: a debrid stream start uses the auto-select profile of the profile that asked.
 	db_bridge.ProfileAutoSelectCtxHook = func(ctx context.Context) (*anime.AutoSelectProfile, bool) {
 		pid := profiles.IDFromContext(ctx)

@@ -33,7 +33,7 @@ import (
 func (r *Repository) loadPluginExtension(ext *extension.Extension) (err error) {
 	defer util.HandlePanicInModuleWithError("extension_repo/loadPluginExtension", &err)
 
-	_, gojaExt, err := NewGojaPlugin(ext, ext.Language, r.logger, r.gojaRuntimeManager, r.wsEventManager, func(reason string) {
+	_, gojaExt, err := NewGojaPlugin(ext, ext.Language, r.logger, r.gojaRuntimeManager, r.wsEventManager, r.pluginContext, func(reason string) {
 		r.invalidateExtension(ext.ID, reason)
 	})
 	if err != nil {
@@ -72,6 +72,8 @@ type GojaPlugin struct {
 	interrupted    atomic.Bool
 	unloaded       chan struct{}
 	wsEventManager events.WSEventManagerInterface
+	// appContext is the plugin app context the plugin's APIs are bound from (the repository's).
+	appContext plugin.AppContext
 }
 
 func (p *GojaPlugin) GetExtension() *extension.Extension {
@@ -145,6 +147,7 @@ func NewGojaPlugin(
 	mLogger *zerolog.Logger,
 	runtimeManager *goja_runtime.Manager,
 	wsEventManager events.WSEventManagerInterface,
+	appContext plugin.AppContext,
 	onCrash func(reason string),
 ) (_ *GojaPlugin, _ GojaExtension, err error) {
 	logger := new(mLogger.With().Str("id", ext.ID).Logger())
@@ -183,11 +186,12 @@ func NewGojaPlugin(
 		unbindHookFuncs: []func(){},
 		unloaded:        make(chan struct{}),
 		wsEventManager:  wsEventManager,
+		appContext:      appContext,
 	}
 
 	// 2. Create a new loader for the plugin
 	// Bind shared APIs to the loader
-	ShareBinds(p.loader, logger, ext, wsEventManager)
+	ShareBinds(p.loader, logger, ext, wsEventManager, appContext)
 	BindUserConfig(p.loader, ext, logger)
 	p.sharedModules.Bind(p.loader, true)
 	// Bind hooks to the loader
@@ -206,7 +210,7 @@ func NewGojaPlugin(
 	// 4. Create a new pool for the plugin hooks (must be deleted when unloading)
 	p.pool, err = runtimeManager.NewPrivatePool(ext.ID, func() *goja.Runtime {
 		runtime := goja.New()
-		ShareBinds(runtime, logger, ext, wsEventManager)
+		ShareBinds(runtime, logger, ext, wsEventManager, appContext)
 		goja_bindings.BindFetch(ext.ID, runtime, ext.Plugin.Permissions.GetNetworkAccessAllowedDomains())
 		BindUserConfig(runtime, ext, logger)
 		p.sharedModules.Bind(runtime, false)
@@ -228,7 +232,7 @@ func NewGojaPlugin(
 	uiVM := goja.New()
 	uiVM.SetParserOptions(parser.WithDisableSourceMaps)
 	// Bind shared APIs
-	ShareBinds(uiVM, logger, ext, wsEventManager)
+	ShareBinds(uiVM, logger, ext, wsEventManager, appContext)
 	// Garceslab Anime (#154): the UI runtime is owned by its scheduler, so fetch settles its
 	// promises with scheduler jobs (BindFetch would run them under RuntimeLock, at the
 	// same time as the scheduler's jobs).
@@ -241,14 +245,15 @@ func NewGojaPlugin(
 	p.BindPluginAPIs(uiVM, logger, p.scheduler, nil)
 	// Create a new UI instance
 	p.ui = plugin_ui.NewUI(plugin_ui.NewUIOptions{
-		Extension: ext,
-		Logger:    logger,
-		VM:        uiVM,
-		WSManager: wsEventManager,
-		Scheduler: p.scheduler,
-		Store:     p.store,
-		Storage:   p.getStorage(),
-		OnCrash:   onCrash,
+		Extension:  ext,
+		Logger:     logger,
+		VM:         uiVM,
+		WSManager:  wsEventManager,
+		Scheduler:  p.scheduler,
+		Store:      p.store,
+		Storage:    p.getStorage(),
+		OnCrash:    onCrash,
+		AppContext: appContext,
 	})
 
 	// Garceslab Anime (#271): a normal unload stops the UI without closing Destroyed (it calls
@@ -336,27 +341,27 @@ func (p *GojaPlugin) BindPluginAPIs(vm *goja.Runtime, logger *zerolog.Logger, sc
 	plugin_ui.BindDebug(vm, p.ext, p.wsEventManager)
 
 	// Bind the app context
-	plugin.GlobalAppContext.BindApp(vm, logger, p.ext)
+	p.appContext.BindApp(vm, logger, p.ext)
 
 	// Bind permission-specific APIs
 	if p.ext.Plugin != nil {
 		for _, permission := range p.ext.Plugin.Permissions.Scopes {
 			switch permission {
 			case extension.PluginPermissionStorage: // Storage
-				p.setStorage(plugin.GlobalAppContext.BindStorage(vm, logger, p.ext, scheduler))
+				p.setStorage(p.appContext.BindStorage(vm, logger, p.ext, scheduler))
 
 			case extension.PluginPermissionAnilist: // Anilist
-				plugin.GlobalAppContext.BindAnilist(vm, logger, p.ext, scheduler)
+				p.appContext.BindAnilist(vm, logger, p.ext, scheduler)
 
 			case extension.PluginPermissionCustomClient: // Custom client
-				plugin.GlobalAppContext.BindAnilistCustomClient(vm, logger, p.ext, scheduler)
+				p.appContext.BindAnilistCustomClient(vm, logger, p.ext, scheduler)
 
 			case extension.PluginPermissionDatabase: // Database
-				plugin.GlobalAppContext.BindDatabase(vm, logger, p.ext)
+				p.appContext.BindDatabase(vm, logger, p.ext)
 
 			case extension.PluginPermissionSystem: // System
 				if !security.IsStrict() {
-					plugin.GlobalAppContext.BindSystem(vm, logger, p.ext, scheduler)
+					p.appContext.BindSystem(vm, logger, p.ext, scheduler)
 				}
 			}
 		}
@@ -448,7 +453,7 @@ func (p *GojaPlugin) bindHooks() {
 						handlerArgs[i] = arg.Interface()
 					}
 					// Set the global variable $ctx in the executor
-					// executor.Set("$$app", plugin.GlobalAppContext)
+					// executor.Set("$$app", p.appContext)
 					executor.Set("__args", handlerArgs)
 					// Execute the handler program
 					res, err := executor.RunProgram(pr)

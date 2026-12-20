@@ -7,6 +7,7 @@ import (
 	"seanime/internal/goja/goja_runtime"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibikeonlinestream "seanime/internal/modules/extensions/contracts/hibike/onlinestream"
+	"seanime/internal/plugin"
 	"seanime/internal/util"
 
 	"github.com/rs/zerolog"
@@ -16,8 +17,8 @@ type GojaOnlinestreamProvider struct {
 	*gojaProviderBase
 }
 
-func NewGojaOnlinestreamProvider(ext *extension.Extension, language extension.Language, logger *zerolog.Logger, runtimeManager *goja_runtime.Manager, wsEventManager events.WSEventManagerInterface) (hibikeonlinestream.Provider, *GojaOnlinestreamProvider, error) {
-	base, err := initializeProviderBase(ext, language, logger, runtimeManager, wsEventManager)
+func NewGojaOnlinestreamProvider(ext *extension.Extension, language extension.Language, logger *zerolog.Logger, runtimeManager *goja_runtime.Manager, wsEventManager events.WSEventManagerInterface, appContext plugin.AppContext) (hibikeonlinestream.Provider, *GojaOnlinestreamProvider, error) {
+	base, err := initializeProviderBase(ext, language, logger, runtimeManager, wsEventManager, appContext)
 	if err != nil {
 		return nil, nil, err
 	}

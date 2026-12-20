@@ -2,6 +2,7 @@ package extension_repo
 
 import (
 	"context"
+	"seanime/internal/plugin"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -31,6 +32,8 @@ type pluginLeakEnv struct {
 	logger  *zerolog.Logger
 	manager *goja_runtime.Manager
 	ws      events.WSEventManagerInterface
+	// appContext is the plugin app context of the env's first plugin, which the others share.
+	appContext plugin.AppContext
 }
 
 func newPluginLeakEnv(t *testing.T) pluginLeakEnv {
@@ -41,7 +44,7 @@ func newPluginLeakEnv(t *testing.T) pluginLeakEnv {
 	p, logger, manager, _, ws, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)
 	p.ClearInterrupt()
-	return pluginLeakEnv{logger: logger, manager: manager, ws: ws}
+	return pluginLeakEnv{logger: logger, manager: manager, ws: ws, appContext: p.appContext}
 }
 
 func (e pluginLeakEnv) load(t *testing.T, id, payload string) (*GojaPlugin, error) {
@@ -50,7 +53,7 @@ func (e pluginLeakEnv) load(t *testing.T, id, payload string) (*GojaPlugin, erro
 	opts.ID = id
 	opts.Payload = payload
 	ext := newTestPluginExtension(opts)
-	p, _, err := NewGojaPlugin(ext, ext.Language, e.logger, e.manager, e.ws, func(string) {})
+	p, _, err := NewGojaPlugin(ext, ext.Language, e.logger, e.manager, e.ws, e.appContext, func(string) {})
 	return p, err
 }
 
@@ -148,7 +151,7 @@ function init() {}`},
 				opts.Payload = tc.payload
 				opts.Language = tc.language
 				ext := newTestPluginExtension(opts)
-				_, _, err := NewGojaPlugin(ext, ext.Language, env.logger, env.manager, env.ws, func(string) {})
+				_, _, err := NewGojaPlugin(ext, ext.Language, env.logger, env.manager, env.ws, env.appContext, func(string) {})
 				require.Error(t, err)
 			}
 
@@ -216,7 +219,7 @@ function init() {
 	ext := newTestPluginExtension(opts)
 	base := leakcheck.Baseline(t)
 
-	p, _, err := NewGojaPlugin(ext, ext.Language, env.logger, env.manager, env.ws, func(string) {})
+	p, _, err := NewGojaPlugin(ext, ext.Language, env.logger, env.manager, env.ws, env.appContext, func(string) {})
 	require.NoError(t, err)
 
 	// More hooks at once than the pool has runtimes, so it creates new ones.

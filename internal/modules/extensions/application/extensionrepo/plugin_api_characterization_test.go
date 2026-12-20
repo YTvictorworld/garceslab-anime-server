@@ -269,7 +269,7 @@ func TestCharacterizationPluginStorageRows(t *testing.T) {
 	got += "missing " + jsonString(t, p.store.Get("missing")) + "\n"
 	got += "rows " + strings.Join(lines, "\n") + "\n"
 
-	env.dropPluginData(opts.ID)
+	env.dropPluginData(p, opts.ID)
 	var count int64
 	require.NoError(t, env.database.Gorm().Model(&models.PluginData{}).Count(&count).Error)
 	got += "rows after removing the plugin's data " + jsonString(t, count) + "\n"

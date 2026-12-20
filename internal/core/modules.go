@@ -15,7 +15,6 @@ import (
 	releases "seanime/internal/modules/releases/contracts"
 	"seanime/internal/notifier"
 	"seanime/internal/player"
-	"seanime/internal/plugin"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/shared/logging"
 	"seanime/internal/torrents/torrent"
@@ -34,7 +33,7 @@ func (a *App) initModulesOnce() {
 
 	_, _ = util.InitIOSDocumentsDir()
 
-	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
+	a.setPluginModules(PluginModules{
 		OnRefreshAnilistAnimeCollection: func() {
 			if a.ProfilesRuntime != nil { // profiles-hook: the profile the plugin acts for
 				_, _ = a.RefreshAnimeCollectionCtx(a.ProfilesRuntime.PluginProfileContext())
@@ -56,7 +55,7 @@ func (a *App) initModulesOnce() {
 		Logger: a.Logger,
 	})
 
-	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
+	a.setPluginModules(PluginModules{
 		FillerManager: a.FillerManager,
 	})
 
@@ -162,7 +161,7 @@ func (a *App) initModulesOnce() {
 		Releases:             a.playbackReleases, // the releases module (S-14)
 	})
 
-	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
+	a.setPluginModules(PluginModules{
 		VideoCore:            a.VideoCore,
 		MediacoreCoordinator: a.MediacoreCoordinator,
 		DirectStreamManager:  a.DirectStreamManager,
@@ -256,7 +255,7 @@ func (a *App) InitOrRefreshModules() {
 
 	// Refresh updater settings
 	if settings.Library != nil {
-		plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
+		a.setPluginModules(PluginModules{
 			AnimeLibraryPaths: a.Database.AllLibraryPathsFromSettings(settings),
 		})
 
@@ -573,6 +572,15 @@ func (a *App) PlaybackParts() *PlaybackParts { return a.playbackParts }
 
 // ExtensionsParts returns the extensions module's parts (ConfigOptions.NewExtensions).
 func (a *App) ExtensionsParts() *ExtensionsParts { return a.extensionsParts }
+
+// setPluginModules gives the plugin API the app's modules (ExtensionsParts.SetPluginModules).
+// Nothing without the extensions module (an App built by hand in tests).
+func (a *App) setPluginModules(modules PluginModules) {
+	if a.extensionsParts == nil || a.extensionsParts.SetPluginModules == nil {
+		return
+	}
+	a.extensionsParts.SetPluginModules(modules)
+}
 
 // debridSettings returns how plugins read the debrid client's settings (nil without the playback
 // module).

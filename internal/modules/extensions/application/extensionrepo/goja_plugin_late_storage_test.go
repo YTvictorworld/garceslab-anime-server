@@ -27,7 +27,7 @@ func TestPluginLateHookRuntimeAfterUnloadLeavesNoStorageBehind(t *testing.T) {
 
 	var freed atomic.Int32
 	func() {
-		p, _, err := NewGojaPlugin(ext, ext.Language, env.logger, env.manager, env.ws, func(string) {})
+		p, _, err := NewGojaPlugin(ext, ext.Language, env.logger, env.manager, env.ws, env.appContext, func(string) {})
 		require.NoError(t, err)
 		pool := p.pool
 		p.ClearInterrupt()
