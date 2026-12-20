@@ -66,6 +66,12 @@ func (db *Database) upsertSettingsLocked(settings *models.Settings) (*models.Set
 		// holds. Everything below writes into the sections, so they get their own copy first.
 		settings = detachSharedSections(settings, prev)
 		settings.KeepStoredSecrets(prev)
+		// No settings are stored yet (a new installation): "use the media title as the status"
+		// starts on, as the gorm default made it before. Once the row exists, every save keeps
+		// what it is given (#337).
+		if prev.ID == 0 {
+			turnDiscordMediaTitleStatusOn(settings)
+		}
 		if testHookSettingsMerged != nil {
 			testHookSettingsMerged()
 		}
@@ -89,7 +95,6 @@ func (db *Database) upsertSettingsLocked(settings *models.Settings) (*models.Set
 		return nil, err
 	}
 
-	keepSavedColumnDefaults(settings, dbSettings)
 	ResolveSettingsPathsPhysical(settings)
 	// The cache gets its own copy: the caller keeps settings and may change it later (#331).
 	db.settings.Set(copySettings(settings))
@@ -98,21 +103,18 @@ func (db *Database) upsertSettingsLocked(settings *models.Settings) (*models.Set
 	return settings, nil
 }
 
-// keepSavedColumnDefaults gives settings the column defaults gorm filled in saved (the row it
-// wrote): a zero field whose column has a default (Discord's RichPresenceUseMediaTitleStatus) is
-// saved with the default and set to it in saved. Before #331 the row shared these sections with
-// the caller's value, so the caller and the cache saw the default too; they still do. Library and
-// Manga are left out: saved holds their paths in the database's form, and no column of theirs has a
-// default. saved is the save's own copy, so settings doesn't share the sections with anything.
-func keepSavedColumnDefaults(settings, saved *models.Settings) {
-	settings.MediaPlayer = saved.MediaPlayer
-	settings.Torrent = saved.Torrent
-	settings.Anilist = saved.Anilist
-	settings.ListSync = saved.ListSync
-	settings.AutoDownloader = saved.AutoDownloader
-	settings.Discord = saved.Discord
-	settings.Notifications = saved.Notifications
-	settings.Nakama = saved.Nakama
+// turnDiscordMediaTitleStatusOn turns RichPresenceUseMediaTitleStatus on in s (with the default
+// Discord settings when s has none). Like the rest of a save, it changes s itself, which the save
+// returns and caches; it never writes into the Discord section s points to, which the caller may
+// hold.
+func turnDiscordMediaTitleStatusOn(s *models.Settings) {
+	if s.Discord == nil {
+		s.Discord = models.NewDiscordSettings()
+		return
+	}
+	discord := *s.Discord
+	discord.RichPresenceUseMediaTitleStatus = true
+	s.Discord = &discord
 }
 
 // Test hooks: called by a save right after it merged the stored secrets into what it saves.

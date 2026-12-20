@@ -197,6 +197,10 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-11 · Profiles phase 3: favourites, entry editor, custom lists, private AniList import](modifications/profiles/2026-11-profiles-phase-3.md)
 - [2026-11 · Profiles phase 4: player preferences, more avatars, change log, polish](modifications/profiles/2026-11-profiles-phase-4.md)
 
+### settings
+
+- [2026-12 · Turning off the Discord "media title as status" option sticks (#337)](modifications/settings/2026-12-discord-media-title-status-sticks-337.md)
+
 ### tv-updates
 
 - [2026-11 · Proxy to an optional TV app updater](modifications/tv-updates/2026-11-tv-app-updates.md)

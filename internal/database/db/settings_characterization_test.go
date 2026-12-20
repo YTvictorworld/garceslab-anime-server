@@ -176,8 +176,8 @@ func TestSettingsCharacterizationRestartLoadsTheSavedSettings(t *testing.T) {
 	assert.Equal(t, "192.0.2.10", loaded.Torrent.QBittorrentHost)
 	require.NotNil(t, loaded.Anilist)
 	assert.True(t, loaded.Anilist.HideAudienceScore)
-	// A section saved as nil comes back nil, unless one of its columns has a default value
-	// (Discord does).
+	// A section saved as nil comes back nil, except Discord on the first save: a new
+	// installation starts with "use the media title as the status" on (#337).
 	assert.Nil(t, loaded.Nakama)
 	require.NotNil(t, loaded.Discord)
 	assert.True(t, loaded.Discord.RichPresenceUseMediaTitleStatus)

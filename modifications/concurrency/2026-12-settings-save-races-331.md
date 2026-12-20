@@ -39,5 +39,7 @@ Files: `internal/core/app.go`, `internal/core/settings_refs.go`, `internal/core/
   the client's settings get) is built on the same copy, so it no longer shares the other sections
   either; `TestCopySettingsSharesNothingWithTheOriginal` (`settings_copy_guard_test.go`) fails if a
   section or list added later is not copied.
-  The column defaults gorm fills in on save (Discord's `RichPresenceUseMediaTitleStatus`) still
-  reach the returned value and the cache (`TestUpsertSettingsKeepsTheColumnDefaultsItSaved`).
+  The returned value, the cache and the database row hold the same settings
+  (`TestUpsertSettingsReturnsAndCachesWhatItSaved`; until #337 it checked that the gorm column
+  default of Discord's `RichPresenceUseMediaTitleStatus` reached them, see
+  [the #337 entry](../settings/2026-12-discord-media-title-status-sticks-337.md)).
