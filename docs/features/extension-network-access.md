@@ -20,11 +20,11 @@ In strict mode (the server's secure mode set to `strict`) fetch refuses a URL wh
 private or local address, or a name that resolves to one. That check looks at the name before
 the request is sent; it is the same for every hop of a redirect.
 
-"Private or local" means: loopback (`127.0.0.0/8`, `::1`, `localhost`), private networks
-(`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`), link-local (`169.254.0.0/16`,
-cloud metadata included, `fe80::/10`), carrier-grade NAT and Tailscale (`100.64.0.0/10`),
-multicast, unspecified (`0.0.0.0`, `::`), and a NAT64 address (`64:ff9b::/96`) carrying one of
-those IPv4 addresses.
+For strict mode, "private or local" means: loopback (`127.0.0.0/8`, `::1`, `localhost`),
+private networks (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`), link-local
+(`169.254.0.0/16`, cloud metadata included, `fe80::/10`), multicast and unspecified (`0.0.0.0`,
+`::`). Carrier-grade NAT and Tailscale addresses (`100.64.0.0/10`) and NAT64 addresses are not
+refused by strict mode.
 
 ## Redirects
 
@@ -38,8 +38,11 @@ Before each hop is sent, its URL is checked like the first one:
 - only `http` and `https`: a redirect to `file:`, `data:`, `ftp:`… fails;
 - strict mode, as above.
 
-When a hop connects, fetch checks **the address the connection really goes to**, after DNS. A
-redirect hop may not connect to a private or local address unless:
+When a hop connects, fetch checks **the address the connection really goes to**, after DNS. For
+redirects, "private or local" is the strict-mode list above plus carrier-grade NAT and Tailscale
+addresses (`100.64.0.0/10`) and NAT64 addresses (`64:ff9b::/96`) carrying one of those IPv4
+addresses: no public site has a reason to send an extension into your tailnet. A redirect hop
+may not connect to such an address unless:
 
 - an allowed-domain pattern names that hop's host itself (`192.168.1.50`,
   `http://nas.lan:8080`); `*` and subdomain patterns (`*.example.com`) don't count; or
@@ -51,8 +54,10 @@ Otherwise the fetch fails with
 `network access denied: redirect to '…' refused, it leads to the private or local address …`.
 Because the check is on the connected address and not on names, a name with both a public and a
 private address, a name whose DNS answer changes between lookups, or the same name on another
-port can't get around it. A private host reached through a redirect (even one named by a
-pattern) can't send the extension on to another private address that no pattern names.
+port can't get around it. A hop that goes back to a private host and port the request already
+reached (which would reuse that connection without opening a new one) is held to the same rule
+before it is sent. A private host reached through a redirect (even one named by a pattern) can't
+send the extension on to another private address that no pattern names.
 
 The first URL keeps its rules: an extension allowed everywhere (`*`) can still fetch a local
 address directly. When the server sends its requests through a proxy (`HTTP_PROXY`,

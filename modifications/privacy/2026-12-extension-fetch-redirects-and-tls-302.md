@@ -17,7 +17,10 @@ Files: `internal/modules/extensions/application/gojabindings/fetch.go`, `interna
   extension asked for over a connection that really went to a private address. A first version
   of this PR checked names instead; the review showed a name with a public and a private
   address, DNS rebinding and the same name on another port got around it, and that a private
-  host reached through a redirect could chain the extension to another private address. Hops
+  host reached through a redirect could chain the extension to another private address; a
+  re-review showed a hop back to a private host:port reused the earlier connection without a
+  new check, so `checkRedirect` now refuses a hop to a host:port the chain already reached on a
+  private address under the same rule. Hops
   carried by a proxy (`HTTP_PROXY`) aren't address-checked: the proxy connects. Still at most 10
   redirects; `redirect: "manual"` and `"error"` are unchanged; the first URL keeps its rules.
 - **TLS certificates** (`fetch.go` `newFetchClient`): the Chrome-like client used to get past
@@ -30,11 +33,12 @@ Files: `internal/modules/extensions/application/gojabindings/fetch.go`, `interna
   first URL and `redirected` always false. They now come from the last request.
   `TestFetchRedirectOptions` (skipped in CI as failing upstream) passes and is off the
   known-failing list.
-- `internal/security`: `IsPrivateNetworkAddr` is exported for the redirect check (same rule as
-  strict mode), and now also counts 100.64.0.0/10 (carrier-grade NAT, Tailscale) and NAT64
-  addresses (`64:ff9b::/96`, judged by the IPv4 address they carry) as private. In strict mode
-  this also blocks those addresses for the media and image proxies, the marketplace and direct
-  stream URLs, as strict mode intends for private networks.
+- `internal/security`: `IsPrivateNetworkAddr` is exported (unchanged: strict mode's rule), and
+  `IsRedirectSensitiveAddr`, used only by the redirect check, adds 100.64.0.0/10 (carrier-grade
+  NAT, Tailscale) and NAT64 addresses (`64:ff9b::/96`, judged by the IPv4 address they carry).
+  Strict mode is unchanged for those ranges: extending it (it would block Tailscale peers for the
+  media and image proxies, subtitles by URL, the marketplace and extension fetch) is an open
+  owner decision.
 - Plugin types (`core.d.ts`, `plugin.d.ts`): `url` is documented as the last URL after
   redirects.
 - Tests (each fails before the change): `gojabindings/fetch_redirect_tls_test.go`
@@ -43,8 +47,9 @@ Files: `internal/modules/extensions/application/gojabindings/fetch.go`, `interna
   `TestFetchAcceptsTrustedCertificate`), `gojabindings/fetch_redirect_private_test.go`
   (`TestFetchRedirectPrivateAddressRules`, `TestFetchRedirectFromNameWithPublicAndPrivateAddress`,
   `TestFetchRedirectDNSRebinding`, `TestFetchRedirectSameHostOtherPort`,
-  `TestFetchRedirectPrivateChaining`, `TestFetchRedirectPrivateChainingRealDialer`;
+  `TestFetchRedirectPrivateChaining`, `TestFetchRedirectPrivateChainingRealDialer`,
+  `TestFetchRedirectBackToReusedPrivateConnection`;
   `TestFetchRedirectGuardThroughProxy`), `fetch_test.go` (`TestFetchRedirectOptions`) and
-  `internal/security/outbound_test.go` (`TestIsPrivateNetworkAddr`,
-  `TestValidateOutboundURLStrictCGNATAndNAT64`). See
+  `internal/security/outbound_test.go` (`TestPrivateAndRedirectSensitiveAddrs`,
+  `TestValidateOutboundURLStrictLeavesCGNATAndNAT64`). See
   [What extensions may reach on the network](../../docs/features/extension-network-access.md).

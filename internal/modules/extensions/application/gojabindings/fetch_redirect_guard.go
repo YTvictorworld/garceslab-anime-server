@@ -27,7 +27,7 @@ const maxFetchRedirects = 10
 //   - checkRedirect, before the hop is sent: the URL must be http or https, match the allowed
 //     domains and pass strict mode, like the first URL.
 //   - dialContext, when the hop connects: the address the connection really goes to. A private,
-//     loopback, link-local or metadata address (security.IsPrivateNetworkAddr) is refused on a
+//     loopback, link-local, metadata, CGNAT/Tailscale or NAT64 address (security.IsRedirectSensitiveAddr) is refused on a
 //     redirect unless an allowed-domain rule names the hop's host itself ("*" and *.example.com
 //     don't count), or the redirect was sent by the host the extension asked for, over a
 //     connection that really went to a private address. A hop that reuses a connection this
@@ -124,7 +124,7 @@ func (g *redirectGuard) connWasPrivate(key string) bool {
 func (g *redirectGuard) allowAddr(ip netip.Addr) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	if g.hop == 0 || !security.IsPrivateNetworkAddr(ip) || g.targetNamed || g.senderPrivate {
+	if g.hop == 0 || !security.IsRedirectSensitiveAddr(ip) || g.targetNamed || g.senderPrivate {
 		return nil
 	}
 	return fmt.Errorf("network access denied: redirect to '%s' refused, it leads to the private or local address %s, which isn't in the allowed domains", g.target, ip)
@@ -132,14 +132,14 @@ func (g *redirectGuard) allowAddr(ip netip.Addr) error {
 
 // noteConn records where a connection to key (host:port) really went.
 func (g *redirectGuard) noteConn(key string, ip netip.Addr) {
-	private := security.IsPrivateNetworkAddr(ip)
+	private := security.IsRedirectSensitiveAddr(ip)
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if prev, seen := g.connPrivate[key]; seen {
 		private = prev && private
 	}
 	g.connPrivate[key] = private
-	if security.IsPrivateNetworkAddr(ip) {
+	if security.IsRedirectSensitiveAddr(ip) {
 		g.connAnyPrivate[key] = true
 	}
 }
