@@ -1191,15 +1191,15 @@ func TestResolveRequestClientId(t *testing.T) {
 
 func TestUsesPrivilegedCommandSettings(t *testing.T) {
 	t.Run("ignores default executable paths", func(t *testing.T) {
-		// default app paths should still behave like the built-in integration.
+		// the per-OS default app paths should still behave like the built-in integration.
 		settings := &models.Settings{
 			MediaPlayer: &models.MediaPlayerSettings{
 				Default: "vlc",
-				VlcPath: "/Applications/VLC.app/Contents/MacOS/VLC",
+				VlcPath: defaultVLCPaths()[0],
 			},
 			Torrent: &models.TorrentSettings{
 				Default:         "qbittorrent",
-				QBittorrentPath: "/Applications/qbittorrent.app/Contents/MacOS/qbittorrent",
+				QBittorrentPath: defaultQBittorrentPaths()[0],
 			},
 		}
 		mediastreamSettings := &models.MediastreamSettings{
