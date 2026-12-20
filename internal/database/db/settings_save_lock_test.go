@@ -1,8 +1,8 @@
 package db_test
 
 import (
-	"seanime/internal/database/db"
 	"seanime/internal/database/models"
+	debridsqlite "seanime/internal/modules/debrid/infrastructure/sqlite"
 	settingssqlite "seanime/internal/modules/settings/infrastructure/sqlite"
 	"sync"
 	"sync/atomic"
@@ -112,7 +112,7 @@ func TestConcurrentDebridClearAndEmptySaveNeverBringBackTheKey(t *testing.T) {
 	_, err := database.SaveDebridSettingsKeepingKey(&models.DebridSettings{BaseModel: models.BaseModel{ID: 1}, Provider: "torbox", ApiKey: fakeKey})
 	require.NoError(t, err)
 
-	paused, release := pauseFirstSaveAfterMerge(t, db.SetTestHookDebridMerged)
+	paused, release := pauseFirstSaveAfterMerge(t, database.DebridTables.(*debridsqlite.Store).OnKeyMergedForTests)
 	runConcurrently(t, paused, release,
 		func() {
 			_, err := database.SaveDebridSettingsKeepingKey(&models.DebridSettings{BaseModel: models.BaseModel{ID: 1}, Provider: "torbox"})

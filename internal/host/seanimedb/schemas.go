@@ -4,6 +4,7 @@ import (
 	"context"
 	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog"
+	"seanime/internal/modules/debrid"
 	"seanime/internal/modules/library"
 	"seanime/internal/modules/releases"
 	"seanime/internal/modules/settings"
@@ -34,7 +35,7 @@ func ownerTables() []sqlitex.OwnedModels {
 		releases.SeanimeDBTables(),
 		{Owner: "parked/torrentstream", Models: []any{&models.TorrentstreamSettings{}, &models.TorrentstreamHistory{}}},
 		{Owner: "playback", Models: []any{&models.MediastreamSettings{}}},
-		{Owner: "debrid", Models: []any{&models.DebridSettings{}, &models.DummyDebridSettings{}, &models.DebridTorrentItem{}}},
+		debrid.SeanimeDBTables(),
 		{Owner: "extensions", Models: []any{&models.PluginData{}}},
 		//&models.MangaChapterContainer{}, (never migrated)
 	}

@@ -78,6 +78,26 @@ type ReleasesTables interface {
 	DeleteAutoSelectProfile() error
 }
 
+// DebridTables is the debrid module's part: the debrid settings, the dummy provider's settings
+// and the debrid torrent items (internal/modules/debrid/infrastructure/sqlite).
+type DebridTables interface {
+	DebridSettingsStore() *sharedsettings.Store[models.DebridSettings]
+	DummyDebridSettingsStore() *sharedsettings.Store[models.DummyDebridSettings]
+	SaveDebridSettingsKeepingKey(settings *models.DebridSettings) (*models.DebridSettings, error)
+	UpsertDebridSettings(settings *models.DebridSettings) (*models.DebridSettings, error)
+	GetDebridSettings() (*models.DebridSettings, bool)
+	UpsertDummyDebridSettings(settings *models.DummyDebridSettings) (*models.DummyDebridSettings, error)
+	GetDummyDebridSettings() (*models.DummyDebridSettings, bool)
+	GetDebridTorrentItems() ([]*models.DebridTorrentItem, error)
+	GetDebridTorrentItemByDbId(dbId uint) (*models.DebridTorrentItem, error)
+	GetDebridTorrentItemByTorrentItemId(tId string) (*models.DebridTorrentItem, error)
+	InsertDebridTorrentItem(item *models.DebridTorrentItem) error
+	UpsertDebridTorrentItem(item *models.DebridTorrentItem) error
+	DeleteDebridTorrentItemByDbId(dbId uint) error
+	DeleteDebridTorrentItemByTorrentItemId(tId string) error
+	UpdateDebridTorrentItemByDbId(dbId uint, item *models.DebridTorrentItem) error
+}
+
 // MediaFillerItem is a media's filler episodes (catalog.MediaFillerItem).
 type MediaFillerItem = catalog.MediaFillerItem
 
@@ -88,4 +108,5 @@ type Parts struct {
 	Catalog     CatalogTables
 	Library     LibraryTables
 	Releases    ReleasesTables
+	Debrid      DebridTables
 }

@@ -4,7 +4,6 @@ import (
 	"context"
 	"seanime/internal/database/db"
 	"seanime/internal/modules/catalog/contracts/anime"
-
 )
 
 func FindAutoSelectProfile(db *db.Database) (*anime.AutoSelectProfile, bool) {

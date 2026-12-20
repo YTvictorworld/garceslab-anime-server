@@ -4,7 +4,6 @@ import (
 	"seanime/internal/database/models"
 	sharedsettings "seanime/internal/shared/settings"
 	"seanime/internal/shared/sqlitex"
-	"sync"
 
 	"github.com/rs/zerolog"
 	"gorm.io/gorm"
@@ -23,21 +22,13 @@ type Database struct {
 	CatalogTables
 	LibraryTables
 	ReleasesTables
-	// debridSettings and dummyDebridSettings cache the debrid settings and the dummy debrid
-	// settings (refactor step S-13: they were the package variables CurrentDebridSettings and
-	// CurrentDummyDebridSettings); see settings.go.
-	debridSettings      *sharedsettings.Store[models.DebridSettings]
-	dummyDebridSettings *sharedsettings.Store[models.DummyDebridSettings]
+	DebridTables
 	// mediastreamSettings caches the transcoding settings (refactor step S-15 (d): it was the
 	// package variable CurrMediastreamSettings, under a mutex since #205).
 	mediastreamSettings *sharedsettings.Store[models.MediastreamSettings]
 	// torrentstreamSettings caches the torrent streaming settings (#304: it was the package
 	// variable CurrTorrentstreamSettings, shared by every Database in the process).
 	torrentstreamSettings *sharedsettings.Store[models.TorrentstreamSettings]
-	// debridSaveMu serialises the saves of the debrid settings: each save reads the stored API
-	// key, merges it and writes (#288), and two saves interleaved could bring back a key the other
-	// one removed.
-	debridSaveMu sync.Mutex
 }
 
 func (db *Database) Gorm() *gorm.DB {
@@ -70,14 +61,6 @@ type Options struct {
 // New builds the app database on handle, an open seanime.db whose migrations have run, from the
 // modules' parts (internal/host/seanimedb.Open).
 func New(handle *sqlitex.DB, logger *zerolog.Logger, opts Options, parts Parts) *Database {
-	debridSettingsStore := opts.DebridSettingsStore
-	if debridSettingsStore == nil {
-		debridSettingsStore = sharedsettings.NewStore[models.DebridSettings]()
-	}
-	dummyDebridSettingsStore := opts.DummyDebridSettingsStore
-	if dummyDebridSettingsStore == nil {
-		dummyDebridSettingsStore = sharedsettings.NewStore[models.DummyDebridSettings]()
-	}
 	mediastreamSettingsStore := opts.MediastreamSettingsStore
 	if mediastreamSettingsStore == nil {
 		mediastreamSettingsStore = sharedsettings.NewStore[models.MediastreamSettings]()
@@ -91,9 +74,8 @@ func New(handle *sqlitex.DB, logger *zerolog.Logger, opts Options, parts Parts) 
 		CatalogTables:  parts.Catalog,
 		LibraryTables:  parts.Library,
 		ReleasesTables: parts.Releases,
+		DebridTables:   parts.Debrid,
 
-		debridSettings:      debridSettingsStore,
-		dummyDebridSettings: dummyDebridSettingsStore,
 		mediastreamSettings: mediastreamSettingsStore,
 
 		torrentstreamSettings: sharedsettings.NewStore[models.TorrentstreamSettings](),

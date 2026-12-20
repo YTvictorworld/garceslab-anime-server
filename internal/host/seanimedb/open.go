@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"seanime/internal/database/db"
 	"seanime/internal/modules/catalog"
+	"seanime/internal/modules/debrid"
 	"seanime/internal/modules/library"
 	"seanime/internal/modules/releases"
 	"seanime/internal/modules/settings"
@@ -93,6 +94,7 @@ func parts(handle *sqlitex.DB, logger *zerolog.Logger, stores db.Options) db.Par
 		Catalog:     catalog.NewSeanimeDBStore(handle, logger),
 		Library:     library.NewSeanimeDBStore(handle, logger),
 		Releases:    releases.NewSeanimeDBStore(handle),
+		Debrid:      debrid.NewSeanimeDBStore(handle, logger, stores.DebridSettingsStore, stores.DummyDebridSettingsStore),
 	}
 }
 
