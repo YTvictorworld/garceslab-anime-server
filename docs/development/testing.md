@@ -1,5 +1,5 @@
 # Go tests
-<!-- summary: Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, characterization tests of startup, settings and playback, the playlist / media player flake (#10), custom sources during an extension reload (#72), SQLite "disk I/O error (5898)" under load (#162) -->
+<!-- summary: Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, characterization tests of startup, settings and playback, the playlist / media player flake (#10), custom sources during an extension reload (#72), SQLite "disk I/O error (5898)" under load (#162), panics in playback background goroutines (#336) -->
 
 How the Go test suite runs, which tests are skipped, and how to keep new tests deterministic.
 Running the checks themselves is described in
@@ -1053,6 +1053,35 @@ and channels, never sleeps.
   the old code the request waited for that call's own 40 s timeout (the test fails at 10 s).
   `TestExtractionStoppedByDestroyIsNotLoggedAsAnError` reads the log: a stop by `Destroy` is
   logged at debug level, not as an error.
+
+## A panic in a background goroutine of playback (#336)
+
+`net/http` recovers a panic only in the goroutine that runs the handler. A panic in a goroutine
+started anywhere else ends the whole process, so every goroutine of `internal/modules/playback`
+that can panic (it reads untrusted files, calls back into other code, or runs a player loop) now
+recovers with `util.HandlePanicInModuleThen` / `util.RecoverInModule`, and leaves its operation
+in a clean failed state:
+
+- **Transcoder** (`cassette`): the segment worker answers the error through its channel; a
+  keyframe extraction or a session start that panics wakes its waiters with an error and is
+  forgotten (the next request reads the file again); an encoder head gives back its governor slot
+  and its place and stops its ffmpeg; a panicking segment-list reader or reaper still reaps ffmpeg
+  and wakes the requests waiting on that head; the client tracker goes on with the next update.
+  Finished or failed keyframe indexes drop their listeners.
+- **Direct stream, media core, video core**: a stream whose load panics fails like a load error;
+  the player event loops handle each event on its own, release the lock they hold, and go on; a
+  panicking subtitle event stops only its subtitle stream; a panicking event callback misses that
+  event only.
+- **Playlist and debrid downloads**: the playlist stops with an error toast; a download fails,
+  its caller hears it once and it can be started again.
+
+The tests inject a panic through test hooks kept as struct fields (`Settings.hooks` in the
+transcoder, `BaseStream.subtitleEventHook`, `Coordinator.backendEventHook`; nil in production) or
+through the test's own fakes, and check that the process survives, the caller gets an error
+promptly, the next request works and no goroutine is left (`internal/testutil/leakcheck`). Each
+fails on the code before (the test binary crashes, or the request waits for its timeout):
+`panic_recovery_test.go` in `cassette`, `directstream`, `mediacore`, `videocore`, `playlist` and
+`debridstream`.
 
 ## Tests that failed only on a loaded machine (#303, #304)
 

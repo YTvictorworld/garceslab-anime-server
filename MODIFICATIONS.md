@@ -131,6 +131,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · The library size is stored and read without a data race (#233)](modifications/concurrency/2026-12-library-size-race-233.md)
 - [2026-12 · The cached list of local files has a lock (#213)](modifications/concurrency/2026-12-local-files-cache-lock-213.md)
 - [2026-12 · Stopping the manual progress tracking right after starting it works (#212)](modifications/concurrency/2026-12-manual-tracking-stop-212.md)
+- [2026-12 · A panic in a background goroutine of playback no longer takes down the server (#336)](modifications/concurrency/2026-12-playback-background-panics-336.md)
 - [2026-12 · Stopping the playback coordinator waits, for a bounded time, for the work it started (#279)](modifications/concurrency/2026-12-playback-coordinator-close-waits-279.md)
 - [2026-12 · Data races: playback progress and video core (#66)](modifications/concurrency/2026-12-playback-progress-video-core-66.md)
 - [2026-12 · The plugin context's modules are refreshed without a data race (#298)](modifications/concurrency/2026-12-plugin-context-modules-race-298.md)
