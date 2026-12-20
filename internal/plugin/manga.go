@@ -53,7 +53,7 @@ func (m *Manga) getCollection() (*manga.Collection, error) {
 		return nil, errors.New("anilist platform not found")
 	}
 
-	mangaCollection, err := anilistPlatformRef.Get().GetMangaCollection(ProfileContext(), false)
+	mangaCollection, err := anilistPlatformRef.Get().GetMangaCollection(m.ctx.ProfileContext(), false)
 	if err != nil {
 		return nil, err
 	}
@@ -87,7 +87,7 @@ func (m *Manga) getMangaEntry(call goja.FunctionCall) goja.Value {
 
 	go func() {
 		// Get the user's manga collection
-		mangaCollection, err := anilistPlatformRef.Get().GetMangaCollection(ProfileContext(), false)
+		mangaCollection, err := anilistPlatformRef.Get().GetMangaCollection(m.ctx.ProfileContext(), false)
 		if err != nil {
 			m.scheduler.ScheduleAsync(func() error {
 				_ = reject(m.vm.ToValue(err.Error()))

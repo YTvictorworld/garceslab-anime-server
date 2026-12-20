@@ -37,7 +37,7 @@ func (a *App) initModulesOnce() {
 	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
 		OnRefreshAnilistAnimeCollection: func() {
 			if a.ProfilesRuntime != nil { // profiles-hook: the profile the plugin acts for
-				_, _ = a.RefreshAnimeCollectionCtx(plugin.ProfileContext())
+				_, _ = a.RefreshAnimeCollectionCtx(a.ProfilesRuntime.PluginProfileContext())
 				return
 			}
 			_, _ = a.RefreshAnimeCollection()

@@ -1,6 +1,7 @@
 package plugin
 
 import (
+	"context"
 	"seanime/internal/catalog/anilistapi"
 	"seanime/internal/catalog/fillermanager"
 	"seanime/internal/catalog/metadata_provider"
@@ -49,10 +50,14 @@ type AppContextModules struct {
 	OnRefreshAnilistAnimeCollection func()
 	OnRefreshAnilistMangaCollection func()
 	PromptManager                   *prompt.Manager
-	Auth                            AuthActions
-	Anilist                         AnilistActions
-	Settings                        SettingsActions
-	Extensions                      ExtensionActions
+	// ProfileContext and ProfileContextFor give the profile a plugin acts for (profiles.go); core
+	// sets them from the profiles runtime.
+	ProfileContext    func() context.Context
+	ProfileContextFor func(mediaID int) (ctx context.Context, reason string)
+	Auth              AuthActions
+	Anilist           AnilistActions
+	Settings          SettingsActions
+	Extensions        ExtensionActions
 }
 
 type AuthActions struct {
@@ -219,11 +224,13 @@ type AppContextImpl struct {
 	autoSelect                      mo.Option[releases.AutoSelect]
 	promptManager                   mo.Option[*prompt.Manager]
 	// storages holds the plugins' shared $storage state (storage.go).
-	storages   *storageRegistry
-	auth       AuthActions
-	anilist    AnilistActions
-	settings   SettingsActions
-	extensions ExtensionActions
+	storages          *storageRegistry
+	profileContext    func() context.Context
+	profileContextFor func(mediaID int) (ctx context.Context, reason string)
+	auth              AuthActions
+	anilist           AnilistActions
+	settings          SettingsActions
+	extensions        ExtensionActions
 }
 
 func NewAppContext() AppContext {
@@ -377,6 +384,13 @@ func (a *AppContextImpl) SetModulesPartial(modules AppContextModules) {
 
 	if modules.PromptManager != nil {
 		a.promptManager = mo.Some(modules.PromptManager)
+	}
+
+	if modules.ProfileContext != nil {
+		a.profileContext = modules.ProfileContext
+	}
+	if modules.ProfileContextFor != nil {
+		a.profileContextFor = modules.ProfileContextFor
 	}
 
 	if modules.Auth.Login != nil {

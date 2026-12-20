@@ -43,43 +43,43 @@ func (a *AppContextImpl) BindAnilist(vm *goja.Runtime, logger *zerolog.Logger, e
 	anilistPlatformRef, ok := a.anilistPlatformRef.Get()
 	if ok {
 		_ = anilistObj.Set("updateEntry", func(mediaID int, status *anilist.MediaListStatus, scoreRaw *int, progress *int, startedAt *anilist.FuzzyDateInput, completedAt *anilist.FuzzyDateInput) error {
-			return anilistPlatformRef.Get().UpdateEntry(listWriteContext(al.logger, "UpdateEntry", mediaID), mediaID, status, scoreRaw, progress, startedAt, completedAt)
+			return anilistPlatformRef.Get().UpdateEntry(a.listWriteContext(al.logger, "UpdateEntry", mediaID), mediaID, status, scoreRaw, progress, startedAt, completedAt)
 		})
 		_ = anilistObj.Set("updateEntryProgress", func(mediaID int, progress int, totalEpisodes *int) error {
-			return anilistPlatformRef.Get().UpdateEntryProgress(listWriteContext(al.logger, "UpdateEntryProgress", mediaID), mediaID, progress, totalEpisodes)
+			return anilistPlatformRef.Get().UpdateEntryProgress(a.listWriteContext(al.logger, "UpdateEntryProgress", mediaID), mediaID, progress, totalEpisodes)
 		})
 		_ = anilistObj.Set("updateEntryRepeat", func(mediaID int, repeat int) error {
-			return anilistPlatformRef.Get().UpdateEntryRepeat(listWriteContext(al.logger, "UpdateEntryRepeat", mediaID), mediaID, repeat)
+			return anilistPlatformRef.Get().UpdateEntryRepeat(a.listWriteContext(al.logger, "UpdateEntryRepeat", mediaID), mediaID, repeat)
 		})
 		_ = anilistObj.Set("deleteEntry", func(mediaID int, entryId int) error {
-			return anilistPlatformRef.Get().DeleteEntry(listWriteContext(al.logger, "DeleteEntry", mediaID), mediaID, entryId)
+			return anilistPlatformRef.Get().DeleteEntry(a.listWriteContext(al.logger, "DeleteEntry", mediaID), mediaID, entryId)
 		})
 		_ = anilistObj.Set("getAnimeCollection", func(bypassCache bool) (*anilist.AnimeCollection, error) {
-			return anilistPlatformRef.Get().GetAnimeCollection(ProfileContext(), bypassCache)
+			return anilistPlatformRef.Get().GetAnimeCollection(a.ProfileContext(), bypassCache)
 		})
 		_ = anilistObj.Set("getRawAnimeCollection", func(bypassCache bool) (*anilist.AnimeCollection, error) {
-			return anilistPlatformRef.Get().GetRawAnimeCollection(ProfileContext(), bypassCache)
+			return anilistPlatformRef.Get().GetRawAnimeCollection(a.ProfileContext(), bypassCache)
 		})
 		_ = anilistObj.Set("getMangaCollection", func(bypassCache bool) (*anilist.MangaCollection, error) {
-			return anilistPlatformRef.Get().GetMangaCollection(ProfileContext(), bypassCache)
+			return anilistPlatformRef.Get().GetMangaCollection(a.ProfileContext(), bypassCache)
 		})
 		_ = anilistObj.Set("getRawMangaCollection", func(bypassCache bool) (*anilist.MangaCollection, error) {
-			return anilistPlatformRef.Get().GetRawMangaCollection(ProfileContext(), bypassCache)
+			return anilistPlatformRef.Get().GetRawMangaCollection(a.ProfileContext(), bypassCache)
 		})
 		_ = anilistObj.Set("getAnime", func(mediaID int) (*anilist.BaseAnime, error) {
-			return anilistPlatformRef.Get().GetAnime(ProfileContext(), mediaID)
+			return anilistPlatformRef.Get().GetAnime(a.ProfileContext(), mediaID)
 		})
 		_ = anilistObj.Set("getManga", func(mediaID int) (*anilist.BaseManga, error) {
-			return anilistPlatformRef.Get().GetManga(ProfileContext(), mediaID)
+			return anilistPlatformRef.Get().GetManga(a.ProfileContext(), mediaID)
 		})
 		_ = anilistObj.Set("getAnimeDetails", func(mediaID int) (*anilist.AnimeDetailsById_Media, error) {
-			return anilistPlatformRef.Get().GetAnimeDetails(ProfileContext(), mediaID)
+			return anilistPlatformRef.Get().GetAnimeDetails(a.ProfileContext(), mediaID)
 		})
 		_ = anilistObj.Set("getMangaDetails", func(mediaID int) (*anilist.MangaDetailsById_Media, error) {
-			return anilistPlatformRef.Get().GetMangaDetails(ProfileContext(), mediaID)
+			return anilistPlatformRef.Get().GetMangaDetails(a.ProfileContext(), mediaID)
 		})
 		_ = anilistObj.Set("getAnimeCollectionWithRelations", func() (*anilist.AnimeCollectionWithRelations, error) {
-			return anilistPlatformRef.Get().GetAnimeCollectionWithRelations(ProfileContext())
+			return anilistPlatformRef.Get().GetAnimeCollectionWithRelations(a.ProfileContext())
 		})
 		_ = anilistObj.Set("addMediaToCollection", func(mIds []int) error {
 			// profiles-hook: attributed like a write of the first anime; the platform
@@ -88,19 +88,19 @@ func (a *AppContextImpl) BindAnilist(vm *goja.Runtime, logger *zerolog.Logger, e
 			if len(mIds) > 0 {
 				mediaID = mIds[0]
 			}
-			return anilistPlatformRef.Get().AddMediaToCollection(listWriteContext(al.logger, "AddMediaToCollection", mediaID), mIds)
+			return anilistPlatformRef.Get().AddMediaToCollection(a.listWriteContext(al.logger, "AddMediaToCollection", mediaID), mIds)
 		})
 		_ = anilistObj.Set("getStudioDetails", func(studioID int) (*anilist.StudioDetails, error) {
-			return anilistPlatformRef.Get().GetStudioDetails(ProfileContext(), studioID)
+			return anilistPlatformRef.Get().GetStudioDetails(a.ProfileContext(), studioID)
 		})
 		_ = anilistObj.Set("listAnime", func(page *int, search *string, perPage *int, sort []*anilist.MediaSort, status []*anilist.MediaStatus, genres []*string, tags []*string, averageScoreGreater *int, season *anilist.MediaSeason, seasonYear *int, format *anilist.MediaFormat, isAdult *bool) (*anilist.ListAnime, error) {
-			return anilistPlatformRef.Get().GetAnilistClient().ListAnime(ProfileContext(), page, search, perPage, sort, status, genres, tags, averageScoreGreater, season, seasonYear, format, isAdult)
+			return anilistPlatformRef.Get().GetAnilistClient().ListAnime(a.ProfileContext(), page, search, perPage, sort, status, genres, tags, averageScoreGreater, season, seasonYear, format, isAdult)
 		})
 		_ = anilistObj.Set("listManga", func(page *int, search *string, perPage *int, sort []*anilist.MediaSort, status []*anilist.MediaStatus, genres []*string, tags []*string, averageScoreGreater *int, startDateGreater *string, startDateLesser *string, format *anilist.MediaFormat, countryOfOrigin *string, isAdult *bool) (*anilist.ListManga, error) {
-			return anilistPlatformRef.Get().GetAnilistClient().ListManga(ProfileContext(), page, search, perPage, sort, status, genres, tags, averageScoreGreater, startDateGreater, startDateLesser, format, countryOfOrigin, isAdult)
+			return anilistPlatformRef.Get().GetAnilistClient().ListManga(a.ProfileContext(), page, search, perPage, sort, status, genres, tags, averageScoreGreater, startDateGreater, startDateLesser, format, countryOfOrigin, isAdult)
 		})
 		_ = anilistObj.Set("listRecentAnime", func(page *int, perPage *int, airingAtGreater *int, airingAtLesser *int, notYetAired *bool) (*anilist.ListRecentAnime, error) {
-			return anilistPlatformRef.Get().GetAnilistClient().ListRecentAnime(ProfileContext(), page, perPage, airingAtGreater, airingAtLesser, notYetAired)
+			return anilistPlatformRef.Get().GetAnilistClient().ListRecentAnime(a.ProfileContext(), page, perPage, airingAtGreater, airingAtLesser, notYetAired)
 		})
 		_ = anilistObj.Set("clearCache", func() {
 			anilistPlatformRef.Get().ClearCache()

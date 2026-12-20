@@ -169,11 +169,10 @@ func NewProfilesRuntime(parts *ProfilesParts, client anilist.AnilistClient,
 
 	// Plugins act on behalf of the profile that owns the playback they react to
 	// (viewer session or relayed lane, profiles_attribution.go), or none.
-	plugin.ProfileContext = func() context.Context {
-		ctx, _ := rt.PlaybackProfileContext(0)
-		return ctx
-	}
-	plugin.ProfileContextFor = rt.PlaybackProfileContext
+	plugin.GlobalAppContext.SetModulesPartial(plugin.AppContextModules{
+		ProfileContext:    rt.PluginProfileContext,
+		ProfileContextFor: rt.PlaybackProfileContext,
+	})
 	// Phase 2: a debrid stream start uses the auto-select profile of the profile that asked.
 	db_bridge.ProfileAutoSelectCtxHook = func(ctx context.Context) (*anime.AutoSelectProfile, bool) {
 		pid := profiles.IDFromContext(ctx)

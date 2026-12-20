@@ -129,7 +129,7 @@ func (m *Anime) getAnimeEntry(call goja.FunctionCall) goja.Value {
 	go func() {
 		// profiles-hook: the entry (and its list data) of the profile that owns the
 		// playback of this anime.
-		profileCtx, _ := ProfileContextFor(int(mediaId))
+		profileCtx, _ := m.ctx.ProfileContextFor(int(mediaId))
 
 		// Get all the local files
 		lfs, _, err := db_bridge.GetLocalFiles(database)
@@ -237,7 +237,7 @@ func (m *Anime) getEntryDownloadInfo(call goja.FunctionCall) goja.Value {
 			return
 		}
 
-		animeCollection, err := anilistPlatformRef.Get().GetAnimeCollection(ProfileContext(), false)
+		animeCollection, err := anilistPlatformRef.Get().GetAnimeCollection(m.ctx.ProfileContext(), false)
 		if err != nil {
 			m.scheduler.ScheduleAsync(func() error {
 				_ = reject(m.vm.ToValue(err.Error()))
@@ -263,7 +263,7 @@ func (m *Anime) getEntryDownloadInfo(call goja.FunctionCall) goja.Value {
 		}
 
 		if media == nil {
-			media, err = anilistPlatformRef.Get().GetAnime(ProfileContext(), int(mediaId))
+			media, err = anilistPlatformRef.Get().GetAnime(m.ctx.ProfileContext(), int(mediaId))
 			if err != nil {
 				m.scheduler.ScheduleAsync(func() error {
 					_ = reject(m.vm.ToValue(err.Error()))
@@ -329,7 +329,7 @@ func (m *Anime) getEpisodeCollection(call goja.FunctionCall) goja.Value {
 	}
 
 	go func() {
-		media, err := anilistPlatformRef.Get().GetAnime(ProfileContext(), int(mediaId))
+		media, err := anilistPlatformRef.Get().GetAnime(m.ctx.ProfileContext(), int(mediaId))
 		if err != nil {
 			m.scheduler.ScheduleAsync(func() error {
 				_ = reject(m.vm.ToValue(err.Error()))

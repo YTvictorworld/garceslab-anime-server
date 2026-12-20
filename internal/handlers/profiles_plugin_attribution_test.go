@@ -35,7 +35,12 @@ import (
 func pluginVM(t *testing.T, env *profilesTestEnv) *goja.Runtime {
 	t.Helper()
 	appCtx := plugin.NewAppContext().(*plugin.AppContextImpl)
-	appCtx.SetModulesPartial(plugin.AppContextModules{AnilistPlatformRef: env.app.AnilistPlatformRef})
+	appCtx.SetModulesPartial(plugin.AppContextModules{
+		AnilistPlatformRef: env.app.AnilistPlatformRef,
+		// As core sets them (NewApp, from the profiles runtime).
+		ProfileContext:    env.app.ProfilesRuntime.PluginProfileContext,
+		ProfileContextFor: env.app.ProfilesRuntime.PlaybackProfileContext,
+	})
 	vm := goja.New()
 	vm.SetFieldNameMapper(extension_repo.FieldMapper{})
 	scheduler := gojautil.NewScheduler()
@@ -211,7 +216,9 @@ func TestPluginGetAnimeEntryReadsThePlaybackProfile(t *testing.T) {
 		AnilistPlatformRef: env.app.AnilistPlatformRef,
 		MetadataProviderRef: util.NewRef[metadata_provider.Provider](testmocks.NewFakeMetadataProviderBuilder().
 			WithAnimeMetadata(1, &metadata.AnimeMetadata{Episodes: map[string]*metadata.EpisodeMetadata{}}).Build()),
-		FillerManager: fillermanager.New(&fillermanager.NewFillerManagerOptions{DB: env.app.Database, Logger: &logger}),
+		FillerManager:     fillermanager.New(&fillermanager.NewFillerManagerOptions{DB: env.app.Database, Logger: &logger}),
+		ProfileContext:    env.app.ProfilesRuntime.PluginProfileContext,
+		ProfileContextFor: env.app.ProfilesRuntime.PlaybackProfileContext,
 	})
 	vm := goja.New()
 	vm.SetFieldNameMapper(extension_repo.FieldMapper{})
