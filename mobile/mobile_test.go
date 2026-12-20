@@ -1,10 +1,15 @@
 package mobile
 
 import (
+	"flag"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"seanime/internal/core"
 	"seanime/internal/database/models"
+	"slices"
+	"sort"
 	"strings"
 	"testing"
 
@@ -145,3 +150,42 @@ func TestMobileRoutesIncludeTheExtensionRoutes(t *testing.T) {
 	assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	assert.Contains(t, rec.Body.String(), "pinnedTrayPluginIds")
 }
+
+// Characterization test of the mobile startup (refactor step S-19, PLAN §8.6): the routes the
+// mobile server mounts (newApp, then initRoutes). S-19 moves the mobile wiring into
+// internal/host; the list of routes (method and path) must not change. When a route is added or
+// removed on purpose, rewrite the golden file:
+//
+//	go test ./mobile -run TestCharacterizationMobileRoutes -update-golden
+func TestCharacterizationMobileRoutes(t *testing.T) {
+	t.Setenv("TEST_ENV", "true")
+	dataDir := t.TempDir()
+	t.Setenv("SEANIME_DATA_DIR", dataDir)
+	t.Setenv("SEANIME_WORKING_DIR", dataDir)
+
+	app := newApp(core.SeanimeFlags{DataDir: dataDir})
+	t.Cleanup(app.Cleanup)
+	e := core.NewEchoApp(app, &WebFS)
+	initRoutes(app, e)
+
+	var routes []string
+	for _, r := range e.Routes() {
+		routes = append(routes, r.Method+" "+r.Path)
+	}
+	sort.Strings(routes)
+	routes = slices.Compact(routes)
+	require.NotEmpty(t, routes)
+	got := strings.Join(routes, "\n") + "\n"
+
+	path := filepath.Join("testdata", "mobile_routes.golden")
+	if *updateGolden {
+		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
+		require.NoError(t, os.WriteFile(path, []byte(got), 0o644))
+		return
+	}
+	want, err := os.ReadFile(path)
+	require.NoError(t, err, "missing golden file; run with -update-golden once on purpose")
+	require.Equal(t, string(want), got)
+}
+
+var updateGolden = flag.Bool("update-golden", false, "rewrite the golden files of the characterization tests")
