@@ -88,6 +88,7 @@ func newFailedStartEnv(t *testing.T) *failedStartEnv {
 		Logger:  &logger,
 	})
 	e.svc.Install()
+	t.Cleanup(e.svc.Close)
 	for i, client := range []string{"tv-a", "tv-b"} {
 		_, err := e.reg.Acquire(sessions.AcquireRequest{ClientID: client, ProfileID: int64(i + 1), MediaID: 10 + i, Episode: 1})
 		require.NoError(t, err)

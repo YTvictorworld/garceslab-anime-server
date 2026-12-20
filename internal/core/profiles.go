@@ -95,13 +95,32 @@ type ProfilesRuntime struct {
 
 	// closeAnilistCache stops the background work of the anonymous AniList cache layer (#118).
 	closeAnilistCache func()
+
+	// background is the work the runtime starts on its own (the mark watching when a device's
+	// player opens an episode), which Shutdown waits for (#315).
+	background backgroundWork
 }
 
-// Close stops the background work of the profiles runtime's AniList cache layer.
+// Close stops the runtime's background work: it cancels the mark watching still running, refuses
+// new work, and stops the AniList cache layer's background work. It never waits (Shutdown does)
+// and can be called again.
 func (rt *ProfilesRuntime) Close() {
+	rt.background.stop()
 	if rt.closeAnilistCache != nil {
 		rt.closeAnilistCache()
 	}
+}
+
+// Shutdown calls Close, then waits, until ctx ends, for the background work still running, so
+// none of it writes to the profiles database after the server closes it (#315). If ctx ends
+// first, it logs what is still running and returns ctx's error.
+func (rt *ProfilesRuntime) Shutdown(ctx context.Context) error {
+	rt.Close()
+	still, err := rt.background.wait(ctx)
+	if err != nil && rt.logger != nil {
+		rt.logger.Warn().Strs("stillRunning", still).Msg("profiles: gave up waiting for the background work to stop")
+	}
+	return err
 }
 
 // profilesPlatformEnabled: the router replaces the AniList platform. Offline mode, the only case
@@ -278,7 +297,11 @@ func (a *App) InstallProfilesRuntime() {
 		a.MediacoreCoordinator.RegisterEventCallback(func(ev player.Event) bool {
 			if e, ok := ev.(*player.PlaybackLoadedEvent); ok {
 				state := e.State
-				go a.onProfilePlaybackLoaded(state)
+				// In the background (the media core doesn't wait for it), owned by the runtime
+				// like a direct session's mark watching: shutdown waits for it (#315).
+				rt.background.start("mark watching (relayed)", context.Background(), func(ctx context.Context) {
+					a.onProfilePlaybackLoaded(ctx, state)
+				})
 			}
 			return true
 		})
@@ -418,7 +441,7 @@ func (a *App) EffectiveSettings(ctx context.Context, global *models.Settings) *m
 
 const markWatchingDedupe = 30 * time.Minute
 
-func (a *App) onProfilePlaybackLoaded(state player.PlaybackState) {
+func (a *App) onProfilePlaybackLoaded(ctx context.Context, state player.PlaybackState) {
 	defer util.HandlePanicInModuleThen("core/onProfilePlaybackLoaded", func() {})
 	rt := a.ProfilesRuntime
 	info := state.PlaybackInfo
@@ -429,7 +452,7 @@ func (a *App) onProfilePlaybackLoaded(state player.PlaybackState) {
 	if info.Episode.Type != "" && info.Episode.Type != localfile.LocalFileTypeMain {
 		episode = 0
 	}
-	a.markProfileWatchingOnStart(rt.Lane.Context(context.Background()), info.Media.GetID(), episode)
+	a.markProfileWatchingOnStart(rt.Lane.Context(ctx), info.Media.GetID(), episode)
 }
 
 // markProfileWatchingOnStart is the native auto-watching for the profile in ctx:
@@ -509,8 +532,18 @@ func (a *App) playbackLane() profiles.PlaybackLane {
 
 // OnDirectSessionPlaying runs when a direct session's player starts the episode
 // (manual tracking start): the native auto-watching for the session's profile.
+//
+// The mark watching runs in the background (the player shouldn't wait for it), owned by the
+// profiles runtime: shutdown cancels it and waits for it before closing the profiles database
+// (#315), and once the runtime is closed it no longer starts.
 func (a *App) OnDirectSessionPlaying(ctx context.Context, mediaID int, episode int) {
-	go a.markProfileWatchingOnStart(context.WithoutCancel(ctx), mediaID, episode)
+	rt := a.ProfilesRuntime
+	if rt == nil {
+		return
+	}
+	rt.background.start("mark watching", ctx, func(ctx context.Context) {
+		a.markProfileWatchingOnStart(ctx, mediaID, episode)
+	})
 }
 
 // ErrAnilistLoginDisabled: profiles never log in to AniList (plan §3.4.3).

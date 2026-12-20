@@ -73,6 +73,7 @@ func TestEndingAViewerSessionWithoutDebridClient(t *testing.T) {
 		Logger:  &logger,
 	})
 	svc.Install()
+	t.Cleanup(svc.Close)
 	s, err := reg.Acquire(sessions.AcquireRequest{ClientID: "tv-a", ProfileID: 1, MediaID: 10, Episode: 1})
 	require.NoError(t, err)
 	_, err = reg.ReleaseByID(s.ID, sessions.ReasonAdmin)

@@ -6773,6 +6773,17 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "background",
+        "jsonName": "background",
+        "goType": "backgroundWork",
+        "typescriptType": "INTERNAL_backgroundWork",
+        "usedTypescriptType": "INTERNAL_backgroundWork",
+        "usedStructName": "core.backgroundWork",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
@@ -66559,13 +66570,51 @@
         "comments": []
       },
       {
-        "name": "runOnce",
-        "jsonName": "runOnce",
-        "goType": "sync.Once",
-        "typescriptType": "Once",
-        "usedTypescriptType": "Once",
-        "usedStructName": "sync.Once",
+        "name": "checksMu",
+        "jsonName": "checksMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
         "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "checksStarted",
+        "jsonName": "checksStarted",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closed",
+        "jsonName": "closed",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stopChecks",
+        "jsonName": "stopChecks",
+        "goType": "context.CancelFunc",
+        "typescriptType": "CancelFunc",
+        "usedTypescriptType": "CancelFunc",
+        "usedStructName": "context.CancelFunc",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "checksDone",
+        "jsonName": "checksDone",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": false,
         "comments": []
       }

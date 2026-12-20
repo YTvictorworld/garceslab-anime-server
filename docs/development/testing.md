@@ -79,6 +79,14 @@ A race is a real bug even when the test passes most of the time.
   stuck callback can't hang it (the playback module waits 10 s); tests stop it with `Shutdown`.
   Tests: `TestCoordinatorCloseWaitsForWatchHistoryWrite`, `TestCoordinatorCloseFromEventCallbacks`,
   `TestCoordinatorShutdownGivesUpOnStuckCallback`.
+- **No bare `go` for work that writes to a database or a data folder** (profiles mark watching,
+  #315): a route started the mark watching with a bare `go` and returned, so the write could
+  still be running while the test closed `profiles.db` and removed its temp dir ("TempDir
+  RemoveAll cleanup: directory not empty"). Start it through the owner's tracked helper (the
+  profiles runtime's `background.start`), give the owner a `Shutdown(ctx)`, and stop it in the
+  server's cleanup before the database closes and in `t.Cleanup` registered after the database's
+  (so it runs first). To reproduce such a failure, add a short random sleep at the start of the
+  suspected goroutine and run the test with `-count=100`.
 The race detector finds two goroutines touching the same memory without synchronisation. A race
 is a real bug even when the test passes most of the time: it is the usual reason a test is
 "flaky". Run the package you change with it before you open a pull request:
