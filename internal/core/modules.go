@@ -517,7 +517,7 @@ func (a *App) InitOrRefreshAnilistData() {
 		acc, err = nil, errors.New("local profiles")
 	}
 	if err != nil || acc == nil || acc.Username == "" {
-		a.ServerReady = true
+		a.serverReady.Store(true)
 		currUser = user.NewSimulatedUser() // Create a simulated user if no account is found
 	} else {
 		currUser, err = user.NewUser(acc)
@@ -527,7 +527,7 @@ func (a *App) InitOrRefreshAnilistData() {
 		}
 	}
 
-	a.user = currUser
+	a.user.Store(currUser)
 
 	// Set username to Anilist platform
 	a.AnilistPlatformRef.Get().SetUsername(currUser.Viewer.Name)
@@ -535,16 +535,15 @@ func (a *App) InitOrRefreshAnilistData() {
 	logAnilistAccount(a.Logger, currUser)
 
 	go func() {
-		_, err = a.RefreshAnimeCollection()
-		if err != nil {
+		// Its own err: this goroutine outlives the call and must not share the caller's.
+		if _, err := a.RefreshAnimeCollection(); err != nil {
 			a.Logger.Error().Err(err).Msg("app: Failed to fetch Anilist anime collection")
 		}
 
-		a.ServerReady = true
+		a.serverReady.Store(true)
 		a.WSEventManager.SendEvent(events.ServerReady, nil)
 
-		_, err = a.RefreshMangaCollection()
-		if err != nil {
+		if _, err := a.RefreshMangaCollection(); err != nil {
 			a.Logger.Error().Err(err).Msg("app: Failed to fetch Anilist manga collection")
 		}
 	}()

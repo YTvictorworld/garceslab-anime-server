@@ -63,7 +63,7 @@ func (a *App) WSEventManager() *events.WSEventManager { return a.App.WSEventMana
 func (a *App) Version() string { return a.App.Version }
 
 // ServerReady reports whether the server finished starting.
-func (a *App) ServerReady() bool { return a.App.ServerReady }
+func (a *App) ServerReady() bool { return a.App.ServerReady() }
 
 // IsDesktopSidecar reports whether the server runs as the desktop app's sidecar.
 func (a *App) IsDesktopSidecar() bool { return a.App.IsDesktopSidecar }

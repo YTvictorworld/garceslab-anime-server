@@ -4321,11 +4321,9 @@
       {
         "name": "user",
         "jsonName": "user",
-        "goType": "user.User",
-        "typescriptType": "User",
-        "usedTypescriptType": "User",
-        "usedStructName": "user.User",
-        "required": false,
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": false,
         "comments": []
       },
@@ -4350,12 +4348,14 @@
         "comments": []
       },
       {
-        "name": "ServerReady",
-        "jsonName": "ServerReady",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
+        "name": "serverReady",
+        "jsonName": "serverReady",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": false,
         "comments": []
       },
       {
