@@ -1,8 +1,9 @@
-package handlers
+package webapi
 
 import (
 	"os"
 	"path/filepath"
+	"seanime/internal/shared/httpx"
 	"seanime/internal/util"
 	"strings"
 
@@ -29,8 +30,8 @@ type DirectorySelectorResponse struct {
 //	@desc It returns subdirectories based on the input path.
 //	@desc It returns 500 error if the directory does not exist (or cannot be accessed).
 //	@route /api/v1/directory-selector [POST]
-//	@returns handlers.DirectorySelectorResponse
-func (h *Handler) HandleDirectorySelector(c echo.Context) error {
+//	@returns webapi.DirectorySelectorResponse
+func (h *WebHandler) HandleDirectorySelector(c echo.Context) error {
 
 	type body struct {
 		Input string `json:"input"`
@@ -38,10 +39,10 @@ func (h *Handler) HandleDirectorySelector(c echo.Context) error {
 	var request body
 
 	if err := c.Bind(&request); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
@@ -49,18 +50,18 @@ func (h *Handler) HandleDirectorySelector(c echo.Context) error {
 	actualInput := util.ResolvePhysicalPath(input)
 	directoryExists, err := checkDirectoryExists(actualInput)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	if directoryExists {
 		suggestions, err := getAutocompletionSuggestions(actualInput)
 		if err != nil {
-			return h.RespondWithError(c, err)
+			return httpx.Error(c, err)
 		}
 
 		content, err := getDirectoryContent(actualInput)
 		if err != nil {
-			return h.RespondWithError(c, err)
+			return httpx.Error(c, err)
 		}
 
 		virtualSuggestions := make([]DirectoryInfo, len(suggestions))
@@ -78,7 +79,7 @@ func (h *Handler) HandleDirectorySelector(c echo.Context) error {
 			}
 		}
 
-		return h.RespondWithData(c, DirectorySelectorResponse{
+		return httpx.Data(c, DirectorySelectorResponse{
 			FullPath:    util.ResolveVirtualPath(actualInput),
 			BasePath:    util.ResolveVirtualPath(filepath.ToSlash(filepath.Dir(actualInput))),
 			Exists:      true,
@@ -89,7 +90,7 @@ func (h *Handler) HandleDirectorySelector(c echo.Context) error {
 
 	suggestions, err := getAutocompletionSuggestions(actualInput)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	virtualSuggestions := make([]DirectoryInfo, len(suggestions))
@@ -100,7 +101,7 @@ func (h *Handler) HandleDirectorySelector(c echo.Context) error {
 		}
 	}
 
-	return h.RespondWithData(c, DirectorySelectorResponse{
+	return httpx.Data(c, DirectorySelectorResponse{
 		FullPath:    util.ResolveVirtualPath(actualInput),
 		BasePath:    util.ResolveVirtualPath(filepath.ToSlash(filepath.Dir(actualInput))),
 		Exists:      false,

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"seanime/internal/constants"
 	"seanime/internal/core"
-	"seanime/internal/handlers"
+	"seanime/internal/modules/library"
 	"seanime/internal/icon"
 	"seanime/internal/updater"
 
@@ -68,11 +68,11 @@ func onReady(webFS *embed.FS, app *core.App, flags core.SeanimeFlags, selfupdate
 				case <-mWeb.ClickedCh:
 					_ = browser.OpenURL(app.Config.GetServerURI("127.0.0.1"))
 				case <-mOpenLibrary.ClickedCh:
-					handlers.OpenDirInExplorer(app.LibraryDir())
+					library.OpenDirInExplorer(app.LibraryDir())
 				case <-mOpenDataDir.ClickedCh:
-					handlers.OpenDirInExplorer(app.Config.Data.AppDataDir)
+					library.OpenDirInExplorer(app.Config.Data.AppDataDir)
 				case <-mOpenLogsDir.ClickedCh:
-					handlers.OpenDirInExplorer(app.Config.Logs.Dir)
+					library.OpenDirInExplorer(app.Config.Logs.Dir)
 				}
 			}
 		}()

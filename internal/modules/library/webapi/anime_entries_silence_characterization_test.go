@@ -1,10 +1,11 @@
-package handlers
+package webapi
 
 import (
 	"net/http"
 	"net/http/httptest"
 	"seanime/internal/core"
 	"seanime/internal/database/db"
+	"seanime/internal/host/legacyapp"
 	"strings"
 	"testing"
 
@@ -23,7 +24,7 @@ func TestCharacterizationAnimeEntrySilenceStatus(t *testing.T) {
 	logger := zerolog.Nop()
 	database, err := db.NewDatabase("", "seanime", &logger)
 	require.NoError(t, err)
-	h := &Handler{App: &core.App{Logger: &logger, Database: database}}
+	h := NewWebHandler(WebDeps{App: legacyapp.New(&core.App{Logger: &logger, Database: database})})
 	e := echo.New()
 	e.JSONSerializer = &core.CustomJSONSerializer{}
 

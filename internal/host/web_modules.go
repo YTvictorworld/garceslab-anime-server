@@ -5,6 +5,7 @@ import (
 	"seanime/internal/handlers"
 	"seanime/internal/host/legacyapp"
 	"seanime/internal/modules/catalog"
+	"seanime/internal/modules/library"
 	"seanime/internal/modules/profiles"
 	"seanime/internal/modules/security"
 	"seanime/internal/modules/settings"
@@ -15,7 +16,7 @@ import (
 
 // webModules are the routes that moved from internal/handlers into modules (refactor step
 // S-19 (b)): the new modules made of them (security, system, settings) and the web routes of
-// existing modules (catalog, ...), which the mobile server mounts too although it doesn't build
+// existing modules (catalog, library, ...), which the mobile server mounts too although it doesn't build
 // those modules. Their routes read the legacy app through an adapter (internal/host/legacyapp)
 // and use each other through ports: the security module's checks, the profiles module's hooks,
 // the system module's status.
@@ -28,6 +29,7 @@ type webModules struct {
 	settings     *settings.Module
 	// The web routes of existing modules.
 	catalog *catalog.Web
+	library *library.Web
 }
 
 // newWebModules builds them on app.
@@ -50,6 +52,7 @@ func newWebModules(app *core.App) *webModules {
 	})
 	w.settings = settings.New(settings.Deps{App: legacy, Security: guards, Profiles: w.profileHooks, Status: status})
 	w.catalog = catalog.NewWeb(catalog.WebDeps{App: legacy})
+	w.library = library.NewWeb(library.WebDeps{App: legacy, Security: guards})
 	return w
 }
 
@@ -64,6 +67,7 @@ func (w *webModules) list() []Module {
 // webRoutes adds the web routes of the existing modules to the /api/v1 group.
 func (w *webModules) webRoutes(v1 *echo.Group) {
 	w.catalog.Routes(v1)
+	w.library.Routes(v1)
 }
 
 // routeSetup adds what the route setup takes from these modules (the security checks and
@@ -74,5 +78,6 @@ func (w *webModules) routeSetup(mods handlers.ModuleRoutes) handlers.ModuleRoute
 	mods.ProfileHooks = w.profileHooks
 	mods.Events = w.system.Events
 	mods.Catalog = w.catalog
+	mods.Library = w.library
 	return mods
 }

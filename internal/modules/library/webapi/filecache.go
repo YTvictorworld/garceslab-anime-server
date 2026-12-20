@@ -1,6 +1,7 @@
-package handlers
+package webapi
 
 import (
+	"seanime/internal/shared/httpx"
 	"seanime/internal/util"
 	"strings"
 
@@ -13,15 +14,15 @@ import (
 //	@desc The total size of the cache files is returned in human-readable format.
 //	@route /api/v1/filecache/total-size [GET]
 //	@returns string
-func (h *Handler) HandleGetFileCacheTotalSize(c echo.Context) error {
+func (h *WebHandler) HandleGetFileCacheTotalSize(c echo.Context) error {
 	// Get the cache size
-	size, err := h.App.FileCacher.GetTotalSize()
+	size, err := h.App.FileCacher().GetTotalSize()
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Return the cache size
-	return h.RespondWithData(c, util.Bytes(uint64(size)))
+	return httpx.Data(c, util.Bytes(uint64(size)))
 }
 
 // HandleRemoveFileCacheBucket
@@ -31,8 +32,8 @@ func (h *Handler) HandleGetFileCacheTotalSize(c echo.Context) error {
 //	@desc Returns 'true' if the operation was successful.
 //	@route /api/v1/filecache/bucket [DELETE]
 //	@returns bool
-func (h *Handler) HandleRemoveFileCacheBucket(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+func (h *WebHandler) HandleRemoveFileCacheBucket(c echo.Context) error {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
@@ -43,20 +44,20 @@ func (h *Handler) HandleRemoveFileCacheBucket(c echo.Context) error {
 	// Parse the request body
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Remove all files in the cache directory that match the given filter
-	err := h.App.FileCacher.RemoveAllBy(func(filename string) bool {
+	err := h.App.FileCacher().RemoveAllBy(func(filename string) bool {
 		return strings.HasPrefix(filename, b.Bucket)
 	})
 
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Return a success response
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleGetFileCacheMediastreamVideoFilesTotalSize
@@ -65,15 +66,15 @@ func (h *Handler) HandleRemoveFileCacheBucket(c echo.Context) error {
 //	@desc The total size of the cache video file data is returned in human-readable format.
 //	@route /api/v1/filecache/mediastream/videofiles/total-size [GET]
 //	@returns string
-func (h *Handler) HandleGetFileCacheMediastreamVideoFilesTotalSize(c echo.Context) error {
+func (h *WebHandler) HandleGetFileCacheMediastreamVideoFilesTotalSize(c echo.Context) error {
 	// Get the cache size
-	size, err := h.App.FileCacher.GetMediastreamVideoFilesTotalSize()
+	size, err := h.App.FileCacher().GetMediastreamVideoFilesTotalSize()
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Return the cache size
-	return h.RespondWithData(c, util.Bytes(uint64(size)))
+	return httpx.Data(c, util.Bytes(uint64(size)))
 }
 
 // HandleClearFileCacheMediastreamVideoFiles
@@ -82,25 +83,25 @@ func (h *Handler) HandleGetFileCacheMediastreamVideoFilesTotalSize(c echo.Contex
 //	@desc Returns 'true' if the operation was successful.
 //	@route /api/v1/filecache/mediastream/videofiles [DELETE]
 //	@returns bool
-func (h *Handler) HandleClearFileCacheMediastreamVideoFiles(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+func (h *WebHandler) HandleClearFileCacheMediastreamVideoFiles(c echo.Context) error {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
 	// Clear the attachments
-	err := h.App.FileCacher.ClearMediastreamVideoFiles()
+	err := h.App.FileCacher().ClearMediastreamVideoFiles()
 
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Clear the transcode dir
-	h.App.MediastreamRepository.ClearTranscodeDir()
+	h.App.MediastreamRepository().ClearTranscodeDir()
 
-	if h.App.MediastreamRepository != nil {
-		go h.App.MediastreamRepository.CacheWasCleared()
+	if h.App.MediastreamRepository() != nil {
+		go h.App.MediastreamRepository().CacheWasCleared()
 	}
 
 	// Return a success response
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }

@@ -8,7 +8,6 @@ import (
 	"net/http/httptest"
 	"seanime/internal/core"
 	playbackwebapi "seanime/internal/modules/playback/webapi"
-	"seanime/internal/modules/security"
 	sec "seanime/internal/security"
 	"strings"
 	"testing"
@@ -62,22 +61,4 @@ func TestMediaConsumptionHandlersDoNotUseStrictLocalOnlyBoundary(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, http.StatusBadRequest, rec.Code)
 	})
-}
-
-func TestHandleDirectorySelectorStrictMode(t *testing.T) {
-	t.Cleanup(func() {
-		sec.SetSecureMode("")
-	})
-
-	sec.SetSecureMode(sec.SecureModeStrict)
-	h := withTestSecurity(&Handler{App: &core.App{Config: &core.Config{}}})
-	e := echo.New()
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/directory-selector", strings.NewReader(`{"input":"/tmp"}`))
-	req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
-	rec := httptest.NewRecorder()
-	c := e.NewContext(req, rec)
-
-	err := h.HandleDirectorySelector(c)
-	assert.ErrorIs(t, err, security.ErrGuardResponseWritten)
-	assert.Equal(t, http.StatusForbidden, rec.Code)
 }

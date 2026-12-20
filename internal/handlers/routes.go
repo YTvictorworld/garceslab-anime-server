@@ -20,6 +20,8 @@ type Handler struct {
 	profileHooks ProfileHooks
 	// catalog is the catalog module's routes (ModuleRoutes.Catalog).
 	catalog Catalog
+	// library is the library module's routes (ModuleRoutes.Library).
+	library Library
 	// security is the security module's checks (ModuleRoutes.Security).
 	security Security
 }
@@ -48,13 +50,15 @@ type ModuleRoutes struct {
 	// Catalog is the catalog module's routes (the anime episode collection of the playlist
 	// routes). Required.
 	Catalog Catalog
+	// Library is the library module's routes (the anime entry of the playlist routes). Required.
+	Library Library
 }
 
 func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	// Garceslab Anime refactor S-06: InitRoutes plus, at the end, the modules' routes. internal/host
 	// passes them (internal/modules/<m>); they get the same /api/v1 group with the same
 	// middleware (server password, profiles, features) as the routes below.
-	h := &Handler{App: app, security: mods.Security, profileHooks: mods.ProfileHooks, catalog: mods.Catalog}
+	h := &Handler{App: app, security: mods.Security, profileHooks: mods.ProfileHooks, catalog: mods.Catalog, library: mods.Library}
 	profilesMiddleware := mods.Profiles
 	if profilesMiddleware == nil {
 		profilesMiddleware = func(next echo.HandlerFunc) echo.HandlerFunc { return next }
@@ -140,56 +144,13 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 
 	// The settings and the theme are the settings module's routes (S-19 (b)).
 
-	// Other
-	// The test dump (POST /test-dump) is parked with the local library scanner.
-
-	v1.POST("/directory-selector", h.HandleDirectorySelector)
-
-	v1.POST("/open-in-explorer", h.HandleOpenInExplorer)
+	// The folder picker, opening a folder, the library, the file caches and the watch history are
+	// the library module's routes (S-19 (b)).
 
 	// The desktop media players are parked: internal/parked/mediaplayers mounts /media-player/start (501).
 
 	// The AniList, MyAnimeList, metadata, manga list, custom source and anime episode collection
 	// routes are the catalog module's (S-19 (b)).
-
-	//
-	// Library
-	//
-
-	v1Library := v1.Group("/library")
-
-	// The local library scanner is parked: internal/parked/scanner mounts POST /library/scan,
-	// GET /library/scan-summaries and POST /library/anime-entry/manual-match (501).
-
-	v1Library.DELETE("/empty-directories", h.HandleRemoveEmptyDirectories)
-
-	v1Library.GET("/local-files", h.HandleGetLocalFiles)
-	v1Library.POST("/local-files", h.HandleLocalFileBulkAction)
-	v1Library.PATCH("/local-files", h.HandleUpdateLocalFiles)
-	v1Library.DELETE("/local-files", h.HandleDeleteLocalFiles)
-	v1Library.GET("/local-files/dump", h.HandleDumpLocalFilesToFile)
-	v1Library.POST("/local-files/import", h.HandleImportLocalFiles)
-	v1Library.PATCH("/local-file", h.HandleUpdateLocalFileData)
-	v1Library.PATCH("/local-files/super-update", h.HandleSuperUpdateLocalFiles)
-
-	v1Library.GET("/collection", h.HandleGetLibraryCollection)
-	v1Library.GET("/schedule", h.HandleGetAnimeCollectionSchedule)
-
-	v1Library.GET("/missing-episodes", h.HandleGetMissingEpisodes)
-	v1Library.GET("/upcoming-episodes", h.HandleGetUpcomingEpisodes)
-
-	v1Library.GET("/anime-entry/:id", h.HandleGetAnimeEntry)
-	v1Library.POST("/anime-entry/suggestions", h.HandleFetchAnimeEntrySuggestions)
-	v1Library.PATCH("/anime-entry/bulk-action", h.HandleAnimeEntryBulkAction)
-	v1Library.POST("/anime-entry/open-in-explorer", h.HandleOpenAnimeEntryInExplorer)
-	v1Library.POST("/anime-entry/update-progress", h.HandleUpdateAnimeEntryProgress)
-	v1Library.POST("/anime-entry/update-repeat", h.HandleUpdateAnimeEntryRepeat)
-	v1Library.GET("/anime-entry/silence/:id", h.HandleGetAnimeEntrySilenceStatus)
-	v1Library.POST("/anime-entry/silence", h.HandleToggleAnimeEntrySilenceStatus)
-
-	v1Library.POST("/unknown-media", h.HandleAddUnknownMedia)
-
-	// The library explorer is parked: internal/parked/libraryexplorer mounts its routes (501).
 
 	//
 	// Torrent / Torrent Client
@@ -232,16 +193,6 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	//
 
 	// Online streaming is parked: internal/parked/onlinestream mounts its routes.
-
-	//
-	// File Cache
-	//
-
-	v1FileCache := v1.Group("/filecache")
-	v1FileCache.GET("/total-size", h.HandleGetFileCacheTotalSize)
-	v1FileCache.DELETE("/bucket", h.HandleRemoveFileCacheBucket)
-	v1FileCache.GET("/mediastream/videofiles/total-size", h.HandleGetFileCacheMediastreamVideoFilesTotalSize)
-	v1FileCache.DELETE("/mediastream/videofiles", h.HandleClearFileCacheMediastreamVideoFiles)
 
 	// Discord rich presence is parked: internal/parked/discord mounts its routes (501).
 
@@ -292,14 +243,6 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 
 	// The extension routes are the extensions module's (internal/modules/extensions/webapi,
 	// refactor step S-18b); the parked extension playground mounts /extensions/playground/run.
-
-	//
-	// Continuity
-	//
-	v1Continuity := v1.Group("/continuity")
-	v1Continuity.PATCH("/item", h.HandleUpdateContinuityWatchHistoryItem)
-	v1Continuity.GET("/item/:id", h.HandleGetContinuityWatchHistoryItem)
-	v1Continuity.GET("/history", h.HandleGetContinuityWatchHistory)
 
 	//
 	// Sync

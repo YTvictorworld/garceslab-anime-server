@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"errors"
@@ -9,6 +9,7 @@ import (
 	"seanime/internal/library/filesystem"
 	"seanime/internal/library_explorer"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/shared/httpx"
 	"time"
 
 	"github.com/goccy/go-json"
@@ -23,27 +24,27 @@ import (
 //	@desc Reminder that local files are scanned from the library path.
 //	@route /api/v1/library/local-files [GET]
 //	@returns []localfile.LocalFile
-func (h *Handler) HandleGetLocalFiles(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+func (h *WebHandler) HandleGetLocalFiles(c echo.Context) error {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
-	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database)
+	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, lfs)
+	return httpx.Data(c, lfs)
 }
 
-func (h *Handler) HandleDumpLocalFilesToFile(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+func (h *WebHandler) HandleDumpLocalFilesToFile(c echo.Context) error {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
-	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database)
+	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	filename := fmt.Sprintf("seanime-localfiles-%s.json", time.Now().Format("2006-01-02_15-04-05"))
@@ -53,7 +54,7 @@ func (h *Handler) HandleDumpLocalFilesToFile(c echo.Context) error {
 
 	jsonData, err := json.MarshalIndent(lfs, "", "  ")
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	return c.Blob(200, "application/json", jsonData)
@@ -65,48 +66,48 @@ func (h *Handler) HandleDumpLocalFilesToFile(c echo.Context) error {
 //	@desc This will import local files from the given path.
 //	@desc The response is ignored, the client should refetch the entire library collection and media entry.
 //	@route /api/v1/library/local-files/import [POST]
-func (h *Handler) HandleImportLocalFiles(c echo.Context) error {
+func (h *WebHandler) HandleImportLocalFiles(c echo.Context) error {
 	type body struct {
 		DataFilePath string `json:"dataFilePath"`
 	}
 
 	b := new(body)
 	if err := c.Bind(b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
-	if err := h.guardStrictFilesystemPath(c, b.DataFilePath); err != nil {
+	if err := h.Security.GuardStrictFilesystemPath(c, b.DataFilePath); err != nil {
 		return err
 	}
 
 	contentB, err := os.ReadFile(b.DataFilePath)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	var lfs []*localfile.LocalFile
 	if err := json.Unmarshal(contentB, &lfs); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	if len(lfs) == 0 {
-		return h.RespondWithError(c, errors.New("no local files found"))
+		return httpx.Error(c, errors.New("no local files found"))
 	}
 
-	_, err = db_bridge.InsertLocalFiles(h.App.Database, lfs)
+	_, err = db_bridge.InsertLocalFiles(h.App.Database(), lfs)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	h.App.Database.TrimLocalFileEntries()
+	h.App.Database().TrimLocalFileEntries()
 
 	anime.ClearMissingEpisodesCache()
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleLocalFileBulkAction
@@ -116,8 +117,8 @@ func (h *Handler) HandleImportLocalFiles(c echo.Context) error {
 //	@desc The response is ignored, the client should refetch the entire library collection and media entry.
 //	@route /api/v1/library/local-files [POST]
 //	@returns []localfile.LocalFile
-func (h *Handler) HandleLocalFileBulkAction(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+func (h *WebHandler) HandleLocalFileBulkAction(c echo.Context) error {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
@@ -127,13 +128,13 @@ func (h *Handler) HandleLocalFileBulkAction(c echo.Context) error {
 
 	b := new(body)
 	if err := c.Bind(b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Get all the local files
-	lfs, lfsId, err := db_bridge.GetLocalFiles(h.App.Database)
+	lfs, lfsId, err := db_bridge.GetLocalFiles(h.App.Database())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	switch b.Action {
@@ -152,12 +153,12 @@ func (h *Handler) HandleLocalFileBulkAction(c echo.Context) error {
 	}
 
 	// Save the local files
-	retLfs, err := db_bridge.SaveLocalFiles(h.App.Database, lfsId, lfs)
+	retLfs, err := db_bridge.SaveLocalFiles(h.App.Database(), lfsId, lfs)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, retLfs)
+	return httpx.Data(c, retLfs)
 }
 
 // HandleUpdateLocalFileData
@@ -167,8 +168,8 @@ func (h *Handler) HandleLocalFileBulkAction(c echo.Context) error {
 //	@desc The response is ignored, the client should refetch the entire library collection and media entry.
 //	@route /api/v1/library/local-file [PATCH]
 //	@returns []localfile.LocalFile
-func (h *Handler) HandleUpdateLocalFileData(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+func (h *WebHandler) HandleUpdateLocalFileData(c echo.Context) error {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
@@ -182,20 +183,20 @@ func (h *Handler) HandleUpdateLocalFileData(c echo.Context) error {
 
 	b := new(body)
 	if err := c.Bind(b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Get all the local files
-	lfs, lfsId, err := db_bridge.GetLocalFiles(h.App.Database)
+	lfs, lfsId, err := db_bridge.GetLocalFiles(h.App.Database())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	lf, found := lo.Find(lfs, func(i *localfile.LocalFile) bool {
 		return i.HasSamePath(b.Path)
 	})
 	if !found {
-		return h.RespondWithError(c, errors.New("local file not found"))
+		return httpx.Error(c, errors.New("local file not found"))
 	}
 	lf.Metadata = b.Metadata
 	lf.Locked = b.Locked
@@ -203,14 +204,14 @@ func (h *Handler) HandleUpdateLocalFileData(c echo.Context) error {
 	lf.MediaId = b.MediaId
 
 	// Save the local files
-	retLfs, err := db_bridge.SaveLocalFiles(h.App.Database, lfsId, lfs)
+	retLfs, err := db_bridge.SaveLocalFiles(h.App.Database(), lfsId, lfs)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	anime.ClearMissingEpisodesCache()
 
-	return h.RespondWithData(c, retLfs)
+	return httpx.Data(c, retLfs)
 }
 
 // HandleSuperUpdateLocalFiles
@@ -219,8 +220,8 @@ func (h *Handler) HandleUpdateLocalFileData(c echo.Context) error {
 //	@desc The client should refetch the entire library collection and media entry.
 //	@route /api/v1/library/local-files/super-update [PATCH]
 //	@returns bool
-func (h *Handler) HandleSuperUpdateLocalFiles(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+func (h *WebHandler) HandleSuperUpdateLocalFiles(c echo.Context) error {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
@@ -230,17 +231,17 @@ func (h *Handler) HandleSuperUpdateLocalFiles(c echo.Context) error {
 
 	b := new(body)
 	if err := c.Bind(b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 	// Super update the files
-	err := h.App.LibraryExplorer.SuperUpdateFiles(b.Files)
+	err := h.App.LibraryExplorer().SuperUpdateFiles(b.Files)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	anime.ClearMissingEpisodesCache()
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleUpdateLocalFiles
@@ -249,8 +250,8 @@ func (h *Handler) HandleSuperUpdateLocalFiles(c echo.Context) error {
 //	@desc The client should refetch the entire library collection and media entry.
 //	@route /api/v1/library/local-files [PATCH]
 //	@returns bool
-func (h *Handler) HandleUpdateLocalFiles(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+func (h *WebHandler) HandleUpdateLocalFiles(c echo.Context) error {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
@@ -262,13 +263,13 @@ func (h *Handler) HandleUpdateLocalFiles(c echo.Context) error {
 
 	b := new(body)
 	if err := c.Bind(b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Get all the local files
-	lfs, lfsId, err := db_bridge.GetLocalFiles(h.App.Database)
+	lfs, lfsId, err := db_bridge.GetLocalFiles(h.App.Database())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Update the files
@@ -303,14 +304,14 @@ func (h *Handler) HandleUpdateLocalFiles(c echo.Context) error {
 	}
 
 	// Save the local files
-	_, err = db_bridge.SaveLocalFiles(h.App.Database, lfsId, lfs)
+	_, err = db_bridge.SaveLocalFiles(h.App.Database(), lfsId, lfs)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	anime.ClearMissingEpisodesCache()
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleDeleteLocalFiles
@@ -320,8 +321,8 @@ func (h *Handler) HandleUpdateLocalFiles(c echo.Context) error {
 //	@desc The client should refetch the entire library collection and media entry.
 //	@route /api/v1/library/local-files [DELETE]
 //	@returns bool
-func (h *Handler) HandleDeleteLocalFiles(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+func (h *WebHandler) HandleDeleteLocalFiles(c echo.Context) error {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
@@ -331,17 +332,17 @@ func (h *Handler) HandleDeleteLocalFiles(c echo.Context) error {
 
 	b := new(body)
 	if err := c.Bind(b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Get all the local files
-	lfs, lfsId, err := db_bridge.GetLocalFiles(h.App.Database)
+	lfs, lfsId, err := db_bridge.GetLocalFiles(h.App.Database())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 	selectedFiles, err := localFilesForPaths(lfs, b.Paths)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Delete the files
@@ -357,7 +358,7 @@ func (h *Handler) HandleDeleteLocalFiles(c echo.Context) error {
 		})
 	}
 	if err := p.Wait(); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Remove the files from the list
@@ -368,16 +369,16 @@ func (h *Handler) HandleDeleteLocalFiles(c echo.Context) error {
 	})
 
 	// Save the local files
-	_, err = db_bridge.SaveLocalFiles(h.App.Database, lfsId, lfs)
+	_, err = db_bridge.SaveLocalFiles(h.App.Database(), lfsId, lfs)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	anime.ClearMissingEpisodesCache()
 
 	go h.App.UpdateLibrarySize(true)
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 func localFilesForPaths(lfs []*localfile.LocalFile, paths []string) ([]*localfile.LocalFile, error) {
@@ -403,19 +404,19 @@ func localFilesForPaths(lfs []*localfile.LocalFile, paths []string) ([]*localfil
 //	@desc This will remove empty directories in the library path.
 //	@route /api/v1/library/empty-directories [DELETE]
 //	@returns bool
-func (h *Handler) HandleRemoveEmptyDirectories(c echo.Context) error {
-	if err := h.guardStrictLocalOnlyAction(c); err != nil {
+func (h *WebHandler) HandleRemoveEmptyDirectories(c echo.Context) error {
+	if err := h.Security.GuardStrictLocalOnlyAction(c); err != nil {
 		return err
 	}
 
-	libraryPaths, err := h.App.Database.GetAllLibraryPathsFromSettings()
+	libraryPaths, err := h.App.Database().GetAllLibraryPathsFromSettings()
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	for _, path := range libraryPaths {
-		filesystem.RemoveEmptyDirectories(path, h.App.Logger)
+		filesystem.RemoveEmptyDirectories(path, h.App.Logger())
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }

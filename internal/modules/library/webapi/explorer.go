@@ -1,9 +1,10 @@
-package handlers
+package webapi
 
 import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"seanime/internal/shared/httpx"
 	"seanime/internal/util"
 
 	"github.com/labstack/echo/v4"
@@ -15,7 +16,7 @@ import (
 //	@desc It returns 'true' whether the operation was successful or not.
 //	@route /api/v1/open-in-explorer [POST]
 //	@returns bool
-func (h *Handler) HandleOpenInExplorer(c echo.Context) error {
+func (h *WebHandler) HandleOpenInExplorer(c echo.Context) error {
 
 	type body struct {
 		Path string `json:"path"`
@@ -23,16 +24,16 @@ func (h *Handler) HandleOpenInExplorer(c echo.Context) error {
 
 	p := new(body)
 	if err := c.Bind(p); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardPrivilegedLocalExecution(c); err != nil {
+	if err := h.Security.GuardPrivilegedLocalExecution(c); err != nil {
 		return err
 	}
 
 	stat, err := os.Stat(p.Path)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 	if !stat.IsDir() {
 		p.Path = filepath.Dir(p.Path)
@@ -40,7 +41,7 @@ func (h *Handler) HandleOpenInExplorer(c echo.Context) error {
 
 	OpenDirInExplorer(p.Path)
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 func OpenDirInExplorer(dir string) {

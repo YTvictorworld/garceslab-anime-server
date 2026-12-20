@@ -64,6 +64,25 @@ func (m *Module) Name() string { return "library" }
 // recently-watched, activity).
 func (m *Module) Routes(v1 *echo.Group) { m.handler.Routes(v1) }
 
+// Web is the library's routes that moved from internal/handlers (refactor step S-19 (b)): the
+// library collection, the anime entries, the local files, the folder picker, the file caches and
+// the watch history. internal/host builds them with NewWeb and mounts them on the normal server
+// and on the mobile server, which has no library module.
+type (
+	Web         = webapi.WebHandler
+	WebDeps     = webapi.WebDeps
+	WebApp      = webapi.WebApp
+	WebSecurity = webapi.WebSecurity
+)
+
+// NewWeb builds the library's routes from the legacy app (an adapter over core.App) and the
+// security module's checks.
+func NewWeb(deps WebDeps) *Web { return webapi.NewWebHandler(deps) }
+
+// OpenDirInExplorer opens a folder in the file manager of the server's machine (the tray menu
+// of the Windows server uses it too).
+func OpenDirInExplorer(dir string) { webapi.OpenDirInExplorer(dir) }
+
 // Start does nothing: the module has no background work of its own yet.
 func (m *Module) Start(context.Context) error { return nil }
 

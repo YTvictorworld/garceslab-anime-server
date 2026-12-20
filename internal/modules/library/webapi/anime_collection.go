@@ -1,7 +1,10 @@
-package handlers
+package webapi
 
 import (
 	"errors"
+	profiles "seanime/internal/modules/profiles/contracts"
+	"seanime/internal/shared/httpx"
+
 	// The schedule items stay on the catalog side; codegen reads "@returns []anime.ScheduleItem" by
 	// package name, which both packages share (anime), so that comment keeps its spelling.
 	cataloganime "seanime/internal/catalog/anime"
@@ -23,47 +26,47 @@ import (
 //	@desc It refreshes the AniList anime collection if the POST method is used.
 //	@route /api/v1/library/collection [GET,POST]
 //	@returns anime.LibraryCollection
-func (h *Handler) HandleGetLibraryCollection(c echo.Context) error {
+func (h *WebHandler) HandleGetLibraryCollection(c echo.Context) error {
 
 	animeCollection, err := h.App.GetAnimeCollectionCtx(c.Request().Context(), false)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	if animeCollection == nil {
-		return h.RespondWithData(c, &anime.LibraryCollection{})
+		return httpx.Data(c, &anime.LibraryCollection{})
 	}
 
 	// Nakama is parked (internal/parked/nakama, S-16c): the library is always this server's own
 	// local files, never a Nakama host's shared library.
-	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database)
+	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	libraryCollection, err := anime.NewLibraryCollection(c.Request().Context(), &anime.NewLibraryCollectionOptions{
-		HookManager:         h.App.HookManager,
+		HookManager:         h.App.HookManager(),
 		AnimeCollection:     animeCollection,
-		PlatformRef:         h.App.AnilistPlatformRef,
+		PlatformRef:         h.App.AnilistPlatformRef(),
 		LocalFiles:          lfs,
-		MetadataProviderRef: h.App.MetadataProviderRef,
+		MetadataProviderRef: h.App.MetadataProviderRef(),
 	})
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Streaming entries (torrent, debrid, online) in the library.
-	secondary := h.App.SecondarySettings()
+	torrentstreamSettings, debridSettings := h.App.TorrentstreamSettings(), h.App.DebridSettings()
 	appSettings := h.App.Settings()
-	includeTorrentstream := secondary.Torrentstream != nil && secondary.Torrentstream.Enabled && secondary.Torrentstream.IncludeInLibrary
-	includeDebridstream := secondary.Debrid != nil && secondary.Debrid.Enabled && secondary.Debrid.IncludeDebridStreamInLibrary
+	includeTorrentstream := torrentstreamSettings != nil && torrentstreamSettings.Enabled && torrentstreamSettings.IncludeInLibrary
+	includeDebridstream := debridSettings != nil && debridSettings.Enabled && debridSettings.IncludeDebridStreamInLibrary
 	if includeTorrentstream ||
 		(appSettings.GetLibrary() != nil && appSettings.GetLibrary().EnableOnlinestream && appSettings.GetLibrary().IncludeOnlineStreamingInLibrary) ||
 		includeDebridstream {
-		h.App.TorrentstreamRepository.HydrateStreamCollection(&torrentstream.HydrateStreamCollectionOptions{
+		h.App.TorrentstreamRepository().HydrateStreamCollection(&torrentstream.HydrateStreamCollectionOptions{
 			AnimeCollection:     animeCollection,
 			LibraryCollection:   libraryCollection,
-			MetadataProviderRef: h.App.MetadataProviderRef,
+			MetadataProviderRef: h.App.MetadataProviderRef(),
 		})
 
 		defaultSource := appSettings.GetLibrary().DefaultPlaybackSource
@@ -80,7 +83,7 @@ func (h *Handler) HandleGetLibraryCollection(c echo.Context) error {
 		libraryCollection.Stats.TotalSize = util.Bytes(h.App.LibrarySize())
 	}
 
-	return h.RespondWithData(c, libraryCollection)
+	return httpx.Data(c, libraryCollection)
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -91,32 +94,32 @@ func (h *Handler) HandleGetLibraryCollection(c echo.Context) error {
 //	@desc This is used by the "Schedule" page to display the anime schedule.
 //	@route /api/v1/library/schedule [GET]
 //	@returns []anime.ScheduleItem
-func (h *Handler) HandleGetAnimeCollectionSchedule(c echo.Context) error {
+func (h *WebHandler) HandleGetAnimeCollectionSchedule(c echo.Context) error {
 
 	// Invalidate the cache when the Anilist collection is refreshed
 	h.App.AddOnRefreshAnilistCollectionFunc("HandleGetAnimeCollectionSchedule", func() {
 		cataloganime.ClearScheduleCache()
 	})
 
-	if ret, ok := cataloganime.GetScheduleCacheFor(requestProfileID(c)); ok { // profiles-hook
-		return h.RespondWithData(c, ret)
+	if ret, ok := cataloganime.GetScheduleCacheFor(profiles.IDFromContext(c.Request().Context())); ok { // profiles-hook
+		return httpx.Data(c, ret)
 	}
 
-	animeSchedule, err := h.App.AnilistPlatformRef.Get().GetAnimeAiringSchedule(c.Request().Context())
+	animeSchedule, err := h.App.AnilistPlatformRef().Get().GetAnimeAiringSchedule(c.Request().Context())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	animeCollection, err := h.App.GetAnimeCollectionCtx(c.Request().Context(), false)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	ret := cataloganime.GetScheduleItems(h.App.HookManager, animeSchedule, animeCollection)
+	ret := cataloganime.GetScheduleItems(h.App.HookManager(), animeSchedule, animeCollection)
 
-	cataloganime.SetScheduleCacheFor(requestProfileID(c), ret) // profiles-hook
+	cataloganime.SetScheduleCacheFor(profiles.IDFromContext(c.Request().Context()), ret) // profiles-hook
 
-	return h.RespondWithData(c, ret)
+	return httpx.Data(c, ret)
 }
 
 // HandleAddUnknownMedia
@@ -126,7 +129,7 @@ func (h *Handler) HandleGetAnimeCollectionSchedule(c echo.Context) error {
 //	@desc The response is ignored in the frontend, the client should just refetch the entire library collection.
 //	@route /api/v1/library/unknown-media [POST]
 //	@returns anilist.AnimeCollection
-func (h *Handler) HandleAddUnknownMedia(c echo.Context) error {
+func (h *WebHandler) HandleAddUnknownMedia(c echo.Context) error {
 
 	type body struct {
 		MediaIds []int `json:"mediaIds"`
@@ -134,20 +137,20 @@ func (h *Handler) HandleAddUnknownMedia(c echo.Context) error {
 
 	b := new(body)
 	if err := c.Bind(b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Add non-added media entries to AniList collection
-	if err := h.App.AnilistPlatformRef.Get().AddMediaToCollection(c.Request().Context(), b.MediaIds); err != nil {
-		return h.RespondWithError(c, errors.New("error: Anilist responded with an error, this is most likely a rate limit issue"))
+	if err := h.App.AnilistPlatformRef().Get().AddMediaToCollection(c.Request().Context(), b.MediaIds); err != nil {
+		return httpx.Error(c, errors.New("error: Anilist responded with an error, this is most likely a rate limit issue"))
 	}
 
 	// Bypass the cache
 	animeCollection, err := h.App.GetAnimeCollectionCtx(c.Request().Context(), true)
 	if err != nil {
-		return h.RespondWithError(c, errors.New("error: Anilist responded with an error, wait one minute before refreshing"))
+		return httpx.Error(c, errors.New("error: Anilist responded with an error, wait one minute before refreshing"))
 	}
 
-	return h.RespondWithData(c, animeCollection)
+	return httpx.Data(c, animeCollection)
 
 }

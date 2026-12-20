@@ -10594,93 +10594,6 @@
     "comments": []
   },
   {
-    "filepath": "../internal/handlers/directory_selector.go",
-    "filename": "directory_selector.go",
-    "name": "DirectoryInfo",
-    "formattedName": "DirectoryInfo",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "FullPath",
-        "jsonName": "fullPath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "FolderName",
-        "jsonName": "folderName",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
-    "filepath": "../internal/handlers/directory_selector.go",
-    "filename": "directory_selector.go",
-    "name": "DirectorySelectorResponse",
-    "formattedName": "DirectorySelectorResponse",
-    "package": "handlers",
-    "fields": [
-      {
-        "name": "FullPath",
-        "jsonName": "fullPath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Exists",
-        "jsonName": "exists",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "BasePath",
-        "jsonName": "basePath",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Suggestions",
-        "jsonName": "suggestions",
-        "goType": "[]DirectoryInfo",
-        "typescriptType": "Array\u003cDirectoryInfo\u003e",
-        "usedTypescriptType": "DirectoryInfo",
-        "usedStructName": "handlers.DirectoryInfo",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Content",
-        "jsonName": "content",
-        "goType": "[]DirectoryInfo",
-        "typescriptType": "Array\u003cDirectoryInfo\u003e",
-        "usedTypescriptType": "DirectoryInfo",
-        "usedStructName": "handlers.DirectoryInfo",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": []
-  },
-  {
     "filepath": "../internal/handlers/response.go",
     "filename": "response.go",
     "name": "SeaResponse",
@@ -10749,6 +10662,17 @@
         "typescriptType": "Catalog",
         "usedTypescriptType": "Catalog",
         "usedStructName": "handlers.Catalog",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "library",
+        "jsonName": "library",
+        "goType": "Library",
+        "typescriptType": "Library",
+        "usedTypescriptType": "Library",
+        "usedStructName": "handlers.Library",
         "required": true,
         "public": false,
         "comments": []
@@ -10843,6 +10767,17 @@
         "typescriptType": "Catalog",
         "usedTypescriptType": "Catalog",
         "usedStructName": "handlers.Catalog",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Library",
+        "jsonName": "Library",
+        "goType": "Library",
+        "typescriptType": "Library",
+        "usedTypescriptType": "Library",
+        "usedStructName": "handlers.Library",
         "required": true,
         "public": true,
         "comments": []
@@ -64384,6 +64319,93 @@
     ]
   },
   {
+    "filepath": "../internal/modules/library/webapi/directory_selector.go",
+    "filename": "directory_selector.go",
+    "name": "DirectoryInfo",
+    "formattedName": "DirectoryInfo",
+    "package": "modules/library/webapi",
+    "fields": [
+      {
+        "name": "FullPath",
+        "jsonName": "fullPath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FolderName",
+        "jsonName": "folderName",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/library/webapi/directory_selector.go",
+    "filename": "directory_selector.go",
+    "name": "DirectorySelectorResponse",
+    "formattedName": "DirectorySelectorResponse",
+    "package": "modules/library/webapi",
+    "fields": [
+      {
+        "name": "FullPath",
+        "jsonName": "fullPath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Exists",
+        "jsonName": "exists",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BasePath",
+        "jsonName": "basePath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Suggestions",
+        "jsonName": "suggestions",
+        "goType": "[]DirectoryInfo",
+        "typescriptType": "Array\u003cDirectoryInfo\u003e",
+        "usedTypescriptType": "DirectoryInfo",
+        "usedStructName": "modules/library/webapi.DirectoryInfo",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Content",
+        "jsonName": "content",
+        "goType": "[]DirectoryInfo",
+        "typescriptType": "Array\u003cDirectoryInfo\u003e",
+        "usedTypescriptType": "DirectoryInfo",
+        "usedStructName": "modules/library/webapi.DirectoryInfo",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
     "filepath": "../internal/modules/library/webapi/handler.go",
     "filename": "handler.go",
     "name": "Handler",
@@ -64411,6 +64433,92 @@
     ],
     "comments": [
       " Handler serves the per-profile list routes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/webapi/web.go",
+    "filename": "web.go",
+    "name": "WebDeps",
+    "formattedName": "WebDeps",
+    "package": "modules/library/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "WebApp",
+        "typescriptType": "WebApp",
+        "usedTypescriptType": "WebApp",
+        "usedStructName": "modules/library/webapi.WebApp",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Security",
+        "jsonName": "Security",
+        "goType": "WebSecurity",
+        "typescriptType": "WebSecurity",
+        "usedTypescriptType": "WebSecurity",
+        "usedStructName": "modules/library/webapi.WebSecurity",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " WebDeps are what the routes need."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/library/webapi/web.go",
+    "filename": "web.go",
+    "name": "WebHandler",
+    "formattedName": "WebHandler",
+    "package": "modules/library/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "WebApp",
+        "typescriptType": "WebApp",
+        "usedTypescriptType": "WebApp",
+        "usedStructName": "modules/library/webapi.WebApp",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Security",
+        "jsonName": "Security",
+        "goType": "WebSecurity",
+        "typescriptType": "WebSecurity",
+        "usedTypescriptType": "WebSecurity",
+        "usedStructName": "modules/library/webapi.WebSecurity",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "entriesSuggestionsCache",
+        "jsonName": "entriesSuggestionsCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "upcomingEpisodesCache",
+        "jsonName": "upcomingEpisodesCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " WebHandler serves the library routes that moved from internal/handlers."
     ]
   },
   {

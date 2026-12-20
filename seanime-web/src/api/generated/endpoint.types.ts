@@ -175,7 +175,7 @@ export type GetAnimeEpisodeCollection_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/anime_collection.go
+ * - Filepath: internal/modules/library/webapi/anime_collection.go
  * - Filename: anime_collection.go
  * - Endpoint: /api/v1/library/unknown-media
  * @description
@@ -190,7 +190,7 @@ export type AddUnknownMedia_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/{id}
  * @description
@@ -204,7 +204,7 @@ export type GetAnimeEntry_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/bulk-action
  * @description
@@ -216,7 +216,7 @@ export type AnimeEntryBulkAction_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/open-in-explorer
  * @description
@@ -227,7 +227,7 @@ export type OpenAnimeEntryInExplorer_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/suggestions
  * @description
@@ -238,7 +238,7 @@ export type FetchAnimeEntrySuggestions_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/silence/{id}
  * @description
@@ -252,7 +252,7 @@ export type GetAnimeEntrySilenceStatus_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/silence
  * @description
@@ -263,7 +263,7 @@ export type ToggleAnimeEntrySilenceStatus_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/update-progress
  * @description
@@ -277,7 +277,7 @@ export type UpdateAnimeEntryProgress_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/anime_entries.go
+ * - Filepath: internal/modules/library/webapi/anime_entries.go
  * - Filename: anime_entries.go
  * - Endpoint: /api/v1/library/anime-entry/update-repeat
  * @description
@@ -456,7 +456,7 @@ export type DeleteAutoDownloaderItem_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/continuity.go
+ * - Filepath: internal/modules/library/webapi/continuity.go
  * - Filename: continuity.go
  * - Endpoint: /api/v1/continuity/item
  * @description
@@ -467,7 +467,7 @@ export type UpdateContinuityWatchHistoryItem_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/continuity.go
+ * - Filepath: internal/modules/library/webapi/continuity.go
  * - Filename: continuity.go
  * - Endpoint: /api/v1/continuity/item/{id}
  * @description
@@ -645,7 +645,7 @@ export type DebridCancelStream_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/directory_selector.go
+ * - Filepath: internal/modules/library/webapi/directory_selector.go
  * - Filename: directory_selector.go
  * - Endpoint: /api/v1/directory-selector
  * @description
@@ -801,7 +801,7 @@ export type DownloadMacDenshiUpdate_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/explorer.go
+ * - Filepath: internal/modules/library/webapi/explorer.go
  * - Filename: explorer.go
  * - Endpoint: /api/v1/open-in-explorer
  * @description
@@ -958,7 +958,7 @@ export type RunExtensionPlaygroundCode_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/filecache.go
+ * - Filepath: internal/modules/library/webapi/filecache.go
  * - Filename: filecache.go
  * - Endpoint: /api/v1/filecache/bucket
  * @description
@@ -1055,7 +1055,7 @@ export type LocalSetHasLocalChanges_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/localfiles.go
+ * - Filepath: internal/modules/library/webapi/localfiles.go
  * - Filename: localfiles.go
  * - Endpoint: /api/v1/library/local-files/import
  * @description
@@ -1066,7 +1066,7 @@ export type ImportLocalFiles_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/localfiles.go
+ * - Filepath: internal/modules/library/webapi/localfiles.go
  * - Filename: localfiles.go
  * - Endpoint: /api/v1/library/local-files
  * @description
@@ -1077,7 +1077,7 @@ export type LocalFileBulkAction_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/localfiles.go
+ * - Filepath: internal/modules/library/webapi/localfiles.go
  * - Filename: localfiles.go
  * - Endpoint: /api/v1/library/local-file
  * @description
@@ -1092,7 +1092,7 @@ export type UpdateLocalFileData_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/localfiles.go
+ * - Filepath: internal/modules/library/webapi/localfiles.go
  * - Filename: localfiles.go
  * - Endpoint: /api/v1/library/local-files/super-update
  * @description
@@ -1103,7 +1103,7 @@ export type SuperUpdateLocalFiles_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/localfiles.go
+ * - Filepath: internal/modules/library/webapi/localfiles.go
  * - Filename: localfiles.go
  * - Endpoint: /api/v1/library/local-files
  * @description
@@ -1116,7 +1116,7 @@ export type UpdateLocalFiles_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/localfiles.go
+ * - Filepath: internal/modules/library/webapi/localfiles.go
  * - Filename: localfiles.go
  * - Endpoint: /api/v1/library/local-files
  * @description

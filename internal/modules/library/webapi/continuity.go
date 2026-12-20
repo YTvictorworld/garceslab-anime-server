@@ -1,7 +1,8 @@
-package handlers
+package webapi
 
 import (
 	continuity "seanime/internal/modules/library/contracts/continuity"
+	"seanime/internal/shared/httpx"
 	"strconv"
 
 	"github.com/labstack/echo/v4"
@@ -14,23 +15,23 @@ import (
 //	@desc Since this is low priority, we ignore any errors.
 //	@route /api/v1/continuity/item [PATCH]
 //	@returns bool
-func (h *Handler) HandleUpdateContinuityWatchHistoryItem(c echo.Context) error {
+func (h *WebHandler) HandleUpdateContinuityWatchHistoryItem(c echo.Context) error {
 	type body struct {
 		Options continuity.UpdateWatchHistoryItemOptions `json:"options"`
 	}
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	err := h.App.ContinuityManager.UpdateWatchHistoryItemCtx(c.Request().Context(), &b.Options) // profiles-hook
+	err := h.App.ContinuityManager().UpdateWatchHistoryItemCtx(c.Request().Context(), &b.Options) // profiles-hook
 	if err != nil {
 		// Ignore the error
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // HandleGetContinuityWatchHistoryItem
@@ -40,21 +41,21 @@ func (h *Handler) HandleUpdateContinuityWatchHistoryItem(c echo.Context) error {
 //	@route /api/v1/continuity/item/{id} [GET]
 //	@param id - int - true - "AniList anime media ID"
 //	@returns continuity.WatchHistoryItemResponse
-func (h *Handler) HandleGetContinuityWatchHistoryItem(c echo.Context) error {
+func (h *WebHandler) HandleGetContinuityWatchHistoryItem(c echo.Context) error {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if !h.App.ContinuityManager.GetSettingsCtx(c.Request().Context()).WatchContinuityEnabled { // profiles-hook
-		return h.RespondWithData(c, &continuity.WatchHistoryItemResponse{
+	if !h.App.ContinuityManager().GetSettingsCtx(c.Request().Context()).WatchContinuityEnabled { // profiles-hook
+		return httpx.Data(c, &continuity.WatchHistoryItemResponse{
 			Item:  nil,
 			Found: false,
 		})
 	}
 
-	resp := h.App.ContinuityManager.GetWatchHistoryItemCtx(c.Request().Context(), id) // profiles-hook
-	return h.RespondWithData(c, resp)
+	resp := h.App.ContinuityManager().GetWatchHistoryItemCtx(c.Request().Context(), id) // profiles-hook
+	return httpx.Data(c, resp)
 }
 
 // HandleGetContinuityWatchHistory
@@ -63,12 +64,12 @@ func (h *Handler) HandleGetContinuityWatchHistoryItem(c echo.Context) error {
 //	@desc This endpoint is used to retrieve all watch history items.
 //	@route /api/v1/continuity/history [GET]
 //	@returns continuity.WatchHistory
-func (h *Handler) HandleGetContinuityWatchHistory(c echo.Context) error {
-	if !h.App.ContinuityManager.GetSettingsCtx(c.Request().Context()).WatchContinuityEnabled { // profiles-hook
+func (h *WebHandler) HandleGetContinuityWatchHistory(c echo.Context) error {
+	if !h.App.ContinuityManager().GetSettingsCtx(c.Request().Context()).WatchContinuityEnabled { // profiles-hook
 		ret := make(map[int]*continuity.WatchHistoryItem)
-		return h.RespondWithData(c, ret)
+		return httpx.Data(c, ret)
 	}
 
-	resp := h.App.ContinuityManager.GetWatchHistoryCtx(c.Request().Context()) // profiles-hook
-	return h.RespondWithData(c, resp)
+	resp := h.App.ContinuityManager().GetWatchHistoryCtx(c.Request().Context()) // profiles-hook
+	return httpx.Data(c, resp)
 }

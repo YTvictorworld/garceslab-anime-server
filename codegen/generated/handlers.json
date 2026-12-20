@@ -1,675 +1,5 @@
 [
   {
-    "name": "HandleGetLibraryCollection",
-    "trimmedName": "GetLibraryCollection",
-    "comments": [
-      "HandleGetLibraryCollection",
-      "",
-      "\t@summary returns the main local anime collection.",
-      "\t@desc This creates a new LibraryCollection struct and returns it.",
-      "\t@desc This is used to get the main anime collection of the user.",
-      "\t@desc It uses the cached Anilist anime collection for the GET method.",
-      "\t@desc It refreshes the AniList anime collection if the POST method is used.",
-      "\t@route /api/v1/library/collection [GET,POST]",
-      "\t@returns anime.LibraryCollection",
-      ""
-    ],
-    "filepath": "internal/handlers/anime_collection.go",
-    "filename": "anime_collection.go",
-    "api": {
-      "summary": "returns the main local anime collection.",
-      "descriptions": [
-        "This creates a new LibraryCollection struct and returns it.",
-        "This is used to get the main anime collection of the user.",
-        "It uses the cached Anilist anime collection for the GET method.",
-        "It refreshes the AniList anime collection if the POST method is used."
-      ],
-      "endpoint": "/api/v1/library/collection",
-      "methods": [
-        "GET",
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "anime.LibraryCollection",
-      "returnGoType": "anime.LibraryCollection",
-      "returnTypescriptType": "Anime_LibraryCollection"
-    }
-  },
-  {
-    "name": "HandleGetAnimeCollectionSchedule",
-    "trimmedName": "GetAnimeCollectionSchedule",
-    "comments": [
-      "HandleGetAnimeCollectionSchedule",
-      "",
-      "\t@summary returns anime collection schedule",
-      "\t@desc This is used by the \"Schedule\" page to display the anime schedule.",
-      "\t@route /api/v1/library/schedule [GET]",
-      "\t@returns []anime.ScheduleItem",
-      ""
-    ],
-    "filepath": "internal/handlers/anime_collection.go",
-    "filename": "anime_collection.go",
-    "api": {
-      "summary": "returns anime collection schedule",
-      "descriptions": [
-        "This is used by the \"Schedule\" page to display the anime schedule."
-      ],
-      "endpoint": "/api/v1/library/schedule",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "[]anime.ScheduleItem",
-      "returnGoType": "anime.ScheduleItem",
-      "returnTypescriptType": "Array\u003cAnime_ScheduleItem\u003e"
-    }
-  },
-  {
-    "name": "HandleAddUnknownMedia",
-    "trimmedName": "AddUnknownMedia",
-    "comments": [
-      "HandleAddUnknownMedia",
-      "",
-      "\t@summary adds the given media to the user's AniList planning collections",
-      "\t@desc Since media not found in the user's AniList collection are not displayed in the library, this route is used to add them.",
-      "\t@desc The response is ignored in the frontend, the client should just refetch the entire library collection.",
-      "\t@route /api/v1/library/unknown-media [POST]",
-      "\t@returns anilist.AnimeCollection",
-      ""
-    ],
-    "filepath": "internal/handlers/anime_collection.go",
-    "filename": "anime_collection.go",
-    "api": {
-      "summary": "adds the given media to the user's AniList planning collections",
-      "descriptions": [
-        "Since media not found in the user's AniList collection are not displayed in the library, this route is used to add them.",
-        "The response is ignored in the frontend, the client should just refetch the entire library collection."
-      ],
-      "endpoint": "/api/v1/library/unknown-media",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaIds",
-          "jsonName": "mediaIds",
-          "goType": "[]int",
-          "usedStructType": "",
-          "typescriptType": "Array\u003cnumber\u003e",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "anilist.AnimeCollection",
-      "returnGoType": "anilist.AnimeCollection",
-      "returnTypescriptType": "AL_AnimeCollection"
-    }
-  },
-  {
-    "name": "HandleGetAnimeEntry",
-    "trimmedName": "GetAnimeEntry",
-    "comments": [
-      "HandleGetAnimeEntry",
-      "",
-      "\t@summary return a media entry for the given AniList anime media id.",
-      "\t@desc This is used by the anime media entry pages to get all the data about the anime.",
-      "\t@desc This includes episodes and metadata (if any), AniList list data, download info...",
-      "\t@route /api/v1/library/anime-entry/{id} [GET]",
-      "\t@param id - int - true - \"AniList anime media ID\"",
-      "\t@returns anime.Entry",
-      ""
-    ],
-    "filepath": "internal/handlers/anime_entries.go",
-    "filename": "anime_entries.go",
-    "api": {
-      "summary": "return a media entry for the given AniList anime media id.",
-      "descriptions": [
-        "This is used by the anime media entry pages to get all the data about the anime.",
-        "This includes episodes and metadata (if any), AniList list data, download info..."
-      ],
-      "endpoint": "/api/v1/library/anime-entry/{id}",
-      "methods": [
-        "GET"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "AniList anime media ID"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "anime.Entry",
-      "returnGoType": "anime.Entry",
-      "returnTypescriptType": "Anime_Entry"
-    }
-  },
-  {
-    "name": "HandleAnimeEntryBulkAction",
-    "trimmedName": "AnimeEntryBulkAction",
-    "comments": [
-      "HandleAnimeEntryBulkAction",
-      "",
-      "\t@summary perform given action on all the local files for the given media id.",
-      "\t@desc This is used to unmatch or toggle the lock status of all the local files for a specific media entry",
-      "\t@desc The response is not used in the frontend. The client should just refetch the entire media entry data.",
-      "\t@route /api/v1/library/anime-entry/bulk-action [PATCH]",
-      "\t@returns []localfile.LocalFile",
-      ""
-    ],
-    "filepath": "internal/handlers/anime_entries.go",
-    "filename": "anime_entries.go",
-    "api": {
-      "summary": "perform given action on all the local files for the given media id.",
-      "descriptions": [
-        "This is used to unmatch or toggle the lock status of all the local files for a specific media entry",
-        "The response is not used in the frontend. The client should just refetch the entire media entry data."
-      ],
-      "endpoint": "/api/v1/library/anime-entry/bulk-action",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Action",
-          "jsonName": "action",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "[]localfile.LocalFile",
-      "returnGoType": "localfile.LocalFile",
-      "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
-    }
-  },
-  {
-    "name": "HandleOpenAnimeEntryInExplorer",
-    "trimmedName": "OpenAnimeEntryInExplorer",
-    "comments": [
-      "HandleOpenAnimeEntryInExplorer",
-      "",
-      "\t@summary opens the directory of a media entry in the file explorer.",
-      "\t@desc This finds a common directory for all media entry local files and opens it in the file explorer.",
-      "\t@desc Returns 'true' whether the operation was successful or not, errors are ignored.",
-      "\t@route /api/v1/library/anime-entry/open-in-explorer [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/anime_entries.go",
-    "filename": "anime_entries.go",
-    "api": {
-      "summary": "opens the directory of a media entry in the file explorer.",
-      "descriptions": [
-        "This finds a common directory for all media entry local files and opens it in the file explorer.",
-        "Returns 'true' whether the operation was successful or not, errors are ignored."
-      ],
-      "endpoint": "/api/v1/library/anime-entry/open-in-explorer",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleFetchAnimeEntrySuggestions",
-    "trimmedName": "FetchAnimeEntrySuggestions",
-    "comments": [
-      "HandleFetchAnimeEntrySuggestions",
-      "",
-      "\t@summary returns a list of media suggestions for files in the given directory.",
-      "\t@desc This is used by the \"Resolve unmatched media\" feature to suggest media entries for the local files in the given directory.",
-      "\t@desc If some matches files are found in the directory, it will ignore them and base the suggestions on the remaining files.",
-      "\t@route /api/v1/library/anime-entry/suggestions [POST]",
-      "\t@returns []anilist.BaseAnime",
-      ""
-    ],
-    "filepath": "internal/handlers/anime_entries.go",
-    "filename": "anime_entries.go",
-    "api": {
-      "summary": "returns a list of media suggestions for files in the given directory.",
-      "descriptions": [
-        "This is used by the \"Resolve unmatched media\" feature to suggest media entries for the local files in the given directory.",
-        "If some matches files are found in the directory, it will ignore them and base the suggestions on the remaining files."
-      ],
-      "endpoint": "/api/v1/library/anime-entry/suggestions",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Dir",
-          "jsonName": "dir",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "[]modules/catalog/contracts/anilist.BaseAnime",
-      "returnGoType": "modules/catalog/contracts/anilist.BaseAnime",
-      "returnTypescriptType": "Array\u003cAL_BaseAnime\u003e"
-    }
-  },
-  {
-    "name": "HandleGetMissingEpisodes",
-    "trimmedName": "GetMissingEpisodes",
-    "comments": [
-      "HandleGetMissingEpisodes",
-      "",
-      "\t@summary returns a list of episodes missing from the user's library collection",
-      "\t@desc It detects missing episodes by comparing the user's AniList collection 'next airing' data with the local files.",
-      "\t@desc This route can be called multiple times, as it does not bypass the cache.",
-      "\t@route /api/v1/library/missing-episodes [GET]",
-      "\t@returns anime.MissingEpisodes",
-      ""
-    ],
-    "filepath": "internal/handlers/anime_entries.go",
-    "filename": "anime_entries.go",
-    "api": {
-      "summary": "returns a list of episodes missing from the user's library collection",
-      "descriptions": [
-        "It detects missing episodes by comparing the user's AniList collection 'next airing' data with the local files.",
-        "This route can be called multiple times, as it does not bypass the cache."
-      ],
-      "endpoint": "/api/v1/library/missing-episodes",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "anime.MissingEpisodes",
-      "returnGoType": "anime.MissingEpisodes",
-      "returnTypescriptType": "Anime_MissingEpisodes"
-    }
-  },
-  {
-    "name": "HandleGetUpcomingEpisodes",
-    "trimmedName": "GetUpcomingEpisodes",
-    "comments": [
-      "HandleGetUpcomingEpisodes",
-      "",
-      "\t@summary returns a list of upcoming episodes based on the user's anime collection",
-      "\t@desc It uses the AniList 'next airing episode' data to determine upcoming episodes.",
-      "\t@desc This route can be called multiple times, as it does not bypass the cache.",
-      "\t@route /api/v1/library/upcoming-episodes [GET]",
-      "\t@returns anime.UpcomingEpisodes",
-      ""
-    ],
-    "filepath": "internal/handlers/anime_entries.go",
-    "filename": "anime_entries.go",
-    "api": {
-      "summary": "returns a list of upcoming episodes based on the user's anime collection",
-      "descriptions": [
-        "It uses the AniList 'next airing episode' data to determine upcoming episodes.",
-        "This route can be called multiple times, as it does not bypass the cache."
-      ],
-      "endpoint": "/api/v1/library/upcoming-episodes",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "anime.UpcomingEpisodes",
-      "returnGoType": "anime.UpcomingEpisodes",
-      "returnTypescriptType": "Anime_UpcomingEpisodes"
-    }
-  },
-  {
-    "name": "HandleGetAnimeEntrySilenceStatus",
-    "trimmedName": "GetAnimeEntrySilenceStatus",
-    "comments": [
-      "HandleGetAnimeEntrySilenceStatus",
-      "",
-      "\t@summary returns the silence status of a media entry.",
-      "\t@param id - int - true - \"The ID of the media entry.\"",
-      "\t@route /api/v1/library/anime-entry/silence/{id} [GET]",
-      "\t@returns models.SilencedMediaEntry",
-      ""
-    ],
-    "filepath": "internal/handlers/anime_entries.go",
-    "filename": "anime_entries.go",
-    "api": {
-      "summary": "returns the silence status of a media entry.",
-      "descriptions": [],
-      "endpoint": "/api/v1/library/anime-entry/silence/{id}",
-      "methods": [
-        "GET"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "The ID of the media entry."
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "models.SilencedMediaEntry",
-      "returnGoType": "models.SilencedMediaEntry",
-      "returnTypescriptType": "Models_SilencedMediaEntry"
-    }
-  },
-  {
-    "name": "HandleToggleAnimeEntrySilenceStatus",
-    "trimmedName": "ToggleAnimeEntrySilenceStatus",
-    "comments": [
-      "HandleToggleAnimeEntrySilenceStatus",
-      "",
-      "\t@summary toggles the silence status of a media entry.",
-      "\t@desc The missing episodes should be re-fetched after this.",
-      "\t@route /api/v1/library/anime-entry/silence [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/anime_entries.go",
-    "filename": "anime_entries.go",
-    "api": {
-      "summary": "toggles the silence status of a media entry.",
-      "descriptions": [
-        "The missing episodes should be re-fetched after this."
-      ],
-      "endpoint": "/api/v1/library/anime-entry/silence",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleUpdateAnimeEntryProgress",
-    "trimmedName": "UpdateAnimeEntryProgress",
-    "comments": [
-      "HandleUpdateAnimeEntryProgress",
-      "",
-      "\t@summary update the progress of the given anime media entry.",
-      "\t@desc This is used to update the progress of the given anime media entry on AniList.",
-      "\t@desc The response is not used in the frontend, the client should just refetch the entire media entry data.",
-      "\t@desc NOTE: This is currently only used by the 'Online streaming' feature since anime progress updates are handled by the Playback Manager.",
-      "\t@route /api/v1/library/anime-entry/update-progress [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/anime_entries.go",
-    "filename": "anime_entries.go",
-    "api": {
-      "summary": "update the progress of the given anime media entry.",
-      "descriptions": [
-        "This is used to update the progress of the given anime media entry on AniList.",
-        "The response is not used in the frontend, the client should just refetch the entire media entry data.",
-        "NOTE: This is currently only used by the 'Online streaming' feature since anime progress updates are handled by the Playback Manager."
-      ],
-      "endpoint": "/api/v1/library/anime-entry/update-progress",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "MalId",
-          "jsonName": "malId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "EpisodeNumber",
-          "jsonName": "episodeNumber",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "TotalEpisodes",
-          "jsonName": "totalEpisodes",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleUpdateAnimeEntryRepeat",
-    "trimmedName": "UpdateAnimeEntryRepeat",
-    "comments": [
-      "HandleUpdateAnimeEntryRepeat",
-      "",
-      "\t@summary update the repeat value of the given anime media entry.",
-      "\t@desc This is used to update the repeat value of the given anime media entry on AniList.",
-      "\t@desc The response is not used in the frontend, the client should just refetch the entire media entry data.",
-      "\t@route /api/v1/library/anime-entry/update-repeat [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/anime_entries.go",
-    "filename": "anime_entries.go",
-    "api": {
-      "summary": "update the repeat value of the given anime media entry.",
-      "descriptions": [
-        "This is used to update the repeat value of the given anime media entry on AniList.",
-        "The response is not used in the frontend, the client should just refetch the entire media entry data."
-      ],
-      "endpoint": "/api/v1/library/anime-entry/update-repeat",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Repeat",
-          "jsonName": "repeat",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleUpdateContinuityWatchHistoryItem",
-    "trimmedName": "UpdateContinuityWatchHistoryItem",
-    "comments": [
-      "HandleUpdateContinuityWatchHistoryItem",
-      "",
-      "\t@summary Updates watch history item.",
-      "\t@desc This endpoint is used to update a watch history item.",
-      "\t@desc Since this is low priority, we ignore any errors.",
-      "\t@route /api/v1/continuity/item [PATCH]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/continuity.go",
-    "filename": "continuity.go",
-    "api": {
-      "summary": "Updates watch history item.",
-      "descriptions": [
-        "This endpoint is used to update a watch history item.",
-        "Since this is low priority, we ignore any errors."
-      ],
-      "endpoint": "/api/v1/continuity/item",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Options",
-          "jsonName": "options",
-          "goType": "continuity.UpdateWatchHistoryItemOptions",
-          "usedStructType": "modules/library/contracts/continuity.UpdateWatchHistoryItemOptions",
-          "typescriptType": "Continuity_UpdateWatchHistoryItemOptions",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleGetContinuityWatchHistoryItem",
-    "trimmedName": "GetContinuityWatchHistoryItem",
-    "comments": [
-      "HandleGetContinuityWatchHistoryItem",
-      "",
-      "\t@summary Returns a watch history item.",
-      "\t@desc This endpoint is used to retrieve a watch history item.",
-      "\t@route /api/v1/continuity/item/{id} [GET]",
-      "\t@param id - int - true - \"AniList anime media ID\"",
-      "\t@returns continuity.WatchHistoryItemResponse",
-      ""
-    ],
-    "filepath": "internal/handlers/continuity.go",
-    "filename": "continuity.go",
-    "api": {
-      "summary": "Returns a watch history item.",
-      "descriptions": [
-        "This endpoint is used to retrieve a watch history item."
-      ],
-      "endpoint": "/api/v1/continuity/item/{id}",
-      "methods": [
-        "GET"
-      ],
-      "params": [
-        {
-          "name": "id",
-          "jsonName": "id",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": [
-            "AniList anime media ID"
-          ]
-        }
-      ],
-      "bodyFields": [],
-      "returns": "modules/library/contracts/continuity.WatchHistoryItemResponse",
-      "returnGoType": "modules/library/contracts/continuity.WatchHistoryItemResponse",
-      "returnTypescriptType": "Continuity_WatchHistoryItemResponse"
-    }
-  },
-  {
-    "name": "HandleGetContinuityWatchHistory",
-    "trimmedName": "GetContinuityWatchHistory",
-    "comments": [
-      "HandleGetContinuityWatchHistory",
-      "",
-      "\t@summary Returns the continuity watch history",
-      "\t@desc This endpoint is used to retrieve all watch history items.",
-      "\t@route /api/v1/continuity/history [GET]",
-      "\t@returns continuity.WatchHistory",
-      ""
-    ],
-    "filepath": "internal/handlers/continuity.go",
-    "filename": "continuity.go",
-    "api": {
-      "summary": "Returns the continuity watch history",
-      "descriptions": [
-        "This endpoint is used to retrieve all watch history items."
-      ],
-      "endpoint": "/api/v1/continuity/history",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "modules/library/contracts/continuity.WatchHistory",
-      "returnGoType": "modules/library/contracts/continuity.WatchHistory",
-      "returnTypescriptType": "Continuity_WatchHistory"
-    }
-  },
-  {
     "name": "HandleGetDebridSettings",
     "trimmedName": "GetDebridSettings",
     "comments": [
@@ -1125,583 +455,6 @@
       "returns": "[]modules/playback/contracts.FilePreview",
       "returnGoType": "modules/playback/contracts.FilePreview",
       "returnTypescriptType": "Array\u003cDebridClient_FilePreview\u003e"
-    }
-  },
-  {
-    "name": "HandleDirectorySelector",
-    "trimmedName": "DirectorySelector",
-    "comments": [
-      "HandleDirectorySelector",
-      "",
-      "\t@summary returns directory content based on the input path.",
-      "\t@desc This used by the directory selector component to get directory validation and suggestions.",
-      "\t@desc It returns subdirectories based on the input path.",
-      "\t@desc It returns 500 error if the directory does not exist (or cannot be accessed).",
-      "\t@route /api/v1/directory-selector [POST]",
-      "\t@returns handlers.DirectorySelectorResponse",
-      ""
-    ],
-    "filepath": "internal/handlers/directory_selector.go",
-    "filename": "directory_selector.go",
-    "api": {
-      "summary": "returns directory content based on the input path.",
-      "descriptions": [
-        "This used by the directory selector component to get directory validation and suggestions.",
-        "It returns subdirectories based on the input path.",
-        "It returns 500 error if the directory does not exist (or cannot be accessed)."
-      ],
-      "endpoint": "/api/v1/directory-selector",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Input",
-          "jsonName": "input",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "handlers.DirectorySelectorResponse",
-      "returnGoType": "handlers.DirectorySelectorResponse",
-      "returnTypescriptType": "DirectorySelectorResponse"
-    }
-  },
-  {
-    "name": "HandleOpenInExplorer",
-    "trimmedName": "OpenInExplorer",
-    "comments": [
-      "HandleOpenInExplorer",
-      "",
-      "\t@summary opens the given directory in the file explorer.",
-      "\t@desc It returns 'true' whether the operation was successful or not.",
-      "\t@route /api/v1/open-in-explorer [POST]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/explorer.go",
-    "filename": "explorer.go",
-    "api": {
-      "summary": "opens the given directory in the file explorer.",
-      "descriptions": [
-        "It returns 'true' whether the operation was successful or not."
-      ],
-      "endpoint": "/api/v1/open-in-explorer",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Path",
-          "jsonName": "path",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleGetFileCacheTotalSize",
-    "trimmedName": "GetFileCacheTotalSize",
-    "comments": [
-      "HandleGetFileCacheTotalSize",
-      "",
-      "\t@summary returns the total size of cache files.",
-      "\t@desc The total size of the cache files is returned in human-readable format.",
-      "\t@route /api/v1/filecache/total-size [GET]",
-      "\t@returns string",
-      ""
-    ],
-    "filepath": "internal/handlers/filecache.go",
-    "filename": "filecache.go",
-    "api": {
-      "summary": "returns the total size of cache files.",
-      "descriptions": [
-        "The total size of the cache files is returned in human-readable format."
-      ],
-      "endpoint": "/api/v1/filecache/total-size",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "string",
-      "returnGoType": "string",
-      "returnTypescriptType": "string"
-    }
-  },
-  {
-    "name": "HandleRemoveFileCacheBucket",
-    "trimmedName": "RemoveFileCacheBucket",
-    "comments": [
-      "HandleRemoveFileCacheBucket",
-      "",
-      "\t@summary deletes all buckets with the given prefix.",
-      "\t@desc The bucket value is the prefix of the cache files that should be deleted.",
-      "\t@desc Returns 'true' if the operation was successful.",
-      "\t@route /api/v1/filecache/bucket [DELETE]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/filecache.go",
-    "filename": "filecache.go",
-    "api": {
-      "summary": "deletes all buckets with the given prefix.",
-      "descriptions": [
-        "The bucket value is the prefix of the cache files that should be deleted.",
-        "Returns 'true' if the operation was successful."
-      ],
-      "endpoint": "/api/v1/filecache/bucket",
-      "methods": [
-        "DELETE"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Bucket",
-          "jsonName": "bucket",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleGetFileCacheMediastreamVideoFilesTotalSize",
-    "trimmedName": "GetFileCacheMediastreamVideoFilesTotalSize",
-    "comments": [
-      "HandleGetFileCacheMediastreamVideoFilesTotalSize",
-      "",
-      "\t@summary returns the total size of cached video file data.",
-      "\t@desc The total size of the cache video file data is returned in human-readable format.",
-      "\t@route /api/v1/filecache/mediastream/videofiles/total-size [GET]",
-      "\t@returns string",
-      ""
-    ],
-    "filepath": "internal/handlers/filecache.go",
-    "filename": "filecache.go",
-    "api": {
-      "summary": "returns the total size of cached video file data.",
-      "descriptions": [
-        "The total size of the cache video file data is returned in human-readable format."
-      ],
-      "endpoint": "/api/v1/filecache/mediastream/videofiles/total-size",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "string",
-      "returnGoType": "string",
-      "returnTypescriptType": "string"
-    }
-  },
-  {
-    "name": "HandleClearFileCacheMediastreamVideoFiles",
-    "trimmedName": "ClearFileCacheMediastreamVideoFiles",
-    "comments": [
-      "HandleClearFileCacheMediastreamVideoFiles",
-      "",
-      "\t@summary deletes the contents of the mediastream video file cache directory.",
-      "\t@desc Returns 'true' if the operation was successful.",
-      "\t@route /api/v1/filecache/mediastream/videofiles [DELETE]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/filecache.go",
-    "filename": "filecache.go",
-    "api": {
-      "summary": "deletes the contents of the mediastream video file cache directory.",
-      "descriptions": [
-        "Returns 'true' if the operation was successful."
-      ],
-      "endpoint": "/api/v1/filecache/mediastream/videofiles",
-      "methods": [
-        "DELETE"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleGetLocalFiles",
-    "trimmedName": "GetLocalFiles",
-    "comments": [
-      "HandleGetLocalFiles",
-      "",
-      "\t@summary returns all local files.",
-      "\t@desc Reminder that local files are scanned from the library path.",
-      "\t@route /api/v1/library/local-files [GET]",
-      "\t@returns []localfile.LocalFile",
-      ""
-    ],
-    "filepath": "internal/handlers/localfiles.go",
-    "filename": "localfiles.go",
-    "api": {
-      "summary": "returns all local files.",
-      "descriptions": [
-        "Reminder that local files are scanned from the library path."
-      ],
-      "endpoint": "/api/v1/library/local-files",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "[]localfile.LocalFile",
-      "returnGoType": "localfile.LocalFile",
-      "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
-    }
-  },
-  {
-    "name": "HandleImportLocalFiles",
-    "trimmedName": "ImportLocalFiles",
-    "comments": [
-      "HandleImportLocalFiles",
-      "",
-      "\t@summary imports local files from the given path.",
-      "\t@desc This will import local files from the given path.",
-      "\t@desc The response is ignored, the client should refetch the entire library collection and media entry.",
-      "\t@route /api/v1/library/local-files/import [POST]",
-      ""
-    ],
-    "filepath": "internal/handlers/localfiles.go",
-    "filename": "localfiles.go",
-    "api": {
-      "summary": "imports local files from the given path.",
-      "descriptions": [
-        "This will import local files from the given path.",
-        "The response is ignored, the client should refetch the entire library collection and media entry."
-      ],
-      "endpoint": "/api/v1/library/local-files/import",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "DataFilePath",
-          "jsonName": "dataFilePath",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleLocalFileBulkAction",
-    "trimmedName": "LocalFileBulkAction",
-    "comments": [
-      "HandleLocalFileBulkAction",
-      "",
-      "\t@summary performs an action on all local files.",
-      "\t@desc This will perform the given action on all local files.",
-      "\t@desc The response is ignored, the client should refetch the entire library collection and media entry.",
-      "\t@route /api/v1/library/local-files [POST]",
-      "\t@returns []localfile.LocalFile",
-      ""
-    ],
-    "filepath": "internal/handlers/localfiles.go",
-    "filename": "localfiles.go",
-    "api": {
-      "summary": "performs an action on all local files.",
-      "descriptions": [
-        "This will perform the given action on all local files.",
-        "The response is ignored, the client should refetch the entire library collection and media entry."
-      ],
-      "endpoint": "/api/v1/library/local-files",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Action",
-          "jsonName": "action",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "[]localfile.LocalFile",
-      "returnGoType": "localfile.LocalFile",
-      "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
-    }
-  },
-  {
-    "name": "HandleUpdateLocalFileData",
-    "trimmedName": "UpdateLocalFileData",
-    "comments": [
-      "HandleUpdateLocalFileData",
-      "",
-      "\t@summary updates the local file with the given path.",
-      "\t@desc This will update the local file with the given path.",
-      "\t@desc The response is ignored, the client should refetch the entire library collection and media entry.",
-      "\t@route /api/v1/library/local-file [PATCH]",
-      "\t@returns []localfile.LocalFile",
-      ""
-    ],
-    "filepath": "internal/handlers/localfiles.go",
-    "filename": "localfiles.go",
-    "api": {
-      "summary": "updates the local file with the given path.",
-      "descriptions": [
-        "This will update the local file with the given path.",
-        "The response is ignored, the client should refetch the entire library collection and media entry."
-      ],
-      "endpoint": "/api/v1/library/local-file",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Path",
-          "jsonName": "path",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Metadata",
-          "jsonName": "metadata",
-          "goType": "localfile.LocalFileMetadata",
-          "usedStructType": "localfile.LocalFileMetadata",
-          "typescriptType": "Anime_LocalFileMetadata",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Locked",
-          "jsonName": "locked",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Ignored",
-          "jsonName": "ignored",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "[]localfile.LocalFile",
-      "returnGoType": "localfile.LocalFile",
-      "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
-    }
-  },
-  {
-    "name": "HandleSuperUpdateLocalFiles",
-    "trimmedName": "SuperUpdateLocalFiles",
-    "comments": [
-      "HandleSuperUpdateLocalFiles",
-      "",
-      "\t@summary updates local files with the given paths.",
-      "\t@desc The client should refetch the entire library collection and media entry.",
-      "\t@route /api/v1/library/local-files/super-update [PATCH]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/localfiles.go",
-    "filename": "localfiles.go",
-    "api": {
-      "summary": "updates local files with the given paths.",
-      "descriptions": [
-        "The client should refetch the entire library collection and media entry."
-      ],
-      "endpoint": "/api/v1/library/local-files/super-update",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Files",
-          "jsonName": "files",
-          "goType": "[]library_explorer.SuperUpdateFileOptions",
-          "usedStructType": "library_explorer.SuperUpdateFileOptions",
-          "typescriptType": "Array\u003cLibraryExplorer_SuperUpdateFileOptions\u003e",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleUpdateLocalFiles",
-    "trimmedName": "UpdateLocalFiles",
-    "comments": [
-      "HandleUpdateLocalFiles",
-      "",
-      "\t@summary updates local files with the given paths.",
-      "\t@desc The client should refetch the entire library collection and media entry.",
-      "\t@route /api/v1/library/local-files [PATCH]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/localfiles.go",
-    "filename": "localfiles.go",
-    "api": {
-      "summary": "updates local files with the given paths.",
-      "descriptions": [
-        "The client should refetch the entire library collection and media entry."
-      ],
-      "endpoint": "/api/v1/library/local-files",
-      "methods": [
-        "PATCH"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Paths",
-          "jsonName": "paths",
-          "goType": "[]string",
-          "usedStructType": "",
-          "typescriptType": "Array\u003cstring\u003e",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "Action",
-          "jsonName": "action",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": true,
-          "descriptions": []
-        },
-        {
-          "name": "MediaId",
-          "jsonName": "mediaId",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleDeleteLocalFiles",
-    "trimmedName": "DeleteLocalFiles",
-    "comments": [
-      "HandleDeleteLocalFiles",
-      "",
-      "\t@summary deletes local files with the given paths.",
-      "\t@desc This will delete the local files with the given paths.",
-      "\t@desc The client should refetch the entire library collection and media entry.",
-      "\t@route /api/v1/library/local-files [DELETE]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/localfiles.go",
-    "filename": "localfiles.go",
-    "api": {
-      "summary": "deletes local files with the given paths.",
-      "descriptions": [
-        "This will delete the local files with the given paths.",
-        "The client should refetch the entire library collection and media entry."
-      ],
-      "endpoint": "/api/v1/library/local-files",
-      "methods": [
-        "DELETE"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Paths",
-          "jsonName": "paths",
-          "goType": "[]string",
-          "usedStructType": "",
-          "typescriptType": "Array\u003cstring\u003e",
-          "required": true,
-          "descriptions": []
-        }
-      ],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
-    "name": "HandleRemoveEmptyDirectories",
-    "trimmedName": "RemoveEmptyDirectories",
-    "comments": [
-      "HandleRemoveEmptyDirectories",
-      "",
-      "\t@summary removes empty directories.",
-      "\t@desc This will remove empty directories in the library path.",
-      "\t@route /api/v1/library/empty-directories [DELETE]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/localfiles.go",
-    "filename": "localfiles.go",
-    "api": {
-      "summary": "removes empty directories.",
-      "descriptions": [
-        "This will remove empty directories in the library path."
-      ],
-      "endpoint": "/api/v1/library/empty-directories",
-      "methods": [
-        "DELETE"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
     }
   },
   {
@@ -5437,6 +4190,1253 @@
       "returns": "[]modules/extensions/contracts.Extension",
       "returnGoType": "modules/extensions/contracts.Extension",
       "returnTypescriptType": "Array\u003cExtension_Extension\u003e"
+    }
+  },
+  {
+    "name": "HandleGetLibraryCollection",
+    "trimmedName": "GetLibraryCollection",
+    "comments": [
+      "HandleGetLibraryCollection",
+      "",
+      "\t@summary returns the main local anime collection.",
+      "\t@desc This creates a new LibraryCollection struct and returns it.",
+      "\t@desc This is used to get the main anime collection of the user.",
+      "\t@desc It uses the cached Anilist anime collection for the GET method.",
+      "\t@desc It refreshes the AniList anime collection if the POST method is used.",
+      "\t@route /api/v1/library/collection [GET,POST]",
+      "\t@returns anime.LibraryCollection",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/anime_collection.go",
+    "filename": "anime_collection.go",
+    "api": {
+      "summary": "returns the main local anime collection.",
+      "descriptions": [
+        "This creates a new LibraryCollection struct and returns it.",
+        "This is used to get the main anime collection of the user.",
+        "It uses the cached Anilist anime collection for the GET method.",
+        "It refreshes the AniList anime collection if the POST method is used."
+      ],
+      "endpoint": "/api/v1/library/collection",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "anime.LibraryCollection",
+      "returnGoType": "anime.LibraryCollection",
+      "returnTypescriptType": "Anime_LibraryCollection"
+    }
+  },
+  {
+    "name": "HandleGetAnimeCollectionSchedule",
+    "trimmedName": "GetAnimeCollectionSchedule",
+    "comments": [
+      "HandleGetAnimeCollectionSchedule",
+      "",
+      "\t@summary returns anime collection schedule",
+      "\t@desc This is used by the \"Schedule\" page to display the anime schedule.",
+      "\t@route /api/v1/library/schedule [GET]",
+      "\t@returns []anime.ScheduleItem",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/anime_collection.go",
+    "filename": "anime_collection.go",
+    "api": {
+      "summary": "returns anime collection schedule",
+      "descriptions": [
+        "This is used by the \"Schedule\" page to display the anime schedule."
+      ],
+      "endpoint": "/api/v1/library/schedule",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "[]anime.ScheduleItem",
+      "returnGoType": "anime.ScheduleItem",
+      "returnTypescriptType": "Array\u003cAnime_ScheduleItem\u003e"
+    }
+  },
+  {
+    "name": "HandleAddUnknownMedia",
+    "trimmedName": "AddUnknownMedia",
+    "comments": [
+      "HandleAddUnknownMedia",
+      "",
+      "\t@summary adds the given media to the user's AniList planning collections",
+      "\t@desc Since media not found in the user's AniList collection are not displayed in the library, this route is used to add them.",
+      "\t@desc The response is ignored in the frontend, the client should just refetch the entire library collection.",
+      "\t@route /api/v1/library/unknown-media [POST]",
+      "\t@returns anilist.AnimeCollection",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/anime_collection.go",
+    "filename": "anime_collection.go",
+    "api": {
+      "summary": "adds the given media to the user's AniList planning collections",
+      "descriptions": [
+        "Since media not found in the user's AniList collection are not displayed in the library, this route is used to add them.",
+        "The response is ignored in the frontend, the client should just refetch the entire library collection."
+      ],
+      "endpoint": "/api/v1/library/unknown-media",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaIds",
+          "jsonName": "mediaIds",
+          "goType": "[]int",
+          "usedStructType": "",
+          "typescriptType": "Array\u003cnumber\u003e",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "anilist.AnimeCollection",
+      "returnGoType": "anilist.AnimeCollection",
+      "returnTypescriptType": "AL_AnimeCollection"
+    }
+  },
+  {
+    "name": "HandleGetAnimeEntry",
+    "trimmedName": "GetAnimeEntry",
+    "comments": [
+      "HandleGetAnimeEntry",
+      "",
+      "\t@summary return a media entry for the given AniList anime media id.",
+      "\t@desc This is used by the anime media entry pages to get all the data about the anime.",
+      "\t@desc This includes episodes and metadata (if any), AniList list data, download info...",
+      "\t@route /api/v1/library/anime-entry/{id} [GET]",
+      "\t@param id - int - true - \"AniList anime media ID\"",
+      "\t@returns anime.Entry",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/anime_entries.go",
+    "filename": "anime_entries.go",
+    "api": {
+      "summary": "return a media entry for the given AniList anime media id.",
+      "descriptions": [
+        "This is used by the anime media entry pages to get all the data about the anime.",
+        "This includes episodes and metadata (if any), AniList list data, download info..."
+      ],
+      "endpoint": "/api/v1/library/anime-entry/{id}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "AniList anime media ID"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "anime.Entry",
+      "returnGoType": "anime.Entry",
+      "returnTypescriptType": "Anime_Entry"
+    }
+  },
+  {
+    "name": "HandleAnimeEntryBulkAction",
+    "trimmedName": "AnimeEntryBulkAction",
+    "comments": [
+      "HandleAnimeEntryBulkAction",
+      "",
+      "\t@summary perform given action on all the local files for the given media id.",
+      "\t@desc This is used to unmatch or toggle the lock status of all the local files for a specific media entry",
+      "\t@desc The response is not used in the frontend. The client should just refetch the entire media entry data.",
+      "\t@route /api/v1/library/anime-entry/bulk-action [PATCH]",
+      "\t@returns []localfile.LocalFile",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/anime_entries.go",
+    "filename": "anime_entries.go",
+    "api": {
+      "summary": "perform given action on all the local files for the given media id.",
+      "descriptions": [
+        "This is used to unmatch or toggle the lock status of all the local files for a specific media entry",
+        "The response is not used in the frontend. The client should just refetch the entire media entry data."
+      ],
+      "endpoint": "/api/v1/library/anime-entry/bulk-action",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Action",
+          "jsonName": "action",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "[]localfile.LocalFile",
+      "returnGoType": "localfile.LocalFile",
+      "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
+    }
+  },
+  {
+    "name": "HandleOpenAnimeEntryInExplorer",
+    "trimmedName": "OpenAnimeEntryInExplorer",
+    "comments": [
+      "HandleOpenAnimeEntryInExplorer",
+      "",
+      "\t@summary opens the directory of a media entry in the file explorer.",
+      "\t@desc This finds a common directory for all media entry local files and opens it in the file explorer.",
+      "\t@desc Returns 'true' whether the operation was successful or not, errors are ignored.",
+      "\t@route /api/v1/library/anime-entry/open-in-explorer [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/anime_entries.go",
+    "filename": "anime_entries.go",
+    "api": {
+      "summary": "opens the directory of a media entry in the file explorer.",
+      "descriptions": [
+        "This finds a common directory for all media entry local files and opens it in the file explorer.",
+        "Returns 'true' whether the operation was successful or not, errors are ignored."
+      ],
+      "endpoint": "/api/v1/library/anime-entry/open-in-explorer",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleFetchAnimeEntrySuggestions",
+    "trimmedName": "FetchAnimeEntrySuggestions",
+    "comments": [
+      "HandleFetchAnimeEntrySuggestions",
+      "",
+      "\t@summary returns a list of media suggestions for files in the given directory.",
+      "\t@desc This is used by the \"Resolve unmatched media\" feature to suggest media entries for the local files in the given directory.",
+      "\t@desc If some matches files are found in the directory, it will ignore them and base the suggestions on the remaining files.",
+      "\t@route /api/v1/library/anime-entry/suggestions [POST]",
+      "\t@returns []anilist.BaseAnime",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/anime_entries.go",
+    "filename": "anime_entries.go",
+    "api": {
+      "summary": "returns a list of media suggestions for files in the given directory.",
+      "descriptions": [
+        "This is used by the \"Resolve unmatched media\" feature to suggest media entries for the local files in the given directory.",
+        "If some matches files are found in the directory, it will ignore them and base the suggestions on the remaining files."
+      ],
+      "endpoint": "/api/v1/library/anime-entry/suggestions",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Dir",
+          "jsonName": "dir",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "[]modules/catalog/contracts/anilist.BaseAnime",
+      "returnGoType": "modules/catalog/contracts/anilist.BaseAnime",
+      "returnTypescriptType": "Array\u003cAL_BaseAnime\u003e"
+    }
+  },
+  {
+    "name": "HandleGetMissingEpisodes",
+    "trimmedName": "GetMissingEpisodes",
+    "comments": [
+      "HandleGetMissingEpisodes",
+      "",
+      "\t@summary returns a list of episodes missing from the user's library collection",
+      "\t@desc It detects missing episodes by comparing the user's AniList collection 'next airing' data with the local files.",
+      "\t@desc This route can be called multiple times, as it does not bypass the cache.",
+      "\t@route /api/v1/library/missing-episodes [GET]",
+      "\t@returns anime.MissingEpisodes",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/anime_entries.go",
+    "filename": "anime_entries.go",
+    "api": {
+      "summary": "returns a list of episodes missing from the user's library collection",
+      "descriptions": [
+        "It detects missing episodes by comparing the user's AniList collection 'next airing' data with the local files.",
+        "This route can be called multiple times, as it does not bypass the cache."
+      ],
+      "endpoint": "/api/v1/library/missing-episodes",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "anime.MissingEpisodes",
+      "returnGoType": "anime.MissingEpisodes",
+      "returnTypescriptType": "Anime_MissingEpisodes"
+    }
+  },
+  {
+    "name": "HandleGetUpcomingEpisodes",
+    "trimmedName": "GetUpcomingEpisodes",
+    "comments": [
+      "HandleGetUpcomingEpisodes",
+      "",
+      "\t@summary returns a list of upcoming episodes based on the user's anime collection",
+      "\t@desc It uses the AniList 'next airing episode' data to determine upcoming episodes.",
+      "\t@desc This route can be called multiple times, as it does not bypass the cache.",
+      "\t@route /api/v1/library/upcoming-episodes [GET]",
+      "\t@returns anime.UpcomingEpisodes",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/anime_entries.go",
+    "filename": "anime_entries.go",
+    "api": {
+      "summary": "returns a list of upcoming episodes based on the user's anime collection",
+      "descriptions": [
+        "It uses the AniList 'next airing episode' data to determine upcoming episodes.",
+        "This route can be called multiple times, as it does not bypass the cache."
+      ],
+      "endpoint": "/api/v1/library/upcoming-episodes",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "anime.UpcomingEpisodes",
+      "returnGoType": "anime.UpcomingEpisodes",
+      "returnTypescriptType": "Anime_UpcomingEpisodes"
+    }
+  },
+  {
+    "name": "HandleGetAnimeEntrySilenceStatus",
+    "trimmedName": "GetAnimeEntrySilenceStatus",
+    "comments": [
+      "HandleGetAnimeEntrySilenceStatus",
+      "",
+      "\t@summary returns the silence status of a media entry.",
+      "\t@param id - int - true - \"The ID of the media entry.\"",
+      "\t@route /api/v1/library/anime-entry/silence/{id} [GET]",
+      "\t@returns models.SilencedMediaEntry",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/anime_entries.go",
+    "filename": "anime_entries.go",
+    "api": {
+      "summary": "returns the silence status of a media entry.",
+      "descriptions": [],
+      "endpoint": "/api/v1/library/anime-entry/silence/{id}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "The ID of the media entry."
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "models.SilencedMediaEntry",
+      "returnGoType": "models.SilencedMediaEntry",
+      "returnTypescriptType": "Models_SilencedMediaEntry"
+    }
+  },
+  {
+    "name": "HandleToggleAnimeEntrySilenceStatus",
+    "trimmedName": "ToggleAnimeEntrySilenceStatus",
+    "comments": [
+      "HandleToggleAnimeEntrySilenceStatus",
+      "",
+      "\t@summary toggles the silence status of a media entry.",
+      "\t@desc The missing episodes should be re-fetched after this.",
+      "\t@route /api/v1/library/anime-entry/silence [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/anime_entries.go",
+    "filename": "anime_entries.go",
+    "api": {
+      "summary": "toggles the silence status of a media entry.",
+      "descriptions": [
+        "The missing episodes should be re-fetched after this."
+      ],
+      "endpoint": "/api/v1/library/anime-entry/silence",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleUpdateAnimeEntryProgress",
+    "trimmedName": "UpdateAnimeEntryProgress",
+    "comments": [
+      "HandleUpdateAnimeEntryProgress",
+      "",
+      "\t@summary update the progress of the given anime media entry.",
+      "\t@desc This is used to update the progress of the given anime media entry on AniList.",
+      "\t@desc The response is not used in the frontend, the client should just refetch the entire media entry data.",
+      "\t@desc NOTE: This is currently only used by the 'Online streaming' feature since anime progress updates are handled by the Playback Manager.",
+      "\t@route /api/v1/library/anime-entry/update-progress [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/anime_entries.go",
+    "filename": "anime_entries.go",
+    "api": {
+      "summary": "update the progress of the given anime media entry.",
+      "descriptions": [
+        "This is used to update the progress of the given anime media entry on AniList.",
+        "The response is not used in the frontend, the client should just refetch the entire media entry data.",
+        "NOTE: This is currently only used by the 'Online streaming' feature since anime progress updates are handled by the Playback Manager."
+      ],
+      "endpoint": "/api/v1/library/anime-entry/update-progress",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "MalId",
+          "jsonName": "malId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "EpisodeNumber",
+          "jsonName": "episodeNumber",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "TotalEpisodes",
+          "jsonName": "totalEpisodes",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleUpdateAnimeEntryRepeat",
+    "trimmedName": "UpdateAnimeEntryRepeat",
+    "comments": [
+      "HandleUpdateAnimeEntryRepeat",
+      "",
+      "\t@summary update the repeat value of the given anime media entry.",
+      "\t@desc This is used to update the repeat value of the given anime media entry on AniList.",
+      "\t@desc The response is not used in the frontend, the client should just refetch the entire media entry data.",
+      "\t@route /api/v1/library/anime-entry/update-repeat [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/anime_entries.go",
+    "filename": "anime_entries.go",
+    "api": {
+      "summary": "update the repeat value of the given anime media entry.",
+      "descriptions": [
+        "This is used to update the repeat value of the given anime media entry on AniList.",
+        "The response is not used in the frontend, the client should just refetch the entire media entry data."
+      ],
+      "endpoint": "/api/v1/library/anime-entry/update-repeat",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Repeat",
+          "jsonName": "repeat",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleUpdateContinuityWatchHistoryItem",
+    "trimmedName": "UpdateContinuityWatchHistoryItem",
+    "comments": [
+      "HandleUpdateContinuityWatchHistoryItem",
+      "",
+      "\t@summary Updates watch history item.",
+      "\t@desc This endpoint is used to update a watch history item.",
+      "\t@desc Since this is low priority, we ignore any errors.",
+      "\t@route /api/v1/continuity/item [PATCH]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/continuity.go",
+    "filename": "continuity.go",
+    "api": {
+      "summary": "Updates watch history item.",
+      "descriptions": [
+        "This endpoint is used to update a watch history item.",
+        "Since this is low priority, we ignore any errors."
+      ],
+      "endpoint": "/api/v1/continuity/item",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Options",
+          "jsonName": "options",
+          "goType": "continuity.UpdateWatchHistoryItemOptions",
+          "usedStructType": "modules/library/contracts/continuity.UpdateWatchHistoryItemOptions",
+          "typescriptType": "Continuity_UpdateWatchHistoryItemOptions",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetContinuityWatchHistoryItem",
+    "trimmedName": "GetContinuityWatchHistoryItem",
+    "comments": [
+      "HandleGetContinuityWatchHistoryItem",
+      "",
+      "\t@summary Returns a watch history item.",
+      "\t@desc This endpoint is used to retrieve a watch history item.",
+      "\t@route /api/v1/continuity/item/{id} [GET]",
+      "\t@param id - int - true - \"AniList anime media ID\"",
+      "\t@returns continuity.WatchHistoryItemResponse",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/continuity.go",
+    "filename": "continuity.go",
+    "api": {
+      "summary": "Returns a watch history item.",
+      "descriptions": [
+        "This endpoint is used to retrieve a watch history item."
+      ],
+      "endpoint": "/api/v1/continuity/item/{id}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "AniList anime media ID"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "modules/library/contracts/continuity.WatchHistoryItemResponse",
+      "returnGoType": "modules/library/contracts/continuity.WatchHistoryItemResponse",
+      "returnTypescriptType": "Continuity_WatchHistoryItemResponse"
+    }
+  },
+  {
+    "name": "HandleGetContinuityWatchHistory",
+    "trimmedName": "GetContinuityWatchHistory",
+    "comments": [
+      "HandleGetContinuityWatchHistory",
+      "",
+      "\t@summary Returns the continuity watch history",
+      "\t@desc This endpoint is used to retrieve all watch history items.",
+      "\t@route /api/v1/continuity/history [GET]",
+      "\t@returns continuity.WatchHistory",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/continuity.go",
+    "filename": "continuity.go",
+    "api": {
+      "summary": "Returns the continuity watch history",
+      "descriptions": [
+        "This endpoint is used to retrieve all watch history items."
+      ],
+      "endpoint": "/api/v1/continuity/history",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/library/contracts/continuity.WatchHistory",
+      "returnGoType": "modules/library/contracts/continuity.WatchHistory",
+      "returnTypescriptType": "Continuity_WatchHistory"
+    }
+  },
+  {
+    "name": "HandleDirectorySelector",
+    "trimmedName": "DirectorySelector",
+    "comments": [
+      "HandleDirectorySelector",
+      "",
+      "\t@summary returns directory content based on the input path.",
+      "\t@desc This used by the directory selector component to get directory validation and suggestions.",
+      "\t@desc It returns subdirectories based on the input path.",
+      "\t@desc It returns 500 error if the directory does not exist (or cannot be accessed).",
+      "\t@route /api/v1/directory-selector [POST]",
+      "\t@returns webapi.DirectorySelectorResponse",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/directory_selector.go",
+    "filename": "directory_selector.go",
+    "api": {
+      "summary": "returns directory content based on the input path.",
+      "descriptions": [
+        "This used by the directory selector component to get directory validation and suggestions.",
+        "It returns subdirectories based on the input path.",
+        "It returns 500 error if the directory does not exist (or cannot be accessed)."
+      ],
+      "endpoint": "/api/v1/directory-selector",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Input",
+          "jsonName": "input",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/library/webapi.DirectorySelectorResponse",
+      "returnGoType": "modules/library/webapi.DirectorySelectorResponse",
+      "returnTypescriptType": "DirectorySelectorResponse"
+    }
+  },
+  {
+    "name": "HandleOpenInExplorer",
+    "trimmedName": "OpenInExplorer",
+    "comments": [
+      "HandleOpenInExplorer",
+      "",
+      "\t@summary opens the given directory in the file explorer.",
+      "\t@desc It returns 'true' whether the operation was successful or not.",
+      "\t@route /api/v1/open-in-explorer [POST]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/explorer.go",
+    "filename": "explorer.go",
+    "api": {
+      "summary": "opens the given directory in the file explorer.",
+      "descriptions": [
+        "It returns 'true' whether the operation was successful or not."
+      ],
+      "endpoint": "/api/v1/open-in-explorer",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Path",
+          "jsonName": "path",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetFileCacheTotalSize",
+    "trimmedName": "GetFileCacheTotalSize",
+    "comments": [
+      "HandleGetFileCacheTotalSize",
+      "",
+      "\t@summary returns the total size of cache files.",
+      "\t@desc The total size of the cache files is returned in human-readable format.",
+      "\t@route /api/v1/filecache/total-size [GET]",
+      "\t@returns string",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/filecache.go",
+    "filename": "filecache.go",
+    "api": {
+      "summary": "returns the total size of cache files.",
+      "descriptions": [
+        "The total size of the cache files is returned in human-readable format."
+      ],
+      "endpoint": "/api/v1/filecache/total-size",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "string",
+      "returnGoType": "string",
+      "returnTypescriptType": "string"
+    }
+  },
+  {
+    "name": "HandleRemoveFileCacheBucket",
+    "trimmedName": "RemoveFileCacheBucket",
+    "comments": [
+      "HandleRemoveFileCacheBucket",
+      "",
+      "\t@summary deletes all buckets with the given prefix.",
+      "\t@desc The bucket value is the prefix of the cache files that should be deleted.",
+      "\t@desc Returns 'true' if the operation was successful.",
+      "\t@route /api/v1/filecache/bucket [DELETE]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/filecache.go",
+    "filename": "filecache.go",
+    "api": {
+      "summary": "deletes all buckets with the given prefix.",
+      "descriptions": [
+        "The bucket value is the prefix of the cache files that should be deleted.",
+        "Returns 'true' if the operation was successful."
+      ],
+      "endpoint": "/api/v1/filecache/bucket",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Bucket",
+          "jsonName": "bucket",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetFileCacheMediastreamVideoFilesTotalSize",
+    "trimmedName": "GetFileCacheMediastreamVideoFilesTotalSize",
+    "comments": [
+      "HandleGetFileCacheMediastreamVideoFilesTotalSize",
+      "",
+      "\t@summary returns the total size of cached video file data.",
+      "\t@desc The total size of the cache video file data is returned in human-readable format.",
+      "\t@route /api/v1/filecache/mediastream/videofiles/total-size [GET]",
+      "\t@returns string",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/filecache.go",
+    "filename": "filecache.go",
+    "api": {
+      "summary": "returns the total size of cached video file data.",
+      "descriptions": [
+        "The total size of the cache video file data is returned in human-readable format."
+      ],
+      "endpoint": "/api/v1/filecache/mediastream/videofiles/total-size",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "string",
+      "returnGoType": "string",
+      "returnTypescriptType": "string"
+    }
+  },
+  {
+    "name": "HandleClearFileCacheMediastreamVideoFiles",
+    "trimmedName": "ClearFileCacheMediastreamVideoFiles",
+    "comments": [
+      "HandleClearFileCacheMediastreamVideoFiles",
+      "",
+      "\t@summary deletes the contents of the mediastream video file cache directory.",
+      "\t@desc Returns 'true' if the operation was successful.",
+      "\t@route /api/v1/filecache/mediastream/videofiles [DELETE]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/filecache.go",
+    "filename": "filecache.go",
+    "api": {
+      "summary": "deletes the contents of the mediastream video file cache directory.",
+      "descriptions": [
+        "Returns 'true' if the operation was successful."
+      ],
+      "endpoint": "/api/v1/filecache/mediastream/videofiles",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetLocalFiles",
+    "trimmedName": "GetLocalFiles",
+    "comments": [
+      "HandleGetLocalFiles",
+      "",
+      "\t@summary returns all local files.",
+      "\t@desc Reminder that local files are scanned from the library path.",
+      "\t@route /api/v1/library/local-files [GET]",
+      "\t@returns []localfile.LocalFile",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/localfiles.go",
+    "filename": "localfiles.go",
+    "api": {
+      "summary": "returns all local files.",
+      "descriptions": [
+        "Reminder that local files are scanned from the library path."
+      ],
+      "endpoint": "/api/v1/library/local-files",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "[]localfile.LocalFile",
+      "returnGoType": "localfile.LocalFile",
+      "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
+    }
+  },
+  {
+    "name": "HandleImportLocalFiles",
+    "trimmedName": "ImportLocalFiles",
+    "comments": [
+      "HandleImportLocalFiles",
+      "",
+      "\t@summary imports local files from the given path.",
+      "\t@desc This will import local files from the given path.",
+      "\t@desc The response is ignored, the client should refetch the entire library collection and media entry.",
+      "\t@route /api/v1/library/local-files/import [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/localfiles.go",
+    "filename": "localfiles.go",
+    "api": {
+      "summary": "imports local files from the given path.",
+      "descriptions": [
+        "This will import local files from the given path.",
+        "The response is ignored, the client should refetch the entire library collection and media entry."
+      ],
+      "endpoint": "/api/v1/library/local-files/import",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "DataFilePath",
+          "jsonName": "dataFilePath",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleLocalFileBulkAction",
+    "trimmedName": "LocalFileBulkAction",
+    "comments": [
+      "HandleLocalFileBulkAction",
+      "",
+      "\t@summary performs an action on all local files.",
+      "\t@desc This will perform the given action on all local files.",
+      "\t@desc The response is ignored, the client should refetch the entire library collection and media entry.",
+      "\t@route /api/v1/library/local-files [POST]",
+      "\t@returns []localfile.LocalFile",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/localfiles.go",
+    "filename": "localfiles.go",
+    "api": {
+      "summary": "performs an action on all local files.",
+      "descriptions": [
+        "This will perform the given action on all local files.",
+        "The response is ignored, the client should refetch the entire library collection and media entry."
+      ],
+      "endpoint": "/api/v1/library/local-files",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Action",
+          "jsonName": "action",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "[]localfile.LocalFile",
+      "returnGoType": "localfile.LocalFile",
+      "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
+    }
+  },
+  {
+    "name": "HandleUpdateLocalFileData",
+    "trimmedName": "UpdateLocalFileData",
+    "comments": [
+      "HandleUpdateLocalFileData",
+      "",
+      "\t@summary updates the local file with the given path.",
+      "\t@desc This will update the local file with the given path.",
+      "\t@desc The response is ignored, the client should refetch the entire library collection and media entry.",
+      "\t@route /api/v1/library/local-file [PATCH]",
+      "\t@returns []localfile.LocalFile",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/localfiles.go",
+    "filename": "localfiles.go",
+    "api": {
+      "summary": "updates the local file with the given path.",
+      "descriptions": [
+        "This will update the local file with the given path.",
+        "The response is ignored, the client should refetch the entire library collection and media entry."
+      ],
+      "endpoint": "/api/v1/library/local-file",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Path",
+          "jsonName": "path",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Metadata",
+          "jsonName": "metadata",
+          "goType": "localfile.LocalFileMetadata",
+          "usedStructType": "localfile.LocalFileMetadata",
+          "typescriptType": "Anime_LocalFileMetadata",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Locked",
+          "jsonName": "locked",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Ignored",
+          "jsonName": "ignored",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "[]localfile.LocalFile",
+      "returnGoType": "localfile.LocalFile",
+      "returnTypescriptType": "Array\u003cAnime_LocalFile\u003e"
+    }
+  },
+  {
+    "name": "HandleSuperUpdateLocalFiles",
+    "trimmedName": "SuperUpdateLocalFiles",
+    "comments": [
+      "HandleSuperUpdateLocalFiles",
+      "",
+      "\t@summary updates local files with the given paths.",
+      "\t@desc The client should refetch the entire library collection and media entry.",
+      "\t@route /api/v1/library/local-files/super-update [PATCH]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/localfiles.go",
+    "filename": "localfiles.go",
+    "api": {
+      "summary": "updates local files with the given paths.",
+      "descriptions": [
+        "The client should refetch the entire library collection and media entry."
+      ],
+      "endpoint": "/api/v1/library/local-files/super-update",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Files",
+          "jsonName": "files",
+          "goType": "[]library_explorer.SuperUpdateFileOptions",
+          "usedStructType": "library_explorer.SuperUpdateFileOptions",
+          "typescriptType": "Array\u003cLibraryExplorer_SuperUpdateFileOptions\u003e",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleUpdateLocalFiles",
+    "trimmedName": "UpdateLocalFiles",
+    "comments": [
+      "HandleUpdateLocalFiles",
+      "",
+      "\t@summary updates local files with the given paths.",
+      "\t@desc The client should refetch the entire library collection and media entry.",
+      "\t@route /api/v1/library/local-files [PATCH]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/localfiles.go",
+    "filename": "localfiles.go",
+    "api": {
+      "summary": "updates local files with the given paths.",
+      "descriptions": [
+        "The client should refetch the entire library collection and media entry."
+      ],
+      "endpoint": "/api/v1/library/local-files",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Paths",
+          "jsonName": "paths",
+          "goType": "[]string",
+          "usedStructType": "",
+          "typescriptType": "Array\u003cstring\u003e",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Action",
+          "jsonName": "action",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "MediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleDeleteLocalFiles",
+    "trimmedName": "DeleteLocalFiles",
+    "comments": [
+      "HandleDeleteLocalFiles",
+      "",
+      "\t@summary deletes local files with the given paths.",
+      "\t@desc This will delete the local files with the given paths.",
+      "\t@desc The client should refetch the entire library collection and media entry.",
+      "\t@route /api/v1/library/local-files [DELETE]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/localfiles.go",
+    "filename": "localfiles.go",
+    "api": {
+      "summary": "deletes local files with the given paths.",
+      "descriptions": [
+        "This will delete the local files with the given paths.",
+        "The client should refetch the entire library collection and media entry."
+      ],
+      "endpoint": "/api/v1/library/local-files",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Paths",
+          "jsonName": "paths",
+          "goType": "[]string",
+          "usedStructType": "",
+          "typescriptType": "Array\u003cstring\u003e",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleRemoveEmptyDirectories",
+    "trimmedName": "RemoveEmptyDirectories",
+    "comments": [
+      "HandleRemoveEmptyDirectories",
+      "",
+      "\t@summary removes empty directories.",
+      "\t@desc This will remove empty directories in the library path.",
+      "\t@route /api/v1/library/empty-directories [DELETE]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/library/webapi/localfiles.go",
+    "filename": "localfiles.go",
+    "api": {
+      "summary": "removes empty directories.",
+      "descriptions": [
+        "This will remove empty directories in the library path."
+      ],
+      "endpoint": "/api/v1/library/empty-directories",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
     }
   },
   {

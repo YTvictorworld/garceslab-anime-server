@@ -1,4 +1,4 @@
-package handlers
+package webapi
 
 import (
 	"errors"
@@ -9,9 +9,10 @@ import (
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/extensions/contracts/hook"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/shared/httpx"
 	"seanime/internal/util"
-	"seanime/internal/util/result"
 	"strconv"
 
 	"github.com/labstack/echo/v4"
@@ -19,7 +20,7 @@ import (
 	lop "github.com/samber/lo/parallel"
 )
 
-func (h *Handler) getAnimeEntry(c echo.Context, lfs []*localfile.LocalFile, mId int) (*anime.Entry, error) {
+func (h *WebHandler) getAnimeEntry(c echo.Context, lfs []*localfile.LocalFile, mId int) (*anime.Entry, error) {
 	// Nakama is parked (internal/parked/nakama, S-16c): the files are always this server's own.
 
 	// Get the user's anilist collection
@@ -34,12 +35,12 @@ func (h *Handler) getAnimeEntry(c echo.Context, lfs []*localfile.LocalFile, mId 
 
 	// Create a new media entry
 	entry, err := anime.NewEntry(c.Request().Context(), &anime.NewEntryOptions{
-		HookManager:         h.App.HookManager,
+		HookManager:         h.App.HookManager(),
 		MediaId:             mId,
 		LocalFiles:          lfs,
 		AnimeCollection:     animeCollection,
-		PlatformRef:         h.App.AnilistPlatformRef,
-		MetadataProviderRef: h.App.MetadataProviderRef,
+		PlatformRef:         h.App.AnilistPlatformRef(),
+		MetadataProviderRef: h.App.MetadataProviderRef(),
 		IsSimulated:         h.App.GetUser().IsSimulated,
 	})
 	if err != nil {
@@ -50,12 +51,12 @@ func (h *Handler) getAnimeEntry(c echo.Context, lfs []*localfile.LocalFile, mId 
 	fillerEvent.Entry = entry
 	err = h.hookManager().OnAnimeEntryFillerHydration().Trigger(fillerEvent)
 	if err != nil {
-		return nil, h.RespondWithError(c, err)
+		return nil, httpx.Error(c, err)
 	}
 	entry = fillerEvent.Entry
 
 	if !fillerEvent.DefaultPrevented {
-		h.App.FillerManager.HydrateFillerData(fillerEvent.Entry)
+		h.App.FillerManager().HydrateFillerData(fillerEvent.Entry)
 	}
 
 	return entry, nil
@@ -69,25 +70,25 @@ func (h *Handler) getAnimeEntry(c echo.Context, lfs []*localfile.LocalFile, mId 
 //	@route /api/v1/library/anime-entry/{id} [GET]
 //	@param id - int - true - "AniList anime media ID"
 //	@returns anime.Entry
-func (h *Handler) HandleGetAnimeEntry(c echo.Context) error {
+func (h *WebHandler) HandleGetAnimeEntry(c echo.Context) error {
 
 	mId, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Get all the local files
-	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database)
+	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	entry, err := h.getAnimeEntry(c, lfs, mId)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, entry)
+	return httpx.Data(c, entry)
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -99,7 +100,7 @@ func (h *Handler) HandleGetAnimeEntry(c echo.Context) error {
 //	@desc The response is not used in the frontend. The client should just refetch the entire media entry data.
 //	@route /api/v1/library/anime-entry/bulk-action [PATCH]
 //	@returns []localfile.LocalFile
-func (h *Handler) HandleAnimeEntryBulkAction(c echo.Context) error {
+func (h *WebHandler) HandleAnimeEntryBulkAction(c echo.Context) error {
 
 	type body struct {
 		MediaId int    `json:"mediaId"`
@@ -108,13 +109,13 @@ func (h *Handler) HandleAnimeEntryBulkAction(c echo.Context) error {
 
 	p := new(body)
 	if err := c.Bind(p); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Get all the local files
-	lfs, lfsId, err := db_bridge.GetLocalFiles(h.App.Database)
+	lfs, lfsId, err := db_bridge.GetLocalFiles(h.App.Database())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Group local files by media id
@@ -122,7 +123,7 @@ func (h *Handler) HandleAnimeEntryBulkAction(c echo.Context) error {
 
 	selectLfs, ok := groupedLfs[p.MediaId]
 	if !ok {
-		return h.RespondWithError(c, errors.New("no local files found for media id"))
+		return httpx.Error(c, errors.New("no local files found for media id"))
 	}
 
 	switch p.Action {
@@ -147,14 +148,14 @@ func (h *Handler) HandleAnimeEntryBulkAction(c echo.Context) error {
 	}
 
 	// Save the local files
-	retLfs, err := db_bridge.SaveLocalFiles(h.App.Database, lfsId, lfs)
+	retLfs, err := db_bridge.SaveLocalFiles(h.App.Database(), lfsId, lfs)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	anime.ClearMissingEpisodesCache()
 
-	return h.RespondWithData(c, retLfs)
+	return httpx.Data(c, retLfs)
 
 }
 
@@ -167,7 +168,7 @@ func (h *Handler) HandleAnimeEntryBulkAction(c echo.Context) error {
 //	@desc Returns 'true' whether the operation was successful or not, errors are ignored.
 //	@route /api/v1/library/anime-entry/open-in-explorer [POST]
 //	@returns bool
-func (h *Handler) HandleOpenAnimeEntryInExplorer(c echo.Context) error {
+func (h *WebHandler) HandleOpenAnimeEntryInExplorer(c echo.Context) error {
 
 	type body struct {
 		MediaId int `json:"mediaId"`
@@ -175,38 +176,34 @@ func (h *Handler) HandleOpenAnimeEntryInExplorer(c echo.Context) error {
 
 	p := new(body)
 	if err := c.Bind(p); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if err := h.guardPrivilegedLocalExecution(c); err != nil {
+	if err := h.Security.GuardPrivilegedLocalExecution(c); err != nil {
 		return err
 	}
 
 	// Get all the local files
-	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database)
+	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	lf, found := lo.Find(lfs, func(i *localfile.LocalFile) bool {
 		return i.MediaId == p.MediaId
 	})
 	if !found {
-		return h.RespondWithError(c, errors.New("local file not found"))
+		return httpx.Error(c, errors.New("local file not found"))
 	}
 
 	dir := filepath.Dir(lf.GetNormalizedPath())
 	OpenDirInExplorer(dir)
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 
 }
 
 //----------------------------------------------------------------------------------------------------------------------
-
-var (
-	entriesSuggestionsCache = result.NewCache[string, []*anilist.BaseAnime]()
-)
 
 // HandleFetchAnimeEntrySuggestions
 //
@@ -215,7 +212,7 @@ var (
 //	@desc If some matches files are found in the directory, it will ignore them and base the suggestions on the remaining files.
 //	@route /api/v1/library/anime-entry/suggestions [POST]
 //	@returns []anilist.BaseAnime
-func (h *Handler) HandleFetchAnimeEntrySuggestions(c echo.Context) error {
+func (h *WebHandler) HandleFetchAnimeEntrySuggestions(c echo.Context) error {
 
 	type body struct {
 		Dir string `json:"dir"`
@@ -223,20 +220,20 @@ func (h *Handler) HandleFetchAnimeEntrySuggestions(c echo.Context) error {
 
 	b := new(body)
 	if err := c.Bind(b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	b.Dir = util.NormalizePath(b.Dir)
 
-	suggestions, found := entriesSuggestionsCache.Get(b.Dir)
+	suggestions, found := h.entriesSuggestionsCache.Get(b.Dir)
 	if found {
-		return h.RespondWithData(c, suggestions)
+		return httpx.Data(c, suggestions)
 	}
 
 	// Retrieve local files
-	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database)
+	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Group local files by dir
@@ -246,7 +243,7 @@ func (h *Handler) HandleFetchAnimeEntrySuggestions(c echo.Context) error {
 
 	selectedLfs, found := groupedLfs[b.Dir]
 	if !found {
-		return h.RespondWithError(c, errors.New("no local files found for selected directory"))
+		return httpx.Error(c, errors.New("no local files found for selected directory"))
 	}
 
 	// Filter out local files that are already matched
@@ -256,10 +253,10 @@ func (h *Handler) HandleFetchAnimeEntrySuggestions(c echo.Context) error {
 
 	title := selectedLfs[0].GetParsedTitle()
 
-	h.App.Logger.Info().Str("title", title).Msg("handlers: Fetching anime suggestions")
+	h.App.Logger().Info().Str("title", title).Msg("handlers: Fetching anime suggestions")
 
 	res, err := anilistapi.ListAnimeM(
-		h.App.AnilistPlatformRef.Get().GetAnilistClient(),
+		h.App.AnilistPlatformRef().Get().GetAnilistClient(),
 		new(1),
 		&title,
 		new(8),
@@ -273,17 +270,17 @@ func (h *Handler) HandleFetchAnimeEntrySuggestions(c echo.Context) error {
 		nil,
 		nil,
 		nil,
-		h.App.Logger,
+		h.App.Logger(),
 		h.App.GetUserAnilistToken(),
 	)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Cache the results
-	entriesSuggestionsCache.Set(b.Dir, res.GetPage().GetMedia())
+	h.entriesSuggestionsCache.Set(b.Dir, res.GetPage().GetMedia())
 
-	return h.RespondWithData(c, res.GetPage().GetMedia())
+	return httpx.Data(c, res.GetPage().GetMedia())
 
 }
 
@@ -301,13 +298,13 @@ func (h *Handler) HandleFetchAnimeEntrySuggestions(c echo.Context) error {
 //	@desc This route can be called multiple times, as it does not bypass the cache.
 //	@route /api/v1/library/missing-episodes [GET]
 //	@returns anime.MissingEpisodes
-func (h *Handler) HandleGetMissingEpisodes(c echo.Context) error {
+func (h *WebHandler) HandleGetMissingEpisodes(c echo.Context) error {
 	h.App.AddOnRefreshAnilistCollectionFunc("HandleGetMissingEpisodes", func() {
 		anime.ClearMissingEpisodesCache()
 	})
 
-	if missingEpisodesCache, ok := anime.GetMissingEpisodesCacheFor(requestProfileID(c)); ok { // profiles-hook
-		return h.RespondWithData(c, h.withMissingEpisodeAvailability(missingEpisodesCache))
+	if missingEpisodesCache, ok := anime.GetMissingEpisodesCacheFor(profiles.IDFromContext(c.Request().Context())); ok { // profiles-hook
+		return httpx.Data(c, h.withMissingEpisodeAvailability(missingEpisodesCache))
 	}
 
 	// Get the user's anilist collection
@@ -315,37 +312,37 @@ func (h *Handler) HandleGetMissingEpisodes(c echo.Context) error {
 	// A cron job will refresh the cache every 10 minutes
 	animeCollection, err := h.App.GetAnimeCollectionCtx(c.Request().Context(), false)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database)
+	lfs, _, err := db_bridge.GetLocalFiles(h.App.Database())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Get the silenced media ids
-	silencedMediaIds, _ := h.App.Database.GetSilencedMediaEntryIds()
+	silencedMediaIds, _ := h.App.Database().GetSilencedMediaEntryIds()
 
 	missingEps := anime.NewMissingEpisodes(&anime.NewMissingEpisodesOptions{
-		HookManager:         h.App.HookManager,
+		HookManager:         h.App.HookManager(),
 		AnimeCollection:     animeCollection,
 		LocalFiles:          lfs,
 		SilencedMediaIds:    silencedMediaIds,
-		MetadataProviderRef: h.App.MetadataProviderRef,
+		MetadataProviderRef: h.App.MetadataProviderRef(),
 	})
 
 	event := new(anime.MissingEpisodesEvent)
 	event.MissingEpisodes = missingEps
 	err = h.hookManager().OnMissingEpisodes().Trigger(event)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
-	anime.SetMissingEpisodesCacheFor(requestProfileID(c), event.MissingEpisodes) // profiles-hook
+	anime.SetMissingEpisodesCacheFor(profiles.IDFromContext(c.Request().Context()), event.MissingEpisodes) // profiles-hook
 
-	return h.RespondWithData(c, h.withMissingEpisodeAvailability(event.MissingEpisodes))
+	return httpx.Data(c, h.withMissingEpisodeAvailability(event.MissingEpisodes))
 }
 
-func (h *Handler) withMissingEpisodeAvailability(missing *anime.MissingEpisodes) *anime.MissingEpisodes {
+func (h *WebHandler) withMissingEpisodeAvailability(missing *anime.MissingEpisodes) *anime.MissingEpisodes {
 	if missing == nil || !h.App.Settings().GetLibrary().ShowTorrentAvailability {
 		return missing
 	}
@@ -358,8 +355,6 @@ func (h *Handler) withMissingEpisodeAvailability(missing *anime.MissingEpisodes)
 
 //----------------------------------------------------------------------------------------------------------------------
 
-var upcomingEpisodesCache = result.NewMap[int64, *anime.UpcomingEpisodes]() // profiles-hook: per profile
-
 // HandleGetUpcomingEpisodes
 //
 //	@summary returns a list of upcoming episodes based on the user's anime collection
@@ -367,36 +362,36 @@ var upcomingEpisodesCache = result.NewMap[int64, *anime.UpcomingEpisodes]() // p
 //	@desc This route can be called multiple times, as it does not bypass the cache.
 //	@route /api/v1/library/upcoming-episodes [GET]
 //	@returns anime.UpcomingEpisodes
-func (h *Handler) HandleGetUpcomingEpisodes(c echo.Context) error {
+func (h *WebHandler) HandleGetUpcomingEpisodes(c echo.Context) error {
 	h.App.AddOnRefreshAnilistCollectionFunc("HandleGetUpcomingEpisodes", func() {
-		upcomingEpisodesCache.Clear()
+		h.upcomingEpisodesCache.Clear()
 	})
 
-	if cached, ok := upcomingEpisodesCache.Get(requestProfileID(c)); ok && cached != nil {
-		return h.RespondWithData(c, cached)
+	if cached, ok := h.upcomingEpisodesCache.Get(profiles.IDFromContext(c.Request().Context())); ok && cached != nil {
+		return httpx.Data(c, cached)
 	}
 
 	// Get the user's anilist collection
 	animeCollection, err := h.App.GetAnimeCollectionCtx(c.Request().Context(), false)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 	upcomingEps := anime.NewUpcomingEpisodes(&anime.NewUpcomingEpisodesOptions{
-		HookManager:         h.App.HookManager,
+		HookManager:         h.App.HookManager(),
 		AnimeCollection:     animeCollection,
-		MetadataProviderRef: h.App.MetadataProviderRef,
+		MetadataProviderRef: h.App.MetadataProviderRef(),
 	})
 
 	event := new(anime.UpcomingEpisodesEvent)
 	event.UpcomingEpisodes = upcomingEps
 	err = h.hookManager().OnUpcomingEpisodes().Trigger(event)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	upcomingEpisodesCache.Set(requestProfileID(c), event.UpcomingEpisodes)
+	h.upcomingEpisodesCache.Set(profiles.IDFromContext(c.Request().Context()), event.UpcomingEpisodes)
 
-	return h.RespondWithData(c, event.UpcomingEpisodes)
+	return httpx.Data(c, event.UpcomingEpisodes)
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -407,22 +402,22 @@ func (h *Handler) HandleGetUpcomingEpisodes(c echo.Context) error {
 //	@param id - int - true - "The ID of the media entry."
 //	@route /api/v1/library/anime-entry/silence/{id} [GET]
 //	@returns models.SilencedMediaEntry
-func (h *Handler) HandleGetAnimeEntrySilenceStatus(c echo.Context) error {
+func (h *WebHandler) HandleGetAnimeEntrySilenceStatus(c echo.Context) error {
 	mId, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		return h.RespondWithError(c, errors.New("invalid id"))
+		return httpx.Error(c, errors.New("invalid id"))
 	}
 
-	animeEntry, err := h.App.Database.GetSilencedMediaEntry(uint(mId))
+	animeEntry, err := h.App.Database().GetSilencedMediaEntry(uint(mId))
 	if err != nil {
 		if db.IsRecordNotFound(err) {
-			return h.RespondWithData(c, false)
+			return httpx.Data(c, false)
 		} else {
-			return h.RespondWithError(c, err)
+			return httpx.Error(c, err)
 		}
 	}
 
-	return h.RespondWithData(c, animeEntry)
+	return httpx.Data(c, animeEntry)
 }
 
 // HandleToggleAnimeEntrySilenceStatus
@@ -431,7 +426,7 @@ func (h *Handler) HandleGetAnimeEntrySilenceStatus(c echo.Context) error {
 //	@desc The missing episodes should be re-fetched after this.
 //	@route /api/v1/library/anime-entry/silence [POST]
 //	@returns bool
-func (h *Handler) HandleToggleAnimeEntrySilenceStatus(c echo.Context) error {
+func (h *WebHandler) HandleToggleAnimeEntrySilenceStatus(c echo.Context) error {
 
 	type body struct {
 		MediaId int `json:"mediaId"`
@@ -439,30 +434,30 @@ func (h *Handler) HandleToggleAnimeEntrySilenceStatus(c echo.Context) error {
 
 	b := new(body)
 	if err := c.Bind(b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	anime.ClearMissingEpisodesCache()
 
-	animeEntry, err := h.App.Database.GetSilencedMediaEntry(uint(b.MediaId))
+	animeEntry, err := h.App.Database().GetSilencedMediaEntry(uint(b.MediaId))
 	if err != nil {
 		if db.IsRecordNotFound(err) {
-			err = h.App.Database.InsertSilencedMediaEntry(uint(b.MediaId))
+			err = h.App.Database().InsertSilencedMediaEntry(uint(b.MediaId))
 			if err != nil {
-				return h.RespondWithError(c, err)
+				return httpx.Error(c, err)
 			}
-			return h.RespondWithData(c, true)
+			return httpx.Data(c, true)
 		} else {
-			return h.RespondWithError(c, err)
+			return httpx.Error(c, err)
 		}
 	}
 
-	err = h.App.Database.DeleteSilencedMediaEntry(animeEntry.ID)
+	err = h.App.Database().DeleteSilencedMediaEntry(animeEntry.ID)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------
@@ -475,7 +470,7 @@ func (h *Handler) HandleToggleAnimeEntrySilenceStatus(c echo.Context) error {
 //	@desc NOTE: This is currently only used by the 'Online streaming' feature since anime progress updates are handled by the Playback Manager.
 //	@route /api/v1/library/anime-entry/update-progress [POST]
 //	@returns bool
-func (h *Handler) HandleUpdateAnimeEntryProgress(c echo.Context) error {
+func (h *WebHandler) HandleUpdateAnimeEntryProgress(c echo.Context) error {
 
 	type body struct {
 		MediaId       int `json:"mediaId"`
@@ -486,23 +481,23 @@ func (h *Handler) HandleUpdateAnimeEntryProgress(c echo.Context) error {
 
 	b := new(body)
 	if err := c.Bind(b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	// Update the progress on AniList
-	err := h.App.AnilistPlatformRef.Get().UpdateEntryProgress(
+	err := h.App.AnilistPlatformRef().Get().UpdateEntryProgress(
 		c.Request().Context(),
 		b.MediaId,
 		b.EpisodeNumber,
 		&b.TotalEpisodes,
 	)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	_, _ = h.App.RefreshAnimeCollectionCtx(c.Request().Context()) // Refresh the AniList collection
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------
@@ -514,7 +509,7 @@ func (h *Handler) HandleUpdateAnimeEntryProgress(c echo.Context) error {
 //	@desc The response is not used in the frontend, the client should just refetch the entire media entry data.
 //	@route /api/v1/library/anime-entry/update-repeat [POST]
 //	@returns bool
-func (h *Handler) HandleUpdateAnimeEntryRepeat(c echo.Context) error {
+func (h *WebHandler) HandleUpdateAnimeEntryRepeat(c echo.Context) error {
 
 	type body struct {
 		MediaId int `json:"mediaId"`
@@ -523,25 +518,25 @@ func (h *Handler) HandleUpdateAnimeEntryRepeat(c echo.Context) error {
 
 	b := new(body)
 	if err := c.Bind(b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	err := h.App.AnilistPlatformRef.Get().UpdateEntryRepeat(
+	err := h.App.AnilistPlatformRef().Get().UpdateEntryRepeat(
 		c.Request().Context(),
 		b.MediaId,
 		b.Repeat,
 	)
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	//_, _ = h.App.RefreshAnimeCollectionCtx(c.Request().Context()) // Refresh the AniList collection
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
 
 // hookManager is the hook manager the handlers trigger hooks on: the app's (the extensions
 // module's, refactor step S-18b (d)), or none for a core.App built without one (tests).
-func (h *Handler) hookManager() hook.Manager {
-	return hook.OrNone(h.App.HookManager)
+func (h *WebHandler) hookManager() hook.Manager {
+	return hook.OrNone(h.App.HookManager())
 }
