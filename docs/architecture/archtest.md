@@ -105,8 +105,9 @@ S-06 it had **25**, since S-18b (b) **12**, and since S-19 (a) it has **8**:
   `internal/database/db` and the `internal/profiles` packages (`store`, `metadata`) use GORM or
   its SQLite driver (`internal/local` did until S-16a; `internal/plugin` until S-18b (b), when the
   plugins' storage table moved to the extensions module's `infrastructure/sqlite`;
-  `internal/handlers` and `internal/database/db_bridge` until S-19 (a), they ask
-  `db.IsRecordNotFound` now).
+  `internal/handlers` and `internal/database/db_bridge` imported GORM until S-19 (a), they ask
+  `db.IsRecordNotFound` now; the handlers no longer use GORM at all, while `db_bridge`'s queries
+  still go through `db.Gorm()` until a later S-19 step moves them into repositories).
 
 **The list can only shrink:**
 

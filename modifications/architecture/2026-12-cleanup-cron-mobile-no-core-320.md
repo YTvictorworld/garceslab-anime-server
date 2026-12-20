@@ -17,8 +17,12 @@ Nothing changes for people using the app.
 - **Mobile server** (Seanime code, `mobile/`): builds, mounts and runs its server through
   `internal/host` (`NewMobileApp` with the same flags, `NewMobileEchoApp`, `InitMobileRoutes`,
   `RunMobileEchoServer`) and no longer imports `internal/core`. Same routes (golden file).
-- **No GORM in the legacy handlers and `db_bridge`** (Seanime code): the silence status and the
-  server's auto-select profile ask `db.IsRecordNotFound` instead of comparing with
-  `gorm.ErrRecordNotFound`; characterization tests of both "row not found" paths first.
+- **The legacy handlers no longer use GORM; `db_bridge` no longer imports it** (Seanime code):
+  the silence status and the server's auto-select profile ask `db.IsRecordNotFound` instead of
+  comparing with `gorm.ErrRecordNotFound`; characterization tests of both "row not found" paths
+  first. The handlers don't use GORM at all any more. `db_bridge` doesn't import `gorm` (the only
+  thing archtest checks), but its queries still go through `db.Gorm()` (11 calls in
+  `autoselect_profile.go`, `torrentstream_history.go` and `localfiles.go`), unchanged; moving them
+  into their owners' repositories is left for a later S-19 step.
 - **`internal/archtest`:** the exceptions list goes from 12 to 8 entries (`core internal/cron`,
   `core mobile`, `gorm internal/database/db_bridge`, `gorm internal/handlers` removed).

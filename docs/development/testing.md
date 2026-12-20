@@ -220,7 +220,7 @@ anything, these tests lock what the server mounts and runs:
 - `internal/handlers/anime_entries_silence_characterization_test.go` and
   `internal/database/db_bridge/autoselect_profile_characterization_test.go`: the "row not found"
   answers of the silence status and the server's auto-select profile, before those packages
-  stopped importing GORM.
+  stopped importing GORM (`db_bridge` still queries through `db.Gorm()`).
 
 ## Characterization tests of the anime library (#165)
 
