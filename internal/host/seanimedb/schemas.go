@@ -2,9 +2,9 @@ package seanimedb
 
 import (
 	"context"
-	"seanime/internal/database/models"
 	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/debrid"
+	"seanime/internal/modules/extensions"
 	"seanime/internal/modules/library"
 	"seanime/internal/modules/playback"
 	"seanime/internal/modules/releases"
@@ -40,8 +40,8 @@ func ownerTables() []sqlitex.OwnedModels {
 	owners = append(owners, playback.SeanimeDBTables()...)
 	return append(owners,
 		debrid.SeanimeDBTables(),
-		sqlitex.OwnedModels{Owner: "extensions", Models: []any{&models.PluginData{}}},
-		//&models.MangaChapterContainer{}, (never migrated)
+		extensions.SeanimeDBTables(),
+		// (parked/manga's MangaChapterContainer was never migrated.)
 	)
 }
 
