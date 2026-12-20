@@ -191,6 +191,10 @@ type AppContext interface {
 	BindExternalPlayerLinkToContextObj(vm *goja.Runtime, obj *goja.Object, logger *zerolog.Logger, ext *extension.Extension, scheduler *gojautil.Scheduler)
 
 	DropPluginData(extId string)
+
+	// SetPluginDataStore sets the store of the plugins' $storage data (the extensions module's
+	// infrastructure); without it, $storage fails as without a database.
+	SetPluginDataStore(store PluginDataStore)
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -222,7 +226,9 @@ type AppContextImpl struct {
 	autoSelect                      mo.Option[releases.AutoSelect]
 	promptManager                   mo.Option[*prompt.Manager]
 	// storages holds the plugins' shared $storage state (storage.go).
-	storages          *storageRegistry
+	storages *storageRegistry
+	// pluginData keeps the plugins\' $storage data (SetPluginDataStore).
+	pluginData        PluginDataStore
 	profileContext    func() context.Context
 	profileContextFor func(mediaID int) (ctx context.Context, reason string)
 	auth              AuthActions
@@ -426,13 +432,20 @@ func (a *AppContextImpl) SetModulesPartial(modules AppContextModules) {
 	}
 }
 
+func (a *AppContextImpl) SetPluginDataStore(store PluginDataStore) {
+	a.pluginData = store
+}
+
 func (a *AppContextImpl) DropPluginData(extId string) {
 	db, ok := a.database.Get()
 	if !ok {
 		return
 	}
 
-	err := db.Gorm().Where("plugin_id = ?", extId).Delete(&models.PluginData{}).Error
+	if a.pluginData == nil {
+		return
+	}
+	err := a.pluginData.DeleteAll(db, extId)
 	if err != nil {
 		a.logger.Error().Err(err).Msg("Failed to drop plugin data")
 	}

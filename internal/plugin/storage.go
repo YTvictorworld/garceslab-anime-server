@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"runtime"
+	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	extension "seanime/internal/modules/extensions/contracts"
 	gojautil "seanime/internal/util/goja"
@@ -14,7 +15,6 @@ import (
 
 	"github.com/dop251/goja"
 	"github.com/rs/zerolog"
-	"gorm.io/gorm"
 )
 
 // Storage is used to store data for an extension.
@@ -205,27 +205,31 @@ func (s *Storage) Stop() {
 	s.ctx.storages.stopped(s.ext, s.state)
 }
 
-// getDB returns the database instance or an error if not initialized
-func (s *Storage) getDB() (*gorm.DB, error) {
-	db, ok := s.ctx.database.Get()
-	if !ok {
-		return nil, ErrDatabaseNotInitialized
+// getDB returns the database and the store of the plugins' data, or an error if the database is
+// not initialized.
+func (s *Storage) getDB() (*db.Database, PluginDataStore, error) {
+	database, ok := s.ctx.database.Get()
+	if !ok || s.ctx.pluginData == nil {
+		return nil, nil, ErrDatabaseNotInitialized
 	}
-	return db.Gorm(), nil
+	return database, s.ctx.pluginData, nil
 }
 
 // getPluginData retrieves the plugin data from the database
 // If createIfNotExists is true, it will create an empty record if none exists
 // This method always fetches fresh data from the database
 func (s *Storage) getPluginData(createIfNotExists bool) (*models.PluginData, error) {
-	db, err := s.getDB()
+	database, store, err := s.getDB()
 	if err != nil {
 		return nil, err
 	}
 
-	var pluginData models.PluginData
-	if err := db.Where("plugin_id = ?", s.ext.ID).First(&pluginData).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) && createIfNotExists {
+	pluginData, found, err := store.Get(database, s.ext.ID)
+	if err != nil {
+		return nil, err
+	}
+	if !found {
+		if createIfNotExists {
 			// Create empty data structure
 			baseData := make(map[string]interface{})
 			baseDataMarshaled, err := json.Marshal(baseData)
@@ -238,16 +242,16 @@ func (s *Storage) getPluginData(createIfNotExists bool) (*models.PluginData, err
 				Data:     baseDataMarshaled,
 			}
 
-			if err := db.Create(newPluginData).Error; err != nil {
+			if err := store.Create(database, newPluginData); err != nil {
 				return nil, err
 			}
 
 			return newPluginData, nil
 		}
-		return nil, err
+		return nil, errPluginDataNotFound
 	}
 
-	return &pluginData, nil
+	return pluginData, nil
 }
 
 // getDataMap unmarshals the plugin data into a map
@@ -268,12 +272,12 @@ func (s *Storage) saveDataMap(pluginData *models.PluginData, data map[string]int
 
 	pluginData.Data = marshaled
 
-	db, err := s.getDB()
+	database, store, err := s.getDB()
 	if err != nil {
 		return err
 	}
 
-	err = db.Save(pluginData).Error
+	err = store.Save(database, pluginData)
 	if err != nil {
 		return err
 	}
@@ -596,7 +600,7 @@ func (s *Storage) Delete(key string) error {
 
 	pluginData, err := s.getPluginData(false)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, errPluginDataNotFound) {
 			return nil
 		}
 		return err
@@ -633,12 +637,12 @@ func (s *Storage) Drop() error {
 	// Clear caches
 	s.state.keyDataCache.Clear()
 
-	db, err := s.getDB()
+	database, store, err := s.getDB()
 	if err != nil {
 		return err
 	}
 
-	return db.Where("plugin_id = ?", s.ext.ID).Delete(&models.PluginData{}).Error
+	return store.DeleteAll(database, s.ext.ID)
 }
 
 func (s *Storage) Clear() error {
@@ -680,7 +684,7 @@ func (s *Storage) Clear() error {
 func (s *Storage) Keys() ([]string, error) {
 	pluginData, err := s.getPluginData(false)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, errPluginDataNotFound) {
 			return []string{}, nil
 		}
 		return nil, err
@@ -702,7 +706,7 @@ func (s *Storage) Has(key string) (bool, error) {
 
 	pluginData, err := s.getPluginData(false)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, errPluginDataNotFound) {
 			return false, nil
 		}
 		return false, err

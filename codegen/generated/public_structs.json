@@ -5347,13 +5347,11 @@
         "comments": []
       },
       {
-        "name": "PromptManager",
-        "jsonName": "PromptManager",
-        "goType": "prompt.Manager",
-        "typescriptType": "Manager",
-        "usedTypescriptType": "Manager",
-        "usedStructName": "prompt.Manager",
-        "required": false,
+        "name": "SetPluginModules",
+        "jsonName": "SetPluginModules",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": true,
         "comments": []
       },
@@ -5372,7 +5370,428 @@
     "comments": [
       " ExtensionsParts are the extensions module's parts core uses: the extension repository through",
       " the module's contract (loading the extensions at startup, the plugins' extension actions, the",
-      " custom source routes) and the plugin prompt manager, which core gives the plugin API."
+      " custom source routes) and how core gives the plugin API the app's modules."
+    ]
+  },
+  {
+    "filepath": "../internal/core/config.go",
+    "filename": "config.go",
+    "name": "PluginModules",
+    "formattedName": "INTERNAL_PluginModules",
+    "package": "core",
+    "fields": [
+      {
+        "name": "IsOfflineRef",
+        "jsonName": "IsOfflineRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Database",
+        "jsonName": "Database",
+        "goType": "db.Database",
+        "typescriptType": "DB_Database",
+        "usedTypescriptType": "DB_Database",
+        "usedStructName": "db.Database",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AnimeLibraryPaths",
+        "jsonName": "AnimeLibraryPaths",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "usedStructName": "core.[]string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AnilistPlatformRef",
+        "jsonName": "AnilistPlatformRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AnilistTransport",
+        "jsonName": "AnilistTransport",
+        "goType": "anilistapi.Transport",
+        "typescriptType": "Transport",
+        "usedTypescriptType": "Transport",
+        "usedStructName": "anilistapi.Transport",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MetadataProviderRef",
+        "jsonName": "MetadataProviderRef",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "WSEventManager",
+        "jsonName": "WSEventManager",
+        "goType": "events.WSEventManagerInterface",
+        "typescriptType": "Events_WSEventManagerInterface",
+        "usedTypescriptType": "Events_WSEventManagerInterface",
+        "usedStructName": "events.WSEventManagerInterface",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TorrentRepository",
+        "jsonName": "TorrentRepository",
+        "goType": "torrent.Repository",
+        "typescriptType": "Torrent_Repository",
+        "usedTypescriptType": "Torrent_Repository",
+        "usedStructName": "torrent.Repository",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DebridClientRepository",
+        "jsonName": "DebridClientRepository",
+        "goType": "playback.DebridClient",
+        "typescriptType": "DebridClient_DebridClient",
+        "usedTypescriptType": "DebridClient_DebridClient",
+        "usedStructName": "modules/playback/contracts.DebridClient",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DebridSettings",
+        "jsonName": "DebridSettings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ContinuityManager",
+        "jsonName": "ContinuityManager",
+        "goType": "continuity.Manager",
+        "typescriptType": "Continuity_Manager",
+        "usedTypescriptType": "Continuity_Manager",
+        "usedStructName": "modules/library/contracts/continuity.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileCacher",
+        "jsonName": "FileCacher",
+        "goType": "filecache.Cacher",
+        "typescriptType": "Filecache_Cacher",
+        "usedTypescriptType": "Filecache_Cacher",
+        "usedStructName": "filecache.Cacher",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediastreamRepository",
+        "jsonName": "MediastreamRepository",
+        "goType": "player.Transcoder",
+        "typescriptType": "Player_Transcoder",
+        "usedTypescriptType": "Player_Transcoder",
+        "usedStructName": "player.Transcoder",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TorrentstreamRepository",
+        "jsonName": "TorrentstreamRepository",
+        "goType": "torrentstream.Repository",
+        "typescriptType": "Torrentstream_Repository",
+        "usedTypescriptType": "Torrentstream_Repository",
+        "usedStructName": "torrentstream.Repository",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FillerManager",
+        "jsonName": "FillerManager",
+        "goType": "fillermanager.FillerManager",
+        "typescriptType": "FillerManager",
+        "usedTypescriptType": "FillerManager",
+        "usedStructName": "fillermanager.FillerManager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VideoCore",
+        "jsonName": "VideoCore",
+        "goType": "player.VideoCore",
+        "typescriptType": "Player_VideoCore",
+        "usedTypescriptType": "Player_VideoCore",
+        "usedStructName": "player.VideoCore",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediacoreCoordinator",
+        "jsonName": "MediacoreCoordinator",
+        "goType": "player.Coordinator",
+        "typescriptType": "Player_Coordinator",
+        "usedTypescriptType": "Player_Coordinator",
+        "usedStructName": "player.Coordinator",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DirectStreamManager",
+        "jsonName": "DirectStreamManager",
+        "goType": "player.DirectStreams",
+        "typescriptType": "Player_DirectStreams",
+        "usedTypescriptType": "Player_DirectStreams",
+        "usedStructName": "player.DirectStreams",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OnRefreshAnilistAnimeCollection",
+        "jsonName": "OnRefreshAnilistAnimeCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OnRefreshAnilistMangaCollection",
+        "jsonName": "OnRefreshAnilistMangaCollection",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfileContext",
+        "jsonName": "ProfileContext",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfileContextFor",
+        "jsonName": "ProfileContextFor",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Auth",
+        "jsonName": "Auth",
+        "goType": "PluginAuthActions",
+        "typescriptType": "INTERNAL_PluginAuthActions",
+        "usedTypescriptType": "INTERNAL_PluginAuthActions",
+        "usedStructName": "core.PluginAuthActions",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Anilist",
+        "jsonName": "Anilist",
+        "goType": "PluginAnilistActions",
+        "typescriptType": "INTERNAL_PluginAnilistActions",
+        "usedTypescriptType": "INTERNAL_PluginAnilistActions",
+        "usedStructName": "core.PluginAnilistActions",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Settings",
+        "jsonName": "Settings",
+        "goType": "PluginSettingsActions",
+        "typescriptType": "INTERNAL_PluginSettingsActions",
+        "usedTypescriptType": "INTERNAL_PluginSettingsActions",
+        "usedStructName": "core.PluginSettingsActions",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Extensions",
+        "jsonName": "Extensions",
+        "goType": "PluginExtensionActions",
+        "typescriptType": "INTERNAL_PluginExtensionActions",
+        "usedTypescriptType": "INTERNAL_PluginExtensionActions",
+        "usedStructName": "core.PluginExtensionActions",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PluginModules are the app's modules and actions core gives the plugin API (ExtensionsParts.",
+      " SetPluginModules); internal/host passes them on to the extensions module field by field. A nil",
+      " field leaves the plugin API's value as it is."
+    ]
+  },
+  {
+    "filepath": "../internal/core/config.go",
+    "filename": "config.go",
+    "name": "PluginAuthActions",
+    "formattedName": "INTERNAL_PluginAuthActions",
+    "package": "core",
+    "fields": [
+      {
+        "name": "Login",
+        "jsonName": "Login",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logout",
+        "jsonName": "Logout",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PluginAuthActions are the AniList login and logout a plugin can ask for (after a prompt)."
+    ]
+  },
+  {
+    "filepath": "../internal/core/config.go",
+    "filename": "config.go",
+    "name": "PluginAnilistActions",
+    "formattedName": "INTERNAL_PluginAnilistActions",
+    "package": "core",
+    "fields": [
+      {
+        "name": "UseOfficialClient",
+        "jsonName": "UseOfficialClient",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UseCustomClient",
+        "jsonName": "UseCustomClient",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PluginAnilistActions switch the AniList client (after a prompt)."
+    ]
+  },
+  {
+    "filepath": "../internal/core/config.go",
+    "filename": "config.go",
+    "name": "PluginSettingsActions",
+    "formattedName": "INTERNAL_PluginSettingsActions",
+    "package": "core",
+    "fields": [
+      {
+        "name": "OnSaved",
+        "jsonName": "OnSaved",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OnMediastreamSaved",
+        "jsonName": "OnMediastreamSaved",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OnTorrentstreamSaved",
+        "jsonName": "OnTorrentstreamSaved",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OnDebridSaved",
+        "jsonName": "OnDebridSaved",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PluginSettingsActions run after a plugin saved settings (after a prompt)."
+    ]
+  },
+  {
+    "filepath": "../internal/core/config.go",
+    "filename": "config.go",
+    "name": "PluginExtensionActions",
+    "formattedName": "INTERNAL_PluginExtensionActions",
+    "package": "core",
+    "fields": [
+      {
+        "name": "SetDisabled",
+        "jsonName": "SetDisabled",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GetName",
+        "jsonName": "GetName",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PluginExtensionActions enable or disable an extension and name it (after a prompt)."
     ]
   },
   {
@@ -49277,6 +49696,17 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "appContext",
+        "jsonName": "appContext",
+        "goType": "plugin.AppContext",
+        "typescriptType": "AppContext",
+        "usedTypescriptType": "AppContext",
+        "usedStructName": "plugin.AppContext",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -49362,6 +49792,17 @@
         "typescriptType": "DB_Database",
         "usedTypescriptType": "DB_Database",
         "usedStructName": "db.Database",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Modules",
+        "jsonName": "Modules",
+        "goType": "plugin.AppContextModules",
+        "typescriptType": "AppContextModules",
+        "usedTypescriptType": "AppContextModules",
+        "usedStructName": "plugin.AppContextModules",
         "required": false,
         "public": true,
         "comments": []
@@ -49511,6 +49952,17 @@
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
         "usedStructName": "prompt.Manager",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "pluginContext",
+        "jsonName": "pluginContext",
+        "goType": "plugin.AppContext",
+        "typescriptType": "AppContext",
+        "usedTypescriptType": "AppContext",
+        "usedStructName": "plugin.AppContext",
         "required": false,
         "public": false,
         "comments": []
@@ -50052,6 +50504,17 @@
         "jsonName": "ExtensionBankRef",
         "goType": "",
         "typescriptType": "any",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PluginDataStore",
+        "jsonName": "PluginDataStore",
+        "goType": "plugin.PluginDataStore",
+        "typescriptType": "PluginDataStore",
+        "usedTypescriptType": "PluginDataStore",
+        "usedStructName": "plugin.PluginDataStore",
         "required": false,
         "public": true,
         "comments": []
@@ -53176,6 +53639,18 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/modules/extensions/infrastructure/sqlite/plugin_data.go",
+    "filename": "plugin_data.go",
+    "name": "PluginDataStore",
+    "formattedName": "PluginDataStore",
+    "package": "modules/extensions/infrastructure/sqlite",
+    "fields": [],
+    "comments": [
+      " PluginDataStore reads and writes the plugin_data rows, one per plugin, in the app's database.",
+      " It implements the plugin API's PluginDataStore (application/plugin)."
+    ]
   },
   {
     "filepath": "../internal/modules/extensions/module.go",
@@ -86355,6 +86830,24 @@
         "comments": []
       },
       {
+        "name": "ProfileContext",
+        "jsonName": "ProfileContext",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfileContextFor",
+        "jsonName": "ProfileContextFor",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "Auth",
         "jsonName": "Auth",
         "goType": "AuthActions",
@@ -86745,6 +87238,46 @@
       {
         "name": "promptManager",
         "jsonName": "promptManager",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "storages",
+        "jsonName": "storages",
+        "goType": "storageRegistry",
+        "typescriptType": "storageRegistry",
+        "usedTypescriptType": "storageRegistry",
+        "usedStructName": "plugin.storageRegistry",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "pluginData",
+        "jsonName": "pluginData",
+        "goType": "PluginDataStore",
+        "typescriptType": "PluginDataStore",
+        "usedTypescriptType": "PluginDataStore",
+        "usedStructName": "plugin.PluginDataStore",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "profileContext",
+        "jsonName": "profileContext",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "profileContextFor",
+        "jsonName": "profileContextFor",
         "goType": "",
         "typescriptType": "any",
         "required": true,
@@ -93183,6 +93716,17 @@
         "goType": "",
         "typescriptType": "any",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AppContext",
+        "jsonName": "AppContext",
+        "goType": "plugin.AppContext",
+        "typescriptType": "AppContext",
+        "usedTypescriptType": "AppContext",
+        "usedStructName": "plugin.AppContext",
+        "required": false,
         "public": true,
         "comments": []
       }

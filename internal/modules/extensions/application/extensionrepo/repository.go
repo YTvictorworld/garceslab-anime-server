@@ -152,6 +152,8 @@ type NewRepositoryOptions struct {
 	FileCacher       *filecache.Cacher
 	HookManager      hook.Manager
 	ExtensionBankRef *util.Ref[*extension.UnifiedBank]
+	// PluginDataStore keeps the plugins' $storage data (the module's infrastructure/sqlite).
+	PluginDataStore plugin.PluginDataStore
 }
 
 func NewRepository(opts *NewRepositoryOptions) *Repository {
@@ -180,6 +182,7 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 
 	ret.pluginContext = plugin.NewAppContext()
 	ret.pluginContext.SetLogger(opts.Logger)
+	ret.pluginContext.SetPluginDataStore(opts.PluginDataStore)
 	ret.pluginContext.SetModulesPartial(plugin.AppContextModules{PromptManager: ret.promptManager})
 
 	firstExtensionLoadedCtx, firstExtensionLoadedCancel := context.WithCancel(context.Background())

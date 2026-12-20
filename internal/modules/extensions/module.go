@@ -13,6 +13,7 @@ import (
 	"seanime/internal/hook"
 	extension_repo "seanime/internal/modules/extensions/application/extensionrepo"
 	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/modules/extensions/infrastructure/sqlite"
 	"seanime/internal/modules/extensions/webapi"
 	"seanime/internal/plugin"
 	"seanime/internal/util"
@@ -60,6 +61,7 @@ func New(deps Deps) *Module {
 			FileCacher:       deps.FileCacher,
 			HookManager:      deps.HookManager,
 			ExtensionBankRef: deps.ExtensionBankRef,
+			PluginDataStore:  sqlite.PluginDataStore{},
 		}),
 		wsEventManager: deps.WSEventManager,
 	}

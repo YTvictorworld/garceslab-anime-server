@@ -19,6 +19,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
 	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/modules/extensions/infrastructure/sqlite"
 	"seanime/internal/plugin"
 	plugin_ui "seanime/internal/plugin/ui"
 	"seanime/internal/releases/localfile"
@@ -131,6 +132,7 @@ func InitTestPlugin(t testing.TB, opts TestPluginOptions) (*GojaPlugin, *zerolog
 	manager := goja_runtime.NewManager(logger)
 
 	appContext := plugin.NewAppContext()
+	appContext.SetPluginDataStore(sqlite.PluginDataStore{})
 	appContext.SetModulesPartial(opts.Modules)
 	appContext.SetModulesPartial(plugin.AppContextModules{
 		Database:           database,

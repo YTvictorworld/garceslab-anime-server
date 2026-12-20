@@ -13,7 +13,6 @@ import (
 
 	"github.com/dop251/goja"
 	"github.com/rs/zerolog"
-	"gorm.io/gorm"
 )
 
 type Database struct {
@@ -230,14 +229,14 @@ func (d *Database) getAllSilencedMediaEntryIds() ([]int, error) {
 }
 
 func (d *Database) isSilenced(mediaId int) (bool, error) {
-	db, ok := d.ctx.database.Get()
+	database, ok := d.ctx.database.Get()
 	if !ok {
 		return false, errors.New("database not initialized")
 	}
 
-	entry, err := db.GetSilencedMediaEntry(uint(mediaId))
+	entry, err := database.GetSilencedMediaEntry(uint(mediaId))
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if db.IsRecordNotFound(err) {
 			return false, nil
 		}
 		return false, err

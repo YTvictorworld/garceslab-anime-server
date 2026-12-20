@@ -2,6 +2,7 @@ package plugin
 
 import (
 	extension "seanime/internal/modules/extensions/contracts"
+	"seanime/internal/modules/extensions/infrastructure/sqlite"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
 	gojautil "seanime/internal/util/goja"
@@ -23,6 +24,7 @@ func newStorageTestAppContext(t *testing.T) (*AppContextImpl, *zerolog.Logger) {
 
 	appCtx := NewAppContext().(*AppContextImpl)
 	appCtx.SetModulesPartial(AppContextModules{Database: database})
+	appCtx.SetPluginDataStore(sqlite.PluginDataStore{})
 
 	return appCtx, logger
 }
