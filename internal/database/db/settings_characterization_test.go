@@ -70,11 +70,14 @@ func TestSettingsCharacterizationEmptyDatabase(t *testing.T) {
 	assert.Nil(t, first.MediaPlayer)
 	assert.Nil(t, first.Torrent)
 	assert.Nil(t, first.AutoDownloader)
-	assert.Same(t, first, cachedSettings(t, database), "the empty settings are cached")
+	require.NotNil(t, cachedSettings(t, database), "the empty settings are cached")
+	assert.Equal(t, first, cachedSettings(t, database))
+	assert.NotSame(t, first, cachedSettings(t, database), "the caller gets a copy (#331)")
 
 	second, err := database.GetSettings()
 	require.NoError(t, err)
-	assert.Same(t, first, second, "the second call answers from the cache")
+	assert.Equal(t, first, second, "the second call answers from the cache")
+	assert.NotSame(t, first, second, "each call gets its own copy (#331)")
 	assert.Equal(t, int64(0), countSettingsRows(t, database), "reading creates no row")
 
 	paths, err := database.GetAllLibraryPathsFromSettings()
@@ -82,8 +85,9 @@ func TestSettingsCharacterizationEmptyDatabase(t *testing.T) {
 	assert.Empty(t, paths)
 }
 
-// After a save, the cache holds the caller's own value (the same pointer, not a copy), with the
-// torrent client hosts and paths cleaned in place; the database row gets a copy.
+// After a save, the torrent client hosts and paths are cleaned in the caller's value, which
+// UpsertSettings returns; the cache and the database row get copies of it (#331: the cache held
+// the caller's own value).
 func TestSettingsCharacterizationUpsertCachesTheCallersValue(t *testing.T) {
 	database := newSettingsTestDatabase(t)
 
@@ -91,13 +95,15 @@ func TestSettingsCharacterizationUpsertCachesTheCallersValue(t *testing.T) {
 	out, err := database.UpsertSettings(in)
 	require.NoError(t, err)
 	assert.Same(t, in, out)
-	assert.Same(t, in, cachedSettings(t, database))
+	assert.Equal(t, in, cachedSettings(t, database))
+	assert.NotSame(t, in, cachedSettings(t, database), "the cache keeps its own copy (#331)")
 	assert.Equal(t, "192.0.2.10", in.Torrent.QBittorrentHost, "quotes and spaces trimmed in the caller's value")
 	assert.Nil(t, in.Library.LibraryPaths, "the caller's nil LibraryPaths stays nil")
 
 	got, err := database.GetSettings()
 	require.NoError(t, err)
-	assert.Same(t, in, got, "readers get the saved value from the cache")
+	assert.Equal(t, in, got, "readers get the saved value from the cache")
+	assert.NotSame(t, in, got, "as a copy (#331)")
 	assert.Equal(t, int64(1), countSettingsRows(t, database))
 }
 
@@ -115,7 +121,7 @@ func TestSettingsCharacterizationSaveReplacesTheEmptySettings(t *testing.T) {
 
 	got, err := database.GetSettings()
 	require.NoError(t, err)
-	assert.Same(t, in, got)
+	assert.Equal(t, in, got)
 	assert.Equal(t, uint(0), empty.ID, "the value a reader already holds doesn't change")
 	assert.Nil(t, empty.Library)
 }
@@ -134,7 +140,7 @@ func TestSettingsCharacterizationCacheHidesDirectDatabaseWrites(t *testing.T) {
 
 	got, err := database.GetSettings()
 	require.NoError(t, err)
-	assert.Same(t, in, got)
+	assert.Equal(t, in, got)
 	assert.True(t, got.Library.AutoPlayNextEpisode, "the cache wins over the database")
 
 	forgetCachedSettings(t, database)
@@ -156,7 +162,8 @@ func TestSettingsCharacterizationRestartLoadsTheSavedSettings(t *testing.T) {
 	loaded, err := database.GetSettings()
 	require.NoError(t, err)
 	assert.NotSame(t, in, loaded)
-	assert.Same(t, loaded, cachedSettings(t, database))
+	assert.Equal(t, loaded, cachedSettings(t, database))
+	assert.NotSame(t, loaded, cachedSettings(t, database), "the caller gets a copy (#331)")
 	assert.Equal(t, uint(1), loaded.ID)
 	require.NotNil(t, loaded.Library)
 	assert.Equal(t, "/anime", loaded.Library.LibraryPath)
@@ -177,7 +184,7 @@ func TestSettingsCharacterizationRestartLoadsTheSavedSettings(t *testing.T) {
 
 	again, err := database.GetSettings()
 	require.NoError(t, err)
-	assert.Same(t, loaded, again)
+	assert.Equal(t, loaded, again)
 
 	paths, err := database.GetAllLibraryPathsFromSettings()
 	require.NoError(t, err)
@@ -187,9 +194,10 @@ func TestSettingsCharacterizationRestartLoadsTheSavedSettings(t *testing.T) {
 	assert.False(t, enabled)
 }
 
-// Every reader shares one value: a caller that changes the settings it got (as some handlers do
-// before saving) changes them for everyone at once, even if it never saves.
-func TestSettingsCharacterizationReadersShareOneValue(t *testing.T) {
+// Every reader gets its own copy (#331): a caller that changes the settings it got (as some
+// handlers do before saving) changes nothing for the others until it saves. Before, every reader
+// shared one value and such a change was everyone's at once, even if it was never saved.
+func TestSettingsCharacterizationReadersGetTheirOwnCopy(t *testing.T) {
 	database := newSettingsTestDatabase(t)
 
 	_, err := database.UpsertSettings(savedSettings())
@@ -201,8 +209,8 @@ func TestSettingsCharacterizationReadersShareOneValue(t *testing.T) {
 
 	b, err := database.GetSettings()
 	require.NoError(t, err)
-	assert.Same(t, a, b)
-	assert.False(t, b.Library.AutoPlayNextEpisode)
+	assert.NotSame(t, a, b)
+	assert.True(t, b.Library.AutoPlayNextEpisode, "the unsaved change is only the caller's")
 
 	forgetCachedSettings(t, database)
 	c, err := database.GetSettings()
@@ -229,5 +237,5 @@ func TestSettingsCharacterizationFailedSaveKeepsTheCache(t *testing.T) {
 
 	got, err := database.GetSettings()
 	require.NoError(t, err, "answered from the cache, the closed database isn't read")
-	assert.Same(t, in, got)
+	assert.Equal(t, in, got)
 }

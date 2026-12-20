@@ -342,9 +342,10 @@ race between a save and the readers).
   (`db.NewDatabaseWithSettingsStore`) and to the offline-mode database (`local.NewManager`).
   A database opened without one (tests, tools) gets its own, so tests never share a cache.
 - **Reading is unchanged:** `Database.GetSettings` answers from the store; if it is empty it
-  reads row 1 once (an empty database gives empty settings, ID 0) and stores it.
-  `Database.UpsertSettings` saves the row, then stores the caller's value: every later reader gets
-  it, `core.App.Settings` and the modules get it when `InitOrRefreshModules` runs (every settings
+  reads row 1 once (an empty database gives empty settings, ID 0) and stores it. It returns a copy
+  of the stored value, the caller's to change (#331).
+  `Database.UpsertSettings` saves the row, then stores a copy of the caller's value: every later
+  reader gets it, `core.App.Settings` and the modules get it when `InitOrRefreshModules` runs (every settings
   handler calls it right after saving). (The offline mode's store went with offline mode, parked in
   S-16a, #155.)
 - **The bridge:** `db.CurrSettings()` (a function now, deprecated) reads the store `internal/host`

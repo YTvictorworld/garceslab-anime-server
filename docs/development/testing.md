@@ -159,6 +159,14 @@ Races fixed so far, and the pattern to avoid:
   `App.SecondarySettings()` once per request and use that copy (two reads can see two different
   saves); replace them with `SetSettings`, `SetDebridSettings`, `SetDummyDebridSettings`.
   Regression test: `host/settings_refresh_race_test.go` (`-race`).
+- **Every value a settings save replaces is atomic, and settings readers get copies** (#331):
+  the library folder (`App.LibraryDir()`) and the updater's channel and "check for updates"
+  switch (`Updater.UpdateChannel()`, `SetUpdateChannel`, `SetEnabled`) were plain fields too.
+  `Database.GetSettings` returns a copy that shares nothing with the cache, and
+  `UpsertSettings` caches a copy of what it saves, so `App.Settings()`, the cache and each
+  caller's value are separate. A cleanup a refresh registers is added once (`sync.Once`), not
+  on every save. Regression tests: `host/settings_save_races_331_test.go`,
+  `updater/updater_test.go`, `database/db/settings_copy_331_test.go` (`-race`).
 - **A plugin can be unloaded from another goroutine while it starts** (#271): a UI that crashes
   unloads the plugin from the goroutine that waits for the UI, while `init` may still register
   hooks on the loader. The list of hooks to unbind is changed under one lock (`hooksMu`), and
@@ -186,15 +194,16 @@ has to change, the behaviour changed: say so in the pull request.
 
 - `internal/database/db/settings_characterization_test.go`: the settings cache. With an empty
   database, `GetSettings` returns empty settings (ID 0, no sections), caches them and writes
-  nothing; `UpsertSettings` caches the caller's own value (the same pointer); while the cache is
-  full the database is never read; a restart reads the row once; a failed save keeps the cache;
-  every reader shares one value, so changing it in place changes it for everyone.
+  nothing; `UpsertSettings` caches a copy of the caller's value; while the cache is full the
+  database is never read; a restart reads the row once; a failed save keeps the cache; every
+  reader gets its own copy, so changing it changes nothing for the others (#331; before, every
+  reader shared one value).
 - `internal/local/settings_characterization_test.go`: the offline-mode settings were never cached
   (offline mode is parked since S-16a, #155; the test is under the git tag `before-parking`).
 - `internal/host/settings_characterization_test.go`, with the real startup in a child process
   (like the smoke test, so no global leaks between runs):
   - `TestSettingsAfterStartupAndSave` reports what `core.NewApp` leaves in the cache and in
-    `core.App.Settings` (the same value), what a save changes before and after
+    `core.App.Settings` (separate copies since #331), what a save changes before and after
     `InitOrRefreshModules`, and which modules are built again on every refresh (the media player
     and torrent client modules) or kept (playback manager, auto scanner), on an empty data folder
     and after a restart with saved settings;

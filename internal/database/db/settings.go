@@ -90,7 +90,8 @@ func (db *Database) upsertSettingsLocked(settings *models.Settings) (*models.Set
 	}
 
 	ResolveSettingsPathsPhysical(settings)
-	db.settings.Set(settings)
+	// The cache gets its own copy: the caller keeps settings and may change it later (#331).
+	db.settings.Set(copySettings(settings))
 
 	db.Logger.Debug().Msg("db: Settings saved")
 	return settings, nil
@@ -145,10 +146,14 @@ func sharesSlice(a, b []string) bool {
 	return len(a) > 0 && len(b) > 0 && &a[0] == &b[0]
 }
 
+// GetSettings returns the app settings: a copy of the cached value, the caller's to change
+// (#331). It used to return the cached value itself, which core.App keeps as the settings in use
+// and every other reader holds, so a caller that changed it changed it for everyone while they
+// read it.
 func (db *Database) GetSettings() (*models.Settings, error) {
 
 	if cached := db.settings.Get(); cached != nil {
-		return cached, nil
+		return copySettings(cached), nil
 	}
 
 	var settings models.Settings
@@ -161,7 +166,55 @@ func (db *Database) GetSettings() (*models.Settings, error) {
 	ResolveSettingsPathsPhysical(&settings)
 
 	db.settings.Set(&settings)
-	return &settings, nil
+	return copySettings(&settings), nil
+}
+
+// copySettings returns a copy of s that shares nothing with it: every section and slice is
+// copied, and nil ones stay nil.
+func copySettings(s *models.Settings) *models.Settings {
+	if s == nil {
+		return nil
+	}
+	cp := *s
+	if s.Library != nil {
+		lib := *s.Library
+		if lib.LibraryPaths != nil {
+			lib.LibraryPaths = append(models.LibraryPaths{}, lib.LibraryPaths...)
+		}
+		cp.Library = &lib
+	}
+	if s.MediaPlayer != nil {
+		cp.MediaPlayer = new(*s.MediaPlayer)
+	}
+	if s.Torrent != nil {
+		cp.Torrent = new(*s.Torrent)
+	}
+	if s.Manga != nil {
+		cp.Manga = new(*s.Manga)
+	}
+	if s.Anilist != nil {
+		cp.Anilist = new(*s.Anilist)
+	}
+	if s.ListSync != nil {
+		cp.ListSync = new(*s.ListSync)
+	}
+	if s.AutoDownloader != nil {
+		cp.AutoDownloader = new(*s.AutoDownloader)
+	}
+	if s.Discord != nil {
+		cp.Discord = new(*s.Discord)
+	}
+	if s.Notifications != nil {
+		cp.Notifications = new(*s.Notifications)
+	}
+	if s.Nakama != nil {
+		nakama := *s.Nakama
+		if nakama.HostUnsharedAnimeIds != nil {
+			nakama.HostUnsharedAnimeIds = append(models.IntSlice{}, nakama.HostUnsharedAnimeIds...)
+		}
+		cp.Nakama = &nakama
+	}
+	return &cp
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

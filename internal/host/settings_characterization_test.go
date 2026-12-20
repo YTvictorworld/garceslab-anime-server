@@ -40,7 +40,7 @@ const settingsProbePrefix = "SETTINGS_PROBE "
 // them, at one point of startup or after a save.
 type settingsProbeFacts struct {
 	Phase string `json:"phase"`
-	// CachedIsAppSettings: the settings cache (what Database.GetSettings answers) and
+	// CachedIsAppSettings: the settings cache (what Database.GetSettings copies) and
 	// core.App.Settings are the same value.
 	CachedIsAppSettings bool `json:"cachedIsAppSettings"`
 	// CachedIsSaved / AppSettingsIsSaved: they are the value just passed to UpsertSettings.
@@ -197,41 +197,44 @@ func TestSettingsAfterStartupAndSave(t *testing.T) {
 	if len(facts) != 5 {
 		t.Fatalf("got %d probe reports, want 5: %+v", len(facts), facts)
 	}
-	// Empty database: the cache holds the empty settings GetSettings returned (ID 0, no
-	// sections), and core.App.Settings is that same value.
+	// The cache, core.App.Settings and the value passed to UpsertSettings are never the same
+	// value (#331): UpsertSettings caches a copy and GetSettings returns copies, so nobody changes
+	// the settings another one is reading. Before, they were all one pointer, and the *Is* facts
+	// were true after each step.
+	//
+	// Empty database: the cache holds the empty settings GetSettings read (ID 0, no sections),
+	// and core.App.Settings is a copy of them.
 	checkProbe(t, facts[0], settingsProbeFacts{
-		Phase: "startup", CachedIsAppSettings: true, ID: 0, LibraryNil: true,
+		Phase: "startup", ID: 0, LibraryNil: true,
 	})
-	// UpsertSettings alone: the cache holds the saved value at once; core.App.Settings and the
-	// modules still have the old one until InitOrRefreshModules runs.
+	// UpsertSettings alone: the cache holds the saved values at once; core.App.Settings and the
+	// modules still have the old ones until InitOrRefreshModules runs.
 	checkProbe(t, facts[1], settingsProbeFacts{
-		Phase: "saved", CachedIsSaved: true, ID: 1, AutoPlayNext: true,
+		Phase: "saved", ID: 1, AutoPlayNext: true,
 	})
-	// InitOrRefreshModules: core.App.Settings is the saved value (the same pointer as the cache),
-	// and the library folder is set. The auto scanner is kept (it gets the new settings).
+	// InitOrRefreshModules: core.App.Settings has the saved values, and the library folder is
+	// set. The auto scanner is kept (it gets the new settings).
 	checkProbe(t, facts[2], settingsProbeFacts{
-		Phase: "refreshed", CachedIsAppSettings: true, CachedIsSaved: true, AppSettingsIsSaved: true,
-		ID: 1, LibraryDir: libraryDir, AutoPlayNext: true,
+		Phase: "refreshed", ID: 1, LibraryDir: libraryDir, AutoPlayNext: true,
 	})
 	checkProbe(t, facts[3], settingsProbeFacts{
-		Phase: "saved", CachedIsSaved: true, ID: 1, LibraryDir: libraryDir, AutoPlayNext: false,
+		Phase: "saved", ID: 1, LibraryDir: libraryDir, AutoPlayNext: false,
 	})
 	// (The torrent client module and the media player module were checked here too until they
 	// were parked: internal/parked/torrentclients, internal/parked/mediaplayers.)
 	checkProbe(t, facts[4], settingsProbeFacts{
-		Phase: "refreshed-again", CachedIsAppSettings: true, CachedIsSaved: true, AppSettingsIsSaved: true,
-		ID: 1, LibraryDir: libraryDir, AutoPlayNext: false,
+		Phase: "refreshed-again", ID: 1, LibraryDir: libraryDir, AutoPlayNext: false,
 	})
 
-	// Restart on the same folder: the saved settings are read once at startup, cached and
-	// shared with core.App, and the modules are built from them (the "replaced" facts compare
+	// Restart on the same folder: the saved settings are read once at startup and cached,
+	// core.App gets a copy, and the modules are built from them (the "replaced" facts compare
 	// with the end of startup, so they are false here).
 	facts = runProbe(t, dir, dataDir, false)
 	if len(facts) != 1 {
 		t.Fatalf("got %d probe reports, want 1: %+v", len(facts), facts)
 	}
 	checkProbe(t, facts[0], settingsProbeFacts{
-		Phase: "startup", CachedIsAppSettings: true, ID: 1, LibraryDir: libraryDir, AutoPlayNext: false,
+		Phase: "startup", ID: 1, LibraryDir: libraryDir, AutoPlayNext: false,
 	})
 }
 

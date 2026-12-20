@@ -1,7 +1,7 @@
 # More values a settings save replaces are read safely (#331)
 
 Date: 2026-12
-Files: `internal/core/app.go`, `internal/core/settings_refs.go`, `internal/core/modules.go`, `internal/host/run_windows.go`, `internal/updater/updater.go`, `internal/updater/announcement.go`, `internal/updater/selfupdate.go`, `internal/handlers/releases.go`
+Files: `internal/core/app.go`, `internal/core/settings_refs.go`, `internal/core/modules.go`, `internal/host/run_windows.go`, `internal/updater/updater.go`, `internal/updater/announcement.go`, `internal/updater/selfupdate.go`, `internal/handlers/releases.go`, `internal/database/db/settings.go`, `internal/database/db/nakama.go`, `docs/development/testing.md`, `docs/architecture/overview.md`
 
 ## 2026-12 (settings save, #331)
 
@@ -25,3 +25,14 @@ Files: `internal/core/app.go`, `internal/core/settings_refs.go`, `internal/core/
   server stopped. It is now added once (`sync.Once`). Regression test:
   `TestTorrentstreamSettingsSaveAddsItsCleanupOnce` in
   `internal/host/settings_save_races_331_test.go`.
+- **Nobody can change the settings another one is reading** (Seanime code,
+  `internal/database/db`): `Database.GetSettings` returned the cached value itself, the same one
+  `core.App` keeps as the settings in use and every other caller held, so a caller that changed
+  what it got changed the settings for everyone while they read them. `GetSettings` now returns
+  a copy that shares no section or list with the cache, and `UpsertSettings` caches a copy of
+  what it saves (the caller keeps its own value). The settings characterization tests
+  (`internal/database/db/settings_characterization_test.go`,
+  `internal/host/settings_characterization_test.go`) now lock that the cache, `App.Settings()`
+  and the saved value are separate copies. Regression tests: `TestGetSettingsReturnsAValueTheCallerOwns`
+  (`-race`) and `TestUpsertSettingsKeepsItsOwnCopy` in
+  `internal/database/db/settings_copy_331_test.go`.
