@@ -4,6 +4,7 @@ import (
 	"embed"
 	"seanime/internal/core"
 	"seanime/internal/cron"
+	"seanime/internal/database/db"
 	"seanime/internal/handlers"
 	"seanime/internal/modules/debrid"
 	"seanime/internal/modules/library"
@@ -39,13 +40,12 @@ func appConfigOptions(flags core.SeanimeFlags, embeddedLogo []byte) *core.Config
 		Settings:     newSettingsStores(),
 		// Offline mode is parked; the profile importer still reads its "no account" collection.
 		ServerLocalAccountCollection: serverLocalAccountCollection,
-		// The tables of the parked features stay in seanime.db.
-		ParkedModels: parkedDatabaseModels(),
 		// The catalog's two-level AniList cache (catalog-cache.db), in front of every AniList
 		// cache layer; the catalog module gets it back through core.App (legacy.go).
 		CatalogCache: openCatalogCache,
-		// The debrid module's own table (refactor step S-13).
-		ModuleModels: debrid.Models(),
+		// The tables in seanime.db of the debrid module (its own table, refactor step S-13) and of
+		// the parked features, with their owners' versioned migrations (S-20).
+		DatabaseModels: databaseModels(),
 		// The debrid client builds its providers with the debrid module (S-13).
 		DebridProviders: newDebridProviders,
 		// profiles.db and the profiles module (S-12).
@@ -119,4 +119,11 @@ appLoop:
 		}
 		continue
 	}
+}
+
+// databaseModels are the models of seanime.db's tables that internal/database can't import, by
+// owner: the debrid module's own table first, then the parked features' (the order the server
+// migrated them in before refactor step S-20).
+func databaseModels() []db.OwnedModels {
+	return append([]db.OwnedModels{{Owner: "debrid", Models: debrid.Models()}}, parkedDatabaseModels()...)
 }

@@ -15,7 +15,7 @@ import (
 func newTestModule(t *testing.T, dummyEnabled bool) (*Module, *db.Database) {
 	t.Helper()
 	logger := util.NewLogger()
-	database, err := db.NewDatabaseWithOptions(t.TempDir(), "debrid_module_test", logger, db.Options{ExtraModels: Models()})
+	database, err := db.NewDatabaseWithOptions(t.TempDir(), "debrid_module_test", logger, db.Options{Schemas: db.Schemas(db.OwnedModels{Owner: "debrid", Models: Models()})})
 	require.NoError(t, err)
 	return New(Deps{Logger: logger, Database: database, DummyEnabled: dummyEnabled}), database
 }

@@ -13,11 +13,14 @@
 # internal/database/models and internal/parked/<feature>/models, and the CREATE TABLE names of
 # internal/profiles/store/migrations.go.
 #
+# Not listed: schema_versions, in seanime.db and profiles.db, is where internal/shared/sqlitex
+# records each owner's migration versions (refactor step S-20); no module reads or writes it.
+#
 # Known exception (not a table owner): list_entries, watch_history, episode_progress,
 # favourites, custom_lists, activity_log and profile_settings keep their
 # "REFERENCES profiles(id) ON DELETE CASCADE". The rule doesn't look at REFERENCES.
 
-# seanime.db (internal/database/db, AutoMigrate)
+# seanime.db (versioned migrations per owner since S-20: internal/database/db/schemas.go, version 1 is AutoMigrate)
 seanime.db accounts catalog
 seanime.db auto_downloader_items parked/autodownloader
 seanime.db auto_downloader_profiles parked/autodownloader
@@ -59,7 +62,8 @@ local.db settings parked/offline
 local.db simulated_collections parked/offline
 local.db tracked_media parked/offline
 
-# profiles.db (internal/profiles/store/migrations.go)
+# profiles.db (versioned migrations per module since S-20: infrastructure/sqlite/schema.go of profiles,
+# library and catalog; the old list in internal/profiles/store/migrations.go)
 profiles.db activity_log library
 profiles.db custom_list_items library
 profiles.db custom_lists library

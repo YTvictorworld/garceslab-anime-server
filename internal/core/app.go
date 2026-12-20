@@ -284,7 +284,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		DebridSettingsStore:      configOpts.Settings.Debrid,
 		DummyDebridSettingsStore: configOpts.Settings.DummyDebrid,
 		MediastreamSettingsStore: configOpts.Settings.Mediastream,
-		ExtraModels:              append(append([]any{}, configOpts.ModuleModels...), configOpts.ParkedModels...),
+		Schemas:                  db.Schemas(configOpts.DatabaseModels...),
 	})
 	if err != nil {
 		logger.Fatal().Err(err).Msgf("app: Failed to initialize database")

@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"seanime/internal/database/models"
 	sharedsettings "seanime/internal/shared/settings"
+	"seanime/internal/shared/sqlitex"
 	"sync"
 	"time"
 
@@ -77,11 +78,11 @@ type Options struct {
 	// MediastreamSettingsStore is the store of the transcoding settings; nil means a new, empty
 	// one (refactor step S-15 (d)).
 	MediastreamSettingsStore *sharedsettings.Store[models.MediastreamSettings]
-	// ExtraModels are migrated with the app's own models: the models of the parked features
-	// (internal/parked/<x>/models) and of the modules' own tables (the debrid module's
-	// debrid_transfer_hashes, S-13), which internal/host passes in so their tables stay in
-	// seanime.db (refactor step S-16a). This package can't import them.
-	ExtraModels []any
+	// Schemas are seanime.db's versioned migrations, one per owner module (refactor step S-20):
+	// internal/host passes Schemas(...) with the models of the modules' own tables and of the
+	// parked features, which this package can't import. nil: Schemas() (only the models of this
+	// package; tests).
+	Schemas []sqlitex.ModuleSchema
 }
 
 // NewDatabaseWithOptions opens the database with opts.
@@ -139,7 +140,7 @@ func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, o
 	sqlDB.SetConnMaxLifetime(time.Hour)
 
 	// Migrate tables
-	err = migrateTables(db, opts.ExtraModels...)
+	err = migrateTables(db, opts.Schemas)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("db: Failed to perform auto migration")
 		return nil, err
@@ -167,43 +168,6 @@ func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, o
 }
 
 // MigrateTables performs auto migration on the database
-func migrateTables(db *gorm.DB, extraModels ...any) error {
-	if len(extraModels) > 0 {
-		if err := db.AutoMigrate(extraModels...); err != nil {
-			return err
-		}
-	}
-	err := db.AutoMigrate(
-		&models.LocalFiles{},
-		&models.Settings{},
-		&models.Account{},
-		&models.Mal{},
-		&models.AutoSelectProfile{},
-		&models.SilencedMediaEntry{},
-		&models.Theme{},
-		&models.PlaylistEntry{}, // Legacy playlists
-		&models.Playlist{},
-		&models.TorrentstreamSettings{},
-		&models.TorrentstreamHistory{},
-		&models.MediastreamSettings{},
-		&models.MediaFiller{},
-		&models.DebridSettings{},
-		&models.DummyDebridSettings{},
-		&models.DebridTorrentItem{},
-		&models.PluginData{},
-		&models.CustomSourceCollection{},
-		&models.CustomSourceIdentifier{},
-		&models.MediaMetadataParent{},
-		//&models.MangaChapterContainer{},
-	)
-	if err != nil {
-
-		return err
-	}
-
-	return nil
-}
-
 // RunDatabaseCleanup runs all database cleanup operations
 func (db *Database) RunDatabaseCleanup() {
 	db.cleanupManager.RunAllCleanupOperations()
