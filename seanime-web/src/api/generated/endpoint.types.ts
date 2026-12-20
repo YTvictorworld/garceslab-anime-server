@@ -2380,7 +2380,7 @@ export type TorrentClientAddMagnetFromRule_Variables = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * - Filepath: internal/handlers/torrent_search.go
+ * - Filepath: internal/modules/releases/webapi/torrent_search.go
  * - Filename: torrent_search.go
  * - Endpoint: /api/v1/torrent/search
  * @description
@@ -2405,7 +2405,7 @@ export type SearchTorrent_Variables = {
 }
 
 /**
- * - Filepath: internal/handlers/torrent_search.go
+ * - Filepath: internal/modules/releases/webapi/torrent_search.go
  * - Filename: torrent_search.go
  * - Endpoint: /api/v1/auto-select/profile
  * @description

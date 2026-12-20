@@ -16,10 +16,6 @@ import (
 
 type Handler struct {
 	App *core.App
-	// profileHooks are the profiles module's hooks (ModuleRoutes.ProfileHooks).
-	profileHooks ProfileHooks
-	// security is the security module's checks (ModuleRoutes.Security).
-	security Security
 }
 
 // ModuleRoutes are what internal/host adds to the legacy routes (refactor steps S-06, S-12).
@@ -40,16 +36,12 @@ type ModuleRoutes struct {
 	// boundary, CORS, the client identity, the server password and features checks) and the
 	// legacy routes' guards (refactor step S-19 (b)). Required.
 	Security Security
-	// ProfileHooks are the profiles module's hooks (the per-profile torrent auto-select of the
-	// legacy routes, refactor step S-19 (b)). Required.
-	ProfileHooks ProfileHooks
 }
 
 func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	// Garceslab Anime refactor S-06: InitRoutes plus, at the end, the modules' routes. internal/host
 	// passes them (internal/modules/<m>); they get the same /api/v1 group with the same
 	// middleware (server password, profiles, features) as the routes below.
-	h := &Handler{App: app, security: mods.Security, profileHooks: mods.ProfileHooks}
 	profilesMiddleware := mods.Profiles
 	if profilesMiddleware == nil {
 		profilesMiddleware = func(next echo.HandlerFunc) echo.HandlerFunc { return next }
@@ -143,21 +135,7 @@ func InitRoutesWithModules(app *core.App, e *echo.Echo, mods ModuleRoutes) {
 	// The AniList, MyAnimeList, metadata, manga list, custom source and anime episode collection
 	// routes are the catalog module's (S-19 (b)).
 
-	//
-	// Torrent / Torrent Client
-	//
-
-	v1.POST("/torrent/search", h.HandleSearchTorrent)
-	// The torrent clients are parked: internal/parked/torrentclients mounts the /torrent-client
-	// routes (501).
-
-	//
-	// Auto Select
-	//
-
-	v1.GET("/auto-select/profile", h.HandleGetAutoSelectProfile)
-	v1.POST("/auto-select/profile", h.HandleSaveAutoSelectProfile)
-	v1.DELETE("/auto-select/profile", h.HandleDeleteAutoSelectProfile)
+	// The torrent search and the auto-select profile are the releases module's routes (S-19 (b)).
 
 	//
 	// Playback Manager

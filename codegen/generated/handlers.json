@@ -1,229 +1,5 @@
 [
   {
-    "name": "HandleSearchTorrent",
-    "trimmedName": "SearchTorrent",
-    "comments": [
-      "HandleSearchTorrent",
-      "",
-      "\t@summary searches torrents and returns a list of torrents and their previews.",
-      "\t@desc This will search for torrents and return a list of torrents with previews.",
-      "\t@desc If smart search is enabled, it will filter the torrents based on search parameters.",
-      "\t@route /api/v1/torrent/search [POST]",
-      "\t@returns torrent.SearchData",
-      ""
-    ],
-    "filepath": "internal/handlers/torrent_search.go",
-    "filename": "torrent_search.go",
-    "api": {
-      "summary": "searches torrents and returns a list of torrents and their previews.",
-      "descriptions": [
-        "This will search for torrents and return a list of torrents with previews.",
-        "If smart search is enabled, it will filter the torrents based on search parameters."
-      ],
-      "endpoint": "/api/v1/torrent/search",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Type",
-          "jsonName": "type",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": [
-            "\"smart\" or \"simple\"",
-            "",
-            "\"smart\" or \"simple\""
-          ]
-        },
-        {
-          "name": "Provider",
-          "jsonName": "provider",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Query",
-          "jsonName": "query",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "EpisodeNumber",
-          "jsonName": "episodeNumber",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Batch",
-          "jsonName": "batch",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Media",
-          "jsonName": "media",
-          "goType": "anilist.BaseAnime",
-          "usedStructType": "modules/catalog/contracts/anilist.BaseAnime",
-          "typescriptType": "AL_BaseAnime",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "AbsoluteOffset",
-          "jsonName": "absoluteOffset",
-          "goType": "int",
-          "usedStructType": "",
-          "typescriptType": "number",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "Resolution",
-          "jsonName": "resolution",
-          "goType": "string",
-          "usedStructType": "",
-          "typescriptType": "string",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "BestRelease",
-          "jsonName": "bestRelease",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": false,
-          "descriptions": []
-        },
-        {
-          "name": "IncludeSpecialProviders",
-          "jsonName": "includeSpecialProviders",
-          "goType": "bool",
-          "usedStructType": "",
-          "typescriptType": "boolean",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "torrent.SearchData",
-      "returnGoType": "torrent.SearchData",
-      "returnTypescriptType": "Torrent_SearchData"
-    }
-  },
-  {
-    "name": "HandleGetAutoSelectProfile",
-    "trimmedName": "GetAutoSelectProfile",
-    "comments": [
-      "HandleGetAutoSelectProfile",
-      "",
-      "\t@summary returns the autoselect profile.",
-      "\t@desc This returns the single autoselect profile if it exists.",
-      "\t@route /api/v1/auto-select/profile [GET]",
-      "\t@returns anime.AutoSelectProfile",
-      ""
-    ],
-    "filepath": "internal/handlers/torrent_search.go",
-    "filename": "torrent_search.go",
-    "api": {
-      "summary": "returns the autoselect profile.",
-      "descriptions": [
-        "This returns the single autoselect profile if it exists."
-      ],
-      "endpoint": "/api/v1/auto-select/profile",
-      "methods": [
-        "GET"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "modules/catalog/contracts/anime.AutoSelectProfile",
-      "returnGoType": "modules/catalog/contracts/anime.AutoSelectProfile",
-      "returnTypescriptType": "Anime_AutoSelectProfile"
-    }
-  },
-  {
-    "name": "HandleSaveAutoSelectProfile",
-    "trimmedName": "SaveAutoSelectProfile",
-    "comments": [
-      "HandleSaveAutoSelectProfile",
-      "",
-      "\t@summary creates or updates the autoselect profile.",
-      "\t@desc Since there's only one profile at all time, this will create or update it.",
-      "\t@route /api/v1/auto-select/profile [POST]",
-      "\t@returns anime.AutoSelectProfile",
-      ""
-    ],
-    "filepath": "internal/handlers/torrent_search.go",
-    "filename": "torrent_search.go",
-    "api": {
-      "summary": "creates or updates the autoselect profile.",
-      "descriptions": [
-        "Since there's only one profile at all time, this will create or update it."
-      ],
-      "endpoint": "/api/v1/auto-select/profile",
-      "methods": [
-        "POST"
-      ],
-      "params": [],
-      "bodyFields": [
-        {
-          "name": "Profile",
-          "jsonName": "profile",
-          "goType": "anime.AutoSelectProfile",
-          "usedStructType": "modules/catalog/contracts/anime.AutoSelectProfile",
-          "typescriptType": "Anime_AutoSelectProfile",
-          "required": false,
-          "descriptions": []
-        }
-      ],
-      "returns": "modules/catalog/contracts/anime.AutoSelectProfile",
-      "returnGoType": "modules/catalog/contracts/anime.AutoSelectProfile",
-      "returnTypescriptType": "Anime_AutoSelectProfile"
-    }
-  },
-  {
-    "name": "HandleDeleteAutoSelectProfile",
-    "trimmedName": "DeleteAutoSelectProfile",
-    "comments": [
-      "HandleDeleteAutoSelectProfile",
-      "",
-      "\t@summary deletes the autoselect profile.",
-      "\t@route /api/v1/auto-select/profile [DELETE]",
-      "\t@returns bool",
-      ""
-    ],
-    "filepath": "internal/handlers/torrent_search.go",
-    "filename": "torrent_search.go",
-    "api": {
-      "summary": "deletes the autoselect profile.",
-      "descriptions": [],
-      "endpoint": "/api/v1/auto-select/profile",
-      "methods": [
-        "DELETE"
-      ],
-      "params": [],
-      "bodyFields": [],
-      "returns": "bool",
-      "returnGoType": "bool",
-      "returnTypescriptType": "boolean"
-    }
-  },
-  {
     "name": "HandleGetAnimeCollection",
     "trimmedName": "GetAnimeCollection",
     "comments": [
@@ -7103,6 +6879,230 @@
           ]
         }
       ],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleSearchTorrent",
+    "trimmedName": "SearchTorrent",
+    "comments": [
+      "HandleSearchTorrent",
+      "",
+      "\t@summary searches torrents and returns a list of torrents and their previews.",
+      "\t@desc This will search for torrents and return a list of torrents with previews.",
+      "\t@desc If smart search is enabled, it will filter the torrents based on search parameters.",
+      "\t@route /api/v1/torrent/search [POST]",
+      "\t@returns torrent.SearchData",
+      ""
+    ],
+    "filepath": "internal/modules/releases/webapi/torrent_search.go",
+    "filename": "torrent_search.go",
+    "api": {
+      "summary": "searches torrents and returns a list of torrents and their previews.",
+      "descriptions": [
+        "This will search for torrents and return a list of torrents with previews.",
+        "If smart search is enabled, it will filter the torrents based on search parameters."
+      ],
+      "endpoint": "/api/v1/torrent/search",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Type",
+          "jsonName": "type",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": [
+            "\"smart\" or \"simple\"",
+            "",
+            "\"smart\" or \"simple\""
+          ]
+        },
+        {
+          "name": "Provider",
+          "jsonName": "provider",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Query",
+          "jsonName": "query",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "EpisodeNumber",
+          "jsonName": "episodeNumber",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Batch",
+          "jsonName": "batch",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Media",
+          "jsonName": "media",
+          "goType": "anilist.BaseAnime",
+          "usedStructType": "modules/catalog/contracts/anilist.BaseAnime",
+          "typescriptType": "AL_BaseAnime",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "AbsoluteOffset",
+          "jsonName": "absoluteOffset",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Resolution",
+          "jsonName": "resolution",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "BestRelease",
+          "jsonName": "bestRelease",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "IncludeSpecialProviders",
+          "jsonName": "includeSpecialProviders",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "torrent.SearchData",
+      "returnGoType": "torrent.SearchData",
+      "returnTypescriptType": "Torrent_SearchData"
+    }
+  },
+  {
+    "name": "HandleGetAutoSelectProfile",
+    "trimmedName": "GetAutoSelectProfile",
+    "comments": [
+      "HandleGetAutoSelectProfile",
+      "",
+      "\t@summary returns the autoselect profile.",
+      "\t@desc This returns the single autoselect profile if it exists.",
+      "\t@route /api/v1/auto-select/profile [GET]",
+      "\t@returns anime.AutoSelectProfile",
+      ""
+    ],
+    "filepath": "internal/modules/releases/webapi/torrent_search.go",
+    "filename": "torrent_search.go",
+    "api": {
+      "summary": "returns the autoselect profile.",
+      "descriptions": [
+        "This returns the single autoselect profile if it exists."
+      ],
+      "endpoint": "/api/v1/auto-select/profile",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/catalog/contracts/anime.AutoSelectProfile",
+      "returnGoType": "modules/catalog/contracts/anime.AutoSelectProfile",
+      "returnTypescriptType": "Anime_AutoSelectProfile"
+    }
+  },
+  {
+    "name": "HandleSaveAutoSelectProfile",
+    "trimmedName": "SaveAutoSelectProfile",
+    "comments": [
+      "HandleSaveAutoSelectProfile",
+      "",
+      "\t@summary creates or updates the autoselect profile.",
+      "\t@desc Since there's only one profile at all time, this will create or update it.",
+      "\t@route /api/v1/auto-select/profile [POST]",
+      "\t@returns anime.AutoSelectProfile",
+      ""
+    ],
+    "filepath": "internal/modules/releases/webapi/torrent_search.go",
+    "filename": "torrent_search.go",
+    "api": {
+      "summary": "creates or updates the autoselect profile.",
+      "descriptions": [
+        "Since there's only one profile at all time, this will create or update it."
+      ],
+      "endpoint": "/api/v1/auto-select/profile",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "Profile",
+          "jsonName": "profile",
+          "goType": "anime.AutoSelectProfile",
+          "usedStructType": "modules/catalog/contracts/anime.AutoSelectProfile",
+          "typescriptType": "Anime_AutoSelectProfile",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/catalog/contracts/anime.AutoSelectProfile",
+      "returnGoType": "modules/catalog/contracts/anime.AutoSelectProfile",
+      "returnTypescriptType": "Anime_AutoSelectProfile"
+    }
+  },
+  {
+    "name": "HandleDeleteAutoSelectProfile",
+    "trimmedName": "DeleteAutoSelectProfile",
+    "comments": [
+      "HandleDeleteAutoSelectProfile",
+      "",
+      "\t@summary deletes the autoselect profile.",
+      "\t@route /api/v1/auto-select/profile [DELETE]",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/releases/webapi/torrent_search.go",
+    "filename": "torrent_search.go",
+    "api": {
+      "summary": "deletes the autoselect profile.",
+      "descriptions": [],
+      "endpoint": "/api/v1/auto-select/profile",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [],
       "bodyFields": [],
       "returns": "bool",
       "returnGoType": "bool",

@@ -9,6 +9,7 @@ import (
 	"seanime/internal/modules/library"
 	"seanime/internal/modules/playback"
 	profilesmodule "seanime/internal/modules/profiles"
+	"seanime/internal/modules/releases"
 	"seanime/internal/modules/security"
 	securitywebapi "seanime/internal/modules/security/webapi"
 	"seanime/internal/modules/settings"
@@ -29,6 +30,7 @@ type testWebModules struct {
 	library  *library.Web
 	playback *playback.Web
 	debrid   *debrid.Web
+	releases *releases.Web
 }
 
 func newTestWebModules(app *core.App) *testWebModules {
@@ -53,6 +55,7 @@ func newTestWebModules(app *core.App) *testWebModules {
 	w.library = library.NewWeb(library.WebDeps{App: legacy, Security: w.security.Guards()})
 	w.playback = playback.NewWeb(playback.WebDeps{App: legacy, Security: w.security.Guards(), Library: w.library, Catalog: w.catalog})
 	w.debrid = debrid.NewWeb(debrid.WebDeps{App: legacy, Security: w.security.Guards()})
+	w.releases = releases.NewWeb(releases.WebDeps{App: legacy, Profiles: hooks})
 	return w
 }
 
@@ -64,11 +67,11 @@ func (w *testWebModules) routes(v1 *echo.Group) {
 	w.library.Routes(v1)
 	w.playback.Routes(v1)
 	w.debrid.Routes(v1)
+	w.releases.Routes(v1)
 }
 
 func (w *testWebModules) setup(mods ModuleRoutes) ModuleRoutes {
 	mods.Security = w.security.Guards()
-	mods.ProfileHooks = w.hooks
 	mods.Events = w.system.Events
 	return mods
 }
@@ -101,10 +104,4 @@ func MediaConsumptionDenied(app *core.App) func(r *http.Request) error {
 }
 func StrictFilesystemPathGuard(app *core.App) func(c echo.Context, path string) error {
 	return testGuards(app).GuardStrictFilesystemPath
-}
-
-// withTestSecurity gives a handler built by hand the security checks the route setup gives it.
-func withTestSecurity(h *Handler) *Handler {
-	h.security = testGuards(h.App)
-	return h
 }

@@ -147,6 +147,9 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/releases/contracts", TSPrefix: ""},
 	{ImportPath: modulesImportPath + "/releases/application", TSPrefix: ""},
 	{ImportPath: modulesImportPath + "/releases/application/matching", TSPrefix: "Scanner_"},
+	// The torrent search and auto-select routes (S-19 (b)) keep the names they had in
+	// internal/handlers (no prefix).
+	{ImportPath: modulesImportPath + "/releases/webapi", TSPrefix: ""},
 	// The playback module (S-15). The debrid stream start (internal/debrid/client) and its types,
 	// now the module's contract, keep DebridClient_.
 	{ImportPath: modulesImportPath + "/playback", TSPrefix: "Playback_"},

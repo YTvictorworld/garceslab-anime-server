@@ -10643,28 +10643,6 @@
         "required": false,
         "public": true,
         "comments": []
-      },
-      {
-        "name": "profileHooks",
-        "jsonName": "profileHooks",
-        "goType": "ProfileHooks",
-        "typescriptType": "ProfileHooks",
-        "usedTypescriptType": "ProfileHooks",
-        "usedStructName": "handlers.ProfileHooks",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "security",
-        "jsonName": "security",
-        "goType": "Security",
-        "typescriptType": "Security",
-        "usedTypescriptType": "Security",
-        "usedStructName": "handlers.Security",
-        "required": true,
-        "public": false,
-        "comments": []
       }
     ],
     "comments": []
@@ -10723,17 +10701,6 @@
         "typescriptType": "Security",
         "usedTypescriptType": "Security",
         "usedStructName": "handlers.Security",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ProfileHooks",
-        "jsonName": "ProfileHooks",
-        "goType": "ProfileHooks",
-        "typescriptType": "ProfileHooks",
-        "usedTypescriptType": "ProfileHooks",
-        "usedStructName": "handlers.ProfileHooks",
         "required": true,
         "public": true,
         "comments": []
@@ -83519,6 +83486,83 @@
       " Module is the releases module. It has no routes and no background work of its own: the",
       " auto-select profile routes are still in internal/handlers, and the availability monitor is",
       " started and stopped by its user (core)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/releases/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Deps",
+    "formattedName": "Deps",
+    "package": "modules/releases/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "App",
+        "typescriptType": "App",
+        "usedTypescriptType": "App",
+        "usedStructName": "modules/releases/webapi.App",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profiles",
+        "jsonName": "Profiles",
+        "goType": "ProfileHooks",
+        "typescriptType": "ProfileHooks",
+        "usedTypescriptType": "ProfileHooks",
+        "usedStructName": "modules/releases/webapi.ProfileHooks",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Deps are what the routes need."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/releases/webapi/handler.go",
+    "filename": "handler.go",
+    "name": "Handler",
+    "formattedName": "Handler",
+    "package": "modules/releases/webapi",
+    "fields": [
+      {
+        "name": "App",
+        "jsonName": "App",
+        "goType": "App",
+        "typescriptType": "App",
+        "usedTypescriptType": "App",
+        "usedStructName": "modules/releases/webapi.App",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profiles",
+        "jsonName": "Profiles",
+        "goType": "ProfileHooks",
+        "typescriptType": "ProfileHooks",
+        "usedTypescriptType": "ProfileHooks",
+        "usedStructName": "modules/releases/webapi.ProfileHooks",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "debridInstantAvailabilityCache",
+        "jsonName": "debridInstantAvailabilityCache",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Handler serves the torrent search and auto-select routes."
     ]
   },
   {

@@ -1,18 +1,15 @@
-package handlers
+package webapi
 
 import (
 	"seanime/internal/database/db_bridge"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/anime"
-	debrid "seanime/internal/modules/debrid/contracts"
+	"seanime/internal/shared/httpx"
 	"seanime/internal/torrents/torrent"
-	"seanime/internal/util/result"
 	"strings"
 
 	"github.com/labstack/echo/v4"
 )
-
-var debridInstantAvailabilityCache = result.NewCache[string, map[string]debrid.TorrentItemInstantAvailability]()
 
 // HandleSearchTorrent
 //
@@ -39,10 +36,10 @@ func (h *Handler) HandleSearchTorrent(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	data, err := h.App.TorrentRepository.SearchAnime(c.Request().Context(), torrent.AnimeSearchOptions{
+	data, err := h.App.TorrentRepository().SearchAnime(c.Request().Context(), torrent.AnimeSearchOptions{
 		Provider:                b.Provider,
 		Type:                    torrent.AnimeSearchType(b.Type),
 		Media:                   &b.Media,
@@ -54,13 +51,13 @@ func (h *Handler) HandleSearchTorrent(c echo.Context) error {
 		IncludeSpecialProviders: b.IncludeSpecialProviders,
 	})
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
 	//
 	// Debrid torrent instant availability
 	//
-	if h.App.SecondarySettings().Debrid.Enabled {
+	if h.App.DebridSettings().Enabled {
 		hashes := make([]string, 0)
 		for _, t := range data.Torrents {
 			if t.InfoHash == "" {
@@ -70,18 +67,18 @@ func (h *Handler) HandleSearchTorrent(c echo.Context) error {
 		}
 		hashesKey := strings.Join(hashes, ",")
 		var found bool
-		data.DebridInstantAvailability, found = debridInstantAvailabilityCache.Get(hashesKey)
+		data.DebridInstantAvailability, found = h.debridInstantAvailabilityCache.Get(hashesKey)
 		if !found {
-			provider, err := h.App.DebridClientRepository.GetProvider()
+			provider, err := h.App.DebridClientRepository().GetProvider()
 			if err == nil {
 				instantAvail := provider.GetInstantAvailability(hashes)
 				data.DebridInstantAvailability = instantAvail
-				debridInstantAvailabilityCache.Set(hashesKey, instantAvail)
+				h.debridInstantAvailabilityCache.Set(hashesKey, instantAvail)
 			}
 		}
 	}
 
-	return h.RespondWithData(c, data)
+	return httpx.Data(c, data)
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -93,18 +90,18 @@ func (h *Handler) HandleSearchTorrent(c echo.Context) error {
 //	@route /api/v1/auto-select/profile [GET]
 //	@returns anime.AutoSelectProfile
 func (h *Handler) HandleGetAutoSelectProfile(c echo.Context) error {
-	if handled, p, err := h.profileAutoSelect(c); handled { // profiles-hook
+	if handled, p, err := h.Profiles.ProfileAutoSelect(c); handled { // profiles-hook
 		if err != nil {
-			return h.RespondWithError(c, err)
+			return httpx.Error(c, err)
 		}
-		return h.RespondWithData(c, p)
+		return httpx.Data(c, p)
 	}
-	profile, err := db_bridge.GetAutoSelectProfile(h.App.Database)
+	profile, err := db_bridge.GetAutoSelectProfile(h.App.Database())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, profile)
+	return httpx.Data(c, profile)
 }
 
 // HandleSaveAutoSelectProfile
@@ -120,27 +117,27 @@ func (h *Handler) HandleSaveAutoSelectProfile(c echo.Context) error {
 
 	var b body
 	if err := c.Bind(&b); err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	if handled, p, err := h.saveProfileAutoSelect(c, b.Profile); handled { // profiles-hook
+	if handled, p, err := h.Profiles.SaveProfileAutoSelect(c, b.Profile); handled { // profiles-hook
 		if err != nil {
-			return h.RespondWithError(c, err)
+			return httpx.Error(c, err)
 		}
-		return h.RespondWithData(c, p)
+		return httpx.Data(c, p)
 	}
 
-	if err := db_bridge.SaveAutoSelectProfile(h.App.Database, b.Profile); err != nil {
-		return h.RespondWithError(c, err)
+	if err := db_bridge.SaveAutoSelectProfile(h.App.Database(), b.Profile); err != nil {
+		return httpx.Error(c, err)
 	}
 
 	// Get the saved profile to return it with the DB ID
-	profile, err := db_bridge.GetAutoSelectProfile(h.App.Database)
+	profile, err := db_bridge.GetAutoSelectProfile(h.App.Database())
 	if err != nil {
-		return h.RespondWithError(c, err)
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, profile)
+	return httpx.Data(c, profile)
 }
 
 // HandleDeleteAutoSelectProfile
@@ -149,15 +146,15 @@ func (h *Handler) HandleSaveAutoSelectProfile(c echo.Context) error {
 //	@route /api/v1/auto-select/profile [DELETE]
 //	@returns bool
 func (h *Handler) HandleDeleteAutoSelectProfile(c echo.Context) error {
-	if handled, err := h.deleteProfileAutoSelect(c); handled { // profiles-hook
+	if handled, err := h.Profiles.DeleteProfileAutoSelect(c); handled { // profiles-hook
 		if err != nil {
-			return h.RespondWithError(c, err)
+			return httpx.Error(c, err)
 		}
-		return h.RespondWithData(c, true)
+		return httpx.Data(c, true)
 	}
-	if err := db_bridge.DeleteAutoSelectProfile(h.App.Database); err != nil {
-		return h.RespondWithError(c, err)
+	if err := db_bridge.DeleteAutoSelectProfile(h.App.Database()); err != nil {
+		return httpx.Error(c, err)
 	}
 
-	return h.RespondWithData(c, true)
+	return httpx.Data(c, true)
 }
