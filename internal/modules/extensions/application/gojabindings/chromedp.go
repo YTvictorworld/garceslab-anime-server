@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
-	gojautil "seanime/internal/util/goja"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -150,13 +150,19 @@ type chromeOptions struct {
 	Headless     bool   // run in headless mode (default: true)
 }
 
-// BindChromeDP binds the ChromeDP utilities to the VM
-func BindChromeDP(vm *goja.Runtime) *ChromeDP {
-	return BindChromeDPWithScheduler(vm, nil)
+// BindChromeDP binds the ChromeDP utilities to the VM. vmLock is the runtime's lock (the runtime
+// manager's RuntimeLock of vm), which the callbacks take.
+func BindChromeDP(vm *goja.Runtime, vmLock sync.Locker) *ChromeDP {
+	return bindChromeDP(vm, nil, vmLock)
 }
 
 // BindChromeDPWithScheduler binds the ChromeDP utilities to the VM
 func BindChromeDPWithScheduler(vm *goja.Runtime, scheduler *gojautil.Scheduler) *ChromeDP {
+	return bindChromeDP(vm, scheduler, nil)
+}
+
+// bindChromeDP binds them for a runtime owned by scheduler or, without one, through vmLock.
+func bindChromeDP(vm *goja.Runtime, scheduler *gojautil.Scheduler, vmLock sync.Locker) *ChromeDP {
 	var c *ChromeDP
 	if scheduler != nil {
 		c = NewChromeDPWithScheduler(vm, scheduler)
@@ -181,13 +187,13 @@ func BindChromeDPWithScheduler(vm *goja.Runtime, scheduler *gojautil.Scheduler) 
 	// runtime.
 	// With a scheduler, NewChromeDPWithScheduler set deliver.
 	if scheduler == nil {
-		// Garceslab Anime (#154): without a scheduler the runtime is owned through its
-		// RuntimeLock (a provider call or a plugin hook holds it while it uses vm), so the
-		// callback runs only while holding it. The recover is per callback, as in BindFetch.
+		// Garceslab Anime (#154): without a scheduler the runtime is owned through its lock
+		// (a provider call or a plugin hook holds it while it uses vm), so the callback runs
+		// only while holding it. The recover is per callback, as in BindFetch. (S-18b (e): the
+		// lock is given by the caller; it was gojautil.RuntimeLock(vm).)
 		c.deliver = func(fn func()) {
-			lock := gojautil.RuntimeLock(vm)
-			lock.Lock()
-			defer lock.Unlock()
+			vmLock.Lock()
+			defer vmLock.Unlock()
 			defer func() {
 				if r := recover(); r != nil {
 					log.Warn().Msgf("extension: chromedp response channel panic: %v", r)

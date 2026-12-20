@@ -8,12 +8,12 @@ import (
 	"seanime/internal/events"
 	goja_bindings "seanime/internal/modules/extensions/application/gojabindings"
 	goja_runtime "seanime/internal/modules/extensions/application/gojaruntime"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"seanime/internal/modules/extensions/application/plugin"
 	plugin_ui "seanime/internal/modules/extensions/application/plugin/ui"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/security"
 	"seanime/internal/util"
-	gojautil "seanime/internal/util/goja"
 	"slices"
 	"strings"
 	"sync"
@@ -190,7 +190,7 @@ func NewGojaPlugin(
 
 	// 2. Create a new loader for the plugin
 	// Bind shared APIs to the loader
-	ShareBinds(p.loader, logger, ext, wsEventManager, appContext)
+	ShareBinds(p.loader, runtimeManager.RuntimeLock(p.loader), logger, ext, wsEventManager, appContext)
 	BindUserConfig(p.loader, ext, logger)
 	p.sharedModules.Bind(p.loader, true)
 	// Bind hooks to the loader
@@ -209,14 +209,15 @@ func NewGojaPlugin(
 	// 4. Create a new pool for the plugin hooks (must be deleted when unloading)
 	p.pool, err = runtimeManager.NewPrivatePool(ext.ID, func() *goja.Runtime {
 		runtime := goja.New()
-		ShareBinds(runtime, logger, ext, wsEventManager, appContext)
-		goja_bindings.BindFetch(ext.ID, runtime, ext.Plugin.Permissions.GetNetworkAccessAllowedDomains())
+		// Garceslab Anime (#154): a hook runtime is owned through its lock (held by the hook
+		// that borrowed it, see goja_runtime.Manager.Run), so its callbacks go through its own
+		// queue, not through the UI scheduler. (S-18b (e): the runtime manager's lock of the
+		// runtime, given to the bindings; it was gojautil.RuntimeLock.)
+		lock := runtimeManager.RuntimeLock(runtime)
+		ShareBinds(runtime, lock, logger, ext, wsEventManager, appContext)
+		goja_bindings.BindFetch(ext.ID, runtime, lock, ext.Plugin.Permissions.GetNetworkAccessAllowedDomains())
 		BindUserConfig(runtime, ext, logger)
 		p.sharedModules.Bind(runtime, false)
-		// Garceslab Anime (#154): a hook runtime is owned through its RuntimeLock (held by the hook
-		// that borrowed it, see goja_runtime.Manager.Run), so its callbacks go through its own
-		// queue, not through the UI scheduler.
-		lock := gojautil.RuntimeLock(runtime)
 		p.BindPluginAPIs(runtime, logger, gojautil.NewRuntimeQueue(lock, p.scheduler), lock)
 		return runtime
 	})
@@ -231,9 +232,9 @@ func NewGojaPlugin(
 	uiVM := goja.New()
 	uiVM.SetParserOptions(parser.WithDisableSourceMaps)
 	// Bind shared APIs
-	ShareBinds(uiVM, logger, ext, wsEventManager, appContext)
+	ShareBinds(uiVM, runtimeManager.RuntimeLock(uiVM), logger, ext, wsEventManager, appContext)
 	// Garceslab Anime (#154): the UI runtime is owned by its scheduler, so fetch settles its
-	// promises with scheduler jobs (BindFetch would run them under RuntimeLock, at the
+	// promises with scheduler jobs (BindFetch would run them under the runtime's lock, at the
 	// same time as the scheduler's jobs).
 	goja_bindings.BindFetchScheduled(ext.ID, uiVM, p.scheduler, ext.Plugin.Permissions.GetNetworkAccessAllowedDomains())
 	// Same for ChromeDP, which ShareBinds bound without a scheduler.
@@ -317,7 +318,7 @@ func (p *GojaPlugin) getStorage() *plugin.Storage {
 //
 // Garceslab Anime (#154): scheduler runs the callbacks of these APIs on vm: the UI scheduler for
 // the UI runtime, the runtime's own RuntimeQueue for a hook pool runtime. vmLock is the
-// RuntimeLock that owns a pool runtime (nil for the UI runtime, which its scheduler owns).
+// runtime lock that owns a pool runtime (nil for the UI runtime, which its scheduler owns).
 func (p *GojaPlugin) BindPluginAPIs(vm *goja.Runtime, logger *zerolog.Logger, scheduler gojautil.AsyncScheduler, vmLock sync.Locker) {
 	fm := FieldMapper{}
 	vm.SetFieldNameMapper(fm)

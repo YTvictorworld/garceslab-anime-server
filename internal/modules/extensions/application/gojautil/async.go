@@ -36,7 +36,7 @@ func waitForPromise(ctx context.Context, mu sync.Locker, promise *goja.Promise) 
 	return nil
 }
 
-// Garceslab Anime: WaitForPromiseLocked is WaitForPromise for a runtime shared through RuntimeLock.
+// Garceslab Anime: WaitForPromiseLocked is WaitForPromise for a runtime shared through its runtime lock (RuntimeLocks).
 // It reads the promise state only while holding mu (which the caller must not hold), so it doesn't
 // race with the goroutine that settles the promise. Read the result while holding mu as well.
 func WaitForPromiseLocked(ctx context.Context, mu sync.Locker, promise *goja.Promise) error {
@@ -52,7 +52,7 @@ func promiseState(promise *goja.Promise, mu sync.Locker) goja.PromiseState {
 	return promise.State()
 }
 
-// Garceslab Anime (#154): BindAwaitLocked binds $await for a runtime owned through its RuntimeLock
+// Garceslab Anime (#154): BindAwaitLocked binds $await for a runtime owned through its runtime lock (RuntimeLocks)
 // (mu), such as a plugin hook pool runtime. JS on such a runtime always runs with mu held, so
 // $await releases mu while it waits: the promise is settled by a callback that needs the runtime
 // (BindFetch's request goroutines, the runtime's RuntimeQueue), and holding mu would deadlock. The state

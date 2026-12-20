@@ -9,9 +9,9 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"seanime/internal/security"
 	"seanime/internal/util"
-	gojautil "seanime/internal/util/goja"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -250,8 +250,10 @@ type fetchResult struct {
 	json        interface{}
 }
 
-// BindFetch binds the fetch function to the VM
-func BindFetch(extensionId string, vm *goja.Runtime, allowedDomains ...[]string) *Fetch {
+// BindFetch binds the fetch function to the VM. vmLock is the runtime's lock (the runtime
+// manager's RuntimeLock of vm): the goroutine that uses vm holds it, and the request goroutines
+// take it to settle the promises.
+func BindFetch(extensionId string, vm *goja.Runtime, vmLock sync.Locker, allowedDomains ...[]string) *Fetch {
 
 	ad := []string{"*"}
 	if len(allowedDomains) > 0 {
@@ -262,13 +264,13 @@ func BindFetch(extensionId string, vm *goja.Runtime, allowedDomains ...[]string)
 	f := NewFetch(extensionId, vm, ad)
 
 	// Garceslab Anime: the request goroutine runs the promise callbacks on vm while the goroutine
-	// that called into vm may still be using it, so both hold gojautil.RuntimeLock(vm). The recover
-	// is per callback. (#271) There is no response loop: a runtime that is no longer used keeps no
-	// goroutine, and it is freed once its requests have finished.
+	// that called into vm may still be using it, so both hold vmLock (S-18b (e): given by the
+	// caller, it was gojautil.RuntimeLock(vm)). The recover is per callback. (#271) There is no
+	// response loop: a runtime that is no longer used keeps no goroutine, and it is freed once its
+	// requests have finished.
 	f.deliver = func(fn func()) {
-		lock := gojautil.RuntimeLock(vm)
-		lock.Lock()
-		defer lock.Unlock()
+		vmLock.Lock()
+		defer vmLock.Unlock()
 		defer func() {
 			if r := recover(); r != nil {
 				log.Warn().Msgf("extension: response channel panic: %v", r)
@@ -283,7 +285,7 @@ func BindFetch(extensionId string, vm *goja.Runtime, allowedDomains ...[]string)
 
 // Garceslab Anime (#154): BindFetchScheduled is BindFetch for a runtime owned by a scheduler (the
 // plugin UI runtime): the promise callbacks run as scheduler jobs, like ctx.fetch's, instead of
-// under RuntimeLock, which the scheduler doesn't hold.
+// under the runtime's lock, which the scheduler doesn't hold.
 func BindFetchScheduled(extensionId string, vm *goja.Runtime, scheduler gojautil.AsyncScheduler, allowedDomains []string) *Fetch {
 	f := NewFetch(extensionId, vm, allowedDomains)
 

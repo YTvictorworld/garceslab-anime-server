@@ -5,8 +5,8 @@ import (
 	"sync"
 	"testing"
 
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"seanime/internal/testutil/leakcheck"
-	gojautil "seanime/internal/util/goja"
 
 	"github.com/dop251/goja"
 	"github.com/stretchr/testify/require"

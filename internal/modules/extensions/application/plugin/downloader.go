@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	extension "seanime/internal/modules/extensions/contracts"
-	gojautil "seanime/internal/util/goja"
 	"sync"
 	"time"
 

@@ -20,8 +20,6 @@ import (
 	"testing"
 	"time"
 
-	gojautil "seanime/internal/util/goja"
-
 	"github.com/dop251/goja"
 	"github.com/stretchr/testify/require"
 )
@@ -147,8 +145,8 @@ func TestFetchRequestCharacterization(t *testing.T) {
 		mu.Unlock()
 
 		vm := goja.New()
-		f := BindFetch("characterization", vm, []string{"*"})
-		lock := gojautil.RuntimeLock(vm)
+		lock := new(sync.Mutex)
+		f := BindFetch("characterization", vm, lock, []string{"*"})
 		lock.Lock()
 		val, err := vm.RunString(fmt.Sprintf(call, server.URL))
 		require.NoError(t, err)

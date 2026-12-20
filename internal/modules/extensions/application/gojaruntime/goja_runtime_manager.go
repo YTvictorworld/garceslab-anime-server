@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"runtime"
-	gojautil "seanime/internal/util/goja"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"sync"
 	"sync/atomic"
 
@@ -21,12 +21,16 @@ type Manager struct {
 	poolsMu     sync.Mutex
 	basePool    *Pool
 	logger      *zerolog.Logger
+	// Garceslab Anime (S-18b (e)): locks holds the lock of each runtime of this manager's pools
+	// (RuntimeLock); it was a package-level registry in gojautil.
+	locks gojautil.RuntimeLocks
 }
 
 type Pool struct {
 	sp      sync.Pool
 	factory func() *goja.Runtime
 	logger  *zerolog.Logger
+	locks   *gojautil.RuntimeLocks // the manager's, see Manager.RuntimeLock
 	size    int32
 	metrics metrics
 	// Garceslab Anime (#285): closed is set when the load that owns the pool is unloaded. Run
@@ -58,7 +62,7 @@ func NewManager(logger *zerolog.Logger) *Manager {
 // plugin's reload deleted it in the background) kept the old load's runtimes: the old code, bound
 // to the old load's stopped store and scheduler.
 func (m *Manager) NewPrivatePool(extID string, initFn func() *goja.Runtime) (*Pool, error) {
-	pool := newPool(5, initFn, m.logger)
+	pool := newPool(5, initFn, m.logger, &m.locks)
 	m.poolsMu.Lock()
 	if m.pluginPools == nil { // a Manager not made by NewManager
 		m.pluginPools = make(map[string]*Pool)
@@ -66,6 +70,16 @@ func (m *Manager) NewPrivatePool(extID string, initFn func() *goja.Runtime) (*Po
 	m.pluginPools[extID] = pool
 	m.poolsMu.Unlock()
 	return pool, nil
+}
+
+// RuntimeLock returns the lock of vm, a runtime of this manager's pools (or one whose callbacks
+// must be serialised with them): the same one the pool takes while a hook runs on vm, and the
+// one the bindings that deliver results from other goroutines (BindFetch, BindChromeDP) are
+// given.
+//
+// Garceslab Anime (S-18b (e)): it was gojautil.RuntimeLock, a package-level registry.
+func (m *Manager) RuntimeLock(vm *goja.Runtime) *sync.Mutex {
+	return m.locks.For(vm)
 }
 
 func (m *Manager) getPluginPool(extID string) (*Pool, bool) {
@@ -111,7 +125,7 @@ func (m *Manager) DeletePool(extID string, pool *Pool) {
 // GetOrCreateSharedPool returns the shared pool.
 func (m *Manager) GetOrCreateSharedPool(initFn func() *goja.Runtime) (*Pool, error) {
 	if m.basePool == nil {
-		m.basePool = newPool(15, initFn, m.logger)
+		m.basePool = newPool(15, initFn, m.logger, &m.locks)
 	}
 	return m.basePool, nil
 }
@@ -127,7 +141,7 @@ func (m *Manager) Run(ctx context.Context, extID string, fn func(*goja.Runtime) 
 
 // Run borrows a runtime from the pool and runs fn on it (plugin hooks).
 //
-// Garceslab Anime (#154): fn runs while holding the runtime's gojautil.RuntimeLock, the lock that
+// Garceslab Anime (#154): fn runs while holding the runtime's lock (Manager.RuntimeLock), the lock that
 // callbacks bound to that runtime (its RuntimeQueue, BindFetch's request goroutines) take too, so they
 // never run on it at the same time as fn. A pooled runtime whose lock is taken (one of those
 // callbacks is running on it, maybe on this very goroutine, e.g. a watch callback that triggers a
@@ -192,10 +206,11 @@ func (m *Manager) PrintBasePoolMetrics() {
 }
 
 // newPool creates a new Pool using sync.Pool, pre-warming it with size items.
-func newPool(size int32, initFn func() *goja.Runtime, logger *zerolog.Logger) *Pool {
+func newPool(size int32, initFn func() *goja.Runtime, logger *zerolog.Logger, locks *gojautil.RuntimeLocks) *Pool {
 	p := &Pool{
 		factory: initFn,
 		logger:  logger,
+		locks:   locks,
 		size:    size,
 	}
 
@@ -239,7 +254,8 @@ func (p *Pool) Get(ctx context.Context) (*goja.Runtime, error) {
 	return v.(*goja.Runtime), nil
 }
 
-// getOwned returns a runtime from the pool, or a new one, whose RuntimeLock the caller now holds.
+// getOwned returns a runtime from the pool, or a new one, whose runtime lock (Manager.RuntimeLock)
+// the caller now holds.
 // Pooled runtimes whose lock is held elsewhere go back to the pool untouched.
 func (p *Pool) getOwned(ctx context.Context) (*goja.Runtime, *sync.Mutex, error) {
 	var busy []*goja.Runtime
@@ -254,7 +270,7 @@ func (p *Pool) getOwned(ctx context.Context) (*goja.Runtime, *sync.Mutex, error)
 			break
 		}
 		r := v.(*goja.Runtime)
-		lock := gojautil.RuntimeLock(r)
+		lock := p.locks.For(r)
 		if lock.TryLock() {
 			p.metrics.reused.Add(1)
 			return r, lock, nil
@@ -270,7 +286,7 @@ func (p *Pool) getOwned(ctx context.Context) (*goja.Runtime, *sync.Mutex, error)
 	}
 	r := p.factory()
 	p.metrics.created.Add(1)
-	lock := gojautil.RuntimeLock(r)
+	lock := p.locks.For(r)
 	lock.Lock() // new, nobody else has it
 	return r, lock, nil
 }

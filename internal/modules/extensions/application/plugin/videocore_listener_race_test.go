@@ -4,10 +4,10 @@ import (
 	"testing"
 	"time"
 
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/player"
 	"seanime/internal/testutil/leakcheck"
-	gojautil "seanime/internal/util/goja"
 	"seanime/internal/util/result"
 
 	"github.com/dop251/goja"

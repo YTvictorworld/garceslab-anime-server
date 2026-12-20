@@ -37,7 +37,7 @@ type RuntimeQueue struct {
 	draining bool
 }
 
-// NewRuntimeQueue returns the queue for the runtime that lock (its RuntimeLock) belongs to.
+// NewRuntimeQueue returns the queue for the runtime that lock (its lock in RuntimeLocks) belongs to.
 func NewRuntimeQueue(lock sync.Locker, events *Scheduler) *RuntimeQueue {
 	return &RuntimeQueue{lock: lock, events: events}
 }

@@ -8,10 +8,10 @@ import (
 
 	"seanime/internal/database/models"
 	debrid "seanime/internal/modules/debrid/contracts"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
-	gojautil "seanime/internal/util/goja"
 
 	"github.com/dop251/goja"
 	"github.com/stretchr/testify/require"

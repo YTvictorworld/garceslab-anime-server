@@ -7,8 +7,9 @@ import (
 	"testing"
 	"time"
 
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"seanime/internal/testutil/leakcheck"
-	gojautil "seanime/internal/util/goja"
+	"sync"
 
 	"github.com/dop251/goja"
 	"github.com/stretchr/testify/require"
@@ -25,7 +26,7 @@ func TestBindFetchLeavesNoGoroutineOrRuntimeBehind(t *testing.T) {
 	var freed atomic.Int32
 	for range runtimes {
 		vm := goja.New()
-		BindFetch("leak-test", vm)
+		BindFetch("leak-test", vm, new(sync.Mutex))
 		leakcheck.Track(vm, &freed)
 	}
 
@@ -68,9 +69,9 @@ func TestBindFetchFreesTheRuntimeAfterItsLastRequest(t *testing.T) {
 	settled := make(chan struct{})
 	func() {
 		vm := goja.New()
-		BindFetch("leak-test", vm)
+		lock := new(sync.Mutex)
+		BindFetch("leak-test", vm, lock)
 		require.NoError(t, vm.Set("settled", func() { close(settled) }))
-		lock := gojautil.RuntimeLock(vm)
 		lock.Lock()
 		_, err := vm.RunString(`fetch(` + "`" + server.URL + "`" + `).then(() => settled())`)
 		lock.Unlock()

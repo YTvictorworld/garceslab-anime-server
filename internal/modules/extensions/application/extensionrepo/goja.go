@@ -58,8 +58,9 @@ func BindUserConfig(vm *goja.Runtime, ext *extension.Extension, logger *zerolog.
 
 // ShareBinds binds the shared bindings to the VM
 // This is called once per VM
-// appContext is the plugin app context; $isOffline reads it.
-func ShareBinds(vm *goja.Runtime, logger *zerolog.Logger, ext *extension.Extension, wsEventManager events.WSEventManagerInterface, appContext plugin.AppContext) {
+// appContext is the plugin app context; $isOffline reads it. vmLock is the runtime's lock (the
+// runtime manager's RuntimeLock of vm), which ChromeDP's callbacks take.
+func ShareBinds(vm *goja.Runtime, vmLock sync.Locker, logger *zerolog.Logger, ext *extension.Extension, wsEventManager events.WSEventManagerInterface, appContext plugin.AppContext) {
 	registry := new(gojarequire.Registry)
 	registry.Enable(vm)
 
@@ -73,7 +74,7 @@ func ShareBinds(vm *goja.Runtime, logger *zerolog.Logger, ext *extension.Extensi
 	}{
 		{"url", func(vm *goja.Runtime) error { gojaurl.Enable(vm); return nil }},
 		{"buffer", func(vm *goja.Runtime) error { gojabuffer.Enable(vm); return nil }},
-		{"ChromeDP", func(vm *goja.Runtime) error { goja_bindings.BindChromeDP(vm); return nil }},
+		{"ChromeDP", func(vm *goja.Runtime) error { goja_bindings.BindChromeDP(vm, vmLock); return nil }},
 		{"console", func(vm *goja.Runtime) error {
 			goja_bindings.BindConsoleWithWS(ext, vm, logger, wsEventManager)
 			return nil

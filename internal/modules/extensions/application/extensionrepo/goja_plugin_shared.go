@@ -2,7 +2,7 @@ package extension_repo
 
 import (
 	"fmt"
-	gojautil "seanime/internal/util/goja"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"strings"
 	"sync"
 

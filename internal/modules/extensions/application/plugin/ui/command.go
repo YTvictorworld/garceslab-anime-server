@@ -1,7 +1,7 @@
 package plugin_ui
 
 import (
-	gojautil "seanime/internal/util/goja"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"seanime/internal/util/result"
 	"slices"
 	"sync"

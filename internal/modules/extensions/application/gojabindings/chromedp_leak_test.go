@@ -4,8 +4,9 @@ import (
 	"sync/atomic"
 	"testing"
 
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"seanime/internal/testutil/leakcheck"
-	gojautil "seanime/internal/util/goja"
+	"sync"
 
 	"github.com/dop251/goja"
 )
@@ -20,7 +21,7 @@ func TestBindChromeDPLeavesNoGoroutineOrRuntimeBehind(t *testing.T) {
 	var freed atomic.Int32
 	for range runtimes {
 		vm := goja.New()
-		BindChromeDP(vm)
+		BindChromeDP(vm, new(sync.Mutex))
 		leakcheck.Track(vm, &freed)
 	}
 

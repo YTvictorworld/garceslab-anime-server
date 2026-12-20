@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	gojautil "seanime/internal/util/goja"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 
 	"github.com/dop251/goja"
 	"github.com/stretchr/testify/require"

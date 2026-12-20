@@ -2,7 +2,7 @@ package goja_bindings
 
 import (
 	"context"
-	gojautil "seanime/internal/util/goja"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"sync"
 
 	"github.com/dop251/goja"

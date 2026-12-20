@@ -2,9 +2,9 @@ package plugin_ui
 
 import (
 	"seanime/internal/events"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/util"
-	gojautil "seanime/internal/util/goja"
 	"testing"
 
 	"github.com/dop251/goja"

@@ -3,7 +3,7 @@ package plugin_ui
 import (
 	"context"
 	"encoding/json"
-	gojautil "seanime/internal/util/goja"
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	"strings"
 	"sync"
 	"sync/atomic"

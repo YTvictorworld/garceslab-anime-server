@@ -1,11 +1,11 @@
 package plugin
 
 import (
+	gojautil "seanime/internal/modules/extensions/application/gojautil"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/modules/extensions/infrastructure/sqlite"
 	"seanime/internal/testutil"
 	"seanime/internal/util"
-	gojautil "seanime/internal/util/goja"
 	"sync"
 	"testing"
 	"time"

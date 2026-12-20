@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	gojautil "seanime/internal/util/goja"
 	"sync"
 	"testing"
 	"time"
@@ -70,12 +69,12 @@ func TestFetchRedirectOptions(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			vm := goja.New()
-			fetch := BindFetch("", vm, []string{"*"})
-			defer fetch.Close()
-
 			// BindFetch settles the promise from the request goroutine, so this goroutine uses vm only
 			// while holding the runtime lock, like the extension providers do.
-			lock := gojautil.RuntimeLock(vm)
+			lock := new(sync.Mutex)
+			fetch := BindFetch("", vm, lock, []string{"*"})
+			defer fetch.Close()
+
 			lock.Lock()
 			val, err := vm.RunString(fmt.Sprintf(`fetch(%q, { redirect: %q })`, server.URL+"/redirect", tt.redirect))
 			var promise *goja.Promise
@@ -86,7 +85,7 @@ func TestFetchRedirectOptions(t *testing.T) {
 			require.NoError(t, err)
 			require.NotNil(t, promise, "fetch should return a promise")
 
-			waitForPromiseStateLocked(t, vm, promise, tt.expectedState, func(value goja.Value) {
+			waitForPromiseStateLocked(t, lock, promise, tt.expectedState, func(value goja.Value) {
 				if tt.expectedState == goja.PromiseStateRejected {
 					require.Contains(t, value.String(), tt.errorContains)
 					return
