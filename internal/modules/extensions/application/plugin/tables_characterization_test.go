@@ -4,7 +4,7 @@ package plugin
 // them from package variables into functions): the cron macros and the top level of the settings
 // a plugin sees. Rewrite the golden file only on purpose:
 //
-//	go test ./internal/plugin -run Characterization -update-golden
+//	go test ./internal/modules/extensions/application/plugin -run Characterization -update-golden
 
 import (
 	"flag"

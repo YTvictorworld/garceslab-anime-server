@@ -5,7 +5,7 @@ import (
 	databasepkg "seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
-	"seanime/internal/plugin/prompt"
+	"seanime/internal/modules/extensions/application/plugin/prompt"
 	"strings"
 	"sync"
 	"testing"

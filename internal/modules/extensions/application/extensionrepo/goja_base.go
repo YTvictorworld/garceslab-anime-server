@@ -7,8 +7,8 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/goja/goja_bindings"
 	"seanime/internal/goja/goja_runtime"
+	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/plugin"
 	gojautil "seanime/internal/util/goja"
 	"sync"
 

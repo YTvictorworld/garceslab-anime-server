@@ -7,9 +7,9 @@ import (
 	"seanime/internal/goja/goja_runtime"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
+	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibikecustomsource "seanime/internal/modules/extensions/contracts/hibike/customsource"
-	"seanime/internal/plugin"
 	"seanime/internal/util"
 
 	"github.com/rs/zerolog"

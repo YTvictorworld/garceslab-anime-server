@@ -2,7 +2,7 @@ package extension_repo
 
 import (
 	"context"
-	"seanime/internal/plugin"
+	"seanime/internal/modules/extensions/application/plugin"
 	"sync"
 	"sync/atomic"
 	"testing"

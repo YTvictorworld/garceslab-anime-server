@@ -74,6 +74,11 @@ var moduleTypePrefixes = []typePrefixRule{
 	{ImportPath: modulesImportPath + "/extensions/webapi", TSPrefix: "", Exact: true}, // internal/handlers had no prefix
 	// The extension repository (S-18b, was internal/extension_repo) keeps ExtensionRepo_.
 	{ImportPath: modulesImportPath + "/extensions/application/extensionrepo", TSPrefix: "ExtensionRepo_"},
+	// The plugin API (S-18b (b), was internal/plugin, internal/plugin/ui and internal/plugin/prompt)
+	// keeps its prefixes: none for plugin and prompt, PluginUI_ for the UI (package plugin_ui).
+	{ImportPath: modulesImportPath + "/extensions/application/plugin", TSPrefix: "", Exact: true},
+	{ImportPath: modulesImportPath + "/extensions/application/plugin/prompt", TSPrefix: "", Exact: true},
+	{ImportPath: modulesImportPath + "/extensions/application/plugin/ui", TSPrefix: "PluginUI_", Exact: true},
 	// The module's tables (S-18b (b), plugin_data); no TypeScript types.
 	{ImportPath: modulesImportPath + "/extensions/infrastructure/sqlite", TSPrefix: "", Exact: true},
 	{ImportPath: modulesImportPath + "/extensions/contracts/hibike", TSPrefix: ""}, // hibikextension had no prefix

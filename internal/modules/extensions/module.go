@@ -1,10 +1,12 @@
 // Package extensions is the extensions module: the extension repository (installing, loading and
-// listing the JavaScript extensions and plugins) and its routes, refactor step S-18b (see
-// README.md). The plugin API (internal/plugin) and the JavaScript runtime (internal/goja) are
-// still legacy packages the repository uses.
+// listing the JavaScript extensions and plugins), the plugin API (application/plugin, with its UI
+// and prompts; since S-18b (b)), the plugins' storage table (infrastructure/sqlite) and the
+// extension routes, refactor step S-18b (see README.md). The JavaScript runtime (internal/goja)
+// and the hook manager (internal/hook) are still legacy packages the repository uses.
 //
 // This file wires the module (only internal/host imports it): New builds the extension repository
-// from what host passes in Deps. Other code uses the module only through contracts/.
+// from what host passes in Deps, with the plugin app context that core gives the app's modules
+// through SetPluginModules. Other code uses the module only through contracts/.
 package extensions
 
 import (
@@ -12,10 +14,10 @@ import (
 	"seanime/internal/events"
 	"seanime/internal/hook"
 	extension_repo "seanime/internal/modules/extensions/application/extensionrepo"
+	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
 	"seanime/internal/modules/extensions/infrastructure/sqlite"
 	"seanime/internal/modules/extensions/webapi"
-	"seanime/internal/plugin"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 

@@ -7,9 +7,9 @@ import (
 	"net/http/httptest"
 	"seanime/internal/events"
 	"seanime/internal/goja/goja_runtime"
+	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
-	"seanime/internal/plugin"
 	"seanime/internal/util"
 	"testing"
 

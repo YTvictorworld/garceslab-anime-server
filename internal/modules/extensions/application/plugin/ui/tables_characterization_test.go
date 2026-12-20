@@ -5,7 +5,7 @@ package plugin_ui
 // shorthand and what its validation accepts), the webview slots and the names and values the DOM
 // sanitizer refuses. Rewrite the golden file only on purpose:
 //
-//	go test ./internal/plugin/ui -run Characterization -update-golden
+//	go test ./internal/modules/extensions/application/plugin/ui -run Characterization -update-golden
 
 import (
 	"flag"

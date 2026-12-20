@@ -3,8 +3,8 @@ package plugin
 import (
 	"errors"
 	"seanime/internal/goja/goja_bindings"
+	"seanime/internal/modules/extensions/application/plugin/prompt"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/plugin/prompt"
 	gojautil "seanime/internal/util/goja"
 	"seanime/internal/util/result"
 

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"seanime/internal/plugin"
+	"seanime/internal/modules/extensions/application/plugin"
 	"testing"
 	"time"
 

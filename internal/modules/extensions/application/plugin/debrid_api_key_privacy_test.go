@@ -3,7 +3,7 @@ package plugin
 import (
 	"bytes"
 	"seanime/internal/database/models"
-	"seanime/internal/plugin/prompt"
+	"seanime/internal/modules/extensions/application/plugin/prompt"
 	"testing"
 	"time"
 

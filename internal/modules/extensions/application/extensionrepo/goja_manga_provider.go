@@ -4,9 +4,9 @@ import (
 	"context"
 	"seanime/internal/events"
 	"seanime/internal/goja/goja_runtime"
+	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibikemanga "seanime/internal/modules/extensions/contracts/hibike/manga"
-	"seanime/internal/plugin"
 	"seanime/internal/util"
 	"seanime/internal/util/comparison"
 

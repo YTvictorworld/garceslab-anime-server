@@ -7,8 +7,8 @@ import (
 	"seanime/internal/goja/goja_bindings"
 	anime "seanime/internal/library/entries"
 	"seanime/internal/modules/catalog/contracts/anilist"
+	"seanime/internal/modules/extensions/application/plugin/prompt"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/plugin/prompt"
 	gojautil "seanime/internal/util/goja"
 
 	"github.com/dop251/goja"

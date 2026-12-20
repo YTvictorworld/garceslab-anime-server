@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"slices"
 
+	plugin_ui "seanime/internal/modules/extensions/application/plugin/ui"
 	extension "seanime/internal/modules/extensions/contracts"
-	plugin_ui "seanime/internal/plugin/ui"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
 

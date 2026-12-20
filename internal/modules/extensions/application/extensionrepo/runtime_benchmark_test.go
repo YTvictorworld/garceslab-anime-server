@@ -11,8 +11,8 @@ import (
 	"seanime/internal/hook"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/platform"
+	"seanime/internal/modules/extensions/application/plugin"
 	extension "seanime/internal/modules/extensions/contracts"
-	"seanime/internal/plugin"
 	"seanime/internal/util"
 	"testing"
 

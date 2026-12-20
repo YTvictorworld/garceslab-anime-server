@@ -47,7 +47,7 @@ func main() {
 	// }
 
 	if !skipPluginEvents {
-		codegen.GeneratePluginEventFile("../internal/plugin/ui/events.go", "../seanime-web/src/app/(main)/_features/plugin/generated")
+		codegen.GeneratePluginEventFile("../internal/modules/extensions/application/plugin/ui/events.go", "../seanime-web/src/app/(main)/_features/plugin/generated")
 	}
 
 	if !skipHookEvents {

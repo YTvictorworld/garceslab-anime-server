@@ -3,7 +3,7 @@ package plugin_ui
 import (
 	"fmt"
 	"seanime/internal/goja/goja_bindings"
-	"seanime/internal/plugin/prompt"
+	"seanime/internal/modules/extensions/application/plugin/prompt"
 	"seanime/internal/security"
 	"seanime/internal/util/result"
 
