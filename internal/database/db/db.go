@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"seanime/internal/database/models"
 	sharedsettings "seanime/internal/shared/settings"
+	"sync"
 	"time"
 
 	"github.com/glebarez/sqlite"
@@ -39,6 +40,11 @@ type Database struct {
 	// mediastreamSettings caches the transcoding settings (refactor step S-15 (d): it was the
 	// package variable CurrMediastreamSettings, under a mutex since #205).
 	mediastreamSettings *sharedsettings.Store[models.MediastreamSettings]
+	// settingsSaveMu and debridSaveMu serialise the saves of the app settings and of the debrid
+	// settings: each save reads the stored secrets, merges them and writes (#288), and two saves
+	// interleaved could bring back a secret the other one removed.
+	settingsSaveMu sync.Mutex
+	debridSaveMu   sync.Mutex
 }
 
 func (db *Database) Gorm() *gorm.DB {

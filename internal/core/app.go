@@ -503,7 +503,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		},
 		Settings: plugin.SettingsActions{
 			OnSaved: func(settings *models.Settings) {
-				app.WSEventManager.SendEvent("settings", settings)
+				app.WSEventManager.SendEvent("settings", settings.ForClient()) // never the passwords or API keys (#288)
 				app.InitOrRefreshModules()
 				app.WSEventManager.SendEvent(events.SettingsChanged, nil)
 			},

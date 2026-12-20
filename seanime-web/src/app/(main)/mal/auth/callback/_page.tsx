@@ -25,7 +25,7 @@ export default function _page() {
     }, !!code && !!state && !!challenge)
 
     React.useEffect(() => {
-        if (!!data?.access_token) {
+        if (data?.authenticated) {
             (async function () {
                 await qc.invalidateQueries({ queryKey: [API_ENDPOINTS.STATUS.GetStatus.key] })
                 router.push("/mal")

@@ -1147,6 +1147,7 @@ export const API_ENDPOINTS = {
          *  Route fetches the access and refresh tokens for the given code.
          *  This is used to authenticate the user with MyAnimeList.
          *  It will save the info in the database, effectively logging the user in.
+         *  The tokens stay on the server: the answer only says whether it worked (#288).
          *  The client should re-fetch the server status after this.
          */
         MALAuth: {
@@ -2327,6 +2328,11 @@ export const API_ENDPOINTS = {
         },
     },
     SETTINGS: {
+        /**
+         *  @description
+         *  Route returns the app settings.
+         *  The passwords and API keys are never sent (#288): the ...Configured fields tell whether one is stored.
+         */
         GetSettings: {
             key: "SETTINGS-get-settings",
             methods: ["GET"],
@@ -2348,6 +2354,7 @@ export const API_ENDPOINTS = {
          *  Route updates the app settings.
          *  This will update the app settings.
          *  The client should re-fetch the server status after this.
+         *  An empty password or API key keeps the stored one, a new one replaces it and its clear... field removes it (#288).
          */
         SaveSettings: {
             key: "SETTINGS-save-settings",
@@ -2369,6 +2376,11 @@ export const API_ENDPOINTS = {
             methods: ["PATCH"],
             endpoint: "/api/v1/settings/auto-downloader",
         },
+        /**
+         *  @description
+         *  Route updates the media player settings.
+         *  An empty vlcPassword or vcTranslateApiKey keeps the stored one, a new one replaces it and its clear... field removes it (#288).
+         */
         SaveMediaPlayerSettings: {
             key: "SETTINGS-save-media-player-settings",
             methods: ["PATCH"],

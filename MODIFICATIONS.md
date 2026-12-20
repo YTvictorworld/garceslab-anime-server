@@ -160,6 +160,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · The debrid API key stays on the server (#277)](modifications/privacy/2026-12-debrid-key-stays-on-server-277.md)
 - [2026-12 · Download links, magnet passkeys and download file names stay private and contained (#278)](modifications/privacy/2026-12-links-passkeys-and-file-names-278.md)
 - [2026-12 · Provider links out of the logs (#79)](modifications/privacy/2026-12-provider-links-out-of-logs-79.md)
+- [2026-12 · Saved passwords and API keys stay on the server (#288)](modifications/privacy/2026-12-settings-secrets-stay-on-server-288.md)
 
 ### profiles
 

@@ -139,8 +139,8 @@ func (a *AppContextImpl) bindSettingsObj(vm *goja.Runtime, ext *extension.Extens
 
 			details := []string{settingDetail(path, value)}
 			pathInput := map[string]interface{}{}
-			if err := setPath(pathInput, path, value); err == nil && changesForPath(path).debrid {
-				// One line per debrid field, so the API key gets its own hidden line (#277).
+			if err := setPath(pathInput, path, value); err == nil && (changesForPath(path).debrid || pathHoldsSecret(path)) {
+				// One line per field, so a password or API key gets its own hidden line (#277, #288).
 				details = settingDetails(settingPaths(pathInput), pathInput)
 			}
 
@@ -152,7 +152,7 @@ func (a *AppContextImpl) bindSettingsObj(vm *goja.Runtime, ext *extension.Extens
 				Details:    details,
 				AllowLabel: "Allow",
 				DenyLabel:  "Don't Allow",
-				Cache:      promptCacheUnlessDebridKey(cache, pathInput),
+				Cache:      promptCacheUnlessSecret(cache, pathInput),
 				CacheKey:   settingsCacheKey("edit", details...),
 			}, func() (interface{}, error) {
 				bundle, base, err := a.getSettingsBundleAndMap()
@@ -194,12 +194,14 @@ func (a *AppContextImpl) bindSettingsObj(vm *goja.Runtime, ext *extension.Extens
 			return rejectNow(vm, err)
 		}
 
-		details := settingDetails(diffAppSettingsPaths(currentMap, nextMap), nextMap)
-		// The settings' JSON never holds the debrid API key (#277), so the diff can't show a new
-		// key or its removal: name them here, or the prompt would say "no setting changes".
+		details := settingDetails(withoutSecretFlags(diffAppSettingsPaths(currentMap, nextMap)), nextMap)
+		// The settings' JSON never holds the debrid API key (#277) or the other passwords and API
+		// keys (#288), so the diff can't show a new one or its removal: name them here, or the
+		// prompt would say "no setting changes".
 		if changes.debrid {
 			details = append(details, debridKeyDetails(nextBundle.Debrid)...)
 		}
+		details = append(details, secretDetails(nextInput)...)
 		if len(details) == 0 {
 			details = []string{"no setting changes"}
 		}
@@ -210,7 +212,7 @@ func (a *AppContextImpl) bindSettingsObj(vm *goja.Runtime, ext *extension.Extens
 			Resource: "App settings",
 			Message:  "Allow \"" + ext.Name + "\" to edit these settings?",
 			Details:  details,
-			Cache:    promptCacheUnlessDebridKey(cache, nextInput),
+			Cache:    promptCacheUnlessSecret(cache, nextInput),
 			CacheKey: settingsCacheKey("edit", details...),
 		}, func() (interface{}, error) {
 			return a.saveSettings(nextBundle, changes)
@@ -232,7 +234,7 @@ func (a *AppContextImpl) bindSettingsObj(vm *goja.Runtime, ext *extension.Extens
 			Resource: "App settings",
 			Message:  "Allow \"" + ext.Name + "\" to edit these settings?",
 			Details:  details,
-			Cache:    promptCacheUnlessDebridKey(cache, patch),
+			Cache:    promptCacheUnlessSecret(cache, patch),
 			CacheKey: settingsCacheKey("edit", details...),
 		}, func() (interface{}, error) {
 			bundle, base, err := a.getSettingsBundleAndMap()
@@ -277,7 +279,119 @@ func settingDetail(path string, value interface{}) string {
 			return debridRemoveKeyDetail
 		}
 	}
+	if isUnderPath(normalized, debridApiKeyPath) { // a value that isn't a string: never shown
+		return debridNewKeyDetail
+	}
+	for _, secret := range models.SecretSettings { // never shown either (#288)
+		switch {
+		case strings.EqualFold(normalized, secret.Path):
+			if !isEmptySecretValue(value) {
+				return secretNewValueDetail(secret)
+			}
+			return secret.Path + " = (empty: the saved value is kept)"
+		case isUnderPath(normalized, secret.Path): // inside a value that isn't a string
+			return secretNewValueDetail(secret)
+		case strings.EqualFold(normalized, secret.ClearPath):
+			if on, _ := value.(bool); on {
+				return secretRemoveDetail(secret)
+			}
+		}
+	}
 	return strings.TrimSpace(path) + " = " + settingValueStr(value)
+}
+
+// isUnderPath is true when path is strictly inside parent, ignoring case.
+func isUnderPath(path, parent string) bool {
+	return strings.HasPrefix(strings.ToLower(path), strings.ToLower(parent)+".")
+}
+
+func secretNewValueDetail(secret models.SecretSetting) string {
+	return secret.Path + " = (new value, hidden)"
+}
+
+func secretRemoveDetail(secret models.SecretSetting) string {
+	return secret.Path + " = (will be removed)"
+}
+
+// isEmptySecretValue is true for a value that keeps the stored secret: nothing or an empty string.
+// Any other value (even one that isn't a string) is a new secret and never shown.
+func isEmptySecretValue(value interface{}) bool {
+	switch v := value.(type) {
+	case nil:
+		return true
+	case string:
+		return v == ""
+	}
+	return false
+}
+
+// secretDetails names, without the values, what a plugin's settings input (from the root) does to
+// the stored passwords and API keys of the app settings: a new value or a removal, one line each.
+func secretDetails(input map[string]interface{}) []string {
+	var ret []string
+	for _, secret := range models.SecretSettings {
+		if on, _ := getPathFold(input, secret.ClearPath); on == true {
+			ret = append(ret, secretRemoveDetail(secret))
+			continue
+		}
+		if value, found := getPathFold(input, secret.Path); found && !isEmptySecretValue(value) {
+			ret = append(ret, secretNewValueDetail(secret))
+		}
+	}
+	return ret
+}
+
+// withoutSecretFlags drops the ...Configured paths from a diff: the server computes them, a plugin
+// can't change them, and a new or removed secret has its own line (secretDetails).
+func withoutSecretFlags(paths []string) []string {
+	ret := paths[:0:0]
+	for _, path := range paths {
+		skip := strings.EqualFold(path, appSettingsDebridRoot+".apiKeyConfigured")
+		for _, secret := range models.SecretSettings {
+			skip = skip || strings.EqualFold(path, secret.ConfiguredPath)
+		}
+		if !skip {
+			ret = append(ret, path)
+		}
+	}
+	return ret
+}
+
+// pathHoldsSecret is true when a write by path can set a password or API key of the app
+// settings: the path is the secret's own, or one of its parents (a whole section).
+func pathHoldsSecret(path string) bool {
+	normalized := strings.ToLower(strings.Join(splitPath(path), ".")) + "."
+	for _, secret := range models.SecretSettings {
+		for _, p := range []string{secret.Path, secret.ClearPath} {
+			if strings.HasPrefix(strings.ToLower(p)+".", normalized) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// getPathFold is getPath with every key compared ignoring case (a second layer behind
+// checkSettingKeys, as the settings are decoded).
+func getPathFold(settings map[string]interface{}, path string) (interface{}, bool) {
+	var curr interface{} = settings
+	for _, part := range splitPath(path) {
+		currMap, ok := curr.(map[string]interface{})
+		if !ok {
+			return nil, false
+		}
+		found := false
+		for key, value := range currMap {
+			if strings.EqualFold(strings.TrimSpace(key), part) {
+				curr, found = value, true
+				break
+			}
+		}
+		if !found {
+			return nil, false
+		}
+	}
+	return curr, true
 }
 
 // debridKeyDetails names, without the key, what a save of these debrid settings does to the
@@ -294,10 +408,14 @@ func debridKeyDetails(s *models.DebridSettings) []string {
 	return nil
 }
 
-// promptCacheUnlessDebridKey returns the prompt cache, or nil (ask every time) when the plugin's
-// input sets or removes the debrid API key: an "allow" must not let the plugin change the key
-// again without asking, even with the same prompt text (#277).
-func promptCacheUnlessDebridKey(cache *result.Cache[string, bool], input map[string]interface{}) *result.Cache[string, bool] {
+// promptCacheUnlessSecret returns the prompt cache, or nil (ask every time) when the plugin's
+// input sets or removes the debrid API key (#277) or another password or API key of the settings
+// (#288): an "allow" must not let the plugin change one again without asking, even with the same
+// prompt text.
+func promptCacheUnlessSecret(cache *result.Cache[string, bool], input map[string]interface{}) *result.Cache[string, bool] {
+	if len(secretDetails(input)) > 0 {
+		return nil
+	}
 	// Keys compared ignoring case, as the settings are decoded (behind checkSettingKeys).
 	for root, section := range input {
 		debrid, ok := section.(map[string]interface{})
@@ -455,9 +573,7 @@ func (a *AppContextImpl) saveSettings(bundle *appSettingsBundle, changes appSett
 		bundle.Debrid.BaseModel = models.BaseModel{ID: 1, UpdatedAt: now}
 		// The plugin never sees the API key (the settings map is JSON, see models.DebridSettings), so
 		// an empty key keeps the stored one and only clearApiKey removes it (#277).
-		prevDebrid, _ := database.GetDebridSettings()
-		bundle.Debrid.KeepStoredApiKey(prevDebrid)
-		savedDebrid, err = database.UpsertDebridSettings(bundle.Debrid)
+		savedDebrid, err = database.SaveDebridSettingsKeepingKey(bundle.Debrid)
 		if err != nil {
 			return nil, err
 		}

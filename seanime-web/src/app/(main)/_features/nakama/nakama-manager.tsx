@@ -443,23 +443,14 @@ export function NakamaManager() {
                                                     />
                                                 </div>
                                                 <div className="flex items-center gap-2">
+                                                    {/* The passcode stays on the server (#288): only whether one is set. */}
                                                     <TextInput
                                                         readOnly
                                                         leftAddon="Passcode"
-                                                        value={serverStatus?.settings?.nakama?.hostPassword || "No password set"}
-                                                        onClick={(e) => e.currentTarget.select()}
+                                                        value={serverStatus?.settings?.nakama?.hostPasswordConfigured
+                                                            ? "Set (saved on the server)"
+                                                            : "No password set"}
                                                         addonClass="font-bold tracking-wide text-sm pr-2"
-                                                        rightAddon={<>
-                                                            <IconButton
-                                                                size="sm"
-                                                                intent="gray-basic"
-                                                                onClick={() => {
-                                                                    copyToClipboard(serverStatus?.settings?.nakama?.hostPassword || "")
-                                                                        .then(() => toast.success("Copied to clipboard"))
-                                                                }}
-                                                                icon={<LuClipboard />}
-                                                            />
-                                                        </>}
                                                     />
                                                 </div>
                                             </div>

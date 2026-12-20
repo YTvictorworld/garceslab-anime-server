@@ -54,10 +54,8 @@ func (h *Handler) HandleSaveDebridSettings(c echo.Context) error {
 		return h.RespondWithError(c, logging.RedactError(err))
 	}
 
-	prev, _ := h.App.Database.GetDebridSettings()
-	b.Settings.KeepStoredApiKey(prev)
-
-	settings, err := h.App.Database.UpsertDebridSettings(&b.Settings)
+	// An empty key keeps the stored one (#277); read, merge and write happen under one lock.
+	settings, err := h.App.Database.SaveDebridSettingsKeepingKey(&b.Settings)
 	if err != nil {
 		return h.RespondWithError(c, logging.RedactError(err))
 	}

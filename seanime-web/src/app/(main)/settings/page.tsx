@@ -15,6 +15,7 @@ import { updateModalOpenAtom as webUpdateModalOpenAtom } from "@/app/(main)/_fea
 import { useServerDisabledFeatures, useServerStatus, useSetServerStatus } from "@/app/(main)/_hooks/use-server-status"
 import { ExternalPlayerLinkSettings, MediaplayerSettings } from "@/app/(main)/settings/_components/mediaplayer-settings"
 import { PlaybackSettings } from "@/app/(main)/settings/_components/playback-settings"
+import { SecretSettingField } from "@/app/(main)/settings/_components/secret-setting-field"
 import { __settings_tabAtom } from "@/app/(main)/settings/_components/settings-page.atoms"
 import { SettingsIsDirty, SettingsSubmitButton } from "@/app/(main)/settings/_components/settings-submit-button"
 import { AnimeLibrarySettings } from "@/app/(main)/settings/_containers/anime-library-settings"
@@ -39,6 +40,12 @@ import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useRouter, useSearchParams } from "@/lib/navigation"
 import { DEFAULT_TORRENT_CLIENT, DEFAULT_TORRENT_PROVIDER, settingsSchema, TORRENT_PROVIDER } from "@/lib/server/settings"
+import {
+    EMPTY_SETTINGS_SECRETS_FORM_VALUES,
+    mediaPlayerSecretsPayload,
+    nakamaSecretsPayload,
+    torrentSecretsPayload,
+} from "@/lib/server/settings-secrets"
 import { THEME_DEFAULT_VALUES } from "@/lib/theme/theme-hooks"
 import { __isElectronDesktop__ } from "@/types/constants"
 import { useQueryClient } from "@tanstack/react-query"
@@ -408,9 +415,8 @@ export default function Page() {
                                         username: data.nakamaUsername,
                                         isHost: data.nakamaIsHost ?? false,
                                         remoteServerURL: data.nakamaRemoteServerURL,
-                                        remoteServerPassword: data.nakamaRemoteServerPassword,
+                                        ...nakamaSecretsPayload(data, status?.settings?.nakama),
                                         hostShareLocalAnimeLibrary: data.nakamaHostShareLocalAnimeLibrary ?? false,
-                                        hostPassword: data.nakamaHostPassword,
                                         includeNakamaAnimeLibrary: data.includeNakamaAnimeLibrary ?? false,
                                         hostUnsharedAnimeIds: data?.nakamaHostUnsharedAnimeIds ?? [],
                                         hostEnablePortForwarding: data.nakamaHostEnablePortForwarding ?? false,
@@ -425,7 +431,7 @@ export default function Page() {
                                         defaultPlayer: data.defaultPlayer,
                                         vlcPort: data.vlcPort,
                                         vlcUsername: data.vlcUsername || "",
-                                        vlcPassword: data.vlcPassword,
+                                        ...mediaPlayerSecretsPayload(data, status?.settings?.mediaPlayer),
                                         vlcPath: data.vlcPath || "",
                                         mpcPort: data.mpcPort,
                                         mpcPath: data.mpcPath || "",
@@ -436,7 +442,6 @@ export default function Page() {
                                         iinaPath: data.iinaPath || "",
                                         iinaArgs: data.iinaArgs || "",
                                         vcTranslate: data.vcTranslate ?? false,
-                                        vcTranslateApiKey: data.vcTranslateApiKey || "",
                                         vcTranslateProvider: data.vcTranslateProvider || "",
                                         vcTranslateTargetLanguage: data.vcTranslateTargetLanguage || "",
                                         vcTranslateBaseUrl: data.vcTranslateBaseUrl || "",
@@ -450,7 +455,7 @@ export default function Page() {
                                         qbittorrentPath: data.qbittorrentPath,
                                         qbittorrentHost: data.qbittorrentHost,
                                         qbittorrentPort: data.qbittorrentPort,
-                                        qbittorrentPassword: data.qbittorrentPassword,
+                                        ...torrentSecretsPayload(data, status?.settings?.torrent),
                                         qbittorrentUsername: data.qbittorrentUsername,
                                         qbittorrentTags: data.qbittorrentTags,
                                         qbittorrentCategory: data.qbittorrentCategory,
@@ -458,7 +463,6 @@ export default function Page() {
                                         transmissionHost: data.transmissionHost,
                                         transmissionPort: data.transmissionPort,
                                         transmissionUsername: data.transmissionUsername,
-                                        transmissionPassword: data.transmissionPassword,
                                         seanimePort: data.seanimePort,
                                         seanimeMaxConnections: data.seanimeMaxConnections,
                                         seanimeDownloadLimit: data.seanimeDownloadLimit,
@@ -510,7 +514,8 @@ export default function Page() {
                                     })
                                 }
 
-                                formRef.current?.reset(formRef.current.getValues())
+                                // The saved passwords and keys are never sent back (#288): the fields start empty again.
+                                formRef.current?.reset({ ...formRef.current.getValues(), ...EMPTY_SETTINGS_SECRETS_FORM_VALUES })
 
                                 if (__isElectronDesktop__ && window.electron?.denshiSettings) {
                                     const denshiSettings = await window.electron.denshiSettings.get()
@@ -530,7 +535,6 @@ export default function Page() {
                                 defaultPlayer: status?.settings?.mediaPlayer?.defaultPlayer,
                                 vlcPort: status?.settings?.mediaPlayer?.vlcPort,
                                 vlcUsername: status?.settings?.mediaPlayer?.vlcUsername,
-                                vlcPassword: status?.settings?.mediaPlayer?.vlcPassword,
                                 vlcPath: status?.settings?.mediaPlayer?.vlcPath,
                                 mpcPort: status?.settings?.mediaPlayer?.mpcPort,
                                 mpcPath: status?.settings?.mediaPlayer?.mpcPath,
@@ -546,7 +550,6 @@ export default function Page() {
                                 qbittorrentPath: status?.settings?.torrent?.qbittorrentPath,
                                 qbittorrentHost: status?.settings?.torrent?.qbittorrentHost,
                                 qbittorrentPort: status?.settings?.torrent?.qbittorrentPort,
-                                qbittorrentPassword: status?.settings?.torrent?.qbittorrentPassword,
                                 qbittorrentUsername: status?.settings?.torrent?.qbittorrentUsername,
                                 qbittorrentTags: status?.settings?.torrent?.qbittorrentTags,
                                 qbittorrentCategory: status?.settings?.torrent?.qbittorrentCategory,
@@ -554,7 +557,6 @@ export default function Page() {
                                 transmissionHost: status?.settings?.torrent?.transmissionHost,
                                 transmissionPort: status?.settings?.torrent?.transmissionPort,
                                 transmissionUsername: status?.settings?.torrent?.transmissionUsername,
-                                transmissionPassword: status?.settings?.torrent?.transmissionPassword,
                                 seanimePort: status?.settings?.torrent?.seanimePort || 50007,
                                 seanimeMaxConnections: status?.settings?.torrent?.seanimeMaxConnections || 50,
                                 seanimeDownloadLimit: status?.settings?.torrent?.seanimeDownloadLimit ?? 0,
@@ -598,15 +600,13 @@ export default function Page() {
                                 nakamaUsername: status?.settings?.nakama?.username ?? "",
                                 nakamaIsHost: status?.settings?.nakama?.isHost ?? false,
                                 nakamaRemoteServerURL: status?.settings?.nakama?.remoteServerURL ?? "",
-                                nakamaRemoteServerPassword: status?.settings?.nakama?.remoteServerPassword ?? "",
                                 nakamaHostShareLocalAnimeLibrary: status?.settings?.nakama?.hostShareLocalAnimeLibrary ?? false,
-                                nakamaHostPassword: status?.settings?.nakama?.hostPassword ?? "",
                                 includeNakamaAnimeLibrary: status?.settings?.nakama?.includeNakamaAnimeLibrary ?? false,
                                 nakamaHostUnsharedAnimeIds: status?.settings?.nakama?.hostUnsharedAnimeIds ?? [],
                                 autoSaveCurrentMediaOffline: status?.settings?.library?.autoSaveCurrentMediaOffline ?? false,
                                 useFallbackMetadataProvider: status?.settings?.library?.useFallbackMetadataProvider ?? false,
                                 vcTranslate: status?.settings?.mediaPlayer?.vcTranslate ?? false,
-                                vcTranslateApiKey: status?.settings?.mediaPlayer?.vcTranslateApiKey ?? "",
+                                ...EMPTY_SETTINGS_SECRETS_FORM_VALUES, // never sent by the server (#288)
                                 vcTranslateProvider: status?.settings?.mediaPlayer?.vcTranslateProvider ?? "",
                                 vcTranslateTargetLanguage: status?.settings?.mediaPlayer?.vcTranslateTargetLanguage ?? "",
                                 vcTranslateBaseUrl: status?.settings?.mediaPlayer?.vcTranslateBaseUrl ?? "",
@@ -894,10 +894,11 @@ export default function Page() {
                                                             name="qbittorrentUsername"
                                                             label="Username"
                                                         />
-                                                        <Field.Text
+                                                        <SecretSettingField
                                                             name="qbittorrentPassword"
+                                                            clearName="clearQbittorrentPassword"
+                                                            configured={status?.settings?.torrent?.qbittorrentPasswordConfigured}
                                                             label="Password"
-                                                            type="password"
                                                         />
                                                         <Field.Number
                                                             name="qbittorrentPort"
@@ -938,10 +939,11 @@ export default function Page() {
                                                             name="transmissionUsername"
                                                             label="Username"
                                                         />
-                                                        <Field.Text
+                                                        <SecretSettingField
                                                             name="transmissionPassword"
+                                                            clearName="clearTransmissionPassword"
+                                                            configured={status?.settings?.torrent?.transmissionPasswordConfigured}
                                                             label="Password"
-                                                            type="password"
                                                         />
                                                         <Field.Number
                                                             name="transmissionPort"

@@ -119,7 +119,7 @@ func (h *Handler) NewStatus(c echo.Context) *Status {
 		DataDir:               h.App.Config.Data.AppDataDir,
 		ClientUserAgent:       c.Request().UserAgent(),
 		User:                  currentUser,
-		Settings:              settings,
+		Settings:              settings.ForClient(), // never the passwords or API keys (#288)
 		Version:               h.App.Version,
 		VersionName:           constants.VersionName,
 		GarceslabVersion:      constants.GarceslabVersion,

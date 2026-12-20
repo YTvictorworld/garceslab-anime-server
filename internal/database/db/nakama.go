@@ -5,6 +5,9 @@ import (
 )
 
 func (db *Database) UpsertNakamaSettings(nakamaSettings *models.NakamaSettings) (*models.NakamaSettings, error) {
+	// The read and the save happen under the settings' save lock, so no other save comes between.
+	db.settingsSaveMu.Lock()
+	defer db.settingsSaveMu.Unlock()
 
 	// Get current settings
 	currentSettings, err := db.GetSettings()
@@ -12,10 +15,13 @@ func (db *Database) UpsertNakamaSettings(nakamaSettings *models.NakamaSettings) 
 		return nil, err
 	}
 
-	// Update the settings
-	*(currentSettings.Nakama) = *nakamaSettings
+	// Update a copy: the settings GetSettings returns are cached and shared, and UpsertSettings
+	// reads them to keep the stored Nakama passwords when nakamaSettings has none (#288).
+	next := *currentSettings
+	nakama := *nakamaSettings
+	next.Nakama = &nakama
 
-	_, err = db.UpsertSettings(currentSettings)
+	_, err = db.upsertSettingsLocked(&next)
 	if err != nil {
 		return nil, err
 	}
