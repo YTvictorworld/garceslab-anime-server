@@ -249,6 +249,25 @@ anything, these tests lock what the server mounts and runs:
   answers of the silence status and the server's auto-select profile, before those packages
   stopped importing GORM (`db_bridge` still queries through `db.Gorm()`).
 
+## Database migrations (S-20, #323)
+
+Versioned migrations per module ([database migrations](../architecture/database-migrations.md))
+must leave existing files as they are. The tests:
+
+- `internal/shared/sqlitex/migrate_test.go`: the migrator itself (each pending version runs once,
+  in order, in a transaction with its row; a failed one rolls back and runs again next time; a
+  newer file is refused; version 1 is adopted when all its tables exist; GORM's `AutoMigrate`
+  works inside a migration).
+- `internal/profiles/store/module_schemas_test.go`: profiles.db split per module. A new file gets
+  the old list's exact schema (`sqlite_master`, sorted); a file made by the old list, with a row in
+  every table, keeps its schema and rows; a file from before phase 4 gets the old version 2 step;
+  a second run changes nothing; an older build (the old list) opens a file made by the new code.
+- `internal/host/database_migrations_test.go`: seanime.db. A new file gets the same schema as the
+  old `AutoMigrate` call (extra models first, then `internal/database`'s list); a file made the old
+  way, with data, keeps its schema and rows over two starts; one `schema_versions` row per owner.
+- `scripts/migrations-check.sh <copy of a data folder>`: the same checks on real files (see the
+  page above).
+
 ## Characterization tests of the anime library (#165)
 
 Before step S-17a split `internal/library/anime` (the anime and episode model to
