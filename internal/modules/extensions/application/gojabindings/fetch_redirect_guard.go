@@ -30,7 +30,9 @@ const maxFetchRedirects = 10
 //     loopback, link-local or metadata address (security.IsPrivateNetworkAddr) is refused on a
 //     redirect unless an allowed-domain rule names the hop's host itself ("*" and *.example.com
 //     don't count), or the redirect was sent by the host the extension asked for, over a
-//     connection that really went to a private address.
+//     connection that really went to a private address. A hop that reuses a connection this
+//     chain opened earlier to a private address is held to the same rule in checkRedirect: no
+//     new connection means dialContext doesn't run.
 //     This is checked on the address the socket connects to, after DNS, so a name with a public
 //     and a private address, a name whose answer changes between two lookups (DNS rebinding) or
 //     the same name on another port can't get around it, as a check of the names could.
@@ -57,12 +59,13 @@ type redirectGuard struct {
 	// proxyAddr is the proxy the hop goes through, if any: the proxy connects, not fetch.
 	proxyAddr string
 	// connPrivate is, per host:port connected to, whether every connection to it went to a
-	// private address.
-	connPrivate map[string]bool
+	// private address; connAnyPrivate whether at least one did (a later hop may reuse it).
+	connPrivate    map[string]bool
+	connAnyPrivate map[string]bool
 }
 
 func (f *Fetch) newRedirectGuard(client *req.Client) *redirectGuard {
-	return &redirectGuard{f: f, client: client, connPrivate: map[string]bool{}}
+	return &redirectGuard{f: f, client: client, connPrivate: map[string]bool{}, connAnyPrivate: map[string]bool{}}
 }
 
 // checkRedirect is the redirect policy of a fetch that follows redirects.
@@ -93,11 +96,19 @@ func (g *redirectGuard) checkRedirect(r *http.Request, via []*http.Request) erro
 		}
 	}
 
+	targetNamed := g.f.matchesRules(target, true)
+
 	g.mu.Lock()
 	defer g.mu.Unlock()
+	// (Re-review of #305) A hop to a host:port this chain already connected to reuses that
+	// connection: nothing is dialed, so dialContext never sees it. If any connection to it went to
+	// a private address, the hop is held to the same rule here.
+	if g.connAnyPrivate[hostPortKey(target)] && !targetNamed && !senderPrivate && proxyAddr == "" {
+		return fmt.Errorf("network access denied: redirect to '%s' refused, it leads back to a private or local address this request already reached, which isn't in the allowed domains", target.Redacted())
+	}
 	g.hop = len(via)
 	g.target = target.Host
-	g.targetNamed = g.f.matchesRules(target, true)
+	g.targetNamed = targetNamed
 	g.senderPrivate = senderPrivate
 	g.proxyAddr = proxyAddr
 	return nil
@@ -128,6 +139,9 @@ func (g *redirectGuard) noteConn(key string, ip netip.Addr) {
 		private = prev && private
 	}
 	g.connPrivate[key] = private
+	if security.IsPrivateNetworkAddr(ip) {
+		g.connAnyPrivate[key] = true
+	}
 }
 
 // dialContext opens the connections of the fetch (both clients: the Chrome TLS handshake runs on

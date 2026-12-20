@@ -306,3 +306,39 @@ func TestFetchRedirectGuardThroughProxy(t *testing.T) {
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "network access denied")
 }
+
+// Re-review of #305: a hop that goes back to a private host:port reached earlier in the chain
+// reuses that connection, so no new connection is opened and the connection check never runs. A
+// public host may not send the extension back there either.
+func TestFetchRedirectBackToReusedPrivateConnection(t *testing.T) {
+	bothClients(t, func(t *testing.T, opts string) {
+		server, secretHits := redirectServer(t)
+		port := serverPort(t, server.URL)
+		to := func(host, next string) string {
+			return fmt.Sprintf("http://%s:%s/to?u=%s", host, port, url.QueryEscape(next))
+		}
+		secret := func(host string) string { return fmt.Sprintf("http://%s:%s/secret", host, port) }
+
+		chains := map[string]string{
+			// priv.test → 192.168.1.30 (allowed: sent by the private host asked for) → pub.test →
+			// back to 192.168.1.30.
+			"private, LAN, public, LAN": to("192.168.1.30", to("pub.test", secret("192.168.1.30"))),
+			// priv.test → pub.test → back to priv.test.
+			"private, public, private": to("pub.test", secret("priv.test")),
+		}
+		for name, first := range chains {
+			t.Run(name, func(t *testing.T) {
+				n := newFakeNet()
+				n.dns["priv.test"] = addrs("10.0.0.5")
+				n.dns["pub.test"] = addrs("203.0.113.10")
+				secretHits.Store(0)
+
+				js := fmt.Sprintf(`fetch("http://priv.test:%s/to?u=" + encodeURIComponent(%q), %s)`, port, first, opts)
+				out := runFetchWith(t, []string{"*"}, n.setup, js)
+				require.Equal(t, goja.PromiseStateRejected, out.state, "the hop back to the private connection must be refused")
+				require.Contains(t, out.err, "network access denied")
+				require.Zero(t, secretHits.Load())
+			})
+		}
+	})
+}
