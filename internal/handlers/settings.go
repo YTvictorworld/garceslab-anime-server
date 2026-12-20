@@ -413,8 +413,8 @@ func (h *Handler) HandleSaveAutoDownloaderSettings(c echo.Context) error {
 		UseDebrid:             b.UseDebrid,
 	}
 
-	// A changed copy: the settings GetSettings returns are cached and shared, and UpsertSettings
-	// reads them to keep the stored passwords and API keys (#288).
+	// Only the auto-downloader section changes; UpsertSettings keeps the stored passwords and API
+	// keys from the saved settings (#288). (GetSettings returns the caller's own copy, #331.)
 	nextSettings := *currSettings
 	nextSettings.AutoDownloader = autoDownloaderSettings
 	nextSettings.BaseModel = models.BaseModel{
@@ -460,9 +460,9 @@ func (h *Handler) HandleSaveMediaPlayerSettings(c echo.Context) error {
 		return err
 	}
 
-	// A changed copy: the settings GetSettings returns are cached and shared, and UpsertSettings
-	// reads them to keep the stored VLC password and translation API key, which this body never
-	// holds unless the user typed a new one (#288).
+	// Only the media player section changes; UpsertSettings keeps the stored VLC password and
+	// translation API key, which this body never holds unless the user typed a new one (#288).
+	// (GetSettings returns the caller's own copy, #331.)
 	nextSettings := *currSettings
 	nextSettings.MediaPlayer = b.MediaPlayer
 	nextSettings.BaseModel = models.BaseModel{

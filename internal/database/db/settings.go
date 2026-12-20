@@ -89,12 +89,30 @@ func (db *Database) upsertSettingsLocked(settings *models.Settings) (*models.Set
 		return nil, err
 	}
 
+	keepSavedColumnDefaults(settings, dbSettings)
 	ResolveSettingsPathsPhysical(settings)
 	// The cache gets its own copy: the caller keeps settings and may change it later (#331).
 	db.settings.Set(copySettings(settings))
 
 	db.Logger.Debug().Msg("db: Settings saved")
 	return settings, nil
+}
+
+// keepSavedColumnDefaults gives settings the column defaults gorm filled in saved (the row it
+// wrote): a zero field whose column has a default (Discord's RichPresenceUseMediaTitleStatus) is
+// saved with the default and set to it in saved. Before #331 the row shared these sections with
+// the caller's value, so the caller and the cache saw the default too; they still do. Library and
+// Manga are left out: saved holds their paths in the database's form, and no column of theirs has a
+// default. saved is the save's own copy, so settings doesn't share the sections with anything.
+func keepSavedColumnDefaults(settings, saved *models.Settings) {
+	settings.MediaPlayer = saved.MediaPlayer
+	settings.Torrent = saved.Torrent
+	settings.Anilist = saved.Anilist
+	settings.ListSync = saved.ListSync
+	settings.AutoDownloader = saved.AutoDownloader
+	settings.Discord = saved.Discord
+	settings.Notifications = saved.Notifications
+	settings.Nakama = saved.Nakama
 }
 
 // Test hooks: called by a save right after it merged the stored secrets into what it saves.
@@ -510,22 +528,14 @@ func VirtualizeSettingsPaths(settings *models.Settings) {
 	}
 }
 
+// CloneSettings is copySettings (a copy that shares nothing with settings) with a nil
+// LibraryPaths turned into an empty list: what the database row and the client's settings get,
+// where the list is always present. GetSettings and the cache use copySettings, which keeps nil
+// as nil so a reader sees exactly what was saved.
 func CloneSettings(settings *models.Settings) *models.Settings {
-	if settings == nil {
-		return nil
+	clone := copySettings(settings)
+	if clone != nil && clone.Library != nil && clone.Library.LibraryPaths == nil {
+		clone.Library.LibraryPaths = models.LibraryPaths{}
 	}
-	clone := *settings
-	if settings.Library != nil {
-		lib := *settings.Library
-		if settings.Library.LibraryPaths != nil {
-			lib.LibraryPaths = append([]string{}, settings.Library.LibraryPaths...)
-		} else {
-			lib.LibraryPaths = []string{}
-		}
-		clone.Library = &lib
-	}
-	if settings.Manga != nil {
-		clone.Manga = new(*settings.Manga)
-	}
-	return &clone
+	return clone
 }

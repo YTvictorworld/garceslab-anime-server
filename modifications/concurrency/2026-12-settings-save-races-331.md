@@ -1,7 +1,7 @@
 # More values a settings save replaces are read safely (#331)
 
 Date: 2026-12
-Files: `internal/core/app.go`, `internal/core/settings_refs.go`, `internal/core/modules.go`, `internal/host/run_windows.go`, `internal/updater/updater.go`, `internal/updater/announcement.go`, `internal/updater/selfupdate.go`, `internal/handlers/releases.go`, `internal/database/db/settings.go`, `internal/database/db/nakama.go`, `docs/development/testing.md`, `docs/architecture/overview.md`
+Files: `internal/core/app.go`, `internal/core/settings_refs.go`, `internal/core/modules.go`, `internal/host/run_windows.go`, `internal/updater/updater.go`, `internal/updater/announcement.go`, `internal/updater/selfupdate.go`, `internal/handlers/releases.go`, `internal/database/db/settings.go`, `internal/database/db/nakama.go`, `internal/handlers/settings.go`, `docs/development/testing.md`, `docs/architecture/overview.md`
 
 ## 2026-12 (settings save, #331)
 
@@ -35,4 +35,9 @@ Files: `internal/core/app.go`, `internal/core/settings_refs.go`, `internal/core/
   `internal/host/settings_characterization_test.go`) now lock that the cache, `App.Settings()`
   and the saved value are separate copies. Regression tests: `TestGetSettingsReturnsAValueTheCallerOwns`
   (`-race`) and `TestUpsertSettingsKeepsItsOwnCopy` in
-  `internal/database/db/settings_copy_331_test.go`.
+  `internal/database/db/settings_copy_331_test.go`. `CloneSettings` (the copy the database row and
+  the client's settings get) is built on the same copy, so it no longer shares the other sections
+  either; `TestCopySettingsSharesNothingWithTheOriginal` (`settings_copy_guard_test.go`) fails if a
+  section or list added later is not copied.
+  The column defaults gorm fills in on save (Discord's `RichPresenceUseMediaTitleStatus`) still
+  reach the returned value and the cache (`TestUpsertSettingsKeepsTheColumnDefaultsItSaved`).
