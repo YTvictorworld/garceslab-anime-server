@@ -14,7 +14,9 @@ import (
 	"seanime/internal/modules/catalog/contracts"
 	"seanime/internal/modules/catalog/contracts/platform"
 	"seanime/internal/modules/catalog/infrastructure/catalogcache"
+	catalogsqlite "seanime/internal/modules/catalog/infrastructure/sqlite"
 	"seanime/internal/shared/logging"
+	"seanime/internal/shared/sqlitex"
 
 	"github.com/labstack/echo/v4"
 	"github.com/rs/zerolog"
@@ -93,3 +95,9 @@ func (m *Module) CacheStats() (stats CacheStats, ok bool) {
 
 // Catalog is what other modules may use (internal/host passes it to them).
 func (m *Module) Catalog() contracts.Catalog { return m.catalog }
+
+// ProfilesDBSchema is the module's versioned migrations in profiles.db: the metadata snapshots
+// table (refactor step S-20). internal/host runs it after the profiles module's.
+func ProfilesDBSchema() sqlitex.ModuleSchema {
+	return catalogsqlite.Schema()
+}

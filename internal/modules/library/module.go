@@ -121,3 +121,9 @@ func NewProfileLists(db *sqlitex.DB, svc profiles.Service, meta *metadata.Servic
 func NewPlaylists(database *db.Database) anime.PlaylistStore {
 	return playlists.NewStore(database)
 }
+
+// ProfilesDBSchema is the module's versioned migrations in profiles.db (refactor step S-20).
+// internal/host runs it after the profiles module's.
+func ProfilesDBSchema() sqlitex.ModuleSchema {
+	return sqlite.Schema()
+}

@@ -265,3 +265,35 @@ SELECT id, actor_profile_id, target_profile_id, target_name, action, NULL, creat
 	`CREATE INDEX ix_profile_audit_time ON profile_audit(created_at DESC)`,
 	`CREATE INDEX ix_profile_audit_target ON profile_audit(target_profile_id, created_at DESC)`,
 }
+
+// LegacyVersionsTable is the table where profiles.db recorded its schema version before
+// versioned migrations per module (refactor step S-20). It stays, frozen at LatestVersion, so an
+// older build still opens the file.
+const LegacyVersionsTable = "profiles_schema_version"
+
+// MigrateLegacy brings a file made before S-20 (it has LegacyVersionsTable) to LatestVersion
+// with the old list, exactly as before; at LatestVersion it changes nothing. The profiles
+// module's version 1 runs it on such files.
+func MigrateLegacy(tx *gorm.DB) error {
+	return applyMigrations(context.Background(), tx, migrations)
+}
+
+// RecordLegacyVersions creates LegacyVersionsTable and records every version of the old list, on
+// a new file whose tables the modules' version 1 created: an older build then sees a file at its
+// own version and opens it as it is.
+func RecordLegacyVersions(tx *gorm.DB) error {
+	if err := tx.Exec(`CREATE TABLE IF NOT EXISTS profiles_schema_version (
+  version    INTEGER PRIMARY KEY,
+  name       TEXT    NOT NULL,
+  applied_at INTEGER NOT NULL
+)`).Error; err != nil {
+		return fmt.Errorf("profiles store: create schema version table: %w", err)
+	}
+	for _, m := range migrations {
+		if err := tx.Exec("INSERT INTO profiles_schema_version (version, name, applied_at) VALUES (?, ?, ?)",
+			m.version, m.name, time.Now().Unix()).Error; err != nil {
+			return fmt.Errorf("profiles store: record schema version %d: %w", m.version, err)
+		}
+	}
+	return nil
+}
