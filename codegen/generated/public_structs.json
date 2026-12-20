@@ -7041,6 +7041,15 @@
         "comments": []
       },
       {
+        "name": "torrentstreamSettings",
+        "jsonName": "torrentstreamSettings",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "settingsSaveMu",
         "jsonName": "settingsSaveMu",
         "goType": "sync.Mutex",
@@ -53813,6 +53822,19 @@
         ]
       },
       {
+        "name": "timers",
+        "jsonName": "timers",
+        "goType": "timerQueue",
+        "typescriptType": "PluginUI_timerQueue",
+        "usedTypescriptType": "PluginUI_timerQueue",
+        "usedStructName": "modules/extensions/application/plugin/ui.timerQueue",
+        "required": false,
+        "public": false,
+        "comments": [
+          " One-shot timers (setTimeout, jobs.debounce), run in deadline order (#303)."
+        ]
+      },
+      {
         "name": "wsSubscriber",
         "jsonName": "wsSubscriber",
         "goType": "events.ClientEventSubscriber",
@@ -66287,17 +66309,6 @@
       {
         "name": "isStartingPlaylist",
         "jsonName": "isStartingPlaylist",
-        "goType": "atomic.Bool",
-        "typescriptType": "Bool",
-        "usedTypescriptType": "Bool",
-        "usedStructName": "atomic.Bool",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "isLoadingNextEpisode",
-        "jsonName": "isLoadingNextEpisode",
         "goType": "atomic.Bool",
         "typescriptType": "Bool",
         "usedTypescriptType": "Bool",

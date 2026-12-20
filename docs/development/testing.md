@@ -116,8 +116,8 @@ Races fixed so far, and the pattern to avoid:
   requests read it. Build a changed copy (`next := *prev`) and save it, or swap it into the cache
   (`ReplaceCachedMediastreamSettings`). The transcoding settings are cached in a settings store
   since S-15 (d) (`Database.MediastreamSettingsStore`, a compare-and-swap replaces the cached
-  value); the torrent streaming cache (`CurrTorrentstreamSettings`) is read and written under a
-  lock. Regression tests (`-race`): `handlers/getting_started_player_settings_test.go`,
+  value); the torrent streaming settings are cached in a store each database creates for itself
+  (#304; it was the package variable `CurrTorrentstreamSettings`, read and written under a lock). Regression tests (`-race`): `handlers/getting_started_player_settings_test.go`,
   `modules/playback/infrastructure/transcoder/settings_copy_test.go`,
   `database/db/player_settings_race_test.go`.
 - **A settings save restarts the transcoder while the player reads it** (#243): the transcoder's
@@ -986,6 +986,51 @@ and channels, never sleeps.
   the old code the request waited for that call's own 40 s timeout (the test fails at 10 s).
   `TestExtractionStoppedByDestroyIsNotLoggedAsAnError` reads the log: a stop by `Destroy` is
   logged at debug level, not as an error.
+
+## Tests that failed only on a loaded machine (#303, #304)
+
+Three tests failed now and then under `-race` on a busy machine. Each one hid a real problem in
+the server, fixed with a test that fails on the old code every time, and each test now waits for
+the very thing it checks, with a long deadline (a bound for a broken run, not a guess of how long
+it takes):
+
+- **Plugin timers run in the order of their deadlines, and a cancelled one never runs** (#303):
+  `ctx.setTimeout` and `ctx.jobs.debounce` each had a goroutine that queued the callback when it
+  woke up, so a 5 ms timer whose goroutine woke up late ran after a 35 ms one, and a debounced
+  call replaced (or a timeout cancelled) after its delay had passed, while the plugin was still
+  busy, ran anyway. The context's timer queue (`plugin/ui/timers.go`) now runs every due timer,
+  earliest first, on the plugin's scheduler, and takes a timer out of the queue only right before
+  it runs, so a cancel from the plugin always wins. The queue is a heap (deadline, then the order
+  the timers were set), so draining many timers stays fast (`BenchmarkTimerQueueDrain`: 10,000
+  due timers in about 3 ms; the first version scanned them all for each one, over a second).
+  Tests: `plugin/ui/timers_test.go` (a manual
+  clock whose wake-ups the test fires in any order) and, in `extensionrepo/goja_plugin_test.go`,
+  `TestGojaPluginTimersRunInDeadlineOrder`, `TestGojaPluginDebounceDropsCallReplacedAfterItsDelayPassed`
+  and `TestGojaPluginSetTimeoutCancelledAfterItsDelayPassedNeverRuns` (they keep the plugin busy
+  past the delays). `TestGojaPluginContextDXHelpers` waits for the debounced value instead of
+  expecting it before a later timer.
+- **No settings cache shared by every database** (#304): the torrent streaming settings were
+  cached in a package variable that every `Database` in the process shared, so tests reset it
+  between runs. When `TestAppSettingsPromptsNameEverySettingsSecretChange` gave up on a settings
+  call after one second, the cleanup reset the variable while that call's save was still reading
+  it (a data race in the test run), and the next test could see the settings an earlier one
+  saved. Each database now caches its own (`TestTorrentstreamSettingsCacheBelongsToItsDatabase` in
+  `database/db/player_settings_race_test.go`), so nothing shared is reset, and the settings tests
+  wait for each call to end (`requirePromiseFulfilled`, `settingsCallDeadline`), failing at once
+  with the reason if it is rejected.
+- **An episode that ends while the playlist is still loading it moves on to the next one** (#304):
+  the playlist dropped a request to play the next episode while another load was still running
+  (an "is loading" flag), so an episode that ended before the load of that same episode had
+  finished left the playlist stuck on it. It now waits for that load and only skips when the
+  playlist already moved past the episode that ended, so one ending never advances twice
+  (`TestPlaylistManagerEpisodeEndedWhileItsLoadIsFinishingStillAdvances` holds the load's "play
+  episode" event in `playlist/manager_test.go`). An end reported before any episode is current
+  (the start still running) moves nothing, so the first episode is never skipped
+  (`TestPlaylistManagerEpisodeEndedBeforeAnyEpisodeIsCurrentDoesNotSkipTheFirst` holds the start's
+  first event). The current episode changes before the "play
+  episode" event is sent, in the order a client receives them (the current playlist, then the
+  event); `TestPlaylistManagerNativeLifecycleAdvancesToNextEpisode` waits for the event itself
+  (`waitForPlayEpisode`), not for the current episode.
 
 ## Race detector in CI
 

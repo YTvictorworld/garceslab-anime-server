@@ -9,23 +9,11 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// forgetCachedPlayerSettings empties the transcoding and torrent streaming caches, as a restart of
-// the server does, before and after the test.
-// The transcoding settings are cached in each database's own store (S-15 (d)), empty at first.
-func forgetCachedPlayerSettings(t *testing.T) {
-	t.Helper()
-	CurrTorrentstreamSettings = nil
-	t.Cleanup(func() {
-		CurrTorrentstreamSettings = nil
-	})
-}
-
 // Regression test for #205: requests and the first setup save the transcoding and torrent
 // streaming settings while the modules and other requests read them. The cache package variables
 // were read and written without a lock: a data race (this test fails with go test -race on the
 // code before #205).
 func TestPlayerSettingsConcurrentReadsAndSaves(t *testing.T) {
-	forgetCachedPlayerSettings(t)
 	database := newSettingsTestDatabase(t)
 	_, err := database.UpsertMediastreamSettings(&models.MediastreamSettings{BaseModel: models.BaseModel{ID: 1}, TranscodePreset: "fast"})
 	require.NoError(t, err)
@@ -84,7 +72,6 @@ func TestPlayerSettingsConcurrentReadsAndSaves(t *testing.T) {
 // The mediastream module caches the settings with its default executable paths filled in, without
 // saving them (#205). It replaces the cached value only if it is still the one it read.
 func TestReplaceCachedMediastreamSettings(t *testing.T) {
-	forgetCachedPlayerSettings(t)
 	database := newSettingsTestDatabase(t)
 
 	saved, err := database.UpsertMediastreamSettings(&models.MediastreamSettings{BaseModel: models.BaseModel{ID: 1}, TranscodePreset: "fast"})
@@ -114,4 +101,29 @@ func TestReplaceCachedMediastreamSettings(t *testing.T) {
 	require.True(t, found)
 	database.ReplaceCachedMediastreamSettings(read, withDefaults)
 	assert.Nil(t, database.MediastreamSettingsStore().Get())
+}
+
+// #304: each database caches its own torrent streaming settings. They were a package variable
+// shared by every database in the process, so a database saw the settings another one saved (and
+// tests reset the variable while a save from the previous test could still be using it).
+func TestTorrentstreamSettingsCacheBelongsToItsDatabase(t *testing.T) {
+	first := newSettingsTestDatabase(t)
+	second := newSettingsTestDatabase(t)
+
+	saved, err := first.UpsertTorrentstreamSettings(&models.TorrentstreamSettings{BaseModel: models.BaseModel{ID: 1}, StreamingServerPort: 43214})
+	require.NoError(t, err)
+
+	got, found := first.GetTorrentstreamSettings()
+	require.True(t, found)
+	assert.Same(t, saved, got, "the database caches what it saved")
+
+	got, found = second.GetTorrentstreamSettings()
+	assert.False(t, found, "the other database has no torrent streaming settings saved: %+v", got)
+
+	other, err := second.UpsertTorrentstreamSettings(&models.TorrentstreamSettings{BaseModel: models.BaseModel{ID: 1}, StreamingServerPort: 43299})
+	require.NoError(t, err)
+	got, _ = first.GetTorrentstreamSettings()
+	assert.Same(t, saved, got, "a save in another database changed this one's cache")
+	got, _ = second.GetTorrentstreamSettings()
+	assert.Same(t, other, got)
 }

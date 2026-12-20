@@ -626,9 +626,12 @@ func TestGojaPluginContextDXHelpers(t *testing.T) {
 	plugin, _, _, _, _, err := InitTestPlugin(t, opts)
 	require.NoError(t, err)
 
+	// Wait for what is checked, not for timers to fire in a given order (#303): the 35 ms timeout
+	// and the debounced job. The order of timers and the debounce dropping a replaced call have
+	// their own tests below.
 	require.Eventually(t, func() bool {
-		return plugin.store.Get("done") == true
-	}, time.Second, 10*time.Millisecond)
+		return plugin.store.Get("done") == true && plugin.store.Get("debounced") != nil && plugin.store.Get("singleflightResult") != nil
+	}, 10*time.Second, 10*time.Millisecond)
 
 	require.Equal(t, true, plugin.store.Get("settingsEnabled"))
 	require.EqualValues(t, 2, plugin.store.Get("settingsCount"))
@@ -639,6 +642,114 @@ func TestGojaPluginContextDXHelpers(t *testing.T) {
 	require.EqualValues(t, 1, plugin.store.Get("debounced"))
 	require.EqualValues(t, 1, plugin.store.Get("singleflightCalls"))
 	require.Equal(t, "ok", plugin.store.Get("singleflightResult"))
+}
+
+// #303: a debounced call whose delay passed while the plugin was still busy (the same turn that
+// calls debounce again) is dropped: only the last call runs, as with clearTimeout in JavaScript.
+// Before the fix the first call's goroutine had already woken up and queued it, so both ran.
+func TestGojaPluginDebounceDropsCallReplacedAfterItsDelayPassed(t *testing.T) {
+	payload := `
+	function init() {
+		$ui.register((ctx) => {
+			ctx.jobs.debounce("refresh", () => $store.set("first", ($store.get("first") || 0) + 1), 1)
+			// keep the VM busy well past the first call's delay
+			const start = Date.now()
+			while (Date.now() - start < 50) {}
+			ctx.jobs.debounce("refresh", () => $store.set("second", ($store.get("second") || 0) + 1), 1)
+		})
+	}
+	`
+
+	opts := DefaultTestPluginOptions()
+	opts.Payload = payload
+	opts.SetupHooks = false
+
+	plugin, _, _, _, _, err := InitTestPlugin(t, opts)
+	require.NoError(t, err)
+
+	// The first call, had it been kept, would have been queued before the second one.
+	require.Eventually(t, func() bool {
+		return plugin.store.Get("second") != nil
+	}, 10*time.Second, 5*time.Millisecond)
+	require.EqualValues(t, 1, plugin.store.Get("second"))
+	require.Nil(t, plugin.store.Get("first"), "the replaced debounced call ran")
+}
+
+// #303: a timeout cancelled after its delay passed, but before it ran (the plugin was busy), never
+// runs.
+func TestGojaPluginSetTimeoutCancelledAfterItsDelayPassedNeverRuns(t *testing.T) {
+	payload := `
+	function init() {
+		$ui.register((ctx) => {
+			const cancel = ctx.setTimeout(() => $store.set("cancelledRan", true), 1)
+			const start = Date.now()
+			while (Date.now() - start < 50) {}
+			cancel()
+			ctx.setTimeout(() => $store.set("done", true), 1)
+		})
+	}
+	`
+
+	opts := DefaultTestPluginOptions()
+	opts.Payload = payload
+	opts.SetupHooks = false
+
+	plugin, _, _, _, _, err := InitTestPlugin(t, opts)
+	require.NoError(t, err)
+
+	require.Eventually(t, func() bool {
+		return plugin.store.Get("done") == true
+	}, 10*time.Second, 5*time.Millisecond)
+	require.Nil(t, plugin.store.Get("cancelledRan"), "the cancelled timeout ran")
+}
+
+// #303: timeouts and debounced jobs run in the order of their deadlines (and, for equal delays, in
+// the order they were set), like JavaScript timers, even when their delays pass while the plugin
+// is busy and the timers wake up together. Before the fix each timer queued its callback from its
+// own goroutine, in whatever order those goroutines ran.
+func TestGojaPluginTimersRunInDeadlineOrder(t *testing.T) {
+	payload := `
+	function init() {
+		$ui.register((ctx) => {
+			const ran = []
+			const record = (name) => () => {
+				ran.push(name)
+				$store.set("ran", ran.join(","))
+			}
+			// each timer is set after the previous one with a delay at least as long, so the
+			// deadlines only go up, however slowly this loop runs
+			for (let d = 1; d <= 30; d++) {
+				ctx.setTimeout(record("t" + d), d)
+				if (d === 5) {
+					ctx.jobs.debounce("job", record("debounce5"), 5)
+					ctx.setTimeout(record("t5-later"), 5)
+				}
+			}
+			const start = Date.now()
+			while (Date.now() - start < 80) {}
+		})
+	}
+	`
+
+	opts := DefaultTestPluginOptions()
+	opts.Payload = payload
+	opts.SetupHooks = false
+
+	plugin, _, _, _, _, err := InitTestPlugin(t, opts)
+	require.NoError(t, err)
+
+	want := make([]string, 0, 32)
+	for d := 1; d <= 30; d++ {
+		want = append(want, fmt.Sprintf("t%d", d))
+		if d == 5 {
+			want = append(want, "debounce5", "t5-later")
+		}
+	}
+	require.Eventually(t, func() bool {
+		ran, _ := plugin.store.Get("ran").(string)
+		return len(strings.Split(ran, ",")) == len(want)
+	}, 10*time.Second, 5*time.Millisecond)
+	require.Equal(t, strings.Join(want, ","), plugin.store.Get("ran"))
 }
 
 func TestGojaPluginContextDXPollImmediateRunsInCurrentTurn(t *testing.T) {
@@ -1060,7 +1171,11 @@ func TestGojaPluginStorage(t *testing.T) {
 
 	manager.PrintPluginPoolMetrics(opts.ID)
 
-	time.Sleep(2 * time.Second)
+	// Wait for the 1.5 s timeout to have run (the hook below expects its value), not a fixed 2 s:
+	// on a busy machine a storage write in the 1 s timeout took 4 s, so the hook ran first.
+	require.Eventually(t, func() bool {
+		return plugin.store.Get("expectedValue3") != nil
+	}, 30*time.Second, 10*time.Millisecond)
 
 	_, err = anilistPlatform.GetAnime(t.Context(), 178022)
 	require.NoError(t, err)

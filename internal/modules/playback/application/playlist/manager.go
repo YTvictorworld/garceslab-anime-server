@@ -122,8 +122,7 @@ type (
 		mu     sync.Mutex
 		logger *zerolog.Logger
 
-		isStartingPlaylist   atomic.Bool
-		isLoadingNextEpisode atomic.Bool
+		isStartingPlaylist atomic.Bool
 
 		currentPlaybackCtx    context.Context
 		currentPlaybackCancel func()
@@ -389,7 +388,11 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 					}
 					if m.state.Load() == StateCompleted {
 						m.markCurrentAsCompleted()
-						m.playNextEpisode()
+						// Only an episode that is playing can end: with none current yet (the
+						// playlist is still starting) there is nothing to move on from.
+						if ended, ok := m.getCurrentEpisode(); ok {
+							m.playNextEpisodeAfter(ended)
+						}
 					}
 					m.state.Store(StateIdle)
 
@@ -406,7 +409,7 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 	}()
 
 	// Continue playlist
-	go m.playNextEpisode()
+	go m.playNextEpisodeAfter(nil)
 
 }
 
@@ -416,15 +419,25 @@ type (
 	}
 )
 
-func (m *Manager) playNextEpisode() {
-	if m.isLoadingNextEpisode.Load() {
-		return
-	}
-	m.state.Store(StateIdle)
-	m.isLoadingNextEpisode.Store(true)
-	defer m.isLoadingNextEpisode.Store(false)
+// playNextEpisodeAfter plays the episode after ended, the episode the player just finished; with
+// ended nil (the playlist starting), the one after the current episode, or the first one not
+// watched yet.
+//
+// Garceslab Anime (#304): it used to return at once while another call was still loading an
+// episode (an isLoadingNextEpisode flag), so an episode that ended while the previous load was
+// still finishing never moved on to the next one. Now it waits for that load (m.mu), and only skips
+// when the playlist has already moved past ended, so the same ending never advances twice.
+func (m *Manager) playNextEpisodeAfter(ended *anime.PlaylistEpisode) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+
+	if ended != nil {
+		if current, ok := m.getCurrentEpisode(); !ok || current != ended {
+			m.logger.Debug().Msg("playlist: The playlist already moved past the episode that ended")
+			return
+		}
+	}
+	m.state.Store(StateIdle)
 
 	m.logger.Trace().Msg("playlist: Playing next episode")
 

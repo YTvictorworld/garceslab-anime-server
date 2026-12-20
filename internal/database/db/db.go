@@ -40,6 +40,9 @@ type Database struct {
 	// mediastreamSettings caches the transcoding settings (refactor step S-15 (d): it was the
 	// package variable CurrMediastreamSettings, under a mutex since #205).
 	mediastreamSettings *sharedsettings.Store[models.MediastreamSettings]
+	// torrentstreamSettings caches the torrent streaming settings (#304: it was the package
+	// variable CurrTorrentstreamSettings, shared by every Database in the process).
+	torrentstreamSettings *sharedsettings.Store[models.TorrentstreamSettings]
 	// settingsSaveMu and debridSaveMu serialise the saves of the app settings and of the debrid
 	// settings: each save reads the stored secrets, merges them and writes (#288), and two saves
 	// interleaved could bring back a secret the other one removed.
@@ -153,6 +156,8 @@ func NewDatabaseWithOptions(appDataDir, dbName string, logger *zerolog.Logger, o
 		debridSettings:      debridSettingsStore,
 		dummyDebridSettings: dummyDebridSettingsStore,
 		mediastreamSettings: mediastreamSettingsStore,
+
+		torrentstreamSettings: sharedsettings.NewStore[models.TorrentstreamSettings](),
 	}
 
 	// Initialize cleanup manager

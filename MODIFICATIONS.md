@@ -136,10 +136,12 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Plugin reloads leave no goroutines or JavaScript VMs behind (#271)](modifications/concurrency/2026-12-plugin-reload-leaks-271.md)
 - [2026-12 · Plugin reloads run the new code, and late results or listener changes no longer crash (#285)](modifications/concurrency/2026-12-plugin-reload-races-285.md)
 - [2026-12 · Data races: plugin callbacks and hooks on the same runtime (#154)](modifications/concurrency/2026-12-plugin-runtime-owner-154.md)
+- [2026-12 · Plugin timers run in the order of their deadlines, and a cancelled timer or replaced debounced call never runs (#303)](modifications/concurrency/2026-12-plugin-timers-order-303.md)
 - [2026-12 · Data races: plugins (#62)](modifications/concurrency/2026-12-plugins-62.md)
 - [2026-12 · Data races when the settings are saved (#109)](modifications/concurrency/2026-12-saving-settings-races-109.md)
 - [2026-12 · seanime.db really uses WAL mode and the 30 s busy timeout (#162)](modifications/concurrency/2026-12-sqlite-open-options-applied-162.md)
 - [2026-12 · Data race: torrent search caches (#58)](modifications/concurrency/2026-12-torrent-search-caches-58.md)
+- [2026-12 · Each database caches its own torrent streaming settings (#304)](modifications/concurrency/2026-12-torrentstream-settings-cache-per-database-304.md)
 - [2026-12 · Live updates, plugin settings and "reload all" extensions (#275, #292, #276, #291)](modifications/concurrency/2026-12-websocket-plugin-settings-reload-all.md)
 
 ### dependencies
@@ -152,6 +154,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Tests that lock what the debrid providers do today (#202)](modifications/playback-and-debrid/2026-12-debrid-characterization-tests-202.md)
 - [2026-12 · Debrid stream start: stall cutoff, no useless metadata lookup, messages that don't name the service](modifications/playback-and-debrid/2026-12-debrid-start-stall-cut-no-lookup-neutral-messages.md)
 - [2026-12 · Seeking in a direct stream no longer waits for the disk (#199)](modifications/playback-and-debrid/2026-12-direct-stream-seek-under-load-199.md)
+- [2026-12 · A playlist moves on to the next episode even when the episode ends while it is still loading (#304)](modifications/playback-and-debrid/2026-12-playlist-next-episode-not-dropped-304.md)
 - [2026-12 · Adding a debrid torrent or listing a release's files without an anime answers 400, not 500 (#209)](modifications/playback-and-debrid/2026-12-requests-without-media-209.md)
 - [2026-12 · TorBox: a just-added torrent not listed yet (#85)](modifications/playback-and-debrid/2026-12-torbox-not-listed-yet-85.md)
 - [2026-12 · The transcoder answers when ffprobe fails, and a settings save always applies (#244, #246, #247)](modifications/playback-and-debrid/2026-12-transcoder-failures-and-restarts-244-246-247.md)

@@ -32,12 +32,8 @@ func newAppSettingsTestContextWithLogger(t *testing.T, logger *zerolog.Logger) (
 func newAppSettingsTestContextWith(t *testing.T, actions SettingsActions, logger *zerolog.Logger) (*AppContextImpl, *databasepkg.Database, *events.MockWSEventManager) {
 	t.Helper()
 
-	// The transcoding settings are cached in each database's own store (S-15 (d)).
-	databasepkg.CurrTorrentstreamSettings = nil
-	t.Cleanup(func() {
-		databasepkg.CurrTorrentstreamSettings = nil
-	})
-
+	// The settings caches belong to each database (S-15 (d), #304): nothing shared to reset here,
+	// so a settings call still running when a test ends can't race with the next test.
 	env := testutil.NewTestEnv(t)
 	database := env.MustNewDatabase(logger)
 	ws := events.NewMockWSEventManager(logger)
@@ -126,7 +122,7 @@ func waitForSettingsPromptRequest(t *testing.T, ws *events.MockWSEventManager, i
 		}
 		request = payload
 		return true
-	}, time.Second, 10*time.Millisecond)
+	}, settingsCallDeadline, 5*time.Millisecond)
 
 	return request
 }
@@ -139,10 +135,16 @@ func allowSettingsPrompt(ws *events.MockWSEventManager, id string) {
 	})
 }
 
-// requirePromiseFulfilled waits for the promise to be fulfilled. The promise is
-// settled on the scheduler, so its state is read there too: this keeps the runtime
-// single-threaded and orders the settings action's side effects before the caller's
-// assertions.
+// settingsCallDeadline bounds the wait for a settings call (its prompt, then its save). A call
+// takes milliseconds; the deadline is only there so a call that never ends fails the test instead
+// of hanging it, and is long enough for a loaded machine running the race detector (#304: one
+// second wasn't).
+const settingsCallDeadline = 30 * time.Second
+
+// requirePromiseFulfilled waits for the promise to settle and requires it to be fulfilled (a
+// rejection fails at once, with its reason). The promise is settled on the scheduler, so its
+// state is read there too: this keeps the runtime single-threaded and orders the settings
+// action's side effects before the caller's assertions.
 func requirePromiseFulfilled(t *testing.T, scheduler *gojautil.Scheduler, value goja.Value) *goja.Promise {
 	t.Helper()
 
@@ -153,14 +155,18 @@ func requirePromiseFulfilled(t *testing.T, scheduler *gojautil.Scheduler, value 
 		return nil
 	}))
 	require.True(t, ok, "value should export to a promise")
+	state, reason := goja.PromiseStatePending, ""
 	require.Eventually(t, func() bool {
-		fulfilled := false
 		_ = scheduler.Schedule(func() error {
-			fulfilled = promise.State() == goja.PromiseStateFulfilled
+			state = promise.State()
+			if state == goja.PromiseStateRejected {
+				reason = promise.Result().String()
+			}
 			return nil
 		})
-		return fulfilled
-	}, time.Second, 10*time.Millisecond)
+		return state != goja.PromiseStatePending
+	}, settingsCallDeadline, 5*time.Millisecond, "the settings call never ended")
+	require.Equal(t, goja.PromiseStateFulfilled, state, "the settings call was rejected: %s", reason)
 
 	return promise
 }

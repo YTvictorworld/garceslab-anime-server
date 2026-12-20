@@ -5,7 +5,6 @@ import (
 	sharedsettings "seanime/internal/shared/settings"
 	"seanime/internal/util"
 	"strings"
-	"sync"
 	"sync/atomic"
 
 	"gorm.io/gorm/clause"
@@ -231,13 +230,12 @@ func (db *Database) AutoUpdateProgressIsEnabled() (bool, error) {
 
 // The transcoding (mediastream) settings are cached in the Database's store
 // (internal/shared/settings), which internal/host creates and passes in (refactor step S-15 (d);
-// it was the package variable CurrMediastreamSettings, under playerSettingsMu since #205). The
-// torrent streaming settings are still cached in the package variable CurrTorrentstreamSettings:
-// Get and Upsert read and write it under playerSettingsMu, so a save and a read at the same time
-// don't race (#205); only tests set it directly, before any goroutine runs. It goes when torrent
-// streaming is parked (S-16). A cached value is shared by every reader: never change it, build a
-// changed copy and save it (Upsert) or swap it in (ReplaceCached...).
-var playerSettingsMu sync.Mutex
+// it was the package variable CurrMediastreamSettings, under a lock since #205). The torrent
+// streaming settings are cached in a store of their own that each Database creates (#304): they
+// were the package variable CurrTorrentstreamSettings, shared by every Database in the process,
+// which tests reset between runs while a save from the previous test could still be using it. A
+// cached value is shared by every reader: never change it, build a changed copy and save it
+// (Upsert) or swap it in (ReplaceCached...).
 
 // MediastreamSettingsStore is the store that caches the transcoding settings of this database.
 func (db *Database) MediastreamSettingsStore() *sharedsettings.Store[models.MediastreamSettings] {
@@ -290,8 +288,6 @@ func (db *Database) ReplaceCachedMediastreamSettings(prev, next *models.Mediastr
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-var CurrTorrentstreamSettings *models.TorrentstreamSettings
-
 func (db *Database) UpsertTorrentstreamSettings(settings *models.TorrentstreamSettings) (*models.TorrentstreamSettings, error) {
 
 	err := db.gormdb.Clauses(clause.OnConflict{
@@ -304,9 +300,7 @@ func (db *Database) UpsertTorrentstreamSettings(settings *models.TorrentstreamSe
 		return nil, err
 	}
 
-	playerSettingsMu.Lock()
-	CurrTorrentstreamSettings = settings
-	playerSettingsMu.Unlock()
+	db.torrentstreamSettings.Set(settings)
 
 	db.Logger.Debug().Msg("db: Torrent streaming settings saved")
 	return settings, nil
@@ -314,10 +308,7 @@ func (db *Database) UpsertTorrentstreamSettings(settings *models.TorrentstreamSe
 
 func (db *Database) GetTorrentstreamSettings() (*models.TorrentstreamSettings, bool) {
 
-	playerSettingsMu.Lock()
-	cached := CurrTorrentstreamSettings
-	playerSettingsMu.Unlock()
-	if cached != nil {
+	if cached := db.torrentstreamSettings.Get(); cached != nil {
 		return cached, true
 	}
 

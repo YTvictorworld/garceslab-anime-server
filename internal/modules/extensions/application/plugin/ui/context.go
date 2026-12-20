@@ -54,6 +54,7 @@ type Context struct {
 	states           *result.Map[string, *State]
 	stateSubscribers *result.Map[string, *StateSubscriber]
 	scheduler        *gojautil.Scheduler // Schedule VM executions concurrently and execute them in order.
+	timers           *timerQueue         // One-shot timers (setTimeout, jobs.debounce), run in deadline order (#303).
 	wsSubscriber     *events.ClientEventSubscriber
 	eventBus         *result.Map[ClientEventType, *result.Map[string, *EventListener]] // map[string]map[string]*EventListener (event -> listenerID -> listener)
 	contextObj       *goja.Object
@@ -147,6 +148,7 @@ func NewContext(ui *UI) *Context {
 	}
 
 	ret.scheduler = ui.scheduler
+	ret.timers = newTimerQueue(ret.scheduler)
 	ret.updateBatchTimer = time.AfterFunc(time.Duration(StateUpdateBatchInterval)*time.Millisecond, ret.flushStateUpdates)
 	ret.updateBatchTimer.Stop() // Start in stopped state
 
@@ -753,28 +755,19 @@ func (c *Context) jsSetTimeout(call goja.FunctionCall) goja.Value {
 		c.handleTypeError("delay must be a number")
 	}
 
-	ctx, cancel := context.WithCancel(context.Background())
-
 	globalObj := c.vm.GlobalObject()
 
-	go func(fn goja.Callable, globalObj goja.Value) {
-		select {
-		case <-ctx.Done():
-			return
-		case <-time.After(time.Duration(delay) * time.Millisecond):
-			c.scheduler.ScheduleAsync(func() error {
-				_, err := fn(globalObj)
-				return err
-			})
-		}
-	}(fn, globalObj)
+	// Garceslab Anime (#303): the timer queue runs timeouts in deadline order and never runs a
+	// cancelled one (see timers.go); Stop cancels the pending ones.
+	cancel := c.timers.add(time.Duration(delay)*time.Millisecond, func() error {
+		_, err := fn(globalObj)
+		return err
+	})
 
 	cancelFunc := func(call goja.FunctionCall) goja.Value {
 		cancel()
 		return goja.Undefined()
 	}
-
-	c.registerOnCleanup(cancel)
 
 	return c.vm.ToValue(cancelFunc)
 }
@@ -1327,6 +1320,9 @@ func (c *Context) Stop() {
 	// Stop the scheduler
 	c.logger.Trace().Msg("plugin: Stopping scheduler")
 	c.scheduler.Stop()
+
+	// Cancel the pending timeouts and debounced jobs
+	c.timers.clear()
 
 	// Stop the cron
 	if cron, hasCron := c.cron.Get(); hasCron {
