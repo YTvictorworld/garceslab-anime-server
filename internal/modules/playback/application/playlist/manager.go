@@ -142,6 +142,10 @@ type (
 		// that it is still the current one (a seam for tests, set before the playlist starts; nil in
 		// production).
 		beforePanicStop func()
+		// pauseAt, when set by a test before the playlist starts, is called by a playlist's
+		// goroutines at the steps below, with the playlist they belong to (a seam for tests that
+		// hold a goroutine there; nil in production).
+		pauseAt func(step pauseStep, playlist *anime.Playlist)
 	}
 
 	NewManagerOptions struct {
@@ -156,6 +160,23 @@ type (
 		Playlists anime.PlaylistStore
 	}
 )
+
+// pauseStep is a point of a playlist's goroutines where a test can hold them (Manager.pauseAt).
+type pauseStep string
+
+const (
+	pauseBeforeFirstEpisode pauseStep = "before first episode" // the start is about to play its first episode
+	pauseStartDone          pauseStep = "start done"           // the start's goroutine ends
+	pauseBeforePlayerStop   pauseStep = "before player stop"   // a player event is about to stop the playlist
+	pauseBeforeCleanup      pauseStep = "before cleanup"       // the playlist's context ended, before its cleanup
+	pauseListenerDone       pauseStep = "listener done"        // the goroutine of the player events ends
+)
+
+func (m *Manager) pause(step pauseStep, playlist *anime.Playlist) {
+	if m.pauseAt != nil {
+		m.pauseAt(step, playlist)
+	}
+}
 
 func NewManager(opts *NewManagerOptions) *Manager {
 	ret := &Manager{
@@ -226,6 +247,33 @@ func (m *Manager) setCurrentEpisode(episode *anime.PlaylistEpisode) {
 	defer m.stateMu.Unlock()
 	m.currentEpisode = mo.Some(episode)
 	m.episodeGen++
+}
+
+// isCurrentPlaylist reports whether ctx is the context of the current playlist, not stopped: the
+// goroutines of a playlist check it before they act, so a playlist that was replaced or stopped
+// never acts on the one current now (#310).
+func (m *Manager) isCurrentPlaylist(ctx context.Context) bool {
+	m.stateMu.RLock()
+	defer m.stateMu.RUnlock()
+	return m.isCurrentPlaylistLocked(ctx)
+}
+
+// isCurrentPlaylistLocked is isCurrentPlaylist with stateMu held.
+func (m *Manager) isCurrentPlaylistLocked(ctx context.Context) bool {
+	return m.ctx == ctx && ctx.Err() == nil
+}
+
+// setStateIfCurrent stores the playback state for the playlist whose context is ctx, only if it is
+// still the current one. Checked under stateMu, which a new playlist resets the state under, so a
+// replaced playlist's late write can't land after the reset (#310).
+func (m *Manager) setStateIfCurrent(ctx context.Context, state State) bool {
+	m.stateMu.RLock()
+	defer m.stateMu.RUnlock()
+	if !m.isCurrentPlaylistLocked(ctx) {
+		return false
+	}
+	m.state.Store(state)
+	return true
 }
 
 // cancelCurrentPlaylist cancels the context of the running playlist goroutine, if any.
@@ -418,8 +466,8 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 	// from it would make this playlist look for the episode after one it doesn't have.
 	m.currentEpisode = mo.None[*anime.PlaylistEpisode]()
 	m.ctx, m.cancel = ctx, cancel
+	m.state.Store(StateIdle) // under stateMu: see setStateIfCurrent
 	m.stateMu.Unlock()
-	m.state.Store(StateIdle)
 
 	m.sendCurrentPlaylistToClient()
 
@@ -432,11 +480,12 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 	// the check that it is still current and the stop are one step under m.mu).
 	failThisPlaylist := func() {
 		// Not once it was stopped either: a late panic must not toast or stop it again.
-		m.failPlaylistIfCurrent(func() bool { return m.ctx == ctx && ctx.Err() == nil })
+		m.failPlaylistIfCurrent(func() bool { return m.isCurrentPlaylistLocked(ctx) })
 	}
 
 	// continue in goroutine
 	go func() {
+		defer m.pause(pauseListenerDone, playlist)
 		// watching is the player session that plays the current episode: the session of the last
 		// "loaded metadata", tied to the number of the episode current then (see episodeGen).
 		// Garceslab Anime (#314): "completed", "ended" and "terminated" used to act on whatever
@@ -469,6 +518,7 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 			select {
 			case <-ctx.Done():
 				m.logger.Trace().Uint("dbId", playlist.DbId).Msg("playlist: Current playlist context done")
+				m.pause(pauseBeforeCleanup, playlist)
 				// Replaced by a newer playlist (its own context is the current one): its state and its
 				// subscription (same id) are the newer one's, leave them alone. Checked and reset
 				// under m.mu, which a playlist starts under, so a newer one can't start in between.
@@ -486,6 +536,11 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 				}
 				return
 			case event := <-mediacoreSubscriber.Events():
+				// Garceslab Anime (#310): once this playlist was replaced (or stopped), its queued
+				// player events are no longer its own: the next turn takes ctx.Done and cleans up.
+				if ctx.Err() != nil {
+					continue
+				}
 				// Every event comes from the video core, the media core's only backend (the
 				// desktop mpv core is parked), so the player is always the native one.
 				playerType := NativePlayer
@@ -500,8 +555,9 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 						// This session now plays the current episode (none while the playlist starts).
 						_, gen := m.getCurrentEpisodeGen()
 						watching.session, watching.gen, watching.completed = event.GetSessionKey(), gen, false
-						m.state.Store(StateStarted)
-						m.playerType.Store(playerType)
+						if m.setStateIfCurrent(ctx, StateStarted) {
+							m.playerType.Store(playerType)
+						}
 
 					case *player.CompletedEvent:
 						if m.playerType.Load() != playerType || ignoreStale(event) {
@@ -509,7 +565,7 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 						}
 						watching.completed = true
 						m.markCompletedIfCurrent(watching.gen)
-						m.state.Store(StateCompleted)
+						m.setStateIfCurrent(ctx, StateCompleted)
 
 					case *player.EndedEvent:
 						if m.playerType.Load() != playerType || ignoreStale(event) {
@@ -521,14 +577,15 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 							m.markCompletedIfCurrent(watching.gen)
 							m.playNextEpisodeAfter(watching.gen)
 						}
-						m.state.Store(StateIdle)
+						m.setStateIfCurrent(ctx, StateIdle)
 
 					case *player.TerminatedEvent:
 						if m.playerType.Load() != playerType || ignoreStale(event) {
 							return
 						}
 						if m.state.Load() == StateStarted || m.state.Load() == StateCompleted {
-							m.StopPlaylist("Playlist stopped")
+							m.pause(pauseBeforePlayerStop, playlist)
+							m.stopPlaylistIfCurrent(ctx, "Playlist stopped")
 						}
 					}
 				}()
@@ -538,8 +595,10 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 
 	// Continue playlist
 	go func() {
+		defer m.pause(pauseStartDone, playlist)
 		defer util.HandlePanicInModuleThen("playlist/playNextEpisodeAfter", failThisPlaylist)
-		m.playNextEpisodeAfter(0)
+		m.pause(pauseBeforeFirstEpisode, playlist)
+		m.playFirstEpisode(ctx)
 	}()
 
 }
@@ -563,7 +622,41 @@ type (
 func (m *Manager) playNextEpisodeAfter(endedGen uint64) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.playNextEpisodeAfterLocked(endedGen)
+}
 
+// playFirstEpisode is the start of the playlist whose context is ctx: it plays the first episode
+// not watched yet, only if that playlist is still the current one.
+//
+// Garceslab Anime (#310): the start runs on its own goroutine and waits for m.mu. When a newer
+// playlist started first, it played "the next episode" of the newer playlist (the one after its
+// first), so the newer playlist skipped its first episode.
+func (m *Manager) playFirstEpisode(ctx context.Context) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !m.isCurrentPlaylist(ctx) {
+		m.logger.Debug().Msg("playlist: The playlist was replaced or stopped before its first episode")
+		return
+	}
+	m.playNextEpisodeAfterLocked(0)
+}
+
+// stopPlaylistIfCurrent stops the playlist whose context is ctx, only if it is still the current
+// one. m.mu is held from the check to the stop: a playlist starts only under m.mu, so a newer one
+// can't start in between and be stopped instead (#310: a "terminated" of the old playlist's player
+// stopped the playlist that had just replaced it).
+func (m *Manager) stopPlaylistIfCurrent(ctx context.Context, reason string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !m.isCurrentPlaylist(ctx) {
+		m.logger.Debug().Str("reason", reason).Msg("playlist: Not stopping, the playlist was already replaced or stopped")
+		return
+	}
+	m.StopPlaylist(reason)
+}
+
+// playNextEpisodeAfterLocked is playNextEpisodeAfter with m.mu held.
+func (m *Manager) playNextEpisodeAfterLocked(endedGen uint64) {
 	if endedGen != 0 {
 		if _, gen := m.getCurrentEpisodeGen(); gen != endedGen {
 			m.logger.Debug().Msg("playlist: The playlist already moved past the episode that ended")

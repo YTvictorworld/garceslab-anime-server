@@ -1163,6 +1163,24 @@ it takes):
   starts) and `TestPlaylistManagerEndOfTheCurrentSessionAdvancesAfterAnEarlierSession` (the end of
   a reopened episode's new session still moves on).
 
+- **Starting a new playlist is never undone by the one it replaces** (#310): the goroutines of
+  the replaced playlist keep running for a moment. #339 had already stopped its cleanup from
+  clearing the new playlist (regression test
+  `TestPlaylistManagerCleanupOfTheReplacedPlaylistLeavesTheNewOneAlone`, which fails without that
+  check); three other paths remained, each reproduced by holding the old goroutine at a step
+  (`Manager.pauseAt`, nil in production) until the new playlist plays, in
+  `playlist/replace_playlist_test.go`. A "terminated" of the old player that had decided to stop
+  "the current playlist" stopped the new one
+  (`TestPlaylistManagerStopOfTheReplacedPlaylistLeavesTheNewOneAlone`); the old playlist's start,
+  still waiting to play its first episode, played the episode after the new playlist's first one,
+  which was then skipped (`TestPlaylistManagerStartOfTheReplacedPlaylistDoesNotPlayIntoTheNewOne`);
+  and a player event the old goroutine was still handling (or had queued) wrote its state over the
+  new playlist's (`TestPlaylistManagerReplacedPlaylistIgnoresItsPlayerEventsInFlight`). Now the
+  stop and the first episode check, under the manager lock, that their playlist is still the
+  current one (`stopPlaylistIfCurrent`, `playFirstEpisode`), the old goroutine drops its queued
+  events once its context ended, and its state writes check the same under the lock a new
+  playlist resets the state under (`setStateIfCurrent`).
+
 ## Race detector in CI
 
 Every pull request runs the whole Go suite with the race detector in the **Go (race detector)**
