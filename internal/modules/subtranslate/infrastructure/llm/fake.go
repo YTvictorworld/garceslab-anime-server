@@ -105,6 +105,15 @@ type Fake struct {
 
 	batches, lines int
 	requests       []application.BatchRequest
+	arrived        []application.BatchRequest // every batch request, before the gate
+}
+
+// Arrived returns every batch request received so far, answered or still held by the gate, in
+// arrival order.
+func (f *Fake) Arrived() []application.BatchRequest {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]application.BatchRequest(nil), f.arrived...)
 }
 
 var _ application.LLM = (*Fake)(nil)
@@ -156,6 +165,9 @@ func (f *Fake) SetDown(down bool) {
 
 // TranslateBatch implements application.LLM.
 func (f *Fake) TranslateBatch(ctx context.Context, req application.BatchRequest) (application.BatchReply, error) {
+	f.mu.Lock()
+	f.arrived = append(f.arrived, req)
+	f.mu.Unlock()
 	if err := f.wait(ctx); err != nil {
 		return application.BatchReply{}, err
 	}

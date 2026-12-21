@@ -128,28 +128,24 @@ func fromRow(r jobRow) application.Job {
 
 func (s *Store) g(ctx context.Context) *gorm.DB { return s.db.Gorm().WithContext(ctx) }
 
-// CreateJob implements application.Store.
+// CreateJob implements application.Store. One INSERT … ON CONFLICT DO NOTHING, then a read: a
+// read-then-write transaction failed under load with "database is locked (517)" (SQLite's
+// BUSY_SNAPSHOT: a read transaction can't become a writer once another write landed, and the busy
+// timeout doesn't help).
 func (s *Store) CreateJob(ctx context.Context, j application.Job) (application.Job, bool, error) {
-	var out application.Job
-	created := false
-	err := s.g(ctx).Transaction(func(tx *gorm.DB) error {
-		var existing jobRow
-		err := tx.Where("result_key = ?", j.ResultKey).Take(&existing).Error
-		if err == nil {
-			out = fromRow(existing)
-			return nil
-		}
-		if !errors.Is(err, gorm.ErrRecordNotFound) {
-			return err
-		}
-		row := toRow(j)
-		if err := tx.Create(&row).Error; err != nil {
-			return err
-		}
-		out, created = j, true
-		return nil
-	})
-	return out, created, err
+	row := toRow(j)
+	res := s.g(ctx).Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "result_key"}}, DoNothing: true}).Create(&row)
+	if res.Error != nil {
+		return application.Job{}, false, res.Error
+	}
+	if res.RowsAffected == 1 {
+		return j, true, nil
+	}
+	var existing jobRow
+	if err := s.g(ctx).Where("result_key = ?", j.ResultKey).Take(&existing).Error; err != nil {
+		return application.Job{}, false, err
+	}
+	return fromRow(existing), false, nil
 }
 
 // GetJob implements application.Store.

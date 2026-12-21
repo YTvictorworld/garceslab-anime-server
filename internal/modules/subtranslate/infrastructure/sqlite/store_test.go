@@ -2,6 +2,8 @@ package sqlite
 
 import (
 	"context"
+	"fmt"
+	"sync"
 	"testing"
 	"time"
 
@@ -173,5 +175,65 @@ func TestTimesAreTheServicesNotGORMs(t *testing.T) {
 	got, _ := s.GetJob(ctx, j.ID)
 	if !got.UpdatedAt.Equal(j.UpdatedAt) || !got.CreatedAt.Equal(j.CreatedAt) {
 		t.Fatalf("updated %v created %v", got.UpdatedAt, got.CreatedAt)
+	}
+}
+
+// Stress run of the CI suite: "database is locked (517)" when jobs were created while others
+// were being saved (a read-then-write transaction can't become a writer after another write).
+func TestCreateJobUnderConcurrentWrites(t *testing.T) {
+	ctx := context.Background()
+	s, err := Open(ctx, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	base := job("ee55", "base")
+	s.CreateJob(ctx, base)
+	stop := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		for i := 0; ; i++ {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			base.LinesDone = i
+			_ = s.UpdateJob(ctx, base)
+		}
+	}()
+	errs := make(chan error, 64)
+	var created sync.Map
+	var cw sync.WaitGroup
+	for g := 0; g < 16; g++ {
+		cw.Add(1)
+		go func(g int) {
+			defer cw.Done()
+			for i := 0; i < 20; i++ {
+				key := fmt.Sprintf("k%d", i%5) // the same keys from every goroutine
+				j := job(fmt.Sprintf("%02x%02x%04x", g, i, g*100+i), key)
+				got, made, err := s.CreateJob(ctx, j)
+				if err != nil {
+					errs <- err
+					return
+				}
+				if made {
+					if _, dup := created.LoadOrStore(key, got.ID); dup {
+						errs <- fmt.Errorf("key %s created twice", key)
+					}
+				} else if got.ResultKey != key {
+					errs <- fmt.Errorf("wrong job for %s", key)
+				}
+			}
+		}(g)
+	}
+	cw.Wait()
+	close(stop)
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Fatal(err)
 	}
 }

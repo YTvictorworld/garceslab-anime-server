@@ -388,26 +388,30 @@ func TestSeekMakesTheNewPlaceUrgent(t *testing.T) {
 	h.llm.SetGate(gate)
 	st := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
 	require.Eventually(t, func() bool { return h.svc.Info(context.Background()).Running == 2 }, 5*time.Second, 5*time.Millisecond)
-	var mu sync.Mutex
-	var afterSeek []int
-	h.llm.SetOnBatch(func(r application.BatchRequest, texts map[int]string) (map[int]string, error) {
-		mu.Lock()
-		if r.Lines[0].ID > 10 {
-			afterSeek = append(afterSeek, r.Lines[0].ID)
-		}
-		mu.Unlock()
-		return texts, nil
-	})
 	require.NoError(t, h.svc.UpdatePosition(st.JobID, "tv1", 1, 10*time.Minute, false))
 	h.clock.Add(time.Second) // the seek settles
+	// The chunks started after the seek are held at a second gate, so what the scheduler chose
+	// is seen whatever order their requests reach the model in (a CI run saw the third chunk's
+	// request arrive before the first's).
+	gate2 := make(chan struct{})
+	h.llm.SetGate(gate2)
 	close(gate)
+	var next []int
+	require.Eventually(t, func() bool {
+		next = next[:0]
+		for _, r := range h.llm.Arrived() {
+			if r.Lines[0].ID > 10 {
+				next = append(next, r.Lines[0].ID)
+			}
+		}
+		return len(next) >= 2
+	}, 30*time.Second, time.Millisecond)
+	sort.Ints(next)
+	// The two slots take the urgent window [9:58, 10:40] first, split in two: lines 149–154
+	// (9:56–9:59 is still on screen at 9:58) and 155–160.
+	require.Equal(t, []int{149, 155}, next[:2], "after the seek the next chunks are the new place's")
+	close(gate2)
 	h.waitDone(st.JobID)
-	mu.Lock()
-	defer mu.Unlock()
-	// The two slots take the urgent window [9:58, 10:40] first: its first half starts at line
-	// 149 (9:56–9:59 is still on screen at 9:58).
-	first := min(afterSeek[0], afterSeek[1])
-	require.Equal(t, 149, first, "after the seek the next chunks start at 10:00: %v", afterSeek[:4])
 }
 
 func TestExtractionRetriesThenFinishes(t *testing.T) {
