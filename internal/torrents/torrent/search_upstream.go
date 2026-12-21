@@ -91,16 +91,19 @@ func (r *Repository) fetchProviderTorrents(ctx context.Context, flightKey string
 	}
 	// The providers' answer is kept as soon as the shared call ends (upstreamResults), before
 	// the key is released: a search arriving after the call but before its callers have filled
-	// the result cache reuses it instead of asking again.
-	if !fresh {
-		if cached, ok := r.upstreamResults.Get(flightKey); ok {
-			return copyTorrents(cached), nil
-		}
-	}
+	// the result cache reuses it instead of asking again. It is read only inside the flight:
+	// a check before joining could miss the answer and then join after the key was released
+	// (a second request; CI caught it under -race).
 	ch := r.searchFlight.DoChan(flightKey, func() (ret any, err error) {
 		// A panic here would be re-raised by singleflight on its own goroutine (and stop the
 		// server): turn it into the search's error, as searchAnime's recover does.
 		defer util.HandlePanicInModuleWithError("torrents/torrent/fetchProviderTorrents", &err)
+		// Stored before a previous identical call released the key, so always seen here.
+		if !fresh {
+			if cached, ok := r.upstreamResults.Get(flightKey); ok {
+				return cached, nil
+			}
+		}
 		// Not tied to the first caller's request: the others wait for the same answer. It still
 		// ends after upstreamTimeout (searchProviders): an extension call can't be cancelled
 		// and may never return, which would hold the key and every later search on it.
