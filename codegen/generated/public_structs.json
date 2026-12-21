@@ -92737,6 +92737,19 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "arrived",
+        "jsonName": "arrived",
+        "goType": "[]application.BatchRequest",
+        "typescriptType": "Array\u003cSubTranslate_BatchRequest\u003e",
+        "usedTypescriptType": "SubTranslate_BatchRequest",
+        "usedStructName": "modules/subtranslate/application.BatchRequest",
+        "required": false,
+        "public": false,
+        "comments": [
+          " every batch request, before the gate"
+        ]
       }
     ],
     "comments": [
