@@ -151,7 +151,9 @@ func TestLoopIsRejected(t *testing.T) {
 		}
 		return texts, nil
 	}
-	fake.OnLine = func(req application.LineRequest, text string) (string, error) { return "Vamos a la estación ahora mismo", nil }
+	fake.OnLine = func(req application.LineRequest, text string) (string, error) {
+		return "Vamos a la estación ahora mismo", nil
+	}
 	res, _, _, _ := newTranslator(t, fake).TranslateChunk(context.Background(), chunk(sample...))
 	n := 0
 	for _, r := range res {
