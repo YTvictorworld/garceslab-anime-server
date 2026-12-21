@@ -2,8 +2,11 @@ package preparenext
 
 import (
 	"context"
+	"errors"
+	"strings"
 	"sync"
 
+	debrid "seanime/internal/modules/debrid/contracts"
 	library "seanime/internal/modules/library/contracts"
 	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/modules/playback/domain"
@@ -182,33 +185,67 @@ func (s *Service) search(ctx context.Context, pid int64, p domain.PrepareProgres
 	}
 	pick = found
 	next.Found, next.Cached = true, found.Cached
-	if domain.ShouldAddAfterSearch(found.Cached, p.Fraction()) {
+	if domain.ShouldAddAfterSearch(p.Fraction()) {
 		next.AddTried = true
-		s.addNow(ctx, pid, found)
+		if !s.addNow(ctx, pid, p.MediaID, next.Episode, found) {
+			next.Skipped = true
+		}
 	}
-	s.publish(playback.NextEpisodeEvent{
-		ProfileID: pid, MediaID: p.MediaID, Episode: next.Episode, Cached: found.Cached,
-		Provider: found.ProviderID, InfoHash: found.InfoHash, FileID: found.FileID, FilePath: found.FilePath,
-	})
 }
 
-// add adds the kept (uncached) release near the end of the episode.
+// add adds the kept release to the debrid service near the end of the episode (85 % or the
+// credits), cached or not.
 func (s *Service) add(ctx context.Context, pid int64, mediaID, episode int, pick Pick) {
-	s.addNow(ctx, pid, pick)
+	ok := s.addNow(ctx, pid, mediaID, episode, pick)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if e := s.entries[pid]; e != nil && e.next.MediaID == mediaID && e.next.Episode == episode {
 		e.next.AddTried = true
+		e.next.Skipped = !ok
 	}
 }
 
-func (s *Service) addNow(ctx context.Context, pid int64, pick Pick) {
-	if s.d.Adder == nil {
-		return
+// addNow adds the release and, when it worked, tells the other modules (the subtitle
+// translation prepares that same file). A refusal for lack of room in the debrid account (slots,
+// active torrents, rate limit) drops the preparation quietly: one log line, nothing for the
+// user, and Next searches as usual. Other failures keep the choice (the start adds it again).
+func (s *Service) addNow(ctx context.Context, pid int64, mediaID, episode int, pick Pick) bool {
+	if s.d.Adder != nil {
+		if err := s.d.Adder.AddRelease(ctx, pick); err != nil {
+			if IsCapacityError(err) {
+				if s.d.Logger != nil {
+					s.d.Logger.Info().Int64("profileId", pid).Int("mediaId", mediaID).Int("episode", episode).
+						Msg("preparenext: the debrid account has no room now; the next episode will be searched when it starts")
+				}
+				return false
+			}
+			s.debug(err, pid, "could not add the next episode's release")
+		}
 	}
-	if err := s.d.Adder.AddRelease(ctx, pick); err != nil {
-		s.debug(err, pid, "could not add the next episode's release")
+	s.publish(playback.NextEpisodeEvent{
+		ProfileID: pid, MediaID: mediaID, Episode: episode, Cached: pick.Cached,
+		Provider: pick.ProviderID, InfoHash: pick.InfoHash, FileID: pick.FileID, FilePath: pick.FilePath,
+	})
+	return true
+}
+
+// IsCapacityError reports whether a debrid service refused an add for lack of room: a rate limit
+// (429, RATE_LIMIT_EXCEEDED), no free slot, or too many active torrents (TorBox's plans limit
+// all three).
+func IsCapacityError(err error) bool {
+	if err == nil {
+		return false
 	}
+	if errors.Is(err, debrid.ErrRateLimited) {
+		return true
+	}
+	msg := strings.ToLower(err.Error())
+	for _, s := range []string{"429", "rate_limit", "rate limit", "too many", "active_limit", "active limit", "slot", "limit exceeded"} {
+		if strings.Contains(msg, s) {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *Service) store(pid int64, next domain.PreparedNext, pick Pick) {

@@ -3,10 +3,12 @@ package preparenext
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync"
 	"testing"
 	"time"
 
+	debrid "seanime/internal/modules/debrid/contracts"
 	library "seanime/internal/modules/library/contracts"
 	playback "seanime/internal/modules/playback/contracts"
 	profiles "seanime/internal/modules/profiles/contracts"
@@ -171,11 +173,13 @@ func TestHalfTriggersOneSearchOnly(t *testing.T) {
 	}
 	require.Equal(t, 1, h.finder.count(), "one search per episode")
 	assert.Equal(t, pickCall{1, 7, 4}, h.finder.calls[0], "the next episode, for the profile")
-	assert.Equal(t, 0, h.adder.count(), "uncached: not added yet")
+	assert.Equal(t, 0, h.adder.count(), "at half nothing is added to the debrid service")
+	assert.Empty(t, h.published(), "nor prepared by others (the translation reads the file through the debrid service)")
+	h.progress(1, 7, 3, 1190)
 	events := h.published()
 	require.Len(t, events, 1)
 	assert.Equal(t, playback.NextEpisodeEvent{ProfileID: 1, MediaID: 7, Episode: 4, Provider: "torbox", InfoHash: "abc",
-		FileID: "3", FilePath: "/Show/Show - 04.mkv"}, events[0])
+		FileID: "3", FilePath: "/Show/Show - 04.mkv"}, events[0], "after the add at 85 %")
 }
 
 func TestUncachedIsAddedAt85Percent(t *testing.T) {
@@ -192,15 +196,60 @@ func TestUncachedIsAddedAt85Percent(t *testing.T) {
 	assert.Equal(t, 1, h.finder.count())
 }
 
-func TestCachedIsAddedRightAway(t *testing.T) {
+// The owner's decision (TorBox Essential: 3 slots, 60 uncached an hour, 300 requests a minute;
+// whether a cached add takes a slot isn't documented): a cached release waits for 85 % too.
+func TestCachedIsAlsoAddedOnlyAt85Percent(t *testing.T) {
 	h := newHarness(t, true, nil)
 	h.progress(1, 7, 3, 700)
+	assert.Equal(t, 0, h.adder.count(), "nothing at half, cached or not")
+	h.progress(1, 7, 3, 1190)
 	require.Equal(t, 1, h.adder.count())
 	h.progress(1, 7, 3, 1300)
-	assert.Equal(t, 1, h.adder.count(), "not added again at 85 %")
+	assert.Equal(t, 1, h.adder.count(), "added once")
 	events := h.published()
 	require.Len(t, events, 1)
 	assert.True(t, events[0].Cached, "the translation prepares a cached file")
+}
+
+// A refusal for lack of room in the debrid account skips the preparation silently: no event, no
+// second try, and Next searches as usual.
+func TestNoRoomInTheDebridAccountSkipsSilently(t *testing.T) {
+	for name, err := range map[string]error{
+		"slot limit":    errors.New("torbox: request failed: ACTIVE_LIMIT: you have too many active torrents"),
+		"rate limited":  fmt.Errorf("request failed: code 429: %w", debrid.ErrRateLimited),
+		"rate exceeded": errors.New("RATE_LIMIT_EXCEEDED"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t, true, nil)
+			h.adder.mu.Lock()
+			h.adder.err = err
+			h.adder.mu.Unlock()
+			h.progress(1, 7, 3, 700)
+			h.progress(1, 7, 3, 1190)
+			require.Equal(t, 1, h.adder.count())
+			h.progress(1, 7, 3, 1250)
+			h.progress(1, 7, 3, 1350)
+			assert.Equal(t, 1, h.adder.count(), "not tried again")
+			assert.Equal(t, 1, h.finder.count(), "not searched again")
+			assert.Empty(t, h.published(), "nothing prepared ahead")
+			_, ok := h.svc.Take(profileCtx(1), 7, 4)
+			assert.False(t, ok, "Next takes the normal flow")
+		})
+	}
+	assert.False(t, IsCapacityError(errors.New("torbox: file not found in torrent")))
+	assert.False(t, IsCapacityError(nil))
+}
+
+// Another failure keeps the choice: the start adds it again.
+func TestOtherAddFailureKeepsTheChoice(t *testing.T) {
+	h := newHarness(t, false, nil)
+	h.adder.mu.Lock()
+	h.adder.err = errors.New("network down")
+	h.adder.mu.Unlock()
+	h.progress(1, 7, 3, 700)
+	h.progress(1, 7, 3, 1190)
+	_, ok := h.svc.Take(profileCtx(1), 7, 4)
+	assert.True(t, ok)
 }
 
 func TestSeekPastTheEndSearchesAndAddsAtOnce(t *testing.T) {

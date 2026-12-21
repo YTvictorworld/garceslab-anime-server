@@ -1,8 +1,9 @@
 // Package preparenext is "prepare the next episode" (Garceslab Anime, #76, plan Addendum 6):
 // while a profile watches episode N, at half of it the release of N+1 is chosen once with the
-// profile's auto-select rules (no stream), kept per profile, added to the debrid service right
-// away when it is cached (else at ~85 %), and announced on the bus (playback.NextEpisodeEvent: the
-// subtitle translation prepares that file; a NotAired event registers the airing queue). When
+// profile's auto-select rules (no stream), kept per profile, added to the debrid service at ~85 %
+// (cached or not; refused for lack of room: dropped quietly), and then announced on the bus
+// (playback.NextEpisodeEvent: the subtitle translation prepares that file; a NotAired event
+// registers the airing queue). When
 // the profile starts N+1 with auto-select, the stream start takes the kept choice instead of
 // searching again (Take). Everything here fails silently: the normal start still works.
 package preparenext

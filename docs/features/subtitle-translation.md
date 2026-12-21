@@ -151,7 +151,12 @@ owner is the only one using the web). Roles and permissions come later with the 
 the separate admin dashboard (#101).
 
 **Prepare the next episode** (#76) is playback's: at 50 % of an episode one release choice for
-the next one, added to the debrid service at once when cached (at 85 % when not); Next uses it.
+the next one (nothing is added to the debrid account then); at 85 % (or when you skip to the
+credits) that release is added to the debrid service, cached or not, and only then does the
+translation start preparing it; Next uses it. If the debrid account has no room (a rate limit, no
+free slot, too many active torrents: TorBox Essential has 3 slots, 60 uncached torrents an hour
+and 300 requests a minute), the preparation is skipped quietly: one log line, nothing for you,
+and Next searches as usual. One preparation per profile at a time.
 It is dropped when the anime, the profile or the language settings change, or after an hour.
 The server setting "prepare the next episode" (Settings → Translation) switches it on or off, and
 `SEANIME_PREPARE_NEXT_EPISODE=0` switches it off whatever the setting says. Translating that

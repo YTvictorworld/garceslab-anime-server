@@ -88,7 +88,8 @@ Other modules (each only through contracts, as archtest requires):
   contract.
 - **playback** gets the use case of #76 and Addendum 6, `application/preparenext`: at 50 % one
   release choice for N+1 (the auto-select with the profile's rules, no stream), stored per profile;
-  added to the debrid account right away when cached, at ~85 % when not; on Next the stored choice
+  added to the debrid account at ~85 %, cached or not (a refusal for lack of room skips it
+  quietly); on Next the stored choice
   is used and only the link is asked for. Discarded when the anime, the profile or the language
   settings change, or after an hour. It publishes `playback.next-episode-prepared` (the chosen file)
   and `playback.next-episode-not-aired` (for the airing queue).

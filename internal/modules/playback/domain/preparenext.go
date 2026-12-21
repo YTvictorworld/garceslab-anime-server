@@ -2,7 +2,7 @@ package domain
 
 // "Prepare the next episode" (Garceslab Anime, #76, plan Addendum 6): while a profile watches
 // episode N, the release of N+1 is chosen once at the middle of the episode, added to the debrid
-// service right away when it is cached (else near the end), and used when the profile starts
+// service near the end (cached or not), and used when the profile starts
 // N+1 with auto-select. These are its rules, without I/O.
 
 import "time"
@@ -55,6 +55,9 @@ type PreparedNext struct {
 	NotAired bool
 	// Used: a start took it (it isn't used twice, and isn't searched again).
 	Used bool
+	// Skipped: the debrid service refused the add for lack of room (slots, active torrents,
+	// rate limit): the preparation is dropped quietly and Next searches as usual.
+	Skipped bool
 }
 
 // Expired reports whether the preparation is too old to use.
@@ -65,7 +68,7 @@ func (p PreparedNext) Expired(now time.Time) bool {
 // UsableFor reports whether a start of mediaID's episode, with these settings, may use the
 // prepared release instead of searching.
 func (p PreparedNext) UsableFor(mediaID, episode int, settingsKey string, now time.Time) bool {
-	return p.Found && !p.Used && p.MediaID == mediaID && p.Episode == episode &&
+	return p.Found && !p.Used && !p.Skipped && p.MediaID == mediaID && p.Episode == episode &&
 		p.SettingsKey == settingsKey && !p.Expired(now)
 }
 
@@ -94,16 +97,19 @@ func NextPrepareStep(cur *PreparedNext, p PrepareProgress, now time.Time, settin
 	switch {
 	case cur == nil:
 		step.Search = f >= PrepareSearchFraction
-	case cur.Found && !cur.Used && !cur.AddTried && f >= PrepareAddFraction:
+	case cur.Found && !cur.Used && !cur.Skipped && !cur.AddTried && f >= PrepareAddFraction:
 		step.Add = true
 	}
 	return step
 }
 
 // ShouldAddAfterSearch reports whether a release just chosen is added to the debrid service
-// now: right away when it is cached, else once the profile is near the end of the episode.
-func ShouldAddAfterSearch(cached bool, fraction float64) bool {
-	return cached || fraction >= PrepareAddFraction
+// now: only when the profile is already near the end of the episode (it sought past 85 %). At
+// 50 % the release is only chosen; cached or not, it is added at 85 % (the owner's decision:
+// the debrid account's slots and hourly limits are not spent on an episode that may not be
+// watched).
+func ShouldAddAfterSearch(fraction float64) bool {
+	return fraction >= PrepareAddFraction
 }
 
 // NextEpisodeState is whether episode N+1 can be prepared.

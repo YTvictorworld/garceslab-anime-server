@@ -25,8 +25,10 @@ Files: `internal/modules/playback/application/debridstream/`, `internal/modules/
   `domain/preparenext.go`, wiring in `prepare_next.go`): Seanime searched for a release only when
   an episode started. Now, per profile, at half of episode N one auto-select search for N+1 runs
   with the profile's rules and no stream (`Repository.PickRelease`, silent: no status on any
-  device); the choice is kept in memory, added to the debrid service right away when it is cached
-  and at 85 % when not, and announced as `playback.next-episode-prepared` (the translation
+  device); the choice is kept in memory, added to the debrid service at 85 % (cached or not: the
+  account's slots and hourly limits; a refusal for lack of room, such as a rate limit or too
+  many active torrents, drops the preparation quietly and Next searches as usual), and then
+  announced as `playback.next-episode-prepared` (the translation
   prepares that file; a `NotAired` event when N+1 hasn't aired registers it in the translation's
   airing queue). Starting N+1 with auto-select takes the kept choice instead of searching again
   (`findOrTakePrepared`), only on the same debrid service and with the same auto-select profile,

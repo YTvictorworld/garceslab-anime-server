@@ -75,9 +75,9 @@ func TestPreparedNextUsableFor(t *testing.T) {
 }
 
 func TestShouldAddAfterSearch(t *testing.T) {
-	assert.True(t, ShouldAddAfterSearch(true, 0.5), "cached: right away")
-	assert.False(t, ShouldAddAfterSearch(false, 0.6), "uncached: later")
-	assert.True(t, ShouldAddAfterSearch(false, 0.9), "uncached near the end: now")
+	assert.False(t, ShouldAddAfterSearch(0.5), "at half: only chosen, cached or not")
+	assert.False(t, ShouldAddAfterSearch(0.84), "under 85 %: later")
+	assert.True(t, ShouldAddAfterSearch(0.9), "sought past 85 %: now")
 }
 
 func TestNextEpisodeOf(t *testing.T) {
