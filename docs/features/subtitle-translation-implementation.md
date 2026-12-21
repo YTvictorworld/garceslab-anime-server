@@ -75,7 +75,7 @@ internal/modules/subtranslate/
     extract/                Matroska subtitle extraction by Cues over Range requests, paced, with a
                             scan fallback (port of the TV's extractor)
   webapi/                   /api/v1/subtranslate/… (profile required)
-cmd/subtranslate-fakellm/   a fake OpenAI-compatible server for local development
+  tools/fakellm/            a fake OpenAI-compatible server for local development
 ```
 
 Other modules (each only through contracts, as archtest requires):
@@ -132,7 +132,7 @@ Other modules (each only through contracts, as archtest requires):
 | 1 | Domain core from PR #34 moved into the module (ASS/SRT lossless, placeholders, languages, prompt, presets, validation) without package-level variables; decision, planner, jobs and priorities | golden ASS round-trip, tokenizer, classifier, decision cases of §12.1, planner (A3.5 seek example, slots, viewers) |
 | 2 | Output (line breaking 42×2, gap line, header and title, ASS/SRT writer from lines), glossary, retention, airing schedule | tables per rule, fake dates |
 | 3 | Timing: measure and align a track against another (Addendum 4) and find the offset between two releases (A3.12) | constant +1.5 s, irregular, split line, cut scene, already correct |
-| 4 | LLM: port, OpenAI-compatible client (JSON schema, line mode, health, models), fake model and `cmd/subtranslate-fakellm`; translating a chunk with context and the retry ladder (temperature 0.4 → halves → line by line → without inner tags → source line) | fake model with scripted faults: broken tags, broken JSON, wrong count, loops |
+| 4 | LLM: port, OpenAI-compatible client (JSON schema, line mode, health, models), fake model and `tools/fakellm`; translating a chunk with context and the retry ladder (temperature 0.4 → halves → line by line → without inner tags → source line) | fake model with scripted faults: broken tags, broken JSON, wrong count, loops |
 | 5 | Extraction by Cues over Range (W0 first, paced, 429/503 with Retry-After, fresh link on 403/410), scan fallback | synthetic MKV written in the test, fake HTTP server with Range and 429 |
 | 6 | Storage: subtranslate.db (versioned migrations, table owners) and the result files (parts, final file, source lines) | new file, reopen, migrate twice, restart resumes |
 | 7 | The service and the worker: enqueue, dedupe, priorities, chunks while watching, preemption, resume after restart, finish without viewers, translation memory, retention, health/offline | fake clock, fake LLM, fake extractor; race detector |

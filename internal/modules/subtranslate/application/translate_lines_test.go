@@ -1,0 +1,204 @@
+package application_test
+
+import (
+	"context"
+	"errors"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/rs/zerolog"
+
+	"seanime/internal/modules/subtranslate/application"
+	"seanime/internal/modules/subtranslate/domain"
+	"seanime/internal/modules/subtranslate/domain/ass"
+	"seanime/internal/modules/subtranslate/domain/lang"
+	"seanime/internal/modules/subtranslate/domain/translate"
+	"seanime/internal/modules/subtranslate/infrastructure/llm"
+)
+
+func newTranslator(t *testing.T, fake application.LLM) *application.ChunkTranslator {
+	t.Helper()
+	pair, err := lang.Default().NewPair("en", "es-419")
+	if err != nil {
+		t.Fatal(err)
+	}
+	preset, _ := translate.PresetByName("")
+	return &application.ChunkTranslator{LLM: fake, Pair: pair, Preset: preset, Model: "equilibrado", Log: zerolog.Nop()}
+}
+
+func chunk(texts ...string) application.ChunkInput {
+	var in application.ChunkInput
+	for i, s := range texts {
+		in.Lines = append(in.Lines, application.ChunkLine{ID: i, Start: time.Duration(i) * time.Second, End: time.Duration(i)*time.Second + 900*time.Millisecond, Masked: ass.Mask(s)})
+	}
+	return in
+}
+
+var sample = []string{
+	`Where were you, Tomo? I waited for an hour!`,
+	`I {\i1}swear{\i0} it wasn't\Nmy fault!`,
+	`{\an8}We have to go back to the station now.`,
+	`Riko, tell me what happened yesterday.`,
+}
+
+func TestTranslateChunkHappyPath(t *testing.T) {
+	fake := &llm.Fake{}
+	res, st, _, err := newTranslator(t, fake).TranslateChunk(context.Background(), chunk(sample...))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res) != len(sample) || st.Requests != 1 {
+		t.Fatalf("one batch, one result per line: %d results, %d requests", len(res), st.Requests)
+	}
+	for i, r := range res {
+		if r.ID != i || r.Fallback || r.FirstIssues != nil {
+			t.Fatalf("line %d: %+v", i, r)
+		}
+	}
+	if !strings.HasPrefix(res[2].Final, `{\an8}`) || !strings.Contains(res[1].Final, `{\i1}`) || !strings.Contains(res[1].Final, `\N`) {
+		t.Fatalf("tags restored: %q / %q", res[1].Final, res[2].Final)
+	}
+}
+
+func TestRetryFixesBrokenTags(t *testing.T) {
+	fake := &llm.Fake{}
+	calls := 0
+	fake.OnBatch = func(req application.BatchRequest, texts map[int]string) (map[int]string, error) {
+		calls++
+		if calls == 1 {
+			texts[1] = strings.ReplaceAll(texts[1], "⟦2⟧", "")
+		} else if req.Temperature != 0.4 || !strings.Contains(req.RetryNote, "required tags: ⟦1⟧ ⟦2⟧") {
+			t.Errorf("the retry runs at 0.4 and says which tags: %v %q", req.Temperature, req.RetryNote)
+		}
+		return texts, nil
+	}
+	res, _, _, err := newTranslator(t, fake).TranslateChunk(context.Background(), chunk(sample...))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res[1].Fallback || len(res[1].FirstIssues) == 0 || res[1].FirstIssues[0] != translate.IssueTags {
+		t.Fatalf("%+v", res[1])
+	}
+	if calls != 2 {
+		t.Fatalf("calls %d", calls)
+	}
+}
+
+func TestBrokenJSONGoesDownTheLadder(t *testing.T) {
+	fake := &llm.Fake{}
+	var sizes []int
+	fake.OnBatch = func(req application.BatchRequest, texts map[int]string) (map[int]string, error) {
+		sizes = append(sizes, len(req.Lines))
+		return nil, errors.New("reply is not the expected JSON")
+	}
+	res, _, _, err := newTranslator(t, fake).TranslateChunk(context.Background(), chunk(sample...))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []int{4, 4, 2, 2}; len(sizes) != len(want) || sizes[2] != 2 || sizes[3] != 2 {
+		t.Fatalf("whole, whole again, then halves: %v", sizes)
+	}
+	_, lines := fake.Counts()
+	if lines != 4 {
+		t.Fatalf("then line by line: %d", lines)
+	}
+	for _, r := range res {
+		if r.Fallback {
+			t.Fatalf("line mode rescued every line: %+v", r)
+		}
+	}
+}
+
+func TestTagsKeepFailingDropsInnerTagsThenSource(t *testing.T) {
+	fake := &llm.Fake{}
+	fake.OnBatch = func(req application.BatchRequest, texts map[int]string) (map[int]string, error) {
+		texts[1] = strings.ReplaceAll(texts[1], "⟦1⟧", "")
+		return texts, nil
+	}
+	fake.OnLine = func(req application.LineRequest, text string) (string, error) {
+		if strings.Contains(req.Prompt, "⟦1⟧") {
+			return strings.ReplaceAll(text, "⟦1⟧", ""), nil
+		}
+		return text, nil
+	}
+	res, _, _, err := newTranslator(t, fake).TranslateChunk(context.Background(), chunk(sample...))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res[1].Fallback || !res[1].WithoutInnerTags || strings.Contains(res[1].Final, `{\i1}`) || !strings.Contains(res[1].Final, `\N`) {
+		t.Fatalf("accepted without inner tags, the break kept: %+v", res[1])
+	}
+	// And when even that fails, the source line stays (times untouched).
+	fake.OnLine = func(req application.LineRequest, text string) (string, error) { return "Where were you, Tomo?", nil }
+	fake.OnBatch = func(req application.BatchRequest, texts map[int]string) (map[int]string, error) {
+		texts[0] = "Where were you, Tomo? I waited for an hour!"
+		return texts, nil
+	}
+	res, _, _, _ = newTranslator(t, fake).TranslateChunk(context.Background(), chunk(sample...))
+	if !res[0].Fallback || res[0].Final != sample[0] {
+		t.Fatalf("source kept on fallback: %+v", res[0])
+	}
+}
+
+func TestLoopIsRejected(t *testing.T) {
+	fake := &llm.Fake{}
+	fake.OnBatch = func(req application.BatchRequest, texts map[int]string) (map[int]string, error) {
+		for id := range texts {
+			if id != 1 {
+				texts[id] = "Vamos a la estación ahora mismo"
+			}
+		}
+		return texts, nil
+	}
+	fake.OnLine = func(req application.LineRequest, text string) (string, error) { return "Vamos a la estación ahora mismo", nil }
+	res, _, _, _ := newTranslator(t, fake).TranslateChunk(context.Background(), chunk(sample...))
+	n := 0
+	for _, r := range res {
+		if r.Fallback {
+			n++
+		}
+	}
+	if n < 3 {
+		t.Fatalf("the same text for three different lines is a loop: %d fallbacks", n)
+	}
+}
+
+func TestUnavailableStopsTheChunk(t *testing.T) {
+	fake := &llm.Fake{Down: true}
+	_, _, _, err := newTranslator(t, fake).TranslateChunk(context.Background(), chunk(sample...))
+	if !errors.Is(err, application.ErrLLMUnavailable) {
+		t.Fatalf("a server that is down is an error, not a fallback: %v", err)
+	}
+}
+
+func TestGlossaryNameMustSurvive(t *testing.T) {
+	fake := &llm.Fake{}
+	tr := newTranslator(t, fake)
+	tr.Glossary = []domain.GlossaryEntry{{Source: "Riko", Target: "Riko", Kind: domain.GlossaryName}}
+	fake.OnBatch = func(req application.BatchRequest, texts map[int]string) (map[int]string, error) {
+		if !strings.Contains(req.System, "Riko → Riko") {
+			t.Error("the glossary entry in the chunk goes into the prompt")
+		}
+		texts[3] = strings.Replace(texts[3], "Riko", "Rika", 1)
+		return texts, nil
+	}
+	res, _, _, _ := tr.TranslateChunk(context.Background(), chunk(sample...))
+	if len(res[3].FirstIssues) == 0 || res[3].FirstIssues[0] != translate.IssueGlossary {
+		t.Fatalf("%+v", res[3])
+	}
+}
+
+func TestContextIsSentButNotTranslated(t *testing.T) {
+	fake := &llm.Fake{}
+	in := chunk(sample[2:]...)
+	in.Before = []application.ContextPair{{Src: "Hi.", Tgt: "Hola."}, {Src: "Bye."}}
+	in.After = []string{"Wait!"}
+	if _, _, _, err := newTranslator(t, fake).TranslateChunk(context.Background(), in); err != nil {
+		t.Fatal(err)
+	}
+	req := fake.Requests()[0]
+	if len(req.ContextBefore) != 2 || req.ContextBefore[1].Tgt != "" || len(req.ContextAfter) != 1 || len(req.Lines) != 2 {
+		t.Fatalf("%+v", req)
+	}
+}

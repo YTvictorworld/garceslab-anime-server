@@ -172,3 +172,14 @@ func Plain(s string) string {
 	})
 	return strings.Join(strings.Fields(s), " ")
 }
+
+// WithoutTags is the masked line without its inner tags: the numbered placeholders are dropped
+// (the leading block and the breaks stay). It is the last rung before keeping the source line:
+// a translation that keeps the line's position and breaks but loses its inner styling.
+func (m Masked) WithoutTags() Masked {
+	re := regexp.MustCompile(`⟦\d+⟧`)
+	m.Text = strings.Join(strings.Fields(re.ReplaceAllString(m.Text, " ")), " ")
+	m.Text = strings.ReplaceAll(strings.ReplaceAll(m.Text, " "+Break, Break), Break+" ", Break)
+	m.Tags = nil
+	return m
+}
