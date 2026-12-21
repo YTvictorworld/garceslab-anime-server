@@ -2,6 +2,7 @@ package application
 
 import (
 	"sort"
+	"sync"
 	"time"
 
 	"seanime/internal/modules/subtranslate/domain"
@@ -50,6 +51,16 @@ type liveJob struct {
 	linesPerSec   float64
 	tokensPerLine float64
 	tokensPerSec  float64
+
+	// persistMu serializes the saves of this job (persist).
+	persistMu sync.Mutex
+	// extractCancel stops the running extraction (a manual cancel).
+	extractCancel func()
+	// headerLoaded: header, chapters and duration are known (else the extraction reads them).
+	headerLoaded bool
+	headers      map[int]string // every track's header, for switching the source
+	candidates   []domain.Track // the other source tracks, best first
+	chunkSeq     int64
 
 	lastStatus time.Time
 	seekAt     time.Time

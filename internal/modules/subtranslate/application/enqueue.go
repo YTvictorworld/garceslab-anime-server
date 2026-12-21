@@ -193,8 +193,11 @@ func (s *Service) Enqueue(ctx context.Context, in EnqueueInput) (subtranslate.Jo
 	if created {
 		lj := newLiveJob(stored, now)
 		lj.codec, lj.header, lj.chapters, lj.duration = src.Codec, ft.Headers[src.Number], ft.Chapters, ft.Duration
+		lj.headers, lj.candidates, lj.headerLoaded = ft.Headers, d.Candidates[1:], true
 		s.mu.Lock()
-		s.live[stored.ID] = lj
+		if _, ok := s.live[stored.ID]; !ok { // a request at the same moment may have joined first
+			s.live[stored.ID] = lj
+		}
 		s.mu.Unlock()
 		s.d.Log.Info().Str("job", stored.ID).Int("media", in.MediaID).Int("episode", in.Episode).Str("source", srcLang).
 			Str("codec", src.Codec).Str("preset", j.Preset).Str("reason", string(in.Reason)).Msg("subtranslate: translation queued")
@@ -213,12 +216,20 @@ func (s *Service) joinJob(ctx context.Context, j Job, req subtranslate.FileReque
 	}
 	st, _, _ := s.current()
 	s.mu.Lock()
-	lj, ok := s.live[j.ID]
+	_, ok := s.live[j.ID]
+	s.mu.Unlock()
 	if !ok && j.Status.Active() {
-		lj = newLiveJob(j, now)
-		s.live[j.ID] = lj
+		// Active in the database but not live (it shouldn't happen): load what it has done.
+		loaded := s.loadLiveJob(ctx, j)
+		s.mu.Lock()
+		if _, ok := s.live[j.ID]; !ok {
+			s.live[j.ID] = loaded
+		}
+		s.mu.Unlock()
 	}
-	if ok || j.Status.Active() {
+	s.mu.Lock()
+	lj, ok := s.live[j.ID]
+	if ok {
 		lj.reasons[reason] = true
 		v := lj.viewers[req.ClientID]
 		if v == nil {
@@ -348,19 +359,28 @@ func (s *Service) Cancel(ctx context.Context, jobID string) error {
 	if err != nil {
 		return err
 	}
+	now := s.d.Clock.Now()
 	s.mu.Lock()
-	if lj, ok := s.live[jobID]; ok {
+	lj, ok := s.live[jobID]
+	if ok {
 		for _, c := range lj.chunks {
 			c.cancel()
 		}
+		if lj.extractCancel != nil {
+			lj.extractCancel()
+		}
 		delete(s.live, jobID)
-		j = lj.job
+		lj.job.Status, lj.job.FinishedAt, lj.job.UpdatedAt = domain.JobCancelled, now, now
 	}
 	s.mu.Unlock()
+	if ok {
+		s.persist(lj)
+		return nil
+	}
 	if !j.Status.Active() {
 		return nil
 	}
-	j.Status, j.FinishedAt, j.UpdatedAt = domain.JobCancelled, s.d.Clock.Now(), s.d.Clock.Now()
+	j.Status, j.FinishedAt, j.UpdatedAt = domain.JobCancelled, now, now
 	return s.d.Store.UpdateJob(ctx, j)
 }
 
@@ -386,28 +406,15 @@ func (s *Service) Retry(ctx context.Context, jobID, preset string, profileID int
 		return s.storedStatus(ctx, j), nil
 	}
 	// Lines that fell back are translated again; the others are kept.
-	parts, _ := s.d.Files.LoadParts(j.ID)
 	now := s.d.Clock.Now()
 	j.Status, j.Error, j.FinishedAt, j.Attempts, j.UpdatedAt = domain.JobQueued, "", time.Time{}, j.Attempts+1, now
 	if err := s.d.Store.UpdateJob(ctx, j); err != nil {
 		return subtranslate.JobStatus{}, err
 	}
-	lj := newLiveJob(j, now)
-	if src, ok, _ := s.d.Files.LoadSource(j.ID); ok {
-		lj.codec, lj.header, lj.duration, lj.chapters, lj.complete = src.Codec, src.Header, src.Duration, src.Chapters, src.Complete
-		for _, l := range src.Lines {
-			lj.lines[l.ReadOrder] = l
-		}
-	} else {
-		lj.codec = j.SourceCodec
-	}
-	for _, p := range parts {
-		if p.Seq > lj.seq {
-			lj.seq = p.Seq
-		}
-		if !p.Fallback {
-			lj.done[p.ReadOrder] = p
-			lj.lineSeq[p.ReadOrder] = p.Seq
+	lj := s.loadLiveJob(ctx, j)
+	for ro, p := range lj.done {
+		if p.Fallback {
+			delete(lj.done, ro) // translated again
 		}
 	}
 	lj.reasons[domain.ReasonManual] = true
@@ -481,7 +488,11 @@ func (s *Service) FileStatus(ctx context.Context, req subtranslate.FileRequest) 
 		base.State = subtranslate.StateNone
 		if s.d.Quick != nil {
 			if tracks, ok := s.d.Quick.CachedTracks(ctx, fileOf(req)); ok {
-				switch domain.Decide(tracks, domain.DecideOptions{TargetBase: lang.BaseKey(prefs.Target), SourceOrder: st.SourceLanguages}).State {
+				opts := domain.DecideOptions{TargetBase: lang.BaseKey(prefs.Target), SourceOrder: st.SourceLanguages, IgnoredLabels: prefs.IgnoredLabels}
+				if len(opts.IgnoredLabels) == 0 {
+					opts.IgnoredLabels = nil
+				}
+				switch domain.Decide(tracks, opts).State {
 				case domain.DecisionHasTarget:
 					base.State = subtranslate.StateHasSpanish
 				case domain.DecisionNoSource:

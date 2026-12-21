@@ -140,6 +140,13 @@ func (f *Fake) SetOnBatch(h func(req application.BatchRequest, texts map[int]str
 	f.mu.Unlock()
 }
 
+// SetOnLine replaces the line hook.
+func (f *Fake) SetOnLine(h func(req application.LineRequest, text string) (string, error)) {
+	f.mu.Lock()
+	f.OnLine = h
+	f.mu.Unlock()
+}
+
 // SetDown switches the fake server off or on.
 func (f *Fake) SetDown(down bool) {
 	f.mu.Lock()

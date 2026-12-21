@@ -6,6 +6,7 @@ package source
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"sync"
 	"time"
@@ -84,7 +85,7 @@ func (s *Source) header(ctx context.Context, f domain.FileRef) (*extract.Header,
 	}
 	h, err := s.x.Header(ctx, s.link(f))
 	if err != nil {
-		return nil, err
+		return nil, classify(err)
 	}
 	s.mu.Lock()
 	if _, ok := s.headers[key]; !ok {
@@ -156,9 +157,30 @@ func (s *Source) Lines(ctx context.Context, f domain.FileRef, track int, focus t
 	if err != nil {
 		return err
 	}
-	err = s.x.Extract(ctx, s.link(f), h, uint64(track), focus, emit)
-	if errors.Is(err, extract.ErrNoCues) {
+	err = s.x.Extract(ctx, s.link(f), h, uint64(track), focus, func(lines []domain.Line) error {
+		for i := range lines {
+			// A block without any duration would never show: give it a reading time.
+			if lines[i].End <= lines[i].Start {
+				lines[i].End = lines[i].Start + 3*time.Second
+			}
+		}
+		return emit(lines)
+	})
+	return classify(err)
+}
+
+// classify maps the extractor's errors to the application's: no subtitle index; a file that
+// can't be read (retrying won't help); the rest are retried later.
+func classify(err error) error {
+	switch {
+	case err == nil:
+		return nil
+	case errors.Is(err, extract.ErrNoCues):
 		return application.ErrNoSubtitleIndex
+	case errors.Is(err, extract.ErrNotMatroska), errors.Is(err, extract.ErrNoRange), errors.Is(err, extract.ErrTrackNotFound),
+		errors.Is(err, extract.ErrUnsupportedCodec), errors.Is(err, extract.ErrUnsupportedEncoding), errors.Is(err, ErrNoLinker),
+		errors.Is(err, extract.ErrCorrupt):
+		return fmt.Errorf("%w: %v", application.ErrUnreadable, err)
 	}
 	return err
 }

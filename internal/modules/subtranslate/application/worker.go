@@ -9,8 +9,10 @@ import (
 
 	subtranslate "seanime/internal/modules/subtranslate/contracts"
 	"seanime/internal/modules/subtranslate/domain"
+	"seanime/internal/modules/subtranslate/domain/lang"
 	"seanime/internal/modules/subtranslate/domain/markers"
 	"seanime/internal/modules/subtranslate/domain/translate"
+	"seanime/internal/shared/logging"
 )
 
 // seekSettle is how long a position must stay before in-flight chunks that no longer matter
@@ -39,24 +41,34 @@ func (s *Service) schedule(ctx context.Context) {
 		return
 	}
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	now := s.d.Clock.Now()
 	signs := domain.SignsMode(st.Signs)
+	// A job with every line done and nothing running finishes here too: after a restart, or
+	// when a settings change left nothing to translate (the other finish points are the end of
+	// a chunk and of an extraction).
+	var finish []*liveJob
+	for _, lj := range s.live {
+		if lj.complete && !lj.extracting && len(lj.inflight) == 0 && lj.job.Kind == KindTranslate {
+			if total, done, _ := lj.counts(lj.translatable(signs)); done == total {
+				finish = append(finish, lj)
+			}
+		}
+	}
 	s.cancelStaleChunks(now, signs)
 	if s.extractN == 0 {
 		if lj := s.nextExtraction(now); lj != nil {
 			s.startExtraction(ctx, lj)
 		}
 	}
-	if !online {
-		return
-	}
-	for s.running < st.Slots {
+	for online && s.running < st.Slots {
 		lj, chunk, ok := s.bestChunk(now, signs, st.Slots)
-		if !ok {
-			return
+		if !ok || !s.startChunk(ctx, st, lj, chunk) {
+			break
 		}
-		s.startChunk(ctx, st, lj, chunk)
+	}
+	s.mu.Unlock()
+	for _, lj := range finish {
+		s.finishJob(lj)
 	}
 }
 
@@ -144,8 +156,9 @@ func (s *Service) cancelStaleChunks(now time.Time, signs domain.SignsMode) {
 	}
 }
 
-// startChunk marks the chunk in flight and translates it in a goroutine. Called with s.mu held.
-func (s *Service) startChunk(ctx context.Context, st StoredSettings, lj *liveJob, p pick) {
+// startChunk marks the chunk in flight and translates it in a goroutine. Called with s.mu held;
+// false when the job went away meanwhile (cancelled while its translator was built).
+func (s *Service) startChunk(ctx context.Context, st StoredSettings, lj *liveJob, p pick) bool {
 	// A translator never changes once built (several slots use it at once); a new glossary or
 	// server builds a new one for the next chunk.
 	if lj.translator == nil {
@@ -153,8 +166,19 @@ func (s *Service) startChunk(ctx context.Context, st StoredSettings, lj *liveJob
 		s.mu.Unlock()
 		tr := s.newTranslator(ctx, st, job, glossary, llm)
 		s.mu.Lock()
+		if s.live[job.ID] != lj {
+			return false
+		}
 		if lj.translator == nil {
 			lj.translator = tr
+		}
+	}
+	for _, idx := range p.chunk.Lines {
+		if lj.inflight[p.lines[idx].ReadOrder] {
+			return false // taken meanwhile; plan again
+		}
+		if _, done := lj.done[p.lines[idx].ReadOrder]; done {
+			return false
 		}
 	}
 	readOrders := make([]int, len(p.chunk.Lines))
@@ -163,8 +187,8 @@ func (s *Service) startChunk(ctx context.Context, st StoredSettings, lj *liveJob
 		lj.inflight[readOrders[i]] = true
 	}
 	cctx, cancel := context.WithCancel(ctx)
-	lj.seq++
-	id := lj.seq
+	lj.chunkSeq++
+	id := lj.chunkSeq
 	lj.chunks[id] = &runningChunk{lines: readOrders, need: p.chunk.Need, cancel: cancel}
 	if lj.job.Status != domain.JobTranslating {
 		lj.job.Status = domain.JobTranslating
@@ -178,6 +202,7 @@ func (s *Service) startChunk(ctx context.Context, st StoredSettings, lj *liveJob
 		defer cancel()
 		s.runChunk(cctx, lj, id, tr, in, readOrders)
 	}()
+	return true
 }
 
 // chunkInput builds the lines and their context: up to 6 lines before (with their translation
@@ -322,11 +347,21 @@ func finalText(l ChunkLine, text string) string {
 func (s *Service) finishChunk(ctx context.Context, lj *liveJob, id int64, in ChunkInput, readOrders []int, results map[int]LineResult,
 	stats ChunkStats, props []domain.GlossaryProposal, err error, wall time.Duration) {
 	st, _, _ := s.current()
+	defer func() {
+		s.mu.Lock()
+		s.running--
+		s.mu.Unlock()
+		s.poke()
+	}()
 	s.mu.Lock()
-	s.running--
 	delete(lj.chunks, id)
 	for _, ro := range readOrders {
 		delete(lj.inflight, ro)
+	}
+	if s.live[lj.job.ID] != lj {
+		// Cancelled or deleted meanwhile: nothing of it is saved any more.
+		s.mu.Unlock()
+		return
 	}
 	if err != nil && errors.Is(err, ErrLLMUnavailable) {
 		s.online = false
@@ -369,7 +404,7 @@ func (s *Service) finishChunk(ctx context.Context, lj *liveJob, id int64, in Chu
 	chunkEvent := subtranslate.Chunk{JobID: job.ID, Seq: lj.seq, DoneRanges: lj.doneRanges(lines)}
 	for _, p := range parts {
 		if l, ok := lj.lines[p.ReadOrder]; ok {
-			chunkEvent.Lines = append(chunkEvent.Lines, toLine(l, p.Text, false))
+			chunkEvent.Lines = append(chunkEvent.Lines, renderDone(lj.codec, l, p))
 		}
 	}
 	mediaID, target, model := job.MediaID, job.Target, job.Model
@@ -385,14 +420,31 @@ func (s *Service) finishChunk(ctx context.Context, lj *liveJob, id int64, in Chu
 			s.d.Events.SendTo(c, subtranslate.EventChunk, chunkEvent)
 		}
 	}
-	if err := s.d.Store.UpdateJob(context.Background(), job); err != nil && !errors.Is(err, ErrNotFound) {
-		s.d.Log.Warn().Err(err).Msg("subtranslate: could not save the job")
-	}
+	s.persist(lj)
 	s.sendStatus(lj, false)
 	if finished {
 		s.finishJob(lj)
 	}
-	s.poke()
+}
+
+// persist saves a job's current state. Saves of one job are serialized and each one writes the
+// state at that moment, so an older state never lands after a newer one. A job that is no longer
+// live is saved only in a final state (cancelled, done, failed): a late save of a stale copy
+// never brings it back.
+func (s *Service) persist(lj *liveJob) {
+	lj.persistMu.Lock()
+	defer lj.persistMu.Unlock()
+	s.mu.Lock()
+	if s.live[lj.job.ID] != lj && lj.job.Status.Active() {
+		s.mu.Unlock()
+		return
+	}
+	lj.job.Seq = lj.seq
+	job := lj.job
+	s.mu.Unlock()
+	if err := s.d.Store.UpdateJob(context.Background(), job); err != nil && !errors.Is(err, ErrNotFound) {
+		s.d.Log.Warn().Err(err).Msg("subtranslate: could not save the job")
+	}
 }
 
 // growGlossary adds the model's proposals and the memory of this chunk (never over a locked
@@ -411,6 +463,8 @@ func (s *Service) growGlossary(lj *liveJob, mediaID int, props []domain.Glossary
 		return
 	}
 	ctx := context.Background()
+	s.glossaryMu.Lock()
+	defer s.glossaryMu.Unlock()
 	existing, err := s.d.Store.Glossary(ctx, mediaID)
 	if err != nil {
 		return
@@ -453,11 +507,14 @@ func (s *Service) startExtraction(ctx context.Context, lj *liveJob) {
 		focus = v
 	}
 	job := lj.job
-	needHeader := lj.codec == ""
+	needHeader := !lj.headerLoaded
+	ectx, cancel := context.WithCancel(ctx)
+	lj.extractCancel = cancel
 	s.wg.Add(1)
 	go func() {
 		defer s.wg.Done()
-		err := s.extract(ctx, lj, job, needHeader, focus)
+		defer cancel()
+		err := s.extract(ectx, lj, job, needHeader, focus)
 		s.extractDone(lj, err)
 	}()
 }
@@ -480,6 +537,7 @@ func (s *Service) extract(ctx context.Context, lj *liveJob, job Job, needHeader 
 		}
 		s.mu.Lock()
 		lj.codec, lj.header, lj.chapters, lj.duration = job.SourceCodec, ft.Headers[job.SourceTrack], ft.Chapters, ft.Duration
+		lj.headers, lj.candidates, lj.headerLoaded = ft.Headers, candidatesOf(ft.Tracks, job), true
 		s.mu.Unlock()
 	}
 	return s.d.Extractor.Lines(ctx, job.File, job.SourceTrack, focus, func(lines []domain.Line) error {
@@ -507,10 +565,18 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 	s.mu.Lock()
 	s.extractN--
 	lj.extracting = false
+	lj.extractCancel = nil
+	if s.live[lj.job.ID] != lj {
+		s.mu.Unlock()
+		s.poke()
+		return
+	}
 	var src SourceData
 	save := false
 	fail := ""
 	switch {
+	case err == nil && s.switchSuspiciousSource(lj, domain.SignsMode(st.Signs)):
+		// A mislabelled signs track: the next candidate is read instead.
 	case err == nil:
 		lj.complete = true
 		lj.extractFails = 0
@@ -524,6 +590,8 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 		lj.job.LinesTotal, lj.job.LinesDone, lj.job.LinesFallback = total, done, fallback
 	case errors.Is(err, ErrNoSubtitleIndex):
 		fail = "this file has no index of its subtitles, and reading it whole is off (Settings → Translation)"
+	case errors.Is(err, ErrUnreadable):
+		fail = "this file's subtitles can't be read"
 	case errors.Is(err, context.Canceled):
 	default:
 		lj.extractFails++
@@ -532,7 +600,7 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 			wait = 5 * time.Minute
 		}
 		lj.retryAt = now.Add(wait)
-		s.d.Log.Warn().Err(err).Str("job", lj.job.ID).Dur("retryIn", wait).Msg("subtranslate: reading the subtitles failed, will retry")
+		s.d.Log.Warn().Err(logging.RedactError(err)).Str("job", lj.job.ID).Dur("retryIn", wait).Msg("subtranslate: reading the subtitles failed, will retry")
 	}
 	if fail != "" {
 		lj.job.Status, lj.job.Error, lj.job.FinishedAt = domain.JobFailed, fail, now
@@ -547,7 +615,7 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 			s.d.Log.Error().Err(err).Msg("subtranslate: could not save the source lines")
 		}
 	}
-	_ = s.d.Store.UpdateJob(context.Background(), job)
+	s.persist(lj)
 	s.sendStatus(lj, true)
 	if finished {
 		s.finishJob(lj)
@@ -558,7 +626,7 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 // finishJob writes the finished file and closes the job.
 func (s *Service) finishJob(lj *liveJob) {
 	s.mu.Lock()
-	if _, ok := s.live[lj.job.ID]; !ok {
+	if s.live[lj.job.ID] != lj {
 		s.mu.Unlock()
 		return
 	}
@@ -566,7 +634,11 @@ func (s *Service) finishJob(lj *liveJob) {
 	lines := make([]domain.Line, 0, len(lj.lines))
 	for _, l := range lj.lines {
 		if p, ok := lj.done[l.ReadOrder]; ok {
-			l.Text = p.Text
+			if p.Fallback {
+				l.Text = domain.GapLine(lj.codec, l.Text) // never a doubtful translation (A3.7)
+			} else {
+				l.Text = p.Text
+			}
 		}
 		lines = append(lines, l)
 	}
@@ -590,9 +662,7 @@ func (s *Service) finishJob(lj *liveJob) {
 	if err := s.d.Files.SaveResult(job.ID, ext, data); err != nil {
 		s.d.Log.Error().Err(err).Msg("subtranslate: could not save the translated file")
 	}
-	if err := s.d.Store.UpdateJob(context.Background(), job); err != nil {
-		s.d.Log.Warn().Err(err).Msg("subtranslate: could not save the job")
-	}
+	s.persist(lj)
 	s.d.Log.Info().Str("job", job.ID).Int("media", job.MediaID).Int("episode", job.Episode).Str("source", job.SourceLang).
 		Str("preset", job.Preset).Int("lines", job.LinesTotal).Int("fallback", job.LinesFallback).
 		Dur("took", now.Sub(job.CreatedAt)).Msg("subtranslate: translation finished")
@@ -606,39 +676,94 @@ func (s *Service) resume(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	now := s.d.Clock.Now()
 	for _, j := range jobs {
-		lj := newLiveJob(j, now)
+		lj := s.loadLiveJob(ctx, j)
 		lj.job.Status = domain.JobQueued
-		if src, ok, err := s.d.Files.LoadSource(j.ID); err == nil && ok {
-			lj.codec, lj.header, lj.duration, lj.chapters, lj.complete = src.Codec, src.Header, src.Duration, src.Chapters, src.Complete
-			for _, l := range src.Lines {
-				lj.lines[l.ReadOrder] = l
-			}
-		}
-		if lj.codec == "" {
-			lj.codec = j.SourceCodec
-		}
-		parts, _ := s.d.Files.LoadParts(j.ID)
-		for _, p := range parts {
-			lj.done[p.ReadOrder] = p
-			lj.lineSeq[p.ReadOrder] = p.Seq
-			if p.Seq > lj.seq {
-				lj.seq = p.Seq
-			}
-		}
-		if reqs, err := s.d.Store.Requests(ctx, j.ID); err == nil {
-			for _, r := range reqs {
-				lj.reasons[r.Reason] = true
-				lj.viewers[r.ClientID] = &liveViewer{profileID: r.ProfileID, position: r.Position, updated: r.UpdatedAt}
-			}
-		}
 		s.mu.Lock()
-		s.live[j.ID] = lj
+		if _, ok := s.live[j.ID]; !ok {
+			s.live[j.ID] = lj
+		}
 		s.mu.Unlock()
 	}
 	if len(jobs) > 0 {
 		s.d.Log.Info().Int("jobs", len(jobs)).Msg("subtranslate: resuming unfinished translations")
 	}
 	return nil
+}
+
+// seqJump is how far a job's sequence number jumps when it is loaded again: lines that arrived
+// after its last save got numbers that were never saved, and a device must never see a number
+// go back (it would miss lines with /lines?since=).
+const seqJump = 1 << 20
+
+// loadLiveJob rebuilds a job's live state from its files and requests (a restart, a retry, or a
+// job active in the database but not live): the source lines when they were saved, the lines
+// already translated, who waits for it.
+func (s *Service) loadLiveJob(ctx context.Context, j Job) *liveJob {
+	lj := newLiveJob(j, s.d.Clock.Now())
+	if src, ok, err := s.d.Files.LoadSource(j.ID); err == nil && ok {
+		lj.codec, lj.header, lj.duration, lj.chapters, lj.complete = src.Codec, src.Header, src.Duration, src.Chapters, src.Complete
+		lj.headerLoaded = true
+		for _, l := range src.Lines {
+			lj.lines[l.ReadOrder] = l
+		}
+	}
+	if lj.codec == "" {
+		lj.codec = j.SourceCodec
+	}
+	parts, _ := s.d.Files.LoadParts(j.ID)
+	seq := j.Seq
+	for _, p := range parts {
+		lj.done[p.ReadOrder] = p
+		lj.lineSeq[p.ReadOrder] = p.Seq
+		if p.Seq > seq {
+			seq = p.Seq
+		}
+	}
+	lj.seq = seq + seqJump
+	if reqs, err := s.d.Store.Requests(ctx, j.ID); err == nil {
+		for _, r := range reqs {
+			lj.reasons[r.Reason] = true
+			lj.viewers[r.ClientID] = &liveViewer{profileID: r.ProfileID, position: r.Position, updated: r.UpdatedAt}
+		}
+	}
+	return lj
+}
+
+// candidatesOf are the other translatable tracks of a file after the job's source.
+func candidatesOf(tracks []domain.Track, j Job) []domain.Track {
+	d := domain.Decide(tracks, domain.DecideOptions{TargetBase: lang.BaseKey(j.Target)})
+	var out []domain.Track
+	for _, t := range d.Candidates {
+		if t.Number != j.SourceTrack {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// switchSuspiciousSource checks a fully read source (plan §4.1, step 4): a track with fewer than
+// 40 dialogue lines in an episode longer than 15 minutes is a mislabelled signs track; when
+// nothing is translated yet and another candidate exists, the job reads that one instead.
+// Called with s.mu held.
+func (s *Service) switchSuspiciousSource(lj *liveJob, signs domain.SignsMode) bool {
+	if len(lj.candidates) == 0 || len(lj.done) > 0 || lj.duration <= 0 {
+		return false
+	}
+	if !domain.SuspiciousSource(len(lj.translatable(signs)), 0, lj.duration.Minutes()) {
+		return false
+	}
+	next := lj.candidates[0]
+	lj.candidates = lj.candidates[1:]
+	lang0 := lj.job.SourceLang
+	if len(next.Languages) > 0 {
+		lang0 = next.Languages[0]
+	}
+	s.d.Log.Info().Str("job", lj.job.ID).Int("from", lj.job.SourceTrack).Int("to", next.Number).Msg("subtranslate: the source looks like a signs track, using the next one")
+	lj.job.SourceTrack, lj.job.SourceUID, lj.job.SourceCodec, lj.job.SourceLang = next.Number, next.UID, next.Codec, lang0
+	lj.codec, lj.header = next.Codec, lj.headers[next.Number]
+	lj.lines = map[int]domain.Line{}
+	lj.lineSeq = map[int]int64{}
+	lj.translator = nil
+	return true
 }

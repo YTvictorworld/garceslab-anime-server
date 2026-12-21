@@ -79,6 +79,7 @@ type jobRow struct {
 	Error         string `gorm:"column:error"`
 	Attempts      int    `gorm:"column:attempts"`
 	Watched       bool   `gorm:"column:watched"`
+	Seq           int64  `gorm:"column:seq"`
 	CreatedAt     int64  `gorm:"column:created_at"`
 	UpdatedAt     int64  `gorm:"column:updated_at"`
 	FinishedAt    int64  `gorm:"column:finished_at"`
@@ -110,7 +111,7 @@ func toRow(j application.Job) jobRow {
 		FileID: j.File.FileID, FilePath: j.File.FilePath, MediaID: j.MediaID, Episode: j.Episode, SourceTrack: j.SourceTrack, SourceUID: uid,
 		SourceLang: j.SourceLang, SourceCodec: j.SourceCodec, TargetLang: j.Target, Preset: j.Preset, Model: j.Model, PromptVersion: j.PromptVersion,
 		Status: string(j.Status), LinesTotal: j.LinesTotal, LinesDone: j.LinesDone, LinesFallback: j.LinesFallback, Error: j.Error,
-		Attempts: j.Attempts, Watched: j.Watched, CreatedAt: ms(j.CreatedAt), UpdatedAt: ms(j.UpdatedAt), FinishedAt: ms(j.FinishedAt),
+		Attempts: j.Attempts, Watched: j.Watched, Seq: j.Seq, CreatedAt: ms(j.CreatedAt), UpdatedAt: ms(j.UpdatedAt), FinishedAt: ms(j.FinishedAt),
 		LastAccessAt: ms(j.LastAccessAt)}
 }
 
@@ -121,7 +122,7 @@ func fromRow(r jobRow) application.Job {
 		MediaID: r.MediaID, Episode: r.Episode, SourceTrack: r.SourceTrack, SourceUID: uid, SourceLang: r.SourceLang,
 		SourceCodec: r.SourceCodec, Target: r.TargetLang, Preset: r.Preset, Model: r.Model, PromptVersion: r.PromptVersion,
 		Status: domain.JobStatus(r.Status), LinesTotal: r.LinesTotal, LinesDone: r.LinesDone, LinesFallback: r.LinesFallback,
-		Error: r.Error, Attempts: r.Attempts, Watched: r.Watched, CreatedAt: fromMS(r.CreatedAt), UpdatedAt: fromMS(r.UpdatedAt),
+		Error: r.Error, Attempts: r.Attempts, Watched: r.Watched, Seq: r.Seq, CreatedAt: fromMS(r.CreatedAt), UpdatedAt: fromMS(r.UpdatedAt),
 		FinishedAt: fromMS(r.FinishedAt), LastAccessAt: fromMS(r.LastAccessAt)}
 }
 
@@ -214,6 +215,11 @@ func (s *Store) UpdateJob(ctx context.Context, j application.Job) error {
 		return application.ErrNotFound
 	}
 	return nil
+}
+
+// TouchJob implements application.Store: only last_access_at changes.
+func (s *Store) TouchJob(ctx context.Context, id string, at time.Time) error {
+	return s.g(ctx).Model(&jobRow{}).Where("id = ?", id).Update("last_access_at", ms(at)).Error
 }
 
 // DeleteJob implements application.Store (its requests go with it).

@@ -1,0 +1,160 @@
+# Automatic Spanish subtitles
+<!-- summary: Spanish subtitles translated on your own server by a local language model when a file has none: how it works, running the GPU container, settings, the API for the TV, privacy and limits -->
+
+When an episode's file has no Spanish subtitles, the server can make a Spanish track from the
+file's own English (or French, …) subtitles with a language model that runs **on your server**.
+The track is called "Español latino (traducción automática)" (or "Español de España …") and
+shows its percentage in the subtitle list while it is being made. The part around where you are
+watching is translated first, so it is ready after a few seconds; the rest follows in the
+background.
+
+The implementation plan, with the order of the code, is in
+[subtitle-translation-implementation.md](subtitle-translation-implementation.md).
+
+## What you notice
+
+- **Files with Spanish are never translated.** Any complete Spanish track counts (`spa`, `es`,
+  `es-419`, "Español", "Latino"…); forced tracks and "Signs/Songs" tracks don't.
+- **Quality:** "good enough to follow the episode", below a good fansub. The track always says
+  "(traducción automática)". Openings, endings and karaoke are copied as they are; simple on-screen
+  signs are translated; complex animated signs are left alone.
+- **While it is being made**, parts not translated yet show the original line in italics,
+  semi-transparent (only inside the translated track; the file's own tracks never change). A
+  profile can choose to show nothing there instead.
+- **A started translation always finishes**, even if you stop watching, close the app or the
+  server restarts. Only cancelling it in Settings → Translation stops it.
+- **Translations are kept** (about 30–80 KB per episode). They are not deleted automatically
+  unless you set a retention in the settings (at least 90 days) or a size cap.
+- **The next episode is prepared while you watch**: at half the episode the server picks the
+  release for the next one once (with your profile's rules); if it has no Spanish, it is
+  translated ahead, and pressing Next uses that same release. If the next episode hasn't aired,
+  it waits in the airing queue and is translated as soon as a cached release appears.
+- Two people watching the same file share one translation.
+
+## Privacy
+
+Nothing leaves the server: no external translation service and no uploads. The language model
+runs in its own container on your network without published ports. Logs never contain subtitle
+text or stream links (except with `SEANIME_SUBTRANSLATE_DEBUG_TEXT=1`, for development only).
+The API key of the language server, if you set one, is never sent to the browser.
+
+## Running the language model
+
+The server talks to any server with the OpenAI API (`/v1/chat/completions`, `/v1/models`):
+llama.cpp's `llama-server` behind `llama-swap` is the recommended one (it loads a model on
+demand and unloads it after a few idle minutes). The model must fit entirely on the GPU for the
+first chunk to be ready in a few seconds: a 4B model (the default preset, `equilibrado`), for
+example **Qwen3-4B-Instruct-2507 Q4_K_M** (~2.5 GB, Apache-2.0). A larger model for the optional
+`calidad` preset is not needed.
+
+Example compose service (the image tag and the model file are your choice; pin them):
+
+```yaml
+  llm:
+    container_name: garceslab-llm
+    image: ghcr.io/mostlygeek/llama-swap:cuda   # pin a tag or digest
+    restart: unless-stopped
+    devices: ["nvidia.com/gpu=all"]             # CDI (NixOS: hardware.nvidia-container-toolkit)
+    command: ["--config", "/config/llama-swap.yaml", "--listen", ":8080"]
+    volumes:
+      - llm_models:/models
+      - ./llm/llama-swap.yaml:/config/llama-swap.yaml:ro
+    security_opt: ["no-new-privileges:true"]
+    # no "ports:": only the server reaches it, on the project's network
+```
+
+```yaml
+# llm/llama-swap.yaml
+models:
+  equilibrado:
+    cmd: llama-server --port ${PORT} -m /models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf -ngl 99 -c 16384 -np 2 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --jinja --no-webui
+    ttl: 300
+```
+
+`-np 2` gives two slots: the first chunk of an episode is split between them.
+
+Then in the web: **Settings → Translation** → enable, URL `http://garceslab-llm:8080/v1`, **Test
+connection**. The model names per preset must match llama-swap's (`equilibrado` by default).
+
+Without a GPU, a fake model is available for development: `go run
+./internal/modules/subtranslate/tools/fakellm` answers with Spanish-looking words, so the whole
+flow can be tried; never use it on a real server.
+
+## Settings
+
+Server (Settings → Translation; stored in `subtranslate.db`): on/off, server URL and API key,
+model per preset, default variant (`es-419`), honorifics (kept), signs (simple), the TV's maximum
+wait before playing (10 s), source language order (English, French, Portuguese, Italian, German,
+Russian, Arabic, Chinese, then any other; Japanese last), prepare the next episode, airing queue,
+timing correction, retention (never) and size cap (none), viewers translating at once (3), model
+slots (2), reading whole files without a subtitle index (off), night window for the airing queue.
+
+Environment variables override the saved values (and show as read-only in the web):
+`SEANIME_SUBTRANSLATE_ENABLED`, `SEANIME_SUBTRANSLATE_URL`, `SEANIME_SUBTRANSLATE_API_KEY`,
+`SEANIME_SUBTRANSLATE_RETENTION_DAYS`, `SEANIME_SUBTRANSLATE_MAX_SIZE_GB`,
+`SEANIME_SUBTRANSLATE_MAX_LIVE_JOBS`, `SEANIME_SUBTRANSLATE_DEBUG_TEXT`.
+
+Per profile (the TV player preferences): translate automatically (on by default), variant,
+quality preset, what to show in parts not translated yet, timing correction, prepare the next
+episode.
+
+## How it works (server)
+
+1. **Decision.** The file's subtitle tracks come from the release's track probe cache, or from
+   the file's header (≤ 2 MB). A complete Spanish track means nothing to do and no record. Else
+   the best text track is chosen: complete before forced or signs, by language order, ASS before
+   SRT, the default track, file order.
+2. **Extraction.** The subtitle blocks are read from the debrid link with HTTP range requests
+   guided by the file's index of subtitle blocks (the Matroska Cues): typically a few hundred KB
+   in a few dozen requests, one at a time, at least a second apart, waiting on rate limits, with a
+   fresh link when one expires. The part where you start comes first. Every source line is saved,
+   so the job can finish without the TV or the debrid service.
+3. **Translation.** Chunks of lines go to the model with the lines before (and their
+   translation) and a few after as context, the series' glossary and the variant's rules. Tags
+   become placeholders the model must copy (`⟦1⟧`); the answer is forced into a JSON shape with
+   exactly the same lines. Every line is checked (tags, language, length, numbers, names, notes,
+   copied context, loops) and retried: hotter, in halves, one by one, without inner tags; a line
+   that still fails shows the original semi-transparent. Times, order, styles and positions never
+   change.
+4. **Order.** One scheduler serves every job (A3.6/A3.11 of the plan): each viewer's urgent window
+   (2 s before to 40 s after the position), then 180 s ahead, then a 600 s cushion, then the gaps;
+   then started jobs nobody watches, the manual button, and preparing ahead. A seek makes the new
+   place urgent and cancels in-flight chunks that no longer matter.
+5. **Memory.** Translated lines go into a translation memory per series and variant: identical
+   lines (catchphrases, "Huh?") skip the model, also across releases of the same episode. Names the
+   model keeps unchanged grow the glossary; your entries (locked) always win.
+
+Files: `<data>/subtranslate.db` and `<data>/subtranslate/results/<id>…` (source lines, translated
+chunks, the finished `.ass`/`.srt`). Paths use random ids: no release or file names. Include them
+in backups (they are small); the models' volume should not be backed up.
+
+## API for the TV
+
+All routes need a profile (`/api/v1/subtranslate/…`):
+
+| Method | Route | Use |
+|---|---|---|
+| GET | `/status?provider=&infoHash=&fileId=&filePath=` | the state of a file without starting anything |
+| POST | `/jobs` | "Translate now" (`409 HAS_SPANISH`, `422 NO_SOURCE`, `503 OFFLINE`) |
+| GET | `/jobs/:id` | a job's state for this device (progress, ETA, translated ranges, ahead, seq, track) |
+| GET | `/jobs/:id/lines?since=<seq>&gap=source\|none` | the generated track's lines changed after seq (track number 90001; `pending` = the original shown semi-transparent, replaced by `readOrder`) |
+| GET | `/jobs/:id/file` | the `.ass`/`.srt` file |
+| POST | `/jobs/:id/position` | `{position, paused}` on a seek or pause |
+| POST | `/jobs/:id/retry`, `/jobs/:id/cancel`; DELETE `/jobs/:id` | manage |
+| GET/PATCH | `/settings`; GET `/info`; POST `/test` | server settings and state |
+| GET/PUT | `/glossary/:mediaId` | glossary (0: global) |
+| GET | `/airing`; POST `/airing/:id/check`, `/airing/:id/cancel` | airing queue |
+
+The `external-player-open-url` payload carries `subtitleTranslation` (the same object as
+`/jobs/:id`, with `maxWaitSec`, `autoTranslate` and `gapFallback`), so the TV knows at once. The
+websocket events `subtitle-translation` (status, at most every 2 s) and
+`subtitle-translation-chunk` (new lines) go only to the devices that wait for the job; a device
+that missed them asks `/lines?since=<last seq>`.
+
+## Limits and what is not there yet
+
+- Image subtitles (PGS, VobSub) can't be translated (that needs OCR).
+- Fonts without Spanish characters (ñ, ¿, á) are not replaced yet.
+- Downloading model files from the web is not there: put the file in the models volume yourself.
+- The TV app's part (the track, the chip, the waiting screen, the settings) comes in a separate
+  pull request of the TV app.

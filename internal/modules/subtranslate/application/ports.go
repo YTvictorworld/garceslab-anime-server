@@ -38,7 +38,9 @@ type Job struct {
 	Error         string
 	Attempts      int
 	// Watched: some device asked while playing (the job is finished even if it leaves).
-	Watched      bool
+	Watched bool
+	// Seq is the job's last line sequence number (devices ask /lines?since=seq).
+	Seq          int64
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
 	FinishedAt   time.Time
@@ -101,6 +103,8 @@ type Store interface {
 	JobsForFile(ctx context.Context, fileKey string) ([]Job, error)
 	UpdateJob(ctx context.Context, j Job) error
 	DeleteJob(ctx context.Context, id string) error
+	// TouchJob records that a job's lines were read (retention counts from it).
+	TouchJob(ctx context.Context, id string, at time.Time) error
 
 	PutRequest(ctx context.Context, r JobRequest) error
 	Requests(ctx context.Context, jobID string) ([]JobRequest, error)
@@ -177,6 +181,10 @@ type Extractor interface {
 	// start). It returns when every line was emitted.
 	Lines(ctx context.Context, file domain.FileRef, track int, focus time.Duration, emit func([]domain.Line) error) error
 }
+
+// ErrUnreadable means the file's subtitles can't be read (not Matroska, an unknown encoding, a
+// server that doesn't answer range requests…): retrying won't help.
+var ErrUnreadable = errors.New("the file's subtitles can't be read")
 
 // ErrNoSubtitleIndex means the file has no index of its subtitle blocks and reading it whole
 // is not allowed now.

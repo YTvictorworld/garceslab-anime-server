@@ -56,3 +56,21 @@ func TestFilesRoundTrip(t *testing.T) {
 		t.Fatal("a bad id is refused")
 	}
 }
+
+// After a crash in the middle of a line, the next chunk's first line is not glued to the torn
+// one (review round 1).
+func TestAppendAfterATornLine(t *testing.T) {
+	dir := t.TempDir()
+	f := New(dir)
+	id := "abcdef0123456789"
+	f.AppendParts(id, []application.PartLine{{Seq: 1, ReadOrder: 1, Text: "uno"}})
+	p := filepath.Join(dir, "subtranslate", "results", "ab", id+".parts.jsonl")
+	fh, _ := os.OpenFile(p, os.O_APPEND|os.O_WRONLY, 0)
+	fh.WriteString(`{"q":2,"o":2,"t":"to`)
+	fh.Close()
+	f.AppendParts(id, []application.PartLine{{Seq: 3, ReadOrder: 3, Text: "tres"}, {Seq: 4, ReadOrder: 4, Text: "cuatro"}})
+	parts, err := f.LoadParts(id)
+	if err != nil || len(parts) != 3 || parts[1].ReadOrder != 3 || parts[2].ReadOrder != 4 {
+		t.Fatalf("%+v %v", parts, err)
+	}
+}

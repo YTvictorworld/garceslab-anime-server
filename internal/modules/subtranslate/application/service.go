@@ -57,6 +57,8 @@ type Service struct {
 	extractN   int
 	started    bool
 	prefetches []time.Time
+	// glossaryMu serializes the glossary's read-modify-writes (chunks and the web).
+	glossaryMu sync.Mutex
 
 	wake   chan struct{}
 	cancel context.CancelFunc
@@ -179,7 +181,12 @@ func (s *Service) UpdateSettings(ctx context.Context, p subtranslate.SettingsPat
 		return subtranslate.Settings{}, err
 	}
 	s.applySettings(next)
-	go s.checkHealth(context.Background())
+	s.mu.Lock()
+	if s.cancel != nil {
+		s.wg.Add(1)
+		go func() { defer s.wg.Done(); s.checkHealth(context.Background()) }()
+	}
+	s.mu.Unlock()
 	s.poke()
 	return s.Settings(), nil
 }

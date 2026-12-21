@@ -46,6 +46,7 @@ func schemaV1() []string {
   error          TEXT    NOT NULL DEFAULT '',
   attempts       INTEGER NOT NULL DEFAULT 0,
   watched        INTEGER NOT NULL DEFAULT 0,
+  seq            INTEGER NOT NULL DEFAULT 0,
   created_at     INTEGER NOT NULL,
   updated_at     INTEGER NOT NULL,
   finished_at    INTEGER NOT NULL DEFAULT 0,

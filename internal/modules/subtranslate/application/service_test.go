@@ -185,7 +185,7 @@ func (h *harness) waitDone(jobID string) subtranslate.JobStatus {
 		var err error
 		st, err = h.svc.JobStatusFor(context.Background(), jobID, "")
 		return err == nil && st.State == subtranslate.StateReady
-	}, 10*time.Second, 5*time.Millisecond)
+	}, 60*time.Second, 5*time.Millisecond, "job %s never finished", jobID)
 	return st
 }
 

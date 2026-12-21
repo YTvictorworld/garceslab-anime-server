@@ -216,8 +216,7 @@ func (s *Service) Lines(ctx context.Context, jobID string, since int64, gapFallb
 			out.Lines = append(out.Lines, toLine(l, domain.GapLine(src.Codec, l.Text), true))
 		}
 	}
-	j.LastAccessAt = s.d.Clock.Now()
-	_ = s.d.Store.UpdateJob(ctx, j)
+	_ = s.d.Store.TouchJob(ctx, j.ID, s.d.Clock.Now())
 	sortLines(out.Lines)
 	return out, nil
 }

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -42,9 +43,16 @@ func (x ext) Lines(_ context.Context, _ domain.FileRef, _ int, _ time.Duration, 
 	return emit(ls)
 }
 
-type events struct{ sent []string }
+type events struct {
+	mu   sync.Mutex
+	sent []string
+}
 
-func (e *events) SendTo(client, event string, _ any) { e.sent = append(e.sent, client) }
+func (e *events) SendTo(client, event string, _ any) {
+	e.mu.Lock()
+	e.sent = append(e.sent, client)
+	e.mu.Unlock()
+}
 
 func setup(t *testing.T) (*echo.Echo, *application.Service) {
 	t.Helper()

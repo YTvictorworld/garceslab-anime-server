@@ -73,7 +73,27 @@ func (f *fetcher) refresh(ctx context.Context) error {
 
 // read returns the bytes [off, off+n) of the file. It is shorter only at the end of the file
 // (empty past the end).
+// read returns n bytes at off (fewer only at the end of the file). A server or CDN that answers
+// a range with fewer bytes than asked is asked again for the rest: a short answer is not the
+// end of the file.
 func (f *fetcher) read(ctx context.Context, off, n int64) ([]byte, error) {
+	var out []byte
+	for n > 0 {
+		data, err := f.readOnce(ctx, off, n)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, data...)
+		if len(data) == 0 || int64(len(data)) >= n || f.size < 0 || off+int64(len(data)) >= f.size {
+			return out, nil
+		}
+		off += int64(len(data))
+		n -= int64(len(data))
+	}
+	return out, nil
+}
+
+func (f *fetcher) readOnce(ctx context.Context, off, n int64) ([]byte, error) {
 	if n <= 0 || off < 0 {
 		return nil, nil
 	}

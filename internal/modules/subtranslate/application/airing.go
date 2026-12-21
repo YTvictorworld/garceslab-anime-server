@@ -292,7 +292,10 @@ func (s *Service) SaveGlossary(ctx context.Context, mediaID int, entries []subtr
 		}
 		g = append(g, domain.GlossaryEntry{MediaID: mediaID, Source: e.Source, Target: e.Target, Kind: kind, Origin: origin, Locked: e.Locked, Review: e.Review})
 	}
-	if err := s.d.Store.SaveGlossary(ctx, mediaID, g); err != nil {
+	s.glossaryMu.Lock()
+	err := s.d.Store.SaveGlossary(ctx, mediaID, g)
+	s.glossaryMu.Unlock()
+	if err != nil {
 		return err
 	}
 	s.mu.Lock()

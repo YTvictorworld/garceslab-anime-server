@@ -163,11 +163,26 @@ func (f *Files) AppendParts(id string, parts []application.PartLine) error {
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	// A crash in the middle of a line leaves it torn: start on a new line so the next chunk's
+	// first line isn't glued to it (LoadParts skips the torn one).
+	torn := false
+	if st, err := os.Stat(p); err == nil && st.Size() > 0 {
+		if rf, err := os.Open(p); err == nil {
+			last := make([]byte, 1)
+			if _, err := rf.ReadAt(last, st.Size()-1); err == nil && last[0] != '\n' {
+				torn = true
+			}
+			rf.Close()
+		}
+	}
 	fh, err := os.OpenFile(p, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
 	if err != nil {
 		return err
 	}
 	w := bufio.NewWriter(fh)
+	if torn {
+		w.WriteByte('\n')
+	}
 	enc := json.NewEncoder(w)
 	for _, pl := range parts {
 		if err := enc.Encode(partFile{Seq: pl.Seq, ReadOrder: pl.ReadOrder, Text: pl.Text, Fallback: pl.Fallback}); err != nil {
