@@ -74,7 +74,9 @@ func (f *TestSearchProvider) GetLatest() ([]*hibiketorrent.AnimeTorrent, error) 
 func (f *TestSearchProvider) GetSettings() hibiketorrent.AnimeProviderSettings {
 	// Garceslab Anime: the fake filters by resolution, so it says so (the search cache keys on
 	// the resolution only for providers that declare it).
-	filters := []hibiketorrent.AnimeProviderSmartSearchFilter{hibiketorrent.AnimeProviderSmartSearchFilterEpisodeNumber, hibiketorrent.AnimeProviderSmartSearchFilterResolution}
+	// It declares batch too, so the batch → single-episode fallback is two requests (the
+	// AIOStreams-like fake, IgnoresResolution, declares only the episode).
+	filters := []hibiketorrent.AnimeProviderSmartSearchFilter{hibiketorrent.AnimeProviderSmartSearchFilterEpisodeNumber, hibiketorrent.AnimeProviderSmartSearchFilterResolution, hibiketorrent.AnimeProviderSmartSearchFilterBatch}
 	if f.IgnoresResolution {
 		filters = filters[:1]
 	}
@@ -220,6 +222,12 @@ func TestSearchFromProvider_ResolutionIgnoredOneUpstreamCall(t *testing.T) {
 	_, err = autoSelect.searchFromProvider(context.Background(), "fake-provider", media, 6, false, profile)
 	require.ErrorIs(t, err, ErrNoTorrentsFound)
 	require.Equal(t, 2, provider.SearchCallCount, "another episode is another request")
+
+	// batch first, then single episode, for each resolution: still one request, since the
+	// provider doesn't declare the batch filter (#363 review)
+	_, err = autoSelect.searchFromProvider(context.Background(), "fake-provider", media, 9, true, profile)
+	require.ErrorIs(t, err, ErrNoTorrentsFound)
+	require.Equal(t, 3, provider.SearchCallCount)
 }
 
 // Garceslab Anime: a rate limit stops auto-select at once (no other resolution, no

@@ -131,12 +131,31 @@ func TestResolutionIgnoredSearchesShareOneUpstreamCall(t *testing.T) {
 	}
 	require.EqualValues(t, 2, provider.calls.Load(), "another episode is another request")
 
-	// batch is part of what is sent
+	// batch and best releases aren't declared either: the same request
 	opts := episodeSearch(2, "1080p")
 	opts.Batch = true
+	opts.BestReleases = true
 	_, err := repo.SearchAnime(context.Background(), opts)
 	require.NoError(t, err)
-	require.EqualValues(t, 3, provider.calls.Load())
+	require.EqualValues(t, 2, provider.calls.Load(), "batch and best releases are ignored by this provider")
+}
+
+// A provider that declares the batch filter keeps batch and single-episode searches apart.
+func TestBatchFilteringProviderKeepsBatchInKey(t *testing.T) {
+	settings := aiostreamsLikeSettings
+	settings.SmartSearchFilters = append(settings.SmartSearchFilters, hibiketorrent.AnimeProviderSmartSearchFilterBatch)
+	provider := &countingProvider{settings: settings}
+	repo := newCountingRepo(t, provider)
+
+	for _, batch := range []bool{true, false} {
+		for _, res := range autoSelectResolutions {
+			opts := episodeSearch(1, res)
+			opts.Batch = batch
+			_, err := repo.SearchAnime(context.Background(), opts)
+			require.NoError(t, err)
+		}
+	}
+	require.EqualValues(t, 2, provider.calls.Load())
 }
 
 // A provider whose smart search filters by resolution keeps one request per resolution.

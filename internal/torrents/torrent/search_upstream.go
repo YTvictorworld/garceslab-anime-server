@@ -14,40 +14,52 @@ import (
 
 // Garceslab Anime: asking the torrent providers (the "upstream" search), shared by the whole
 // server. A search's upstream request depends only on the providers and on what they read
-// (media, episode, batch, search type, query, best releases, and the resolution only for a
-// provider whose smart search uses it), never on the client, device or profile that asked: the
+// (media, episode, search type, query; resolution, batch and best releases only for a provider
+// whose smart search declares them), never on the client, device or profile that asked: the
 // auto-select profile, languages and the rest are applied to the shared result afterwards.
 //
-//   - The cache key (animeSearchCacheKey) leaves the resolution out when no provider's smart
-//     search reads it (its smartSearchFilters lack "resolution"): auto-select asking for
-//     1080p, 720p, … of one episode is one upstream request, not one per resolution.
+//   - The cache key (animeSearchCacheKey) leaves out the resolution, the batch flag and "best
+//     releases" when no provider's smart search declares them: auto-select asking for 1080p,
+//     720p, … of one episode, batch or not, is one upstream request.
 //   - Identical searches running at the same time share one upstream request (searchFlight).
 //   - A provider that answered "too many requests" is not asked again for a minute
 //     (searchRateLimitCooldown); searches for it fail at once with SEARCH_RATE_LIMITED.
 
 // animeSearchCacheKey is the key of a search in its providers' cache and in the single flight:
-// what the providers are sent. "" for a search type without a cache (none given).
+// what the providers read. "" for a search type without a cache (none given). The query is
+// always part of it; the resolution, the batch flag and "best releases" only when one of the
+// providers' smart search declares that filter (smartSearchFilters): a provider that doesn't
+// declare one is sent the value but ignores it (AIOStreams declares only "episodeNumber"), so
+// auto-select's batch and single-episode searches for 1080p, 720p, … of one episode are one
+// upstream request.
 func animeSearchCacheKey(opts AnimeSearchOptions, providers []extension.AnimeTorrentProviderExtension) string {
 	switch opts.Type {
 	case AnimeSearchTypeSmart:
 		resolution := ""
-		if providersUseResolution(providers) {
+		if providersUseSmartFilter(providers, hibiketorrent.AnimeProviderSmartSearchFilterResolution) {
 			resolution = opts.Resolution
 		}
-		return fmt.Sprintf("m%d-%s-%d-%s-%t-%t", opts.Media.GetID(), opts.Query, opts.EpisodeNumber, resolution, opts.BestReleases, opts.Batch)
+		bestReleases := false
+		if providersUseSmartFilter(providers, hibiketorrent.AnimeProviderSmartSearchFilterBestReleases) {
+			bestReleases = opts.BestReleases
+		}
+		batch := false
+		if providersUseSmartFilter(providers, hibiketorrent.AnimeProviderSmartSearchFilterBatch) {
+			batch = opts.Batch
+		}
+		return fmt.Sprintf("m%d-%s-%d-%s-%t-%t", opts.Media.GetID(), opts.Query, opts.EpisodeNumber, resolution, bestReleases, batch)
 	case AnimeSearchTypeSimple:
 		return fmt.Sprintf("s%d-%s", opts.Media.GetID(), opts.Query)
 	}
 	return ""
 }
 
-// providersUseResolution reports whether one of the providers' smart search filters by
-// resolution (declared in its settings' smartSearchFilters). A provider that doesn't declare it
-// gets the resolution too but ignores it (AIOStreams declares only "episodeNumber").
-func providersUseResolution(providers []extension.AnimeTorrentProviderExtension) bool {
+// providersUseSmartFilter reports whether one of the providers' smart search declares the
+// filter in its settings' smartSearchFilters.
+func providersUseSmartFilter(providers []extension.AnimeTorrentProviderExtension, filter hibiketorrent.AnimeProviderSmartSearchFilter) bool {
 	for _, provider := range providers {
 		settings := provider.GetProvider().GetSettings()
-		if settings.CanSmartSearch && slices.Contains(settings.SmartSearchFilters, hibiketorrent.AnimeProviderSmartSearchFilterResolution) {
+		if settings.CanSmartSearch && slices.Contains(settings.SmartSearchFilters, filter) {
 			return true
 		}
 	}
