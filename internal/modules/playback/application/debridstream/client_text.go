@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"seanime/internal/modules/playback/domain"
 	"seanime/internal/shared/logging"
-	"strings"
 )
 
 // clientTextError is an error whose text went through domain.ClientText; it unwraps to the
@@ -21,12 +20,8 @@ type clientTextError struct {
 func (e *clientTextError) Error() string { return e.msg }
 func (e *clientTextError) Unwrap() error { return e.cause }
 
-const (
-	// extensionRejection starts the error of an extension call whose promise was rejected.
-	extensionRejection = "promise rejected:"
-	// extensionFailedText is what clients read instead of an extension's raw rejection.
-	extensionFailedText = "The release source returned an error. Try again in a moment."
-)
+// extensionFailedText is what clients read instead of an extension's raw error.
+const extensionFailedText = logging.ExtensionFailedText
 
 // clientError is err as a client may read it: redacted (#272), without a link or the debrid
 // service's name.
@@ -34,12 +29,14 @@ func clientError(err error) error {
 	if err == nil {
 		return nil
 	}
-	err = logging.RedactError(err)
-	// Garceslab Anime: an extension's raw rejection ("promise rejected: map[code:… status:…]")
-	// is never shown; the server log has it.
-	if strings.Contains(err.Error(), extensionRejection) {
-		return &clientTextError{msg: extensionFailedText, cause: err}
+	// Garceslab Anime: an extension's raw error ("promise rejected: map[…]", "… execution
+	// failed: …") is never shown (logging.ClientError); the server log has it.
+	if logging.IsExtensionDump(err.Error()) {
+		if _, coded := clientCode(err); !coded {
+			return &clientTextError{msg: extensionFailedText, cause: err}
+		}
 	}
+	err = logging.RedactError(err)
 	text := domain.ClientText(err.Error())
 	if text == err.Error() {
 		return err

@@ -80,7 +80,8 @@ func (r *Repository) findBestTorrent(ctx context.Context, media *anilist.Complet
 		if err.Error() == "no torrents found" {
 			return nil, ErrNoTorrentsFound
 		}
-		return nil, err
+		// Garceslab Anime (#363): never an extension's raw error to the client
+		return nil, logging.ClientError(err)
 	}
 
 	if result.Torrent == nil || result.File == nil {

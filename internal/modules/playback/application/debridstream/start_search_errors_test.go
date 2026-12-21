@@ -69,16 +69,21 @@ func TestStartRateLimitedSearchIsStructured(t *testing.T) {
 
 // An extension's raw rejection that reaches the start some other way is never shown either.
 func TestStartRawExtensionRejectionIsHidden(t *testing.T) {
-	raw := fmt.Errorf("auto-select: %w", errors.New("promise rejected: map[code:BOOM name:APIError status:500]"))
-	startErr, st := startFailingSearch(t, raw)
+	for _, raw := range []error{
+		fmt.Errorf("auto-select: %w", errors.New("promise rejected: map[code:BOOM name:APIError status:500]")),
+		errors.New("method getTorrentMagnetLink execution failed: TypeError: Cannot read property 'x' of undefined"),
+	} {
+		startErr, st := startFailingSearch(t, raw)
 
-	require.ErrorIs(t, startErr, raw)
-	for _, text := range []string{startErr.Error(), st.Message} {
-		require.NotContains(t, text, "promise rejected")
-		require.NotContains(t, text, "map[")
-		require.Contains(t, text, extensionFailedText)
+		require.ErrorIs(t, startErr, raw)
+		for _, text := range []string{startErr.Error(), st.Message} {
+			require.NotContains(t, text, "promise rejected")
+			require.NotContains(t, text, "execution failed")
+			require.NotContains(t, text, "map[")
+			require.Contains(t, text, extensionFailedText)
+		}
+		require.Empty(t, st.ErrorCode)
 	}
-	require.Empty(t, st.ErrorCode)
 }
 
 // No release: the same texts as before, without a code (the TV's "couldn't find this episode"
