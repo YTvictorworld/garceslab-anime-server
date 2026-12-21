@@ -69811,6 +69811,15 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Skipped",
+        "jsonName": "Skipped",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
