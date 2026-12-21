@@ -22,6 +22,7 @@ type stream struct {
 
 	rated   bool // the scan's bandwidth cap applies
 	t0      time.Time
+	base    int64 // the run's bytes read when the scan started
 	started bool
 	read    int64
 }
@@ -67,11 +68,13 @@ func (s *stream) wait(ctx context.Context) error {
 	}
 	clock := s.r.x.clock
 	now := clock.Now()
+	// Every byte the run reads during the scan counts, not only the scan's own chunks: the small
+	// reads in between (cluster heads, the top-level walk) must not let the scan go over the cap.
 	if !s.started {
-		s.started, s.t0 = true, now
+		s.started, s.t0, s.base = true, now, s.r.f.bytes
 		return nil
 	}
-	due := s.t0.Add(time.Duration(float64(s.read) / float64(s.r.x.scanRate) * float64(time.Second)))
+	due := s.t0.Add(time.Duration(float64(s.r.f.bytes-s.base) / float64(s.r.x.scanRate) * float64(time.Second)))
 	if d := due.Sub(now); d > 0 {
 		return clock.Sleep(ctx, d)
 	}

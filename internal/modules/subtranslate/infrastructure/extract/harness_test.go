@@ -105,11 +105,14 @@ func (s *fileServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end, size))
 	w.Header().Set("Content-Length", strconv.FormatInt(end-start+1, 10))
-	w.WriteHeader(http.StatusPartialContent)
-	_, _ = w.Write(data[start : end+1])
+	// Counted before the body is written: the client can read it and go on before Write
+	// returns here, so counting after it raced with stats() and reset() (a late count of the
+	// header's last read landed after the reset and made the scan look too fast).
 	s.mu.Lock()
 	s.bytes += end - start + 1
 	s.mu.Unlock()
+	w.WriteHeader(http.StatusPartialContent)
+	_, _ = w.Write(data[start : end+1])
 }
 
 func (s *fileServer) stats() (int, int64) {

@@ -80,8 +80,8 @@ type jobRow struct {
 	Attempts      int    `gorm:"column:attempts"`
 	Watched       bool   `gorm:"column:watched"`
 	Seq           int64  `gorm:"column:seq"`
-	CreatedAt     int64  `gorm:"column:created_at"`
-	UpdatedAt     int64  `gorm:"column:updated_at"`
+	CreatedAt     int64  `gorm:"column:created_at;autoCreateTime:false"`
+	UpdatedAt     int64  `gorm:"column:updated_at;autoUpdateTime:false;autoCreateTime:false"`
 	FinishedAt    int64  `gorm:"column:finished_at"`
 	LastAccessAt  int64  `gorm:"column:last_access_at"`
 }
@@ -235,7 +235,7 @@ type requestRow struct {
 	PositionMS int64  `gorm:"column:position_ms"`
 	Paused     bool   `gorm:"column:paused"`
 	Watching   bool   `gorm:"column:watching"`
-	UpdatedAt  int64  `gorm:"column:updated_at"`
+	UpdatedAt  int64  `gorm:"column:updated_at;autoUpdateTime:false;autoCreateTime:false"`
 }
 
 func (requestRow) TableName() string { return "subtitle_job_requests" }
@@ -280,7 +280,7 @@ type glossaryRow struct {
 	Origin    string `gorm:"column:origin"`
 	Locked    bool   `gorm:"column:locked"`
 	Review    bool   `gorm:"column:review"`
-	UpdatedAt int64  `gorm:"column:updated_at"`
+	UpdatedAt int64  `gorm:"column:updated_at;autoUpdateTime:false;autoCreateTime:false"`
 }
 
 func (glossaryRow) TableName() string { return "subtitle_glossary" }
@@ -330,7 +330,7 @@ type tmRow struct {
 	Translation string `gorm:"column:translation"`
 	Model       string `gorm:"column:model"`
 	Locked      bool   `gorm:"column:locked"`
-	UpdatedAt   int64  `gorm:"column:updated_at"`
+	UpdatedAt   int64  `gorm:"column:updated_at;autoUpdateTime:false;autoCreateTime:false"`
 }
 
 func (tmRow) TableName() string { return "subtitle_tm" }
@@ -386,8 +386,8 @@ type airingRow struct {
 	NextCheckAt int64  `gorm:"column:next_check_at"`
 	LastReason  string `gorm:"column:last_reason"`
 	JobID       string `gorm:"column:job_id"`
-	CreatedAt   int64  `gorm:"column:created_at"`
-	UpdatedAt   int64  `gorm:"column:updated_at"`
+	CreatedAt   int64  `gorm:"column:created_at;autoCreateTime:false"`
+	UpdatedAt   int64  `gorm:"column:updated_at;autoUpdateTime:false;autoCreateTime:false"`
 }
 
 func (airingRow) TableName() string { return "airing_watch" }
@@ -473,7 +473,7 @@ func (s *Store) FindAiring(ctx context.Context, profileID int64, mediaID, episod
 type settingsRow struct {
 	ID        int    `gorm:"column:id;primaryKey"`
 	Value     string `gorm:"column:value"`
-	UpdatedAt int64  `gorm:"column:updated_at"`
+	UpdatedAt int64  `gorm:"column:updated_at;autoUpdateTime:false;autoCreateTime:false"`
 }
 
 func (settingsRow) TableName() string { return "subtranslate_settings" }

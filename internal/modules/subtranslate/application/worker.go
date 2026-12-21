@@ -652,7 +652,9 @@ func (s *Service) finishJob(lj *liveJob) {
 		lines = append(lines, l)
 	}
 	now := s.d.Clock.Now()
-	lj.job.Status, lj.job.FinishedAt, lj.job.UpdatedAt = domain.JobDone, now, now
+	// The file is written before the job says "done": a save of this job from another goroutine
+	// (the end of a chunk or of a reading, persist) must not publish "done" while the file is
+	// still missing (a client asking for it in that window got "not found").
 	job := lj.job
 	codec, header := lj.codec, lj.header
 	s.mu.Unlock()
@@ -671,6 +673,10 @@ func (s *Service) finishJob(lj *liveJob) {
 	if err := s.d.Files.SaveResult(job.ID, ext, data); err != nil {
 		s.d.Log.Error().Err(err).Msg("subtranslate: could not save the translated file")
 	}
+	s.mu.Lock()
+	lj.job.Status, lj.job.FinishedAt, lj.job.UpdatedAt = domain.JobDone, now, now
+	job = lj.job
+	s.mu.Unlock()
 	s.persist(lj)
 	s.d.Log.Info().Str("job", job.ID).Int("media", job.MediaID).Int("episode", job.Episode).Str("source", job.SourceLang).
 		Str("preset", job.Preset).Int("lines", job.LinesTotal).Int("fallback", job.LinesFallback).

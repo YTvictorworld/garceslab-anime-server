@@ -153,3 +153,25 @@ func TestReopenAndMigrateTwice(t *testing.T) {
 		t.Fatalf("version %d %v", v, err)
 	}
 }
+
+// GORM fills fields named CreatedAt/UpdatedAt with the current time in seconds on its own; the
+// store keeps milliseconds of the service's clock, so it must not (a job's updated_at came back
+// as a date in 1970).
+func TestTimesAreTheServicesNotGORMs(t *testing.T) {
+	ctx := context.Background()
+	s, _ := Open(ctx, "")
+	defer s.Close()
+	j := job("dd44", "k9")
+	s.CreateJob(ctx, j)
+	j.UpdatedAt = time.UnixMilli(1_700_000_123_456).UTC()
+	if err := s.UpdateJob(ctx, j); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.TouchJob(ctx, j.ID, time.UnixMilli(1_700_000_200_000)); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := s.GetJob(ctx, j.ID)
+	if !got.UpdatedAt.Equal(j.UpdatedAt) || !got.CreatedAt.Equal(j.CreatedAt) {
+		t.Fatalf("updated %v created %v", got.UpdatedAt, got.CreatedAt)
+	}
+}
