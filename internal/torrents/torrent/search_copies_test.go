@@ -55,6 +55,9 @@ func TestSearchResultsAreCopiesForConcurrentCallers(t *testing.T) {
 		}()
 	}
 	wg.Wait()
+	// Garceslab Anime: also no second request from a search that arrives after the shared
+	// call ended but before its callers filled the result cache.
+	require.EqualValues(t, 1, provider.calls.Load())
 
 	// A caller's writes never reach the cache or another caller.
 	a, err := repo.SearchAnime(context.Background(), episodeSearch(4, "1080p"))

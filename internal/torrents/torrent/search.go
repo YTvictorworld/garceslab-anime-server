@@ -214,7 +214,7 @@ func (r *Repository) searchAnime(ctx context.Context, opts AnimeSearchOptions, f
 	if searchCacheKey != "" {
 		flightKey = providerCacheKey + "|" + searchCacheKey
 	}
-	torrents, err = r.fetchProviderTorrents(ctx, flightKey, upstreamSearch{
+	torrents, err = r.fetchProviderTorrents(ctx, flightKey, fresh, upstreamSearch{
 		providers:  providers,
 		opts:       opts,
 		queryMedia: queryMedia,

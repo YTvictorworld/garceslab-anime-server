@@ -3,6 +3,7 @@ package torrent
 import (
 	"seanime/internal/catalog/metadata_provider"
 	extension "seanime/internal/modules/extensions/contracts"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
@@ -28,6 +29,8 @@ type (
 		// Garceslab Anime: one upstream search for identical concurrent searches, from any
 		// client, device or profile (search_upstream.go).
 		searchFlight singleflight.Group
+		// upstreamResults holds the providers' raw answers by flight key (search_upstream.go).
+		upstreamResults *result.Cache[string, []*hibiketorrent.AnimeTorrent]
 		// rateLimitMu guards rateLimitedUntil: per provider ID, when the server may ask it again
 		// after it answered "too many requests" (search_upstream.go).
 		rateLimitMu      sync.Mutex
@@ -62,6 +65,7 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 		mu:                        sync.Mutex{},
 		hooks:                     opts.HookManager,
 		rateLimitedUntil:          make(map[string]time.Time),
+		upstreamResults:           result.NewCache[string, []*hibiketorrent.AnimeTorrent](),
 		now:                       time.Now,
 		upstreamTimeout:           defaultUpstreamTimeout,
 	}
@@ -105,6 +109,7 @@ func (r *Repository) reloadExtensions() {
 	// it after a newer reload had replaced it (a data race). Searches create a provider's cache
 	// on first use (getAnimeSearchCache), so pre-filling isn't needed.
 	r.animeProviderSearchCaches.Clear()
+	r.upstreamResults.Clear()
 
 	// Check if the default provider is in the list of providers
 	//if r.settings.DefaultAnimeProvider != "" && r.settings.DefaultAnimeProvider != "none" {

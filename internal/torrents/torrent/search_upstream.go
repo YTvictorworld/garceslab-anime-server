@@ -85,9 +85,17 @@ type upstreamSearch struct {
 // (flightKey; "" runs its own). The caller gets its own copy of the torrents: later steps
 // (previews) fill in their fields. A caller that gives up (ctx) stops waiting; the shared
 // request goes on for the others.
-func (r *Repository) fetchProviderTorrents(ctx context.Context, flightKey string, s upstreamSearch) ([]*hibiketorrent.AnimeTorrent, error) {
+func (r *Repository) fetchProviderTorrents(ctx context.Context, flightKey string, fresh bool, s upstreamSearch) ([]*hibiketorrent.AnimeTorrent, error) {
 	if flightKey == "" {
 		return r.searchProviders(ctx, s)
+	}
+	// The providers' answer is kept as soon as the shared call ends (upstreamResults), before
+	// the key is released: a search arriving after the call but before its callers have filled
+	// the result cache reuses it instead of asking again.
+	if !fresh {
+		if cached, ok := r.upstreamResults.Get(flightKey); ok {
+			return copyTorrents(cached), nil
+		}
 	}
 	ch := r.searchFlight.DoChan(flightKey, func() (ret any, err error) {
 		// A panic here would be re-raised by singleflight on its own goroutine (and stop the
@@ -100,7 +108,11 @@ func (r *Repository) fetchProviderTorrents(ctx context.Context, flightKey string
 		if errors.Is(err, errUpstreamTimeout) {
 			r.searchFlight.Forget(flightKey)
 		}
-		return torrents, err
+		if err != nil {
+			return nil, err // errors are never kept
+		}
+		r.upstreamResults.SetT(flightKey, torrents, upstreamResultsTTL(torrents, s.opts))
+		return torrents, nil
 	})
 	select {
 	case <-ctx.Done():
@@ -267,6 +279,14 @@ func (r *Repository) startRateLimitCooldown(providerID string) bool {
 	until, ok := r.rateLimitedUntil[providerID]
 	r.rateLimitedUntil[providerID] = now.Add(searchRateLimitCooldown)
 	return !ok || !until.After(now)
+}
+
+// upstreamResultsTTL keeps the providers' answer as long as the search cache keeps the result
+// (searchCacheTTL without previews): empty for searchMissTTL, an airing show's for
+// releasingSearchTTL, others longer.
+func upstreamResultsTTL(torrents []*hibiketorrent.AnimeTorrent, opts AnimeSearchOptions) time.Duration {
+	opts.SkipPreviews = true
+	return searchCacheTTL(&SearchData{Torrents: torrents}, opts)
 }
 
 // copyTorrents copies each torrent, so a caller can change its copies' fields without racing
