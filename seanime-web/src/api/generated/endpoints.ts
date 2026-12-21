@@ -2532,6 +2532,118 @@ export const API_ENDPOINTS = {
             endpoint: "/api/v1/status/home-items",
         },
     },
+    SUBTRANSLATE: {
+        /**
+         *  @description
+         *  Route returns the subtitle translation state of a file, without starting anything.
+         *  state is disabled, offline, has-spanish, no-source, none, queued, extracting, translating, ready, failed or cancelled; with a job, the generated track (number 90001, title, header).
+         */
+        GetSubtitleTranslationStatus: {
+            key: "SUBTRANSLATE-get-subtitle-translation-status",
+            methods: ["GET"],
+            endpoint: "/api/v1/subtranslate/status",
+        },
+        /**
+         *  @description
+         *  Route starts (or joins) the translation of a file: "Translate now".
+         *  409 HAS_SPANISH when the file has Spanish subtitles, 422 NO_SOURCE when it has no text subtitles, 503 OFFLINE when the translation server is down, 403 DISABLED when the service is off.
+         */
+        CreateSubtitleTranslationJob: {
+            key: "SUBTRANSLATE-create-subtitle-translation-job",
+            methods: ["POST"],
+            endpoint: "/api/v1/subtranslate/jobs",
+        },
+        ListSubtitleTranslationJobs: {
+            key: "SUBTRANSLATE-list-subtitle-translation-jobs",
+            methods: ["GET"],
+            endpoint: "/api/v1/subtranslate/jobs",
+        },
+        GetSubtitleTranslationJob: {
+            key: "SUBTRANSLATE-get-subtitle-translation-job",
+            methods: ["GET"],
+            endpoint: "/api/v1/subtranslate/jobs/{id}",
+        },
+        /**
+         *  @description
+         *  Route returns the generated track's lines changed after seq (since=0: the whole track).
+         *  Lines not translated yet come as the original line in italics, semi-transparent ("pending": true), unless gap=none.
+         */
+        GetSubtitleTranslationLines: {
+            key: "SUBTRANSLATE-get-subtitle-translation-lines",
+            methods: ["GET"],
+            endpoint: "/api/v1/subtranslate/jobs/{id}/lines",
+        },
+        GetSubtitleTranslationFile: {
+            key: "SUBTRANSLATE-get-subtitle-translation-file",
+            methods: ["GET"],
+            endpoint: "/api/v1/subtranslate/jobs/{id}/file",
+        },
+        SetSubtitleTranslationPosition: {
+            key: "SUBTRANSLATE-set-subtitle-translation-position",
+            methods: ["POST"],
+            endpoint: "/api/v1/subtranslate/jobs/{id}/position",
+        },
+        RetrySubtitleTranslationJob: {
+            key: "SUBTRANSLATE-retry-subtitle-translation-job",
+            methods: ["POST"],
+            endpoint: "/api/v1/subtranslate/jobs/{id}/retry",
+        },
+        CancelSubtitleTranslationJob: {
+            key: "SUBTRANSLATE-cancel-subtitle-translation-job",
+            methods: ["POST"],
+            endpoint: "/api/v1/subtranslate/jobs/{id}/cancel",
+        },
+        DeleteSubtitleTranslationJob: {
+            key: "SUBTRANSLATE-delete-subtitle-translation-job",
+            methods: ["DELETE"],
+            endpoint: "/api/v1/subtranslate/jobs/{id}",
+        },
+        GetSubtitleTranslationSettings: {
+            key: "SUBTRANSLATE-get-subtitle-translation-settings",
+            methods: ["GET"],
+            endpoint: "/api/v1/subtranslate/settings",
+        },
+        SaveSubtitleTranslationSettings: {
+            key: "SUBTRANSLATE-save-subtitle-translation-settings",
+            methods: ["PATCH"],
+            endpoint: "/api/v1/subtranslate/settings",
+        },
+        GetSubtitleTranslationInfo: {
+            key: "SUBTRANSLATE-get-subtitle-translation-info",
+            methods: ["GET"],
+            endpoint: "/api/v1/subtranslate/info",
+        },
+        TestSubtitleTranslationServer: {
+            key: "SUBTRANSLATE-test-subtitle-translation-server",
+            methods: ["POST"],
+            endpoint: "/api/v1/subtranslate/test",
+        },
+        GetSubtitleTranslationGlossary: {
+            key: "SUBTRANSLATE-get-subtitle-translation-glossary",
+            methods: ["GET"],
+            endpoint: "/api/v1/subtranslate/glossary/{mediaId}",
+        },
+        SaveSubtitleTranslationGlossary: {
+            key: "SUBTRANSLATE-save-subtitle-translation-glossary",
+            methods: ["PUT"],
+            endpoint: "/api/v1/subtranslate/glossary/{mediaId}",
+        },
+        ListSubtitleTranslationAiring: {
+            key: "SUBTRANSLATE-list-subtitle-translation-airing",
+            methods: ["GET"],
+            endpoint: "/api/v1/subtranslate/airing",
+        },
+        CheckSubtitleTranslationAiring: {
+            key: "SUBTRANSLATE-check-subtitle-translation-airing",
+            methods: ["POST"],
+            endpoint: "/api/v1/subtranslate/airing/{id}/check",
+        },
+        CancelSubtitleTranslationAiring: {
+            key: "SUBTRANSLATE-cancel-subtitle-translation-airing",
+            methods: ["POST"],
+            endpoint: "/api/v1/subtranslate/airing/{id}/cancel",
+        },
+    },
     THEME: {
         GetTheme: {
             key: "THEME-get-theme",

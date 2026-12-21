@@ -70,7 +70,7 @@ import {
     LuTabletSmartphone,
     LuWandSparkles,
 } from "react-icons/lu"
-import { LuCode, LuRefreshCw, LuTv, LuUsers } from "react-icons/lu"
+import { LuCode, LuLanguages, LuRefreshCw, LuTv, LuUsers } from "react-icons/lu"
 import { MdOutlineConnectWithoutContact, MdOutlineDownloading, MdOutlinePalette } from "react-icons/md"
 import { RiFolderDownloadFill } from "react-icons/ri"
 import { SiBittorrent, SiQbittorrent, SiTransmission } from "react-icons/si"
@@ -79,6 +79,7 @@ import { VscDebugAlt } from "react-icons/vsc"
 import { toast } from "sonner"
 import { SettingsCard, SettingsNavCard, SettingsPageHeader } from "./_components/settings-card"
 import { ProfilesSettings } from "@/app/(main)/_features/profiles/profiles-settings"
+import { SubtitleTranslationSettings } from "@/app/(main)/settings/_containers/subtitle-translation-settings"
 import { TvUpdatesSettings } from "@/app/(main)/settings/_containers/tv-updates-settings"
 import { DenshiSettings } from "./_containers/denshi-settings"
 import { DiscordRichPresenceSettings } from "./_containers/discord-rich-presence-settings"
@@ -215,6 +216,11 @@ export default function Page() {
                                         className="group"
                                         data-settings-tab-tv-updates
                                     ><LuTv className="text-base mr-2 transition-transform duration-200" /> TV updates</TabsTrigger>
+                                    <TabsTrigger
+                                        value="translation"
+                                        className="group"
+                                        data-settings-tab-translation
+                                    ><LuLanguages className="text-base mr-2 transition-transform duration-200" /> Translation</TabsTrigger>
                                     {/* <TabsTrigger
                                      value="local"
                                      className="group"
@@ -1065,6 +1071,18 @@ export default function Page() {
                             />
 
                             <TvUpdatesSettings />
+
+                        </TabsContent>
+
+                        <TabsContent value="translation" className={tabContentClass}>
+
+                            <SettingsPageHeader
+                                title="Translation"
+                                description="Spanish subtitles made on your own server when an episode has none"
+                                icon={LuLanguages}
+                            />
+
+                            <SubtitleTranslationSettings />
 
                         </TabsContent>
 

@@ -46,6 +46,7 @@ import type {
     Report_Screenshot,
     Report_WebSocketLog,
     RunPlaygroundCodeParams,
+    SubTranslate_GlossaryEntry,
     TVPlayerPrefs,
     Torrentstream_PlaybackType,
     WebPlayerPrefs,
@@ -2307,6 +2308,249 @@ export type GetAnnouncements_Variables = {
  */
 export type UpdateHomeItems_Variables = {
     items: Array<Models_HomeItem>
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// subtranslate
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/subtranslate/webapi/subtranslate.go
+ * - Filename: subtranslate.go
+ * - Endpoint: /api/v1/subtranslate/status
+ * @description
+ * Route returns the subtitle translation state of a file, without starting anything.
+ */
+export type GetSubtitleTranslationStatus_Variables = {
+    /**
+     *  debrid service id
+     */
+    provider: string
+    /**
+     *  release info hash
+     */
+    infoHash: string
+    /**
+     *  file id in the release
+     */
+    fileId: string
+    /**
+     *  file path in the release
+     */
+    filePath?: string
+    /**
+     *  AniList id
+     */
+    mediaId?: number
+    /**
+     *  episode number
+     */
+    episode?: number
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/webapi/subtranslate.go
+ * - Filename: subtranslate.go
+ * - Endpoint: /api/v1/subtranslate/jobs
+ * @description
+ * Route starts (or joins) the translation of a file: "Translate now".
+ */
+export type CreateSubtitleTranslationJob_Variables = {
+    mediaId: number
+    episode: number
+    provider: string
+    infoHash: string
+    fileId: string
+    filePath: string
+    reason: string
+    position?: number
+    preset: string
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/webapi/subtranslate.go
+ * - Filename: subtranslate.go
+ * - Endpoint: /api/v1/subtranslate/jobs
+ * @description
+ * Route lists the translations (newest first), optionally by status (comma separated).
+ */
+export type ListSubtitleTranslationJobs_Variables = {
+    /**
+     *  queued,extracting,translating,done,failed,cancelled
+     */
+    status?: string
+    /**
+     *  only this anime
+     */
+    mediaId?: number
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/webapi/subtranslate.go
+ * - Filename: subtranslate.go
+ * - Endpoint: /api/v1/subtranslate/jobs/{id}
+ * @description
+ * Route returns a translation's state for the asking device.
+ */
+export type GetSubtitleTranslationJob_Variables = {
+    /**
+     *  translation id
+     */
+    id: string
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/webapi/subtranslate.go
+ * - Filename: subtranslate.go
+ * - Endpoint: /api/v1/subtranslate/jobs/{id}/lines
+ * @description
+ * Route returns the generated track's lines changed after seq (since=0: the whole track).
+ */
+export type GetSubtitleTranslationLines_Variables = {
+    /**
+     *  translation id
+     */
+    id: string
+    /**
+     *  last seq the device has
+     */
+    since?: number
+    /**
+     *  source (default) or none
+     */
+    gap?: string
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/webapi/subtranslate.go
+ * - Filename: subtranslate.go
+ * - Endpoint: /api/v1/subtranslate/jobs/{id}/file
+ * @description
+ * Route downloads the translated subtitles (.ass or .srt); while it runs, what is ready so far.
+ */
+export type GetSubtitleTranslationFile_Variables = {
+    /**
+     *  translation id
+     */
+    id: string
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/webapi/subtranslate.go
+ * - Filename: subtranslate.go
+ * - Endpoint: /api/v1/subtranslate/jobs/{id}/position
+ * @description
+ * Route tells the server where the device is (on a seek or a pause), so that part is translated first.
+ */
+export type SetSubtitleTranslationPosition_Variables = {
+    position: number
+    paused: boolean
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/webapi/subtranslate.go
+ * - Filename: subtranslate.go
+ * - Endpoint: /api/v1/subtranslate/jobs/{id}/retry
+ * @description
+ * Route translates again the lines that stayed in the original language, or the whole file with another quality preset.
+ */
+export type RetrySubtitleTranslationJob_Variables = {
+    preset: string
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/webapi/subtranslate.go
+ * - Filename: subtranslate.go
+ * - Endpoint: /api/v1/subtranslate/jobs/{id}/cancel
+ * @description
+ * Route stops a translation (the lines already translated are kept).
+ */
+export type CancelSubtitleTranslationJob_Variables = {
+    /**
+     *  translation id
+     */
+    id: string
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/webapi/subtranslate.go
+ * - Filename: subtranslate.go
+ * - Endpoint: /api/v1/subtranslate/jobs/{id}
+ * @description
+ * Route deletes a translation and its files.
+ */
+export type DeleteSubtitleTranslationJob_Variables = {
+    /**
+     *  translation id
+     */
+    id: string
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/webapi/subtranslate.go
+ * - Filename: subtranslate.go
+ * - Endpoint: /api/v1/subtranslate/glossary/{mediaId}
+ * @description
+ * Route returns an anime's translation glossary (0: the global one).
+ */
+export type GetSubtitleTranslationGlossary_Variables = {
+    /**
+     *  AniList id, 0 for the global glossary
+     */
+    mediaId: number
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/webapi/subtranslate.go
+ * - Filename: subtranslate.go
+ * - Endpoint: /api/v1/subtranslate/glossary/{mediaId}
+ * @description
+ * Route replaces an anime's translation glossary; locked entries always win.
+ */
+export type SaveSubtitleTranslationGlossary_Variables = {
+    entries: Array<SubTranslate_GlossaryEntry>
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/webapi/subtranslate.go
+ * - Filename: subtranslate.go
+ * - Endpoint: /api/v1/subtranslate/airing
+ * @description
+ * Route lists the episodes waiting to air that will be translated as soon as they come out (the asking profile's; all=true for every profile).
+ */
+export type ListSubtitleTranslationAiring_Variables = {
+    /**
+     *  every profile
+     */
+    all?: boolean
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/webapi/subtranslate.go
+ * - Filename: subtranslate.go
+ * - Endpoint: /api/v1/subtranslate/airing/{id}/check
+ * @description
+ * Route checks a waiting episode now ("Check now").
+ */
+export type CheckSubtitleTranslationAiring_Variables = {
+    /**
+     *  entry id
+     */
+    id: number
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/webapi/subtranslate.go
+ * - Filename: subtranslate.go
+ * - Endpoint: /api/v1/subtranslate/airing/{id}/cancel
+ * @description
+ * Route stops waiting for an episode.
+ */
+export type CancelSubtitleTranslationAiring_Variables = {
+    /**
+     *  entry id
+     */
+    id: number
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -82,6 +82,9 @@ export const enum WSEvents {
     NAKAMA_ONLINE_STREAM_CLIENT_EVENT = "nakama-online-stream-client-event",
     PLAYLIST = "playlist",
     SETTINGS_CHANGED = "settings-changed",
+    // Garceslab Anime: subtitle translation (sent only to the devices that wait for a job).
+    SUBTITLE_TRANSLATION = "subtitle-translation",
+    SUBTITLE_TRANSLATION_CHUNK = "subtitle-translation-chunk",
 }
 
 export const enum WebviewEvents {

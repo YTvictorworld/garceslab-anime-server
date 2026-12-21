@@ -4816,6 +4816,12 @@ export type TVPlayerPrefs = {
     speed?: number
     longPressFastForwardSpeed?: number
     timeZone?: string
+    autoTranslateSubtitles?: boolean
+    translationTarget?: string
+    translationPreset?: string
+    translationGapFallback?: string
+    autoSyncSubtitles?: boolean
+    prepareNextEpisode?: boolean
 }
 
 /**
@@ -4917,6 +4923,292 @@ export type StreamAutoSelectStatusPayload = {
     stepDetail: string
     candidates?: Array<AutoSelectCandidate>
     selectedFile: string
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Subtranslate/Contracts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/subtranslate/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/subtranslate/contracts
+ * @description
+ *  AiringEntry is a row of the airing queue (Adenda 5).
+ */
+export type SubTranslate_AiringEntry = {
+    id: number
+    profileId: number
+    mediaId: number
+    episode: number
+    airingAt: number
+    status: string
+    attempts: number
+    nextCheckAt: number
+    lastReason?: string
+    jobId?: string
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/subtranslate/contracts
+ * @description
+ *  GlossaryEntry is a glossary row (MediaID 0: global).
+ */
+export type SubTranslate_GlossaryEntry = {
+    mediaId: number
+    source: string
+    target: string
+    kind: string
+    origin: string
+    locked: boolean
+    review: boolean
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/subtranslate/contracts
+ * @description
+ *  Job is a row of the web's job list.
+ */
+export type SubTranslate_Job = {
+    id: string
+    kind: string
+    mediaId: number
+    episode: number
+    sourceLang: string
+    sourceCodec: string
+    target: string
+    preset: string
+    model: string
+    status: string
+    priority: number
+    progress: number
+    linesTotal: number
+    linesDone: number
+    linesFallback: number
+    warning: boolean
+    error?: string
+    bytes: number
+    createdAt: number
+    updatedAt: number
+    finishedAt?: number
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/subtranslate/contracts
+ * @description
+ *  JobStatus is a job's state for a client.
+ */
+export type SubTranslate_JobStatus = {
+    state: SubTranslate_State
+    jobId?: string
+    /**
+     * "translate" or "sync"
+     */
+    kind?: string
+    progress: number
+    etaSec: number
+    doneRanges?: Array<Array<number>>
+    aheadSec?: number
+    seq: number
+    track?: SubTranslate_Track
+    fallbackLines?: number
+    warning?: boolean
+    error?: string
+    autoTranslate: boolean
+    maxWaitSec?: number
+    gapFallback?: string
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/subtranslate/contracts
+ * @description
+ *  Line is a subtitle line as the TV's streamed subtitle lines take it (times in seconds).
+ */
+export type SubTranslate_Line = {
+    trackNumber: number
+    readOrder: number
+    start: number
+    end: number
+    text: string
+    style?: string
+    ass?: SubTranslate_LineASS
+    pending?: boolean
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/subtranslate/contracts
+ * @description
+ *  LineASS is the rest of an ASS packet.
+ */
+export type SubTranslate_LineASS = {
+    layer?: string
+    name?: string
+    marginL?: string
+    marginR?: string
+    marginV?: string
+    effect?: string
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/subtranslate/contracts
+ * @description
+ *  Lines is the answer of /jobs/:id/lines?since=seq.
+ */
+export type SubTranslate_Lines = {
+    jobId: string
+    seq: number
+    lines?: Array<SubTranslate_Line>
+    complete: boolean
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/subtranslate/contracts
+ * @description
+ *  ServiceInfo is the live state shown in Settings → Translation.
+ */
+export type SubTranslate_ServiceInfo = {
+    enabled: boolean
+    online: boolean
+    models?: Array<string>
+    lastError?: string
+    checkedAt: number
+    running: number
+    queued: number
+    finishing: number
+    prefetches: number
+    stored: number
+    storedMb: number
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/subtranslate/contracts
+ * @description
+ *  Settings are the server's translation settings (Settings → Translation). The API key is
+ *  never sent to the browser: only APIKeyConfigured.
+ */
+export type SubTranslate_Settings = {
+    enabled: boolean
+    url: string
+    apiKeyConfigured: boolean
+    /**
+     * preset → model name on the server
+     */
+    models?: Record<string, string>
+    defaultPreset: string
+    /**
+     * "es-419" or "es-ES"
+     */
+    defaultTarget: string
+    /**
+     * "keep" or "adapt"
+     */
+    honorifics: string
+    /**
+     * "none", "simple" or "all"
+     */
+    signs: string
+    /**
+     * 5–10
+     */
+    maxWaitSec: number
+    sourceLanguages?: Array<string>
+    prepareNext: boolean
+    airingQueue: boolean
+    autoSync: boolean
+    /**
+     * 0: never
+     */
+    retentionDays: number
+    /**
+     * 0: no cap
+     */
+    maxSizeMb: number
+    maxLiveJobs: number
+    slots: number
+    allowScan: boolean
+    nightFrom: number
+    nightTo: number
+    fromEnv?: Array<string>
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/subtranslate/contracts
+ * @description
+ *  State is what the server says about the translation of a file.
+ */
+export type SubTranslate_State = "disabled" |
+    "offline" |
+    "has-spanish" |
+    "no-source" |
+    "none" |
+    "queued" |
+    "extracting" |
+    "translating" |
+    "ready" |
+    "failed" |
+    "cancelled" |
+    "unknown"
+
+/**
+ * - Filepath: internal/modules/subtranslate/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/subtranslate/contracts
+ * @description
+ *  TestResult is the answer of "Test connection".
+ */
+export type SubTranslate_TestResult = {
+    ok: boolean
+    models?: Array<string>
+    sample?: string
+    millis: number
+    tokensPerSecond: number
+    error?: string
+}
+
+/**
+ * - Filepath: internal/modules/subtranslate/contracts/contracts.go
+ * - Filename: contracts.go
+ * - Package: modules/subtranslate/contracts
+ * @description
+ *  Track describes the generated track a client adds to its subtitle list.
+ */
+export type SubTranslate_Track = {
+    /**
+     * 90001
+     */
+    number: number
+    /**
+     * "Español latino (traducción automática)"
+     */
+    title: string
+    /**
+     * "es-419"
+     */
+    lang: string
+    /**
+     * the source's codec (S_TEXT/ASS or S_TEXT/UTF8)
+     */
+    codec: string
+    header?: string
+    sourceLang?: string
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
