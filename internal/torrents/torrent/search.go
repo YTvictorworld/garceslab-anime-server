@@ -189,9 +189,7 @@ func (r *Repository) searchAnime(ctx context.Context, opts AnimeSearchOptions, f
 			}
 		}
 
-		if ret != nil {
-			ret = new(*ret)
-		}
+		ret = cloneSearchData(ret)
 		return
 	}
 
@@ -319,9 +317,7 @@ func (r *Repository) searchAnime(ctx context.Context, opts AnimeSearchOptions, f
 		setSearchCache(cache, searchCacheKey, ret, opts)
 	}
 
-	if ret != nil {
-		ret = new(*ret)
-	}
+	ret = cloneSearchData(ret)
 
 	return
 }

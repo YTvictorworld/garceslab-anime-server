@@ -243,3 +243,43 @@ func copyTorrents(in []*hibiketorrent.AnimeTorrent) []*hibiketorrent.AnimeTorren
 	}
 	return out
 }
+
+// cloneSearchData is the copy of a search result a caller gets: its own torrents (callers such
+// as auto-select write their MagnetLink), the previews pointing to those copies. The torrent
+// metadata, the anime metadata and the previews' episodes are only read, so they are shared.
+func cloneSearchData(data *SearchData) *SearchData {
+	if data == nil {
+		return nil
+	}
+	ret := new(*data)
+	copies := make(map[*hibiketorrent.AnimeTorrent]*hibiketorrent.AnimeTorrent, len(data.Torrents))
+	if data.Torrents != nil {
+		ret.Torrents = make([]*hibiketorrent.AnimeTorrent, 0, len(data.Torrents))
+		for _, t := range data.Torrents {
+			if t == nil {
+				continue
+			}
+			c := new(*t)
+			copies[t] = c
+			ret.Torrents = append(ret.Torrents, c)
+		}
+	}
+	if data.Previews != nil {
+		ret.Previews = make([]*Preview, 0, len(data.Previews))
+		for _, p := range data.Previews {
+			if p == nil {
+				continue
+			}
+			cp := new(*p)
+			if p.Torrent != nil {
+				if c, ok := copies[p.Torrent]; ok {
+					cp.Torrent = c
+				} else {
+					cp.Torrent = new(*p.Torrent)
+				}
+			}
+			ret.Previews = append(ret.Previews, cp)
+		}
+	}
+	return ret
+}
