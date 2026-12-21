@@ -64,6 +64,7 @@ var moduleTypePrefixes = []typePrefixRule{
 	// Rows are ready for the first migrations, with the prefixes these packages have today.
 	{ImportPath: modulesImportPath + "/episodetags", TSPrefix: "EpisodeTags_"},
 	{ImportPath: modulesImportPath + "/titleindex", TSPrefix: "TitleIndex_"},
+	{ImportPath: modulesImportPath + "/subtranslate", TSPrefix: "SubTranslate_"},
 	{ImportPath: modulesImportPath + "/tvupdates", TSPrefix: "TVUpdates_"},
 	// The extension contracts (S-18a) keep the prefixes of internal/extension, its hibike
 	// packages and internal/hook_resolver.
