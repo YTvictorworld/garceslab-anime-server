@@ -244,7 +244,8 @@ func TestSearchErrorClientAnswer(t *testing.T) {
 	for _, raw := range []string{
 		"promise rejected: map[code:RATE_LIMIT_EXCEEDED detail:<nil> issues:<nil> name:APIError status:429]",
 		"AIOStreams: 429 Too Many Requests",
-		"rate limit exceeded",
+		"promise rejected: map[code:RATE_LIMIT_EXCEEDED]",
+		"promise rejected: map[name:APIError status: 429]",
 	} {
 		body, err := json.Marshal(httpx.ErrorResponse(clientSearchError(errors.New(raw))))
 		require.NoError(t, err)
@@ -263,4 +264,27 @@ func TestSearchErrorClientAnswer(t *testing.T) {
 func TestEmptyResultCacheTime(t *testing.T) {
 	require.GreaterOrEqual(t, searchMissTTL, 2*time.Minute)
 	require.LessOrEqual(t, searchMissTTL, 5*time.Minute)
+}
+
+// Only a real rate limit counts (#363 review): a 429 inside an id, a "rate limit" word or a
+// status that only starts with 429 is another failure, and doesn't start the cooldown.
+func TestRateLimitDetectionFalsePositives(t *testing.T) {
+	for _, raw := range []string{
+		"promise rejected: map[code:NOT_FOUND detail:no entry for anilist:429 name:APIError status:404]",
+		"Expected JSON response but got text/html response of 404 Not Found (id 429)",
+		"the rate limiter config is invalid",
+		"promise rejected: map[status:4290]",
+	} {
+		require.False(t, isRateLimitError(errors.New(raw)), raw)
+		require.EqualError(t, clientSearchError(errors.New(raw)), SearchFailedText, raw)
+	}
+
+	provider := &countingProvider{settings: aiostreamsLikeSettings}
+	provider.set(nil, errors.New("promise rejected: map[code:NOT_FOUND detail:anilist:429 name:APIError status:404]"))
+	repo := newCountingRepo(t, provider)
+	_, err := repo.SearchAnime(context.Background(), episodeSearch(1, ""))
+	require.False(t, IsSearchRateLimited(err))
+	_, err = repo.SearchAnime(context.Background(), episodeSearch(2, ""))
+	require.False(t, IsSearchRateLimited(err))
+	require.EqualValues(t, 2, provider.calls.Load(), "no cooldown after a 404")
 }

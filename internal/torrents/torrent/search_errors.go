@@ -32,9 +32,11 @@ const (
 	searchRateLimitCooldown = 60 * time.Second
 )
 
-// rateLimitPattern matches a rate-limit answer in a provider's error text: AIOStreams'
-// "RATE_LIMIT_EXCEEDED … status:429", "rate limit", "Too Many Requests", a bare 429.
-var rateLimitPattern = regexp.MustCompile(`(?i)rate[\s_-]?limit|too many requests|\b429\b`)
+// rateLimitPattern matches a rate-limit answer in a provider's error text: an HTTP status
+// 429 ("status:429", as in the extension's rejected promise), AIOStreams' code
+// "RATE_LIMIT_EXCEEDED", or "Too Many Requests". A bare 429 or "rate limit" is not enough: a
+// 404 whose detail names "anilist:429" is not a rate limit.
+var rateLimitPattern = regexp.MustCompile(`(?i)\bstatus:\s*429\b|\bRATE_LIMIT_EXCEEDED\b|\btoo many requests\b`)
 
 // SearchError is a provider's search failure as clients read it.
 type SearchError struct {
