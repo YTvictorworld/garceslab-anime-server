@@ -35,6 +35,9 @@ type Ports struct {
 	// ResolveMagnet returns the magnet link of a release (the torrent search).
 	ResolveMagnet func(t *hibiketorrent.AnimeTorrent) (string, error)
 	Logger        *zerolog.Logger
+	// OnStopped hears that a device stopped watching: its viewer session ended (Garceslab
+	// Anime: the subtitle translation stops counting it as a viewer; nil: nobody).
+	OnStopped func(clientID string, profileID int64)
 }
 
 // Service starts and cancels the debrid streams with their viewing slot.
@@ -268,12 +271,18 @@ func (s *Service) Install() {
 	})
 	// A session that ends (disconnect, idle, Settings → Stop, another device of the same profile)
 	// stops its client's pending debrid resolve.
-	viewers.SetOnRelease(OnSessionEnded(func() StreamCanceller {
+	ended := OnSessionEnded(func() StreamCanceller {
 		if streams := s.streams(); streams != nil {
 			return streams
 		}
 		return nil
-	}, s.ports.Logger))
+	}, s.ports.Logger)
+	viewers.SetOnRelease(func(vs sessions.ViewerSession, reason sessions.Reason) {
+		ended(vs, reason)
+		if s.ports.OnStopped != nil {
+			s.ports.OnStopped(vs.ClientID, vs.ProfileID)
+		}
+	})
 	if streams := s.streams(); streams != nil {
 		streams.SetDirectStreamObserver(func(clientId string, info playback.DirectStreamInfo, ev playback.DirectStreamEvent) {
 			switch ev {

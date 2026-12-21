@@ -22,6 +22,7 @@ DELETE /api/v1/profiles/:id
 DELETE /api/v1/profiles/me/favourites/:kind/:refId
 DELETE /api/v1/profiles/me/lists/:listId
 DELETE /api/v1/profiles/me/lists/:listId/items/:mediaId
+DELETE /api/v1/subtranslate/jobs/:id
 GET /api/v1/anilist/cache-layer/status
 GET /api/v1/anilist/collection
 GET /api/v1/anilist/collection/raw
@@ -141,6 +142,15 @@ GET /api/v1/search/suggest
 GET /api/v1/settings
 GET /api/v1/status
 GET /api/v1/status/home-items
+GET /api/v1/subtranslate/airing
+GET /api/v1/subtranslate/glossary/:mediaId
+GET /api/v1/subtranslate/info
+GET /api/v1/subtranslate/jobs
+GET /api/v1/subtranslate/jobs/:id
+GET /api/v1/subtranslate/jobs/:id/file
+GET /api/v1/subtranslate/jobs/:id/lines
+GET /api/v1/subtranslate/settings
+GET /api/v1/subtranslate/status
 GET /api/v1/theme
 GET /api/v1/torrent-client/details
 GET /api/v1/torrent-client/list
@@ -186,6 +196,7 @@ PATCH /api/v1/settings
 PATCH /api/v1/settings/auto-downloader
 PATCH /api/v1/settings/media-player
 PATCH /api/v1/settings/path
+PATCH /api/v1/subtranslate/settings
 PATCH /api/v1/theme
 PATCH /api/v1/torrentstream/settings
 PATCH /api/v1/tv-updates/settings
@@ -326,6 +337,13 @@ POST /api/v1/report/issue
 POST /api/v1/report/issue/decompress
 POST /api/v1/start
 POST /api/v1/status/home-items
+POST /api/v1/subtranslate/airing/:id/cancel
+POST /api/v1/subtranslate/airing/:id/check
+POST /api/v1/subtranslate/jobs
+POST /api/v1/subtranslate/jobs/:id/cancel
+POST /api/v1/subtranslate/jobs/:id/position
+POST /api/v1/subtranslate/jobs/:id/retry
+POST /api/v1/subtranslate/test
 POST /api/v1/test-dump
 POST /api/v1/torrent-client/action
 POST /api/v1/torrent-client/download
@@ -342,6 +360,7 @@ POST /api/v1/tv-updates/install
 POST /api/v1/tv-updates/later
 POST /api/v1/videocore/screenshot
 PUT /api/v1/profiles/:id/pin
+PUT /api/v1/subtranslate/glossary/:mediaId
 echo_route_not_found /api/v1
 echo_route_not_found /api/v1/*
 echo_route_not_found /api/v1/anilist
@@ -366,3 +385,5 @@ echo_route_not_found /api/v1/manga
 echo_route_not_found /api/v1/manga/*
 echo_route_not_found /api/v1/nakama
 echo_route_not_found /api/v1/nakama/*
+echo_route_not_found /api/v1/subtranslate
+echo_route_not_found /api/v1/subtranslate/*

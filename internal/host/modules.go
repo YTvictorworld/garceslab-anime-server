@@ -1,10 +1,13 @@
 package host
 
 import (
+	"context"
 	"os"
 	"seanime/internal/modules/catalog"
 	"seanime/internal/modules/episodetags"
 	"seanime/internal/modules/library"
+	"seanime/internal/modules/subtranslate"
+	subtranslatecontracts "seanime/internal/modules/subtranslate/contracts"
 	"seanime/internal/modules/titleindex"
 	"seanime/internal/modules/tvupdates"
 )
@@ -43,6 +46,20 @@ func activeModules(deps Deps) []Module {
 		// The current profile's lists (refactor step S-12 moved their routes here; the lists
 		// themselves moved in S-17d).
 		library.New(library.Deps{Lists: deps.ProfileLists, RefreshCollection: deps.RefreshCollection}),
+	}
+	// The automatic subtitle translation (Garceslab Anime, docs/features/subtitle-translation.md),
+	// before profiles and playback so it stops after them; the external player link asks it for the file's
+	// translation state (opened lazily: its database opens on the first call or at Routes).
+	st := deps.Subtranslate
+	st.Logger, st.Bus, st.DataDir = deps.Logger, deps.Bus, deps.DataDir
+	subtranslateModule := subtranslate.New(st)
+	mods = append(mods, subtranslateModule)
+	deps.PlaybackPorts.SubtitleStatus = func(ctx context.Context, req subtranslatecontracts.FileRequest) subtranslatecontracts.JobStatus {
+		svc := subtranslateModule.Service()
+		if svc == nil {
+			return subtranslatecontracts.JobStatus{State: subtranslatecontracts.StateDisabled}
+		}
+		return svc.StreamStatus(ctx, req)
 	}
 	// The profiles (refactor step S-12): core.NewApp built the module (openProfiles); it gets its
 	// endpoints' ports now that core.App exists.

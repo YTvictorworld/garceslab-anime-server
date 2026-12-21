@@ -3,6 +3,7 @@ package continuity
 import (
 	"context"
 	"seanime/internal/modules/extensions/contracts/hook"
+	"seanime/internal/shared/eventbus"
 
 	"github.com/rs/zerolog"
 	"github.com/samber/mo"
@@ -35,6 +36,8 @@ type (
 
 		// hooks is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		hooks hook.Manager
+		// bus carries the episode progress events (progress_event.go; nil: none).
+		bus *eventbus.Bus
 	}
 )
 
@@ -45,6 +48,9 @@ type (
 		Database   *db.Database
 		// HookManager is the server's hook manager (S-18b (d)).
 		HookManager hook.Manager
+		// Bus is the server's event bus: each update publishes library.EpisodeProgressEvent
+		// (Garceslab Anime; nil: none).
+		Bus *eventbus.Bus
 	}
 )
 
@@ -62,6 +68,7 @@ func NewManager(opts *NewManagerOptions) *Manager {
 		},
 		externalPlayerEpisodeDetails: mo.None[*ExternalPlayerEpisodeDetails](),
 		hooks:                        opts.HookManager,
+		bus:                          opts.Bus,
 	}
 	ret.store = &fileCacheHistoryStore{fileCacher: opts.FileCacher, bucket: &watchHistoryFileCacheBucket} // profiles-hook
 

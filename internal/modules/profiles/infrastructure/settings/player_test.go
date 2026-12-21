@@ -222,3 +222,54 @@ func TestPlayerPrefsTimeZone(t *testing.T) {
 	require.NoError(t, err)
 	assert.Contains(t, string(data), `"timeZone":""`)
 }
+
+// The subtitle translation and "prepare the next episode" preferences (Garceslab Anime) follow
+// the profile; the choices are checked against their allowed values, a refused patch keeps the
+// previous value, and a profile saved before them reads them as nil (the server's defaults).
+func TestPlayerPrefsTranslation(t *testing.T) {
+	s, ana, bruno := newPlayerTestStore(t)
+	ctx := context.Background()
+
+	// Old data (a profile with only older fields) keeps them and reads the new ones as nil.
+	_, err := s.PatchPlayerPrefs(ctx, bruno, patchOf(t, `{"tv": {"preferredSubtitleLanguages": "spa"}}`))
+	require.NoError(t, err)
+	b, err := s.PlayerPrefs(ctx, bruno)
+	require.NoError(t, err)
+	assert.Equal(t, "spa", *b.TV.PreferredSubtitleLanguages)
+	assert.Nil(t, b.TV.AutoTranslateSubtitles)
+	assert.Nil(t, b.TV.TranslationTarget)
+	assert.Nil(t, b.TV.PrepareNextEpisode)
+
+	got, err := s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"autoTranslateSubtitles": false, "translationTarget": "es-ES",
+		"translationPreset": "calidad", "translationGapFallback": "none", "autoSyncSubtitles": true, "prepareNextEpisode": false}}`))
+	require.NoError(t, err)
+	assert.False(t, *got.TV.AutoTranslateSubtitles)
+	assert.Equal(t, "es-ES", *got.TV.TranslationTarget)
+	assert.Equal(t, "calidad", *got.TV.TranslationPreset)
+	assert.Equal(t, "none", *got.TV.TranslationGapFallback)
+	assert.True(t, *got.TV.AutoSyncSubtitles)
+	assert.False(t, *got.TV.PrepareNextEpisode)
+
+	// Another field later keeps them.
+	got, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"translationTarget": "es-419"}}`))
+	require.NoError(t, err)
+	assert.Equal(t, "es-419", *got.TV.TranslationTarget)
+	assert.Equal(t, "calidad", *got.TV.TranslationPreset)
+	assert.False(t, *got.TV.PrepareNextEpisode)
+
+	for _, bad := range []string{
+		`{"tv": {"translationTarget": "es"}}`,
+		`{"tv": {"translationTarget": "en-US"}}`,
+		`{"tv": {"translationPreset": "turbo"}}`,
+		`{"tv": {"translationGapFallback": "italic"}}`,
+		`{"tv": {"autoTranslateSubtitles": "yes"}}`,
+		`{"tv": {"prepareNextEpisode": 1}}`,
+	} {
+		_, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, bad))
+		assert.ErrorIs(t, err, ErrInvalidSetting, bad)
+	}
+	a, err := s.PlayerPrefs(ctx, ana)
+	require.NoError(t, err)
+	assert.Equal(t, "es-419", *a.TV.TranslationTarget)
+	assert.Equal(t, "none", *a.TV.TranslationGapFallback)
+}

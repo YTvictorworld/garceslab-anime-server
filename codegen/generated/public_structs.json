@@ -6037,6 +6037,17 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Bus",
+        "jsonName": "Bus",
+        "goType": "eventbus.Bus",
+        "typescriptType": "Bus",
+        "usedTypescriptType": "Bus",
+        "usedStructName": "eventbus.Bus",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -10540,6 +10551,17 @@
         "typescriptType": "Extensions_Ports",
         "usedTypescriptType": "Extensions_Ports",
         "usedStructName": "modules/extensions.Ports",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Subtranslate",
+        "jsonName": "Subtranslate",
+        "goType": "subtranslatemodule.Deps",
+        "typescriptType": "SubTranslate_Deps",
+        "usedTypescriptType": "SubTranslate_Deps",
+        "usedStructName": "modules/subtranslate.Deps",
         "required": false,
         "public": true,
         "comments": []
@@ -61692,6 +61714,17 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "bus",
+        "jsonName": "bus",
+        "goType": "eventbus.Bus",
+        "typescriptType": "Bus",
+        "usedTypescriptType": "Bus",
+        "usedStructName": "eventbus.Bus",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -61743,6 +61776,17 @@
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
         "usedStructName": "modules/extensions/contracts/hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Bus",
+        "jsonName": "Bus",
+        "goType": "eventbus.Bus",
+        "typescriptType": "Bus",
+        "usedTypescriptType": "Bus",
+        "usedStructName": "eventbus.Bus",
         "required": false,
         "public": true,
         "comments": []
@@ -65292,12 +65336,133 @@
     ]
   },
   {
+    "filepath": "../internal/modules/playback/application/debridstream/prepare.go",
+    "filename": "prepare.go",
+    "name": "PreparedRelease",
+    "formattedName": "DebridClient_PreparedRelease",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "t",
+        "jsonName": "t",
+        "goType": "playbackTorrent",
+        "typescriptType": "DebridClient_playbackTorrent",
+        "usedTypescriptType": "DebridClient_playbackTorrent",
+        "usedStructName": "modules/playback/application/debridstream.playbackTorrent",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "providerID",
+        "jsonName": "providerID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PreparedRelease is a release chosen ahead for an episode: what a later start uses instead of",
+      " the auto-select (opaque outside this package)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/prepare.go",
+    "filename": "prepare.go",
+    "name": "ReleasePick",
+    "formattedName": "DebridClient_ReleasePick",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "Found",
+        "jsonName": "Found",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Cached",
+        "jsonName": "Cached",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProviderID",
+        "jsonName": "ProviderID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "InfoHash",
+        "jsonName": "InfoHash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileID",
+        "jsonName": "FileID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FilePath",
+        "jsonName": "FilePath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Release",
+        "jsonName": "Release",
+        "goType": "PreparedRelease",
+        "typescriptType": "DebridClient_PreparedRelease",
+        "usedTypescriptType": "DebridClient_PreparedRelease",
+        "usedStructName": "modules/playback/application/debridstream.PreparedRelease",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ReleasePick is the result of PickRelease."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/application/debridstream/repository.go",
     "filename": "repository.go",
     "name": "Repository",
     "formattedName": "DebridClient_Repository",
     "package": "modules/playback/application/debridstream",
     "fields": [
+      {
+        "name": "stateMu",
+        "jsonName": "stateMu",
+        "goType": "sync.RWMutex",
+        "typescriptType": "RWMutex",
+        "usedTypescriptType": "RWMutex",
+        "usedStructName": "sync.RWMutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
       {
         "name": "provider",
         "jsonName": "provider",
@@ -65531,6 +65696,35 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "bus",
+        "jsonName": "bus",
+        "goType": "eventbus.Bus",
+        "typescriptType": "Bus",
+        "usedTypescriptType": "Bus",
+        "usedStructName": "eventbus.Bus",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "prepared",
+        "jsonName": "prepared",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "subtitleStatus",
+        "jsonName": "subtitleStatus",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -65653,6 +65847,17 @@
         "typescriptType": "Manager",
         "usedTypescriptType": "Manager",
         "usedStructName": "modules/extensions/contracts/hook.Manager",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Bus",
+        "jsonName": "Bus",
+        "goType": "eventbus.Bus",
+        "typescriptType": "Bus",
+        "usedTypescriptType": "Bus",
+        "usedStructName": "eventbus.Bus",
         "required": false,
         "public": true,
         "comments": []
@@ -65791,6 +65996,17 @@
         "jsonName": "fileId",
         "goType": "string",
         "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SubtitleTranslation",
+        "jsonName": "subtitleTranslation",
+        "goType": "any",
+        "typescriptType": "DebridClient_any",
+        "usedTypescriptType": "DebridClient_any",
+        "usedStructName": "modules/playback/application/debridstream.any",
         "required": false,
         "public": true,
         "comments": []
@@ -66692,6 +66908,15 @@
         "usedTypescriptType": "Logger",
         "usedStructName": "zerolog.Logger",
         "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OnStopped",
+        "jsonName": "OnStopped",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": true,
         "comments": []
       }
@@ -77548,6 +77773,26 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Bus",
+        "jsonName": "Bus",
+        "goType": "eventbus.Bus",
+        "typescriptType": "Bus",
+        "usedTypescriptType": "Bus",
+        "usedStructName": "eventbus.Bus",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Getenv",
+        "jsonName": "Getenv",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -77672,6 +77917,44 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "prepareNext",
+        "jsonName": "prepareNext",
+        "goType": "preparenext.Service",
+        "typescriptType": "Playback_Service",
+        "usedTypescriptType": "Playback_Service",
+        "usedStructName": "modules/playback/application/preparenext.Service",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "prepareEnabled",
+        "jsonName": "prepareEnabled",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "progressSub",
+        "jsonName": "progressSub",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "progressDone",
+        "jsonName": "progressDone",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
@@ -77787,12 +78070,96 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "SubtitleStatus",
+        "jsonName": "SubtitleStatus",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PrepareNextEnabled",
+        "jsonName": "PrepareNextEnabled",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
       " Ports are what the module's routes need from legacy code (core.App and the request",
       " middleware). core.NewApp builds the module before core.App is complete, so internal/host sets",
       " them afterwards (SetPorts), as it does for the profiles module."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/prepare_next.go",
+    "filename": "prepare_next.go",
+    "name": "ReleaseChoice",
+    "formattedName": "Playback_ReleaseChoice",
+    "package": "modules/playback",
+    "fields": [
+      {
+        "name": "Found",
+        "jsonName": "Found",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Cached",
+        "jsonName": "Cached",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProviderID",
+        "jsonName": "ProviderID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "InfoHash",
+        "jsonName": "InfoHash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileID",
+        "jsonName": "FileID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FilePath",
+        "jsonName": "FilePath",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ReleaseChoice is a release chosen ahead for an episode (PickRelease)."
     ]
   },
   {
@@ -85988,6 +86355,15 @@
         "comments": []
       },
       {
+        "name": "Seq",
+        "jsonName": "Seq",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "CreatedAt",
         "jsonName": "CreatedAt",
         "goType": "time.Time",
@@ -87059,13 +87435,39 @@
         "usedStructName": "modules/subtranslate/application.StoredSettings",
         "required": true,
         "public": false,
-        "comments": []
+        "comments": [
+          " in force: the saved settings with the environment over them"
+        ]
+      },
+      {
+        "name": "stored",
+        "jsonName": "stored",
+        "goType": "StoredSettings",
+        "typescriptType": "SubTranslate_StoredSettings",
+        "usedTypescriptType": "SubTranslate_StoredSettings",
+        "usedStructName": "modules/subtranslate/application.StoredSettings",
+        "required": true,
+        "public": false,
+        "comments": [
+          " saved: never the environment's values"
+        ]
       },
       {
         "name": "fromEnv",
         "jsonName": "fromEnv",
         "goType": "[]string",
         "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "pendingSyncs",
+        "jsonName": "pendingSyncs",
+        "goType": "[]Job",
+        "typescriptType": "Array\u003cSubTranslate_Job\u003e",
+        "usedTypescriptType": "SubTranslate_Job",
+        "usedStructName": "modules/subtranslate/application.Job",
         "required": false,
         "public": false,
         "comments": []
@@ -87162,6 +87564,30 @@
         "goType": "[]time.Time",
         "typescriptType": "Array\u003cstring\u003e",
         "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "runCtx",
+        "jsonName": "runCtx",
+        "goType": "context.Context",
+        "typescriptType": "Context",
+        "usedTypescriptType": "Context",
+        "usedStructName": "context.Context",
+        "required": false,
+        "public": false,
+        "comments": [
+          " the loops' context (set by Start)"
+        ]
+      },
+      {
+        "name": "glossaryMu",
+        "jsonName": "glossaryMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
         "required": false,
         "public": false,
         "comments": []
@@ -87792,6 +88218,17 @@
         "jsonName": "maxWaitSec",
         "goType": "int",
         "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Sync",
+        "jsonName": "sync",
+        "goType": "JobStatus",
+        "typescriptType": "SubTranslate_JobStatus",
+        "usedTypescriptType": "SubTranslate_JobStatus",
+        "usedStructName": "modules/subtranslate/contracts.JobStatus",
         "required": false,
         "public": true,
         "comments": []

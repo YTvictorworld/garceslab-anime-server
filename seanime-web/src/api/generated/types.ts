@@ -5022,6 +5022,7 @@ export type SubTranslate_JobStatus = {
     error?: string
     autoTranslate: boolean
     maxWaitSec?: number
+    sync?: SubTranslate_JobStatus
     gapFallback?: string
 }
 

@@ -9,6 +9,7 @@ import (
 	lists "seanime/internal/modules/library/contracts/lists"
 	playbackmodule "seanime/internal/modules/playback"
 	profilesmodule "seanime/internal/modules/profiles"
+	subtranslatemodule "seanime/internal/modules/subtranslate"
 	tvupdates "seanime/internal/modules/tvupdates/contracts"
 	"seanime/internal/shared/eventbus"
 
@@ -79,4 +80,8 @@ type Deps struct {
 	// ExtensionsPorts what its routes need from core.App.
 	Extensions      *extensionsmodule.Module
 	ExtensionsPorts extensionsmodule.Ports
+	// Subtranslate are the automatic subtitle translation module's ports (Garceslab Anime;
+	// legacy.go builds them from core.App). activeModules adds the logger, the bus and the data
+	// folder; nil ports turn that part off.
+	Subtranslate subtranslatemodule.Deps
 }

@@ -14,10 +14,12 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	"seanime/internal/modules/extensions/contracts/hook"
 	releases "seanime/internal/modules/releases/contracts"
+	"seanime/internal/shared/eventbus"
 	"seanime/internal/shared/logging"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
+	"sync"
 	"sync/atomic"
 
 	"github.com/rs/zerolog"
@@ -30,6 +32,10 @@ var (
 
 type (
 	Repository struct {
+		// stateMu guards provider and settings: a settings save replaces them while starts,
+		// the download loop and background searches (prepare the next episode, subtitle
+		// translation reads) use them.
+		stateMu                sync.RWMutex
 		provider               mo.Option[debrid.Provider]
 		logger                 *zerolog.Logger
 		db                     *db.Database
@@ -65,6 +71,13 @@ type (
 		trackPreferenceFunc atomic.Pointer[TrackPreferenceFunc]
 		// tune are the waits, retries and system calls tests shorten or fake (zero: defaults).
 		tune tunables
+
+		// Garceslab Anime (subtitle translation, #76): the server's event bus (nil: no events),
+		// the releases prepared ahead (prepare.go) and the translation state of a file for the
+		// external player link (nil: left out).
+		bus            *eventbus.Bus
+		prepared       atomic.Pointer[PreparedReleases]
+		subtitleStatus atomic.Pointer[SubtitleStatusFunc]
 	}
 
 	NewRepositoryOptions struct {
@@ -87,6 +100,9 @@ type (
 		Releases releases.Releases
 		// HookManager is the server's hook manager (S-18b (d)).
 		HookManager hook.Manager
+		// Bus is the server's event bus: the stream starts publish playback.StreamResolvingTopic
+		// and playback.StreamReadyTopic on it (Garceslab Anime; nil: none).
+		Bus *eventbus.Bus
 	}
 )
 
@@ -113,6 +129,7 @@ func NewRepository(opts *NewRepositoryOptions) (ret *Repository) {
 		directStreamManager:   opts.DirectStreamManager,
 		releases:              opts.Releases,
 		hooks:                 opts.HookManager,
+		bus:                   opts.Bus,
 	}
 
 	ret.streamManager = NewStreamManager(ret)
@@ -124,6 +141,9 @@ func NewRepository(opts *NewRepositoryOptions) (ret *Repository) {
 	ret.autoSelect = opts.Releases.NewAutoSelect(releases.AutoSelectOptions{
 		Logger: opts.Logger,
 		OnStatusCtx: func(ctx context.Context, status releases.StreamAutoSelectStatusPayload) {
+			if silentStatus(ctx) { // Garceslab Anime: a search made ahead (prepare.go)
+				return
+			}
 			if clientId := releases.StatusClient(ctx); clientId != "" { // Garceslab Anime: direct stream
 				opts.WSEventManager.SendEventTo(clientId, events.StreamAutoSelectStatus, status)
 				return
@@ -144,7 +164,7 @@ func (r *Repository) startOrStopDownloadLoop() {
 	}
 
 	// Start the download loop if the provider is set and enabled
-	if r.settings.Enabled && r.provider.IsPresent() {
+	if r.sett().Enabled && r.prov().IsPresent() {
 		ctx, cancel := context.WithCancel(context.Background())
 		r.downloadLoopCancelFunc = cancel
 		r.launchDownloadLoop(ctx)
@@ -152,7 +172,7 @@ func (r *Repository) startOrStopDownloadLoop() {
 }
 
 func (r *Repository) closeProvider() {
-	provider, found := r.provider.Get()
+	provider, found := r.prov().Get()
 	if !found {
 		return
 	}
@@ -166,11 +186,11 @@ func (r *Repository) closeProvider() {
 
 // InitializeProvider is called each time the settings change
 func (r *Repository) InitializeProvider(settings *models.DebridSettings) error {
-	r.settings = settings
+	r.setSett(settings)
 
 	if !settings.Enabled {
 		r.closeProvider()
-		r.provider = mo.None[debrid.Provider]()
+		r.setProv(mo.None[debrid.Provider]())
 		// Stop the download loop if it's running
 		r.startOrStopDownloadLoop()
 		return nil
@@ -185,9 +205,9 @@ func (r *Repository) InitializeProvider(settings *models.DebridSettings) error {
 			provider = mo.Some(p)
 		}
 	}
-	r.provider = provider
+	r.setProv(provider)
 
-	if r.provider.IsAbsent() {
+	if r.prov().IsAbsent() {
 		r.logger.Warn().Str("provider", settings.Provider).Msg("debrid: No provider set")
 		// Stop the download loop if it's running
 		r.startOrStopDownloadLoop()
@@ -195,10 +215,10 @@ func (r *Repository) InitializeProvider(settings *models.DebridSettings) error {
 	}
 
 	// Authenticate the provider
-	err := r.provider.MustGet().Authenticate(r.settings.ApiKey)
+	err := r.prov().MustGet().Authenticate(r.sett().ApiKey)
 	if err != nil {
 		r.logger.Err(logging.RedactError(err)).Msg("debrid: Failed to authenticate")
-		r.provider = mo.None[debrid.Provider]()
+		r.setProv(mo.None[debrid.Provider]())
 		// Cancel the download loop if it's running
 		if r.downloadLoopCancelFunc != nil {
 			r.downloadLoopCancelFunc()
@@ -213,7 +233,7 @@ func (r *Repository) InitializeProvider(settings *models.DebridSettings) error {
 }
 
 func (r *Repository) GetProvider() (debrid.Provider, error) {
-	p, found := r.provider.Get()
+	p, found := r.prov().Get()
 	if !found {
 		return nil, ErrProviderNotSet
 	}
@@ -315,11 +335,11 @@ func (r *Repository) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (*debrid.
 }
 
 func (r *Repository) HasProvider() bool {
-	return r.provider.IsPresent()
+	return r.prov().IsPresent()
 }
 
 func (r *Repository) GetSettings() *models.DebridSettings {
-	return r.settings
+	return r.sett()
 }
 
 func (r *Repository) IsDownloadActive(itemID string) bool {
@@ -405,8 +425,8 @@ func (r *Repository) DirectStreamClientIds() []string {
 // SetProviderForTesting installs a provider without settings (tests and the
 // phase 2 E2E harness use fakes; no debrid service is called).
 func (r *Repository) SetProviderForTesting(p debrid.Provider) {
-	r.provider = mo.Some(p)
-	r.settings = &models.DebridSettings{Enabled: true, Provider: p.GetSettings().ID}
+	r.setProv(mo.Some(p))
+	r.setSett(&models.DebridSettings{Enabled: true, Provider: p.GetSettings().ID})
 }
 
 // SetDirectStreamObserver sets who hears how direct streams went (viewer sessions).
@@ -426,4 +446,28 @@ func (r *Repository) GetPreviousStreamOptions() (*StartStreamOptions, bool) {
 // or none when it was built without one (tests).
 func (r *Repository) hookManager() hook.Manager {
 	return hook.OrNone(r.hooks)
+}
+
+func (r *Repository) prov() mo.Option[debrid.Provider] {
+	r.stateMu.RLock()
+	defer r.stateMu.RUnlock()
+	return r.provider
+}
+
+func (r *Repository) setProv(p mo.Option[debrid.Provider]) {
+	r.stateMu.Lock()
+	r.provider = p
+	r.stateMu.Unlock()
+}
+
+func (r *Repository) sett() *models.DebridSettings {
+	r.stateMu.RLock()
+	defer r.stateMu.RUnlock()
+	return r.settings
+}
+
+func (r *Repository) setSett(s *models.DebridSettings) {
+	r.stateMu.Lock()
+	r.settings = s
+	r.stateMu.Unlock()
 }

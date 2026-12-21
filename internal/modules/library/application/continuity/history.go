@@ -67,6 +67,8 @@ func (m *Manager) UpdateWatchHistoryItemCtx(ctx context.Context, opts *UpdateWat
 	i, added, err := m.updateItem(ctx, func() (*WatchHistoryItem, bool) {
 		return m.newOrUpdatedItem(ctx, opts)
 	})
+	// Garceslab Anime: the profile's position, saved or not (progress_event.go).
+	m.publishProgress(ctx, opts)
 	if err != nil {
 		return fmt.Errorf("continuity: Failed to save watch history item: %w", err)
 	}

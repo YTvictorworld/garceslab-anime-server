@@ -1,4 +1,4 @@
-== mode open (336 routes)
+== mode open (355 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
@@ -309,6 +309,25 @@ POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected 
 GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
+POST /api/v1/subtranslate/airing/:id/cancel -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/airing/:id/check -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 400 application/json {error="bad glossary" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
+POST /api/v1/subtranslate/jobs -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+DELETE /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/position -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/retry -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool defaultPreset:string defaultTarget:string enabled:bool honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+PATCH /api/v1/subtranslate/settings -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/test -> 200 application/json {data:{error:string millis:number models:null ok:bool tokensPerSecond:number}}
 POST /api/v1/test-dump -> 501 application/json {code:string error="Local library scanner: this feature is parked in Garceslab Anime"}
 GET /api/v1/theme -> 200 application/json {data:{accentColor:string animeEntryScreenLayout:string animeLibraryCollectionDefaultSorting:string backgroundColor:string continueWatchingDefaultSorting:string createdAt:string customCSS:string disableCarouselAutoScroll:bool disableLibraryScreenGenreSelector:bool disableSidebarTransparency:bool enableBlurringEffects:bool enableColorSettings:bool enableMediaCardBlurredBackground:bool enableMediaPageBlurredBackground:bool expandSidebarOnHover:bool hideAnimeSpoilerDescriptions:bool hideAnimeSpoilerSkipNextEpisode:bool hideAnimeSpoilerThumbnails:bool hideAnimeSpoilerTitles:bool hideAnimeSpoilers:bool hideDownloadedEpisodeCardFilename:bool hideEpisodeCardDescription:bool hideTopNavbar:bool homeItems:null id:number libraryScreenBannerType:string libraryScreenCustomBackgroundBlur:string libraryScreenCustomBackgroundImage:string libraryScreenCustomBackgroundOpacity:number libraryScreenCustomBannerImage:string libraryScreenCustomBannerOpacity:number libraryScreenCustomBannerPosition:string mangaLibraryCollectionDefaultSorting:string mediaPageBannerInfoBoxSize:string mediaPageBannerSize:string mediaPageBannerType:string mobileCustomCSS:string showAnimeUnwatchedCount:bool showEpisodeCardAnimeInfo:bool showMangaUnreadCount:bool sidebarBackgroundColor:string smallerEpisodeCarouselSize:bool unpinnedMenuItems:null updatedAt:string useLegacyEpisodeCard:bool}}
 PATCH /api/v1/theme -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -646,6 +665,25 @@ POST /api/v1/start -> 403 application/json {error="this action requires either a
 GET /api/v1/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/status/home-items -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/status/home-items -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/airing -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/airing/:id/cancel -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/airing/:id/check -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/glossary/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/info -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+DELETE /api/v1/subtranslate/jobs/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id/file -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id/lines -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/position -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/retry -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/settings -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PATCH /api/v1/subtranslate/settings -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/test -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/test-dump -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/theme -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/theme -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -778,6 +816,15 @@ GET /api/v1/search/suggest -> 200 application/json {data:[]}
 GET /api/v1/settings -> 500 application/json {error="linux"}
 GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
+GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
+GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
+GET /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool defaultPreset:string defaultTarget:string enabled:bool honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
 GET /api/v1/theme -> 200 application/json {data:{accentColor:string animeEntryScreenLayout:string animeLibraryCollectionDefaultSorting:string backgroundColor:string continueWatchingDefaultSorting:string createdAt:string customCSS:string disableCarouselAutoScroll:bool disableLibraryScreenGenreSelector:bool disableSidebarTransparency:bool enableBlurringEffects:bool enableColorSettings:bool enableMediaCardBlurredBackground:bool enableMediaPageBlurredBackground:bool expandSidebarOnHover:bool hideAnimeSpoilerDescriptions:bool hideAnimeSpoilerSkipNextEpisode:bool hideAnimeSpoilerThumbnails:bool hideAnimeSpoilerTitles:bool hideAnimeSpoilers:bool hideDownloadedEpisodeCardFilename:bool hideEpisodeCardDescription:bool hideTopNavbar:bool homeItems:null id:number libraryScreenBannerType:string libraryScreenCustomBackgroundBlur:string libraryScreenCustomBackgroundImage:string libraryScreenCustomBackgroundOpacity:number libraryScreenCustomBannerImage:string libraryScreenCustomBannerOpacity:number libraryScreenCustomBannerPosition:string mangaLibraryCollectionDefaultSorting:string mediaPageBannerInfoBoxSize:string mediaPageBannerSize:string mediaPageBannerType:string mobileCustomCSS:string showAnimeUnwatchedCount:bool showEpisodeCardAnimeInfo:bool showMangaUnreadCount:bool sidebarBackgroundColor:string smallerEpisodeCarouselSize:bool unpinnedMenuItems:null updatedAt:string useLegacyEpisodeCard:bool}}
 GET /api/v1/torrent-client/details -> 501 application/json {code:string error="Torrent clients: this feature is parked in Garceslab Anime"}
 GET /api/v1/torrent-client/list -> 501 application/json {code:string error="Torrent clients: this feature is parked in Garceslab Anime"}
@@ -1095,6 +1142,25 @@ POST /api/v1/start -> 403 application/json {error="this action requires either a
 GET /api/v1/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/status/home-items -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/status/home-items -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/airing -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/airing/:id/cancel -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/airing/:id/check -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/glossary/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/info -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+DELETE /api/v1/subtranslate/jobs/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id/file -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id/lines -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/position -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/retry -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/settings -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PATCH /api/v1/subtranslate/settings -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/test -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/test-dump -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/theme -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/theme -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -1432,6 +1498,25 @@ POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected 
 GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
+POST /api/v1/subtranslate/airing/:id/cancel -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/airing/:id/check -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 400 application/json {error="bad glossary" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
+POST /api/v1/subtranslate/jobs -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+DELETE /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/position -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/retry -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool defaultPreset:string defaultTarget:string enabled:bool honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+PATCH /api/v1/subtranslate/settings -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/test -> 200 application/json {data:{error:string millis:number models:null ok:bool tokensPerSecond:number}}
 POST /api/v1/test-dump -> 501 application/json {code:string error="Local library scanner: this feature is parked in Garceslab Anime"}
 GET /api/v1/theme -> 200 application/json {data:{accentColor:string animeEntryScreenLayout:string animeLibraryCollectionDefaultSorting:string backgroundColor:string continueWatchingDefaultSorting:string createdAt:string customCSS:string disableCarouselAutoScroll:bool disableLibraryScreenGenreSelector:bool disableSidebarTransparency:bool enableBlurringEffects:bool enableColorSettings:bool enableMediaCardBlurredBackground:bool enableMediaPageBlurredBackground:bool expandSidebarOnHover:bool hideAnimeSpoilerDescriptions:bool hideAnimeSpoilerSkipNextEpisode:bool hideAnimeSpoilerThumbnails:bool hideAnimeSpoilerTitles:bool hideAnimeSpoilers:bool hideDownloadedEpisodeCardFilename:bool hideEpisodeCardDescription:bool hideTopNavbar:bool homeItems:null id:number libraryScreenBannerType:string libraryScreenCustomBackgroundBlur:string libraryScreenCustomBackgroundImage:string libraryScreenCustomBackgroundOpacity:number libraryScreenCustomBannerImage:string libraryScreenCustomBannerOpacity:number libraryScreenCustomBannerPosition:string mangaLibraryCollectionDefaultSorting:string mediaPageBannerInfoBoxSize:string mediaPageBannerSize:string mediaPageBannerType:string mobileCustomCSS:string showAnimeUnwatchedCount:bool showEpisodeCardAnimeInfo:bool showMangaUnreadCount:bool sidebarBackgroundColor:string smallerEpisodeCarouselSize:bool unpinnedMenuItems:null updatedAt:string useLegacyEpisodeCard:bool}}
 PATCH /api/v1/theme -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -1751,6 +1836,25 @@ POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected 
 GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
+POST /api/v1/subtranslate/airing/:id/cancel -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/airing/:id/check -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 400 application/json {error="bad glossary" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
+POST /api/v1/subtranslate/jobs -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+DELETE /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/position -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/retry -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool defaultPreset:string defaultTarget:string enabled:bool honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+PATCH /api/v1/subtranslate/settings -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/test -> 200 application/json {data:{error:string millis:number models:null ok:bool tokensPerSecond:number}}
 POST /api/v1/test-dump -> 501 application/json {code:string error="Local library scanner: this feature is parked in Garceslab Anime"}
 GET /api/v1/theme -> 200 application/json {data:{accentColor:string animeEntryScreenLayout:string animeLibraryCollectionDefaultSorting:string backgroundColor:string continueWatchingDefaultSorting:string createdAt:string customCSS:string disableCarouselAutoScroll:bool disableLibraryScreenGenreSelector:bool disableSidebarTransparency:bool enableBlurringEffects:bool enableColorSettings:bool enableMediaCardBlurredBackground:bool enableMediaPageBlurredBackground:bool expandSidebarOnHover:bool hideAnimeSpoilerDescriptions:bool hideAnimeSpoilerSkipNextEpisode:bool hideAnimeSpoilerThumbnails:bool hideAnimeSpoilerTitles:bool hideAnimeSpoilers:bool hideDownloadedEpisodeCardFilename:bool hideEpisodeCardDescription:bool hideTopNavbar:bool homeItems:null id:number libraryScreenBannerType:string libraryScreenCustomBackgroundBlur:string libraryScreenCustomBackgroundImage:string libraryScreenCustomBackgroundOpacity:number libraryScreenCustomBannerImage:string libraryScreenCustomBannerOpacity:number libraryScreenCustomBannerPosition:string mangaLibraryCollectionDefaultSorting:string mediaPageBannerInfoBoxSize:string mediaPageBannerSize:string mediaPageBannerType:string mobileCustomCSS:string showAnimeUnwatchedCount:bool showEpisodeCardAnimeInfo:bool showMangaUnreadCount:bool sidebarBackgroundColor:string smallerEpisodeCarouselSize:bool unpinnedMenuItems:null updatedAt:string useLegacyEpisodeCard:bool}}
 PATCH /api/v1/theme -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -1964,6 +2068,16 @@ PATCH /api/v1/settings/media-player -> 400 application/json {error="code=400, me
 PATCH /api/v1/settings/path -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/subtranslate/airing/:id/cancel -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/airing/:id/check -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 400 application/json {error="bad glossary" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+DELETE /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/position -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/retry -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+PATCH /api/v1/subtranslate/settings -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/test -> 200 application/json {data:{error:string millis:number models:null ok:bool tokensPerSecond:number}}
 POST /api/v1/test-dump -> 501 application/json {code:string error="Local library scanner: this feature is parked in Garceslab Anime"}
 PATCH /api/v1/theme -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/torrent-client/action -> 501 application/json {code:string error="Torrent clients: this feature is parked in Garceslab Anime"}
@@ -1983,7 +2097,7 @@ POST /api/v1/tv-updates/later -> 404 application/json {error="TV_UPDATER_NOT_CON
 PATCH /api/v1/tv-updates/settings -> 400 application/json {error="invalid request body"}
 POST /api/v1/videocore/screenshot -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 
-== mode password (336 routes)
+== mode password (355 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
@@ -2294,6 +2408,25 @@ POST /api/v1/start -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:null disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:null os:string serverHasPassword:bool serverReady:bool settings:{…} showChangelogTour:string themeSettings:null torrentstreamSettings:null updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/status/home-items -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/airing -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/subtranslate/airing/:id/cancel -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/subtranslate/airing/:id/check -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/glossary/:mediaId -> 401 application/json {error="UNAUTHENTICATED"}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/info -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/jobs -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/subtranslate/jobs -> 401 application/json {error="UNAUTHENTICATED"}
+DELETE /api/v1/subtranslate/jobs/:id -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/jobs/:id -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/jobs/:id/file -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/jobs/:id/lines -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/subtranslate/jobs/:id/position -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/subtranslate/jobs/:id/retry -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/settings -> 401 application/json {error="UNAUTHENTICATED"}
+PATCH /api/v1/subtranslate/settings -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/status -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/subtranslate/test -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/test-dump -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/theme -> 401 application/json {error="UNAUTHENTICATED"}
 PATCH /api/v1/theme -> 401 application/json {error="UNAUTHENTICATED"}
@@ -2322,7 +2455,7 @@ GET /api/v1/videocore/insight/character/:malId -> 401 application/json {error="U
 POST /api/v1/videocore/screenshot -> 401 application/json {error="UNAUTHENTICATED"}
 GET /events -> 401 application/json {error="unauthorized"}
 
-== mode strict (336 routes)
+== mode strict (355 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/anilist/cache-layer/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -2633,6 +2766,25 @@ POST /api/v1/start -> 403 application/json {error="this action requires either a
 GET /api/v1/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/status/home-items -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/status/home-items -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/airing -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/airing/:id/cancel -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/airing/:id/check -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/glossary/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/info -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+DELETE /api/v1/subtranslate/jobs/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id/file -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id/lines -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/position -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/retry -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/settings -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PATCH /api/v1/subtranslate/settings -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/test -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/test-dump -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/theme -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/theme -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -2970,6 +3122,25 @@ POST /api/v1/start -> 403 application/json {error="this action requires either a
 GET /api/v1/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/status/home-items -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/status/home-items -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/airing -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/airing/:id/cancel -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/airing/:id/check -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/glossary/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/info -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+DELETE /api/v1/subtranslate/jobs/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id/file -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id/lines -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/position -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/retry -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/settings -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PATCH /api/v1/subtranslate/settings -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/test -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/test-dump -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/theme -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/theme -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -3307,6 +3478,25 @@ POST /api/v1/start -> 403 application/json {error="this action requires either a
 GET /api/v1/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/status/home-items -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/status/home-items -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/airing -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/airing/:id/cancel -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/airing/:id/check -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/glossary/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/info -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+DELETE /api/v1/subtranslate/jobs/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id/file -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id/lines -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/position -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/retry -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/settings -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PATCH /api/v1/subtranslate/settings -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/test -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/test-dump -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/theme -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/theme -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -3644,6 +3834,25 @@ POST /api/v1/start -> 403 application/json {error="this action requires either a
 GET /api/v1/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/status/home-items -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/status/home-items -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/airing -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/airing/:id/cancel -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/airing/:id/check -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/glossary/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/info -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+DELETE /api/v1/subtranslate/jobs/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id/file -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id/lines -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/position -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/retry -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/settings -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PATCH /api/v1/subtranslate/settings -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/test -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/test-dump -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/theme -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/theme -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -3963,6 +4172,25 @@ POST /api/v1/start -> 403 application/json {error="this action requires either a
 GET /api/v1/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/status/home-items -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/status/home-items -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/airing -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/airing/:id/cancel -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/airing/:id/check -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/glossary/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/info -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+DELETE /api/v1/subtranslate/jobs/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id/file -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/jobs/:id/lines -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/position -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/jobs/:id/retry -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/settings -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PATCH /api/v1/subtranslate/settings -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/subtranslate/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/subtranslate/test -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/test-dump -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/theme -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/theme -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -4176,6 +4404,16 @@ PATCH /api/v1/settings/media-player -> 400 application/json {error="code=400, me
 PATCH /api/v1/settings/path -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+POST /api/v1/subtranslate/airing/:id/cancel -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/airing/:id/check -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 400 application/json {error="bad glossary" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+DELETE /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/position -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/retry -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+PATCH /api/v1/subtranslate/settings -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/test -> 200 application/json {data:{error:string millis:number models:null ok:bool tokensPerSecond:number}}
 POST /api/v1/test-dump -> 501 application/json {code:string error="Local library scanner: this feature is parked in Garceslab Anime"}
 PATCH /api/v1/theme -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/torrent-client/action -> 501 application/json {code:string error="Torrent clients: this feature is parked in Garceslab Anime"}
@@ -4195,7 +4433,7 @@ POST /api/v1/tv-updates/later -> 404 application/json {error="TV_UPDATER_NOT_CON
 PATCH /api/v1/tv-updates/settings -> 400 application/json {error="invalid request body"}
 POST /api/v1/videocore/screenshot -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 
-== mode strict+password (336 routes)
+== mode strict+password (355 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
@@ -4506,6 +4744,25 @@ POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected 
 GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
+POST /api/v1/subtranslate/airing/:id/cancel -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/airing/:id/check -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 400 application/json {error="bad glossary" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
+POST /api/v1/subtranslate/jobs -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+DELETE /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/position -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/retry -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool defaultPreset:string defaultTarget:string enabled:bool honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+PATCH /api/v1/subtranslate/settings -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/test -> 200 application/json {data:{error:string millis:number models:null ok:bool tokensPerSecond:number}}
 POST /api/v1/test-dump -> 501 application/json {code:string error="Local library scanner: this feature is parked in Garceslab Anime"}
 GET /api/v1/theme -> 200 application/json {data:{accentColor:string animeEntryScreenLayout:string animeLibraryCollectionDefaultSorting:string backgroundColor:string continueWatchingDefaultSorting:string createdAt:string customCSS:string disableCarouselAutoScroll:bool disableLibraryScreenGenreSelector:bool disableSidebarTransparency:bool enableBlurringEffects:bool enableColorSettings:bool enableMediaCardBlurredBackground:bool enableMediaPageBlurredBackground:bool expandSidebarOnHover:bool hideAnimeSpoilerDescriptions:bool hideAnimeSpoilerSkipNextEpisode:bool hideAnimeSpoilerThumbnails:bool hideAnimeSpoilerTitles:bool hideAnimeSpoilers:bool hideDownloadedEpisodeCardFilename:bool hideEpisodeCardDescription:bool hideTopNavbar:bool homeItems:null id:number libraryScreenBannerType:string libraryScreenCustomBackgroundBlur:string libraryScreenCustomBackgroundImage:string libraryScreenCustomBackgroundOpacity:number libraryScreenCustomBannerImage:string libraryScreenCustomBannerOpacity:number libraryScreenCustomBannerPosition:string mangaLibraryCollectionDefaultSorting:string mediaPageBannerInfoBoxSize:string mediaPageBannerSize:string mediaPageBannerType:string mobileCustomCSS:string showAnimeUnwatchedCount:bool showEpisodeCardAnimeInfo:bool showMangaUnreadCount:bool sidebarBackgroundColor:string smallerEpisodeCarouselSize:bool unpinnedMenuItems:null updatedAt:string useLegacyEpisodeCard:bool}}
 PATCH /api/v1/theme -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -4843,6 +5100,25 @@ POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected 
 GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
+POST /api/v1/subtranslate/airing/:id/cancel -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/airing/:id/check -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 400 application/json {error="bad glossary" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
+POST /api/v1/subtranslate/jobs -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+DELETE /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/position -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/retry -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool defaultPreset:string defaultTarget:string enabled:bool honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+PATCH /api/v1/subtranslate/settings -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/test -> 200 application/json {data:{error:string millis:number models:null ok:bool tokensPerSecond:number}}
 POST /api/v1/test-dump -> 501 application/json {code:string error="Local library scanner: this feature is parked in Garceslab Anime"}
 GET /api/v1/theme -> 200 application/json {data:{accentColor:string animeEntryScreenLayout:string animeLibraryCollectionDefaultSorting:string backgroundColor:string continueWatchingDefaultSorting:string createdAt:string customCSS:string disableCarouselAutoScroll:bool disableLibraryScreenGenreSelector:bool disableSidebarTransparency:bool enableBlurringEffects:bool enableColorSettings:bool enableMediaCardBlurredBackground:bool enableMediaPageBlurredBackground:bool expandSidebarOnHover:bool hideAnimeSpoilerDescriptions:bool hideAnimeSpoilerSkipNextEpisode:bool hideAnimeSpoilerThumbnails:bool hideAnimeSpoilerTitles:bool hideAnimeSpoilers:bool hideDownloadedEpisodeCardFilename:bool hideEpisodeCardDescription:bool hideTopNavbar:bool homeItems:null id:number libraryScreenBannerType:string libraryScreenCustomBackgroundBlur:string libraryScreenCustomBackgroundImage:string libraryScreenCustomBackgroundOpacity:number libraryScreenCustomBannerImage:string libraryScreenCustomBannerOpacity:number libraryScreenCustomBannerPosition:string mangaLibraryCollectionDefaultSorting:string mediaPageBannerInfoBoxSize:string mediaPageBannerSize:string mediaPageBannerType:string mobileCustomCSS:string showAnimeUnwatchedCount:bool showEpisodeCardAnimeInfo:bool showMangaUnreadCount:bool sidebarBackgroundColor:string smallerEpisodeCarouselSize:bool unpinnedMenuItems:null updatedAt:string useLegacyEpisodeCard:bool}}
 PATCH /api/v1/theme -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -5162,6 +5438,25 @@ POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected 
 GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
+POST /api/v1/subtranslate/airing/:id/cancel -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/airing/:id/check -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 400 application/json {error="bad glossary" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
+POST /api/v1/subtranslate/jobs -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+DELETE /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/position -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/retry -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool defaultPreset:string defaultTarget:string enabled:bool honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+PATCH /api/v1/subtranslate/settings -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/test -> 200 application/json {data:{error:string millis:number models:null ok:bool tokensPerSecond:number}}
 POST /api/v1/test-dump -> 501 application/json {code:string error="Local library scanner: this feature is parked in Garceslab Anime"}
 GET /api/v1/theme -> 200 application/json {data:{accentColor:string animeEntryScreenLayout:string animeLibraryCollectionDefaultSorting:string backgroundColor:string continueWatchingDefaultSorting:string createdAt:string customCSS:string disableCarouselAutoScroll:bool disableLibraryScreenGenreSelector:bool disableSidebarTransparency:bool enableBlurringEffects:bool enableColorSettings:bool enableMediaCardBlurredBackground:bool enableMediaPageBlurredBackground:bool expandSidebarOnHover:bool hideAnimeSpoilerDescriptions:bool hideAnimeSpoilerSkipNextEpisode:bool hideAnimeSpoilerThumbnails:bool hideAnimeSpoilerTitles:bool hideAnimeSpoilers:bool hideDownloadedEpisodeCardFilename:bool hideEpisodeCardDescription:bool hideTopNavbar:bool homeItems:null id:number libraryScreenBannerType:string libraryScreenCustomBackgroundBlur:string libraryScreenCustomBackgroundImage:string libraryScreenCustomBackgroundOpacity:number libraryScreenCustomBannerImage:string libraryScreenCustomBannerOpacity:number libraryScreenCustomBannerPosition:string mangaLibraryCollectionDefaultSorting:string mediaPageBannerInfoBoxSize:string mediaPageBannerSize:string mediaPageBannerType:string mobileCustomCSS:string showAnimeUnwatchedCount:bool showEpisodeCardAnimeInfo:bool showMangaUnreadCount:bool sidebarBackgroundColor:string smallerEpisodeCarouselSize:bool unpinnedMenuItems:null updatedAt:string useLegacyEpisodeCard:bool}}
 PATCH /api/v1/theme -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -5188,7 +5483,7 @@ GET /api/v1/tv-updates/status -> 200 application/json {data:{configured:bool}}
 GET /api/v1/videocore/insight/character/:malId -> (reaches the network, not probed)
 POST /api/v1/videocore/screenshot -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 
-== mode lockdown (336 routes)
+== mode lockdown (355 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 500 application/json {error="feature disabled"}
@@ -5499,6 +5794,25 @@ POST /api/v1/start -> 500 application/json {error="feature disabled"}
 GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:[…] featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 POST /api/v1/status/home-items -> 500 application/json {error="feature disabled"}
+GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
+POST /api/v1/subtranslate/airing/:id/cancel -> 200 application/json {}
+POST /api/v1/subtranslate/airing/:id/check -> 200 application/json {}
+GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
+POST /api/v1/subtranslate/jobs -> 200 application/json {}
+DELETE /api/v1/subtranslate/jobs/:id -> 200 application/json {}
+GET /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 200 application/json {}
+GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/jobs/:id/position -> 200 application/json {}
+POST /api/v1/subtranslate/jobs/:id/retry -> 200 application/json {}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool defaultPreset:string defaultTarget:string enabled:bool honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+PATCH /api/v1/subtranslate/settings -> 200 application/json {}
+GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
+POST /api/v1/subtranslate/test -> 200 application/json {}
 POST /api/v1/test-dump -> 200 application/json {}
 GET /api/v1/theme -> 200 application/json {data:{accentColor:string animeEntryScreenLayout:string animeLibraryCollectionDefaultSorting:string backgroundColor:string continueWatchingDefaultSorting:string createdAt:string customCSS:string disableCarouselAutoScroll:bool disableLibraryScreenGenreSelector:bool disableSidebarTransparency:bool enableBlurringEffects:bool enableColorSettings:bool enableMediaCardBlurredBackground:bool enableMediaPageBlurredBackground:bool expandSidebarOnHover:bool hideAnimeSpoilerDescriptions:bool hideAnimeSpoilerSkipNextEpisode:bool hideAnimeSpoilerThumbnails:bool hideAnimeSpoilerTitles:bool hideAnimeSpoilers:bool hideDownloadedEpisodeCardFilename:bool hideEpisodeCardDescription:bool hideTopNavbar:bool homeItems:null id:number libraryScreenBannerType:string libraryScreenCustomBackgroundBlur:string libraryScreenCustomBackgroundImage:string libraryScreenCustomBackgroundOpacity:number libraryScreenCustomBannerImage:string libraryScreenCustomBannerOpacity:number libraryScreenCustomBannerPosition:string mangaLibraryCollectionDefaultSorting:string mediaPageBannerInfoBoxSize:string mediaPageBannerSize:string mediaPageBannerType:string mobileCustomCSS:string showAnimeUnwatchedCount:bool showEpisodeCardAnimeInfo:bool showMangaUnreadCount:bool sidebarBackgroundColor:string smallerEpisodeCarouselSize:bool unpinnedMenuItems:null updatedAt:string useLegacyEpisodeCard:bool}}
 PATCH /api/v1/theme -> 500 application/json {error="feature disabled"}
@@ -5527,7 +5841,7 @@ GET /api/v1/videocore/insight/character/:malId -> (reaches the network, not prob
 POST /api/v1/videocore/screenshot -> 200 application/json {}
 GET /events -> 400 text/plain (not JSON, under 64 bytes)
 
-== mode lockdown+password (336 routes)
+== mode lockdown+password (355 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
@@ -5838,6 +6152,25 @@ POST /api/v1/start -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:null disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:null os:string serverHasPassword:bool serverReady:bool settings:{…} showChangelogTour:string themeSettings:null torrentstreamSettings:null updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/status/home-items -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/airing -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/subtranslate/airing/:id/cancel -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/subtranslate/airing/:id/check -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/glossary/:mediaId -> 401 application/json {error="UNAUTHENTICATED"}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/info -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/jobs -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/subtranslate/jobs -> 401 application/json {error="UNAUTHENTICATED"}
+DELETE /api/v1/subtranslate/jobs/:id -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/jobs/:id -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/jobs/:id/file -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/jobs/:id/lines -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/subtranslate/jobs/:id/position -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/subtranslate/jobs/:id/retry -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/settings -> 401 application/json {error="UNAUTHENTICATED"}
+PATCH /api/v1/subtranslate/settings -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/subtranslate/status -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/subtranslate/test -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/test-dump -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/theme -> 401 application/json {error="UNAUTHENTICATED"}
 PATCH /api/v1/theme -> 401 application/json {error="UNAUTHENTICATED"}
@@ -5866,7 +6199,7 @@ GET /api/v1/videocore/insight/character/:malId -> 401 application/json {error="U
 POST /api/v1/videocore/screenshot -> 401 application/json {error="UNAUTHENTICATED"}
 GET /events -> 401 application/json {error="unauthorized"}
 
-== mode enforced profiles (336 routes)
+== mode enforced profiles (355 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 401 application/json {error="PROFILE_REQUIRED"}
@@ -6177,6 +6510,25 @@ POST /api/v1/start -> 401 application/json {error="PROFILE_REQUIRED"}
 GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 401 application/json {error="PROFILE_REQUIRED"}
 POST /api/v1/status/home-items -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/subtranslate/airing -> 401 application/json {error="PROFILE_REQUIRED"}
+POST /api/v1/subtranslate/airing/:id/cancel -> 401 application/json {error="PROFILE_REQUIRED"}
+POST /api/v1/subtranslate/airing/:id/check -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/subtranslate/glossary/:mediaId -> 401 application/json {error="PROFILE_REQUIRED"}
+PUT /api/v1/subtranslate/glossary/:mediaId -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/subtranslate/info -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/subtranslate/jobs -> 401 application/json {error="PROFILE_REQUIRED"}
+POST /api/v1/subtranslate/jobs -> 401 application/json {error="PROFILE_REQUIRED"}
+DELETE /api/v1/subtranslate/jobs/:id -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/subtranslate/jobs/:id -> 401 application/json {error="PROFILE_REQUIRED"}
+POST /api/v1/subtranslate/jobs/:id/cancel -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/subtranslate/jobs/:id/file -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/subtranslate/jobs/:id/lines -> 401 application/json {error="PROFILE_REQUIRED"}
+POST /api/v1/subtranslate/jobs/:id/position -> 401 application/json {error="PROFILE_REQUIRED"}
+POST /api/v1/subtranslate/jobs/:id/retry -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/subtranslate/settings -> 401 application/json {error="PROFILE_REQUIRED"}
+PATCH /api/v1/subtranslate/settings -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/subtranslate/status -> 401 application/json {error="PROFILE_REQUIRED"}
+POST /api/v1/subtranslate/test -> 401 application/json {error="PROFILE_REQUIRED"}
 POST /api/v1/test-dump -> 401 application/json {error="PROFILE_REQUIRED"}
 GET /api/v1/theme -> 401 application/json {error="PROFILE_REQUIRED"}
 PATCH /api/v1/theme -> 401 application/json {error="PROFILE_REQUIRED"}

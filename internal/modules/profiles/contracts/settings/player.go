@@ -38,6 +38,19 @@ type TVPlayerPrefs struct {
 	Speed                      *float64 `json:"speed,omitempty"`
 	LongPressFastForwardSpeed  *float64 `json:"longPressFastForwardSpeed,omitempty"`
 	TimeZone                   *string  `json:"timeZone,omitempty"`
+	// Garceslab Anime: automatic subtitle translation (docs/features/subtitle-translation.md)
+	// and "prepare the next episode" (#76). nil = the server's default.
+	// AutoTranslateSubtitles: translate files without Spanish subtitles automatically (default on).
+	// TranslationTarget: "es-419" or "es-ES". TranslationPreset: "equilibrado", "calidad" or "rapido".
+	// TranslationGapFallback: "source" (the original line, shown semi-transparent) or "none".
+	// AutoSyncSubtitles: correct the timing of subtitles that are out of sync.
+	// PrepareNextEpisode: choose the next episode's release at the middle of an episode (default on).
+	AutoTranslateSubtitles *bool   `json:"autoTranslateSubtitles,omitempty"`
+	TranslationTarget      *string `json:"translationTarget,omitempty"`
+	TranslationPreset      *string `json:"translationPreset,omitempty"`
+	TranslationGapFallback *string `json:"translationGapFallback,omitempty"`
+	AutoSyncSubtitles      *bool   `json:"autoSyncSubtitles,omitempty"`
+	PrepareNextEpisode     *bool   `json:"prepareNextEpisode,omitempty"`
 }
 
 // WebPlayerPrefs are the web player's preferences: the video core settings
@@ -84,6 +97,19 @@ func checkTimeZone(name string, v *string) error {
 	return nil
 }
 
+// checkOneOf accepts nil or one of the allowed values.
+func checkOneOf(name string, v *string, allowed ...string) error {
+	if v == nil {
+		return nil
+	}
+	for _, a := range allowed {
+		if *v == a {
+			return nil
+		}
+	}
+	return fmt.Errorf("%w: player.%s must be one of %v", ErrInvalidSetting, name, allowed)
+}
+
 func checkInt(name string, v *int, min, max int) error {
 	if v != nil && (*v < min || *v > max) {
 		return fmt.Errorf("%w: player.%s must be between %d and %d", ErrInvalidSetting, name, min, max)
@@ -126,6 +152,9 @@ func (p *PlayerPrefs) Validate() error {
 			checkFloat("tv.speed", t.Speed, 0.25, 4),
 			checkFloat("tv.longPressFastForwardSpeed", t.LongPressFastForwardSpeed, 1, 8),
 			checkTimeZone("tv.timeZone", t.TimeZone),
+			checkOneOf("tv.translationTarget", t.TranslationTarget, "es-419", "es-ES"),
+			checkOneOf("tv.translationPreset", t.TranslationPreset, "equilibrado", "calidad", "rapido"),
+			checkOneOf("tv.translationGapFallback", t.TranslationGapFallback, "source", "none"),
 		} {
 			if err != nil {
 				return err
@@ -261,6 +290,24 @@ func mergeTV(dst, src *TVPlayerPrefs) {
 	}
 	if src.TimeZone != nil {
 		dst.TimeZone = src.TimeZone
+	}
+	if src.AutoTranslateSubtitles != nil {
+		dst.AutoTranslateSubtitles = src.AutoTranslateSubtitles
+	}
+	if src.TranslationTarget != nil {
+		dst.TranslationTarget = src.TranslationTarget
+	}
+	if src.TranslationPreset != nil {
+		dst.TranslationPreset = src.TranslationPreset
+	}
+	if src.TranslationGapFallback != nil {
+		dst.TranslationGapFallback = src.TranslationGapFallback
+	}
+	if src.AutoSyncSubtitles != nil {
+		dst.AutoSyncSubtitles = src.AutoSyncSubtitles
+	}
+	if src.PrepareNextEpisode != nil {
+		dst.PrepareNextEpisode = src.PrepareNextEpisode
 	}
 }
 
