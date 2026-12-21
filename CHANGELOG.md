@@ -2,6 +2,40 @@
 
 All notable changes to this project will be documented in this file.
 
+## Garceslab Anime v1.2.0
+
+Server 1.2.0 goes with TV app 1.2.0: update both.
+
+### New
+
+- ⚡️ Continue watching: Each episode remembers its own resume position, so opening the next episode for a moment no longer loses your place, and a re-watched episode left halfway resumes there too #361
+- ⚡️ Search: Repeated release searches for the same episode share one request across your devices, and searching too often shows a clear "Too many searches" message #363
+- ⚡️ File chooser: Says why a release's files aren't available yet; on the TV you can still press Play anyway or Auto-select #345
+- ⚡️ TV: A Skip intro button appears when the opening starts and skips it with one OK press, and the Up next countdown now starts the next episode on its own
+- ⚡️ TV: Continue watching shows the show you watched last first, and starting a stream shows plain steps ("Searching for a release...", "Downloading... 45%")
+- ⚡️ Pages load faster: AniList answers come from a local copy first #204
+- 💄 Web: Features this app doesn't use (online streaming, manga reading, offline mode, torrent clients, desktop players, Discord presence and a few tools) are switched off and say "Coming soon" instead of failing #149
+
+### Fixes
+
+- 🦺 Playlists: A late "episode ended" no longer skips ahead, playlists always move on to the next episode, and plugin timers run in order, only once, and stop cleanly #341 #307
+- 🦺 Stopping the server with a playlist playing no longer pins a CPU core, and stopping it no longer loses the last progress save or hangs #346 #328 #322 #280
+- 🦺 Settings: Turning off the Discord media-title option now sticks, and saving settings while the app is in use no longer confuses anything else #338 #333 #319 #114
+- 🦺 Playback: A failed start frees its "Now watching" slot right away, starting a stream always answers, and stuck downloads stop sooner #252 #260 #270 #289
+- 🦺 Transcoding: Far jumps play on the first try, no more cut segments or endless waits, and seeking while a video is still being analysed no longer crashes #264 #259 #253 #248 #286 #335 #238
+- 🦺 Lists: Continue watching, schedule and rewatched anime behave correctly, and your own lists still show while AniList is down #224 #175 #200 #196 #183 #148 #297
+- 🦺 Server: An unexpected background error no longer takes down the whole server; live updates keep flowing when a device stalls; reloading plugins and extensions works #339 #294 #290 #283 #300
+- 🦺 TV: A late answer from an earlier start no longer breaks the new one, and after the connection comes back the TV refreshes what it missed
+- 🦺 Several fixes for data races (parts of the app reading something while another part changes it) in settings, lists, caches, plugins and the status page #357 #352 #340 #234 #216
+- 🔒 Privacy: Saved passwords and keys are never sent to devices or plugins, private download links never show in logs or on the TV, and extensions can't be redirected to sites they aren't allowed to reach #293 #282 #281 #274 #305
+
+### Under the hood
+
+- 🏗️ Database: Each part of the app keeps track of its own database changes, upgraded safely from your existing data #327 #354
+- 🏗️ Server and TV app reorganised into clear modules, with checks that keep them that way: nothing changes for you #347 #354 and others
+- 🏗️ Tests: New security tests, tests that lock today's behaviour before each change, and steadier test runs #352 #359 #351 #311
+- 📝 Docs grouped by topic, with link checks and the rules for contributors #97 #104 #106
+
 ## Garceslab Anime v1.1.0
 
 - ⚡️ TorBox: Releases TorBox doesn't have yet can be played; they are added and downloaded first #75

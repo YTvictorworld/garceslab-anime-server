@@ -13,7 +13,7 @@ GET /api/v1/status -> OK
       "builtinTorrentClient": false,
       "dummyDebrid": false
     },
-    "garceslabVersion": "1.1.0",
+    "garceslabVersion": "1.2.0",
     "isDesktopSidecar": false,
     "isOffline": false,
     "mediastreamSettings": null,
@@ -422,7 +422,7 @@ GET /api/v1/status -> OK
       "builtinTorrentClient": false,
       "dummyDebrid": false
     },
-    "garceslabVersion": "1.1.0",
+    "garceslabVersion": "1.2.0",
     "isDesktopSidecar": false,
     "isOffline": false,
     "mediastreamSettings": null,
@@ -525,7 +525,7 @@ GET /api/v1/status (cookie) -> OK
       "builtinTorrentClient": false,
       "dummyDebrid": false
     },
-    "garceslabVersion": "1.1.0",
+    "garceslabVersion": "1.2.0",
     "isDesktopSidecar": false,
     "isOffline": false,
     "mediastreamSettings": null,
@@ -616,7 +616,7 @@ GET /api/v1/status -> OK
       "builtinTorrentClient": false,
       "dummyDebrid": false
     },
-    "garceslabVersion": "1.1.0",
+    "garceslabVersion": "1.2.0",
     "isDesktopSidecar": false,
     "isOffline": false,
     "mediastreamSettings": null,
@@ -707,7 +707,7 @@ GET /api/v1/status -> OK
       "builtinTorrentClient": false,
       "dummyDebrid": false
     },
-    "garceslabVersion": "1.1.0",
+    "garceslabVersion": "1.2.0",
     "isDesktopSidecar": false,
     "isOffline": false,
     "mediastreamSettings": null,
@@ -808,7 +808,7 @@ GET /api/v1/status -> OK
       "builtinTorrentClient": false,
       "dummyDebrid": false
     },
-    "garceslabVersion": "1.1.0",
+    "garceslabVersion": "1.2.0",
     "isDesktopSidecar": false,
     "isOffline": false,
     "mediastreamSettings": null,
@@ -975,7 +975,7 @@ GET /api/v1/status -> OK
       "builtinTorrentClient": false,
       "dummyDebrid": false
     },
-    "garceslabVersion": "1.1.0",
+    "garceslabVersion": "1.2.0",
     "isDesktopSidecar": false,
     "isOffline": false,
     "mediastreamSettings": null,
@@ -1104,7 +1104,7 @@ GET /api/v1/status -> OK
       "builtinTorrentClient": false,
       "dummyDebrid": false
     },
-    "garceslabVersion": "1.1.0",
+    "garceslabVersion": "1.2.0",
     "isDesktopSidecar": false,
     "isOffline": false,
     "mediastreamSettings": null,
