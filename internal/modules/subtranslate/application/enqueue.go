@@ -72,6 +72,11 @@ func (s *Service) StreamStatus(ctx context.Context, req subtranslate.FileRequest
 	switch {
 	case errors.Is(err, ErrHasSpanish):
 		base.State = subtranslate.StateHasSpanish
+		if st.AutoSync && prefs.AutoSync {
+			if sync, err := s.StartSync(ctx, req); err == nil {
+				base.Sync = &sync
+			}
+		}
 	case errors.Is(err, ErrNoSource):
 		base.State = subtranslate.StateNoSource
 	case err != nil:
@@ -479,6 +484,7 @@ func (s *Service) FileStatus(ctx context.Context, req subtranslate.FileRequest) 
 			return merge(base, out)
 		}
 	}
+	base.Sync = s.syncFor(ctx, req)
 	switch {
 	case !st.Enabled:
 		base.State = subtranslate.StateDisabled

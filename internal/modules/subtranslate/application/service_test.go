@@ -80,6 +80,10 @@ func (x *fakeExtractor) Lines(ctx context.Context, f domain.FileRef, track int, 
 		if i%10 == 3 {
 			text = fmt.Sprintf(`I {\i1}swear{\i0} it was not\Nmy fault %d!`, i)
 		}
+		if track == 4 { // a Spanish track 1.5 s early
+			s -= 1500 * time.Millisecond
+			text = fmt.Sprintf("Línea número %d: ¿dónde estabas ayer, amigo?", i)
+		}
 		all = append(all, domain.Line{ReadOrder: i, Start: s, End: s + 3*time.Second, Style: "Default", Text: text})
 	}
 	// The part around the focus first, like the real extractor.

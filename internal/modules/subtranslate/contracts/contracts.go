@@ -69,6 +69,9 @@ type JobStatus struct {
 	AutoTranslate bool `json:"autoTranslate"`
 	// MaxWaitSec is how long the TV may wait for the first chunk before playing (5–10 s).
 	MaxWaitSec int `json:"maxWaitSec,omitempty"`
+	// Sync is the timing-corrected Spanish track of a file that has Spanish (Adenda 4), when
+	// one was made or is being made.
+	Sync *JobStatus `json:"sync,omitempty"`
 	// GapFallback is the profile's choice for untranslated parts: "source" or "none".
 	GapFallback string `json:"gapFallback,omitempty"`
 }

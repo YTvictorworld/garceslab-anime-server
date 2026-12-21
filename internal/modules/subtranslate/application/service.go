@@ -57,6 +57,7 @@ type Service struct {
 	extractN   int
 	started    bool
 	prefetches []time.Time
+	runCtx     context.Context // the loops' context (set by Start)
 	// glossaryMu serializes the glossary's read-modify-writes (chunks and the web).
 	glossaryMu sync.Mutex
 
@@ -97,6 +98,7 @@ func (s *Service) Start(ctx context.Context) error {
 	runCtx, cancel := context.WithCancel(context.Background())
 	s.mu.Lock()
 	s.cancel = cancel
+	s.runCtx = runCtx
 	s.started = true
 	s.mu.Unlock()
 	s.wg.Add(3)
