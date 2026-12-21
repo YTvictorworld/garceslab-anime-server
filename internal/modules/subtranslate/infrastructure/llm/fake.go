@@ -122,6 +122,11 @@ func (f *Fake) wait(ctx context.Context) error {
 	f.mu.Lock()
 	gate, down := f.Gate, f.Down
 	f.mu.Unlock()
+	return waitOn(ctx, gate, down)
+}
+
+// waitOn holds a request at gate (nil: answer at once).
+func waitOn(ctx context.Context, gate chan struct{}, down bool) error {
 	if down {
 		return application.ErrLLMUnavailable
 	}
@@ -165,10 +170,14 @@ func (f *Fake) SetDown(down bool) {
 
 // TranslateBatch implements application.LLM.
 func (f *Fake) TranslateBatch(ctx context.Context, req application.BatchRequest) (application.BatchReply, error) {
+	// The request is recorded and takes the gate in force at the same moment: a test that
+	// waits for N arrivals knows they are all held at that gate (a request taking the gate
+	// after the test swapped it hung the seek test on a slow CI run).
 	f.mu.Lock()
 	f.arrived = append(f.arrived, req)
+	gate, down := f.Gate, f.Down
 	f.mu.Unlock()
-	if err := f.wait(ctx); err != nil {
+	if err := waitOn(ctx, gate, down); err != nil {
 		return application.BatchReply{}, err
 	}
 	texts := make(map[int]string, len(req.Lines))

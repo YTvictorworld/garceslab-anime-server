@@ -387,7 +387,9 @@ func TestSeekMakesTheNewPlaceUrgent(t *testing.T) {
 	gate := make(chan struct{})
 	h.llm.SetGate(gate)
 	st := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
-	require.Eventually(t, func() bool { return h.svc.Info(context.Background()).Running == 2 }, 5*time.Second, 5*time.Millisecond)
+	// Both W0 requests are held at the first gate (not merely started: a request still on its
+	// way would take the second gate below and never finish).
+	require.Eventually(t, func() bool { return len(h.llm.Arrived()) == 2 }, 30*time.Second, time.Millisecond)
 	require.NoError(t, h.svc.UpdatePosition(st.JobID, "tv1", 1, 10*time.Minute, false))
 	h.clock.Add(time.Second) // the seek settles
 	// The chunks started after the seek are held at a second gate, so what the scheduler chose
