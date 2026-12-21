@@ -183,13 +183,11 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			if opts.PlaybackType == PlaybackTypeNativePlayer {
 				s.repository.directStreamManager.AbortOpen(opts.ClientId, shown)
 			}
-			ws.SendEvent(events.DebridStreamState, StreamState{
-				Status:      StreamStatusFailed,
-				TorrentName: "-",
-				Message:     fmt.Sprintf("Failed to select best torrent, %v", shown),
-			})
+			// Garceslab Anime: a rate-limited search says so, with its code; the HTTP answer
+			// carries the client text too, never the extension's raw error.
+			ws.SendEvent(events.DebridStreamState, failedState("-", "Failed to select best torrent", shown))
 			ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
-			return fmt.Errorf("debridstream: Failed to start stream: %w", err)
+			return startError("debridstream: Failed to start stream", shown)
 		}
 		selectedTorrent = pt.torrent
 		fileId = pt.fileId
@@ -224,13 +222,9 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				if opts.PlaybackType == PlaybackTypeNativePlayer {
 					s.repository.directStreamManager.AbortOpen(opts.ClientId, shown)
 				}
-				ws.SendEvent(events.DebridStreamState, StreamState{
-					Status:      StreamStatusFailed,
-					TorrentName: selectedTorrent.Name,
-					Message:     fmt.Sprintf("Failed to analyze torrent, %v", shown),
-				})
+				ws.SendEvent(events.DebridStreamState, failedState(selectedTorrent.Name, "Failed to analyze torrent", shown))
 				ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
-				return fmt.Errorf("debridstream: Failed to analyze torrent: %w", err)
+				return startError("debridstream: Failed to analyze torrent", shown)
 			}
 			selectedTorrent = pt.torrent
 			fileId = pt.fileId

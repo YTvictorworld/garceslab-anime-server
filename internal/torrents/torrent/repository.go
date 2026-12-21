@@ -8,8 +8,10 @@ import (
 	"seanime/internal/util/result"
 	"slices"
 	"sync"
+	"time"
 
 	"github.com/rs/zerolog"
+	"golang.org/x/sync/singleflight"
 )
 
 type (
@@ -22,6 +24,16 @@ type (
 		mu                        sync.Mutex
 		// hooks is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		hooks hook.Manager
+
+		// Garceslab Anime: one upstream search for identical concurrent searches, from any
+		// client, device or profile (search_upstream.go).
+		searchFlight singleflight.Group
+		// rateLimitMu guards rateLimitedUntil: per provider ID, when the server may ask it again
+		// after it answered "too many requests" (search_upstream.go).
+		rateLimitMu      sync.Mutex
+		rateLimitedUntil map[string]time.Time
+		// now is the clock of the rate-limit cooldown (tests replace it).
+		now func() time.Time
 	}
 
 	RepositorySettings struct {
@@ -47,6 +59,8 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 		settings:                  RepositorySettings{},
 		mu:                        sync.Mutex{},
 		hooks:                     opts.HookManager,
+		rateLimitedUntil:          make(map[string]time.Time),
+		now:                       time.Now,
 	}
 
 	// Garceslab Anime (refactor S-18b (c)): the bank's notices come through the server's event

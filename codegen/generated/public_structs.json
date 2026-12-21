@@ -68122,6 +68122,24 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "ErrorCode",
+        "jsonName": "errorCode",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Retryable",
+        "jsonName": "retryable",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -81242,6 +81260,15 @@
       {
         "name": "CanSmartSearch",
         "jsonName": "CanSmartSearch",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IgnoresResolution",
+        "jsonName": "IgnoresResolution",
         "goType": "bool",
         "typescriptType": "boolean",
         "required": true,
@@ -99787,6 +99814,47 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "searchFlight",
+        "jsonName": "searchFlight",
+        "goType": "singleflight.Group",
+        "typescriptType": "Group",
+        "usedTypescriptType": "Group",
+        "usedStructName": "singleflight.Group",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "rateLimitMu",
+        "jsonName": "rateLimitMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "rateLimitedUntil",
+        "jsonName": "rateLimitedUntil",
+        "goType": "map[string]time.Time",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -100139,6 +100207,58 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/torrents/torrent/search_errors.go",
+    "filename": "search_errors.go",
+    "name": "SearchError",
+    "formattedName": "Torrent_SearchError",
+    "package": "torrent",
+    "fields": [
+      {
+        "name": "Code",
+        "jsonName": "Code",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Message",
+        "jsonName": "Message",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RetryAfter",
+        "jsonName": "RetryAfter",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Err",
+        "jsonName": "Err",
+        "goType": "error",
+        "typescriptType": "Torrent_error",
+        "usedTypescriptType": "Torrent_error",
+        "usedStructName": "torrent.error",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SearchError is a provider's search failure as clients read it."
+    ]
   },
   {
     "filepath": "../internal/torrentstream/client.go",

@@ -22,12 +22,15 @@ import (
 
 // TestSearchProvider is a programmable torrent provider for search tests.
 type TestSearchProvider struct {
-	SearchResults    map[string][]*hibiketorrent.AnimeTorrent // keyed by resolution
-	CanSmartSearch   bool
-	SearchCallCount  int
-	LastSearchQuery  string
-	LastResolution   string
-	LastBatchSetting bool
+	SearchResults  map[string][]*hibiketorrent.AnimeTorrent // keyed by resolution
+	CanSmartSearch bool
+	// IgnoresResolution: the smart search doesn't declare the resolution filter (AIOStreams).
+	// The fake still keys its results by resolution unless this is set.
+	IgnoresResolution bool
+	SearchCallCount   int
+	LastSearchQuery   string
+	LastResolution    string
+	LastBatchSetting  bool
 }
 
 func (f *TestSearchProvider) Search(opts hibiketorrent.AnimeSearchOptions) ([]*hibiketorrent.AnimeTorrent, error) {
@@ -46,6 +49,9 @@ func (f *TestSearchProvider) SmartSearch(opts hibiketorrent.AnimeSmartSearchOpti
 	f.SearchCallCount++
 	f.LastResolution = opts.Resolution
 	f.LastBatchSetting = opts.Batch
+	if f.IgnoresResolution {
+		return f.SearchResults[""], nil
+	}
 	// Return torrents matching the resolution
 	if torrents, ok := f.SearchResults[opts.Resolution]; ok {
 		return torrents, nil
@@ -66,9 +72,15 @@ func (f *TestSearchProvider) GetLatest() ([]*hibiketorrent.AnimeTorrent, error) 
 }
 
 func (f *TestSearchProvider) GetSettings() hibiketorrent.AnimeProviderSettings {
+	// Garceslab Anime: the fake filters by resolution, so it says so (the search cache keys on
+	// the resolution only for providers that declare it).
+	filters := []hibiketorrent.AnimeProviderSmartSearchFilter{hibiketorrent.AnimeProviderSmartSearchFilterEpisodeNumber, hibiketorrent.AnimeProviderSmartSearchFilterResolution}
+	if f.IgnoresResolution {
+		filters = filters[:1]
+	}
 	return hibiketorrent.AnimeProviderSettings{
 		CanSmartSearch:     f.CanSmartSearch,
-		SmartSearchFilters: nil,
+		SmartSearchFilters: filters,
 		SupportsAdult:      false,
 		Type:               "main",
 	}
@@ -178,7 +190,69 @@ func TestSearchFreshReturnsProviderErrors(t *testing.T) {
 	autoSelect := setupTestAutoSelect(t, provider)
 
 	_, err := autoSelect.SearchFresh(context.Background(), createTestMedia(t).ToBaseAnime(), 1000, &anime.AutoSelectProfile{Providers: []string{"fake-provider"}})
-	require.ErrorContains(t, err, "provider unavailable")
+	// Garceslab Anime: the provider's raw error stays in the chain (and the log); clients read
+	// a provider-neutral text.
+	require.ErrorIs(t, err, provider.err)
+	require.EqualError(t, err, itorrent.SearchFailedText)
+}
+
+// Garceslab Anime: auto-select tries each resolution of the profile, but a provider whose smart
+// search ignores the resolution (AIOStreams) gets one upstream request per episode: the
+// resolutions share the cached (here empty) result. A repeat within the cache time asks nothing;
+// another episode asks again.
+func TestSearchFromProvider_ResolutionIgnoredOneUpstreamCall(t *testing.T) {
+	provider := &TestSearchProvider{CanSmartSearch: true, IgnoresResolution: true}
+	autoSelect := setupTestAutoSelect(t, provider)
+	media := createTestMedia(t)
+	profile := &anime.AutoSelectProfile{
+		Providers:   []string{"fake-provider"},
+		Resolutions: []string{"1080p", "720p", "480p", "360p"},
+	}
+
+	_, err := autoSelect.searchFromProvider(context.Background(), "fake-provider", media, 5, false, profile)
+	require.ErrorIs(t, err, ErrNoTorrentsFound)
+	require.Equal(t, 1, provider.SearchCallCount)
+
+	_, err = autoSelect.searchFromProvider(context.Background(), "fake-provider", media, 5, false, profile)
+	require.ErrorIs(t, err, ErrNoTorrentsFound)
+	require.Equal(t, 1, provider.SearchCallCount, "empty results are cached")
+
+	_, err = autoSelect.searchFromProvider(context.Background(), "fake-provider", media, 6, false, profile)
+	require.ErrorIs(t, err, ErrNoTorrentsFound)
+	require.Equal(t, 2, provider.SearchCallCount, "another episode is another request")
+}
+
+// Garceslab Anime: a rate limit stops auto-select at once (no other resolution, no
+// single-episode retry after the batch search), and the next start doesn't ask the provider
+// during its cooldown.
+func TestSearchFromProvider_RateLimitStops(t *testing.T) {
+	provider := &errorSearchProvider{
+		TestSearchProvider: &TestSearchProvider{CanSmartSearch: true},
+		err:                errors.New("promise rejected: map[code:RATE_LIMIT_EXCEEDED detail:<nil> issues:<nil> name:APIError status:429]"),
+	}
+	calls := 0
+	counting := &countingSearchProvider{errorSearchProvider: provider, calls: &calls}
+	autoSelect := setupTestAutoSelect(t, counting)
+	profile := &anime.AutoSelectProfile{Providers: []string{"fake-provider"}, Resolutions: []string{"1080p", "720p"}}
+
+	_, err := autoSelect.searchFromProvider(context.Background(), "fake-provider", createTestMedia(t), 7, true, profile)
+	require.True(t, itorrent.IsSearchRateLimited(err))
+	require.EqualError(t, err, itorrent.SearchRateLimitedText)
+	require.Equal(t, 1, calls)
+
+	_, err = autoSelect.searchFromProvider(context.Background(), "fake-provider", createTestMedia(t), 8, false, profile)
+	require.True(t, itorrent.IsSearchRateLimited(err))
+	require.Equal(t, 1, calls, "no request during the cooldown")
+}
+
+type countingSearchProvider struct {
+	*errorSearchProvider
+	calls *int
+}
+
+func (p *countingSearchProvider) SmartSearch(opts hibiketorrent.AnimeSmartSearchOptions) ([]*hibiketorrent.AnimeTorrent, error) {
+	*p.calls++
+	return p.errorSearchProvider.SmartSearch(opts)
 }
 
 func TestSearchFromProvider_SingleResolution(t *testing.T) {

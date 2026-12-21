@@ -26,6 +26,13 @@ type StatusCoded interface {
 	HTTPStatus() int
 }
 
+// RetryAfterCoded is an error that tells clients how long to wait before asking again: Error
+// writes it as the Retry-After header (seconds) when > 0 (Garceslab Anime: a rate-limited search).
+type RetryAfterCoded interface {
+	error
+	RetryAfterSeconds() int
+}
+
 // CodedError is an error answered with a machine code. Its Error() is the text clients read in
 // "error"; Err, the cause, is for errors.Is and errors.As and is never written to the client.
 type CodedError struct {

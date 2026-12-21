@@ -3,6 +3,7 @@ package httpx
 import (
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/labstack/echo/v4"
@@ -24,8 +25,12 @@ func Data(c echo.Context, data any) error {
 	return c.JSON(http.StatusOK, Response[any]{Data: data})
 }
 
-// Error answers {"error": err} with the status code StatusCodeForError gives.
+// Error answers {"error": err} with the status code StatusCodeForError gives, and the
+// Retry-After header of a RetryAfterCoded error.
 func Error(c echo.Context, err error) error {
+	if ra, ok := errors.AsType[RetryAfterCoded](err); ok && ra.RetryAfterSeconds() > 0 {
+		c.Response().Header().Set("Retry-After", strconv.Itoa(ra.RetryAfterSeconds()))
+	}
 	return c.JSON(StatusCodeForError(err), ErrorResponse(err))
 }
 

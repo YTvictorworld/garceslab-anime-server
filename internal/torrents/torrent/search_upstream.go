@@ -1,0 +1,245 @@
+package torrent
+
+import (
+	"context"
+	"fmt"
+	extension "seanime/internal/modules/extensions/contracts"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/util"
+	"slices"
+	"sync"
+	"time"
+)
+
+// Garceslab Anime: asking the torrent providers (the "upstream" search), shared by the whole
+// server. A search's upstream request depends only on the providers and on what they read
+// (media, episode, batch, search type, query, best releases, and the resolution only for a
+// provider whose smart search uses it), never on the client, device or profile that asked: the
+// auto-select profile, languages and the rest are applied to the shared result afterwards.
+//
+//   - The cache key (animeSearchCacheKey) leaves the resolution out when no provider's smart
+//     search reads it (its smartSearchFilters lack "resolution"): auto-select asking for
+//     1080p, 720p, … of one episode is one upstream request, not one per resolution.
+//   - Identical searches running at the same time share one upstream request (searchFlight).
+//   - A provider that answered "too many requests" is not asked again for a minute
+//     (searchRateLimitCooldown); searches for it fail at once with SEARCH_RATE_LIMITED.
+
+// animeSearchCacheKey is the key of a search in its providers' cache and in the single flight:
+// what the providers are sent. "" for a search type without a cache (none given).
+func animeSearchCacheKey(opts AnimeSearchOptions, providers []extension.AnimeTorrentProviderExtension) string {
+	switch opts.Type {
+	case AnimeSearchTypeSmart:
+		resolution := ""
+		if providersUseResolution(providers) {
+			resolution = opts.Resolution
+		}
+		return fmt.Sprintf("m%d-%s-%d-%s-%t-%t", opts.Media.GetID(), opts.Query, opts.EpisodeNumber, resolution, opts.BestReleases, opts.Batch)
+	case AnimeSearchTypeSimple:
+		return fmt.Sprintf("s%d-%s", opts.Media.GetID(), opts.Query)
+	}
+	return ""
+}
+
+// providersUseResolution reports whether one of the providers' smart search filters by
+// resolution (declared in its settings' smartSearchFilters). A provider that doesn't declare it
+// gets the resolution too but ignores it (AIOStreams declares only "episodeNumber").
+func providersUseResolution(providers []extension.AnimeTorrentProviderExtension) bool {
+	for _, provider := range providers {
+		settings := provider.GetProvider().GetSettings()
+		if settings.CanSmartSearch && slices.Contains(settings.SmartSearchFilters, hibiketorrent.AnimeProviderSmartSearchFilterResolution) {
+			return true
+		}
+	}
+	return false
+}
+
+// upstreamSearch is what the providers' search needs besides the options.
+type upstreamSearch struct {
+	providers  []extension.AnimeTorrentProviderExtension
+	opts       AnimeSearchOptions
+	queryMedia hibiketorrent.Media
+	anidbAID   int
+	anidbEID   int
+}
+
+// fetchProviderTorrents asks the providers, or joins the identical search already running
+// (flightKey; "" runs its own). The caller gets its own copy of the torrents: later steps
+// (previews) fill in their fields. A caller that gives up (ctx) stops waiting; the shared
+// request goes on for the others.
+func (r *Repository) fetchProviderTorrents(ctx context.Context, flightKey string, s upstreamSearch) ([]*hibiketorrent.AnimeTorrent, error) {
+	if flightKey == "" {
+		return r.searchProviders(ctx, s)
+	}
+	ch := r.searchFlight.DoChan(flightKey, func() (ret any, err error) {
+		// A panic here would be re-raised by singleflight on its own goroutine (and stop the
+		// server): turn it into the search's error, as searchAnime's recover does.
+		defer util.HandlePanicInModuleWithError("torrents/torrent/fetchProviderTorrents", &err)
+		// Not tied to the first caller's request: the others wait for the same answer.
+		return r.searchProviders(context.WithoutCancel(ctx), s)
+	})
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case res := <-ch:
+		if res.Err != nil {
+			return nil, res.Err
+		}
+		torrents, _ := res.Val.([]*hibiketorrent.AnimeTorrent)
+		return copyTorrents(torrents), nil
+	}
+}
+
+// searchProviders asks every provider at once; the first one's error fails the search (the
+// others are extras), as a provider-neutral SearchError.
+func (r *Repository) searchProviders(ctx context.Context, s upstreamSearch) ([]*hibiketorrent.AnimeTorrent, error) {
+	opts := s.opts
+	wg := sync.WaitGroup{}
+	wg.Add(len(s.providers))
+	providerResults := make([][]*hibiketorrent.AnimeTorrent, len(s.providers))
+	providerErrors := make([]error, len(s.providers))
+	for i, provider := range s.providers {
+		go func(i int, provider extension.AnimeTorrentProviderExtension) {
+			defer util.HandlePanicInModuleThen("torrents/torrent/SearchAnime", func() {})
+			defer wg.Done()
+
+			isMain := i == 0
+			r.logger.Debug().Str("provider", provider.GetID()).Str("type", string(opts.Type)).Str("query", opts.Query).Msg("torrent search: Searching for anime torrents")
+
+			canSmartSearch := provider.GetProvider().GetSettings().CanSmartSearch
+			searchType := opts.Type
+			query := opts.Query
+			if isMain && opts.Type == AnimeSearchTypeSmart && !canSmartSearch {
+				providerErrors[i] = fmt.Errorf("provider %s does not support smart search", provider.GetID())
+				return
+			}
+			if !isMain && opts.Type == AnimeSearchTypeSmart && !canSmartSearch {
+				searchType = AnimeSearchTypeSimple
+			}
+			if searchType == AnimeSearchTypeSimple && opts.Query == "" {
+				query = util.CleanMediaTitle(opts.Media.GetRomajiTitleSafe())
+			}
+
+			if searchType != AnimeSearchTypeSmart && searchType != AnimeSearchTypeSimple {
+				return
+			}
+			select {
+			case <-ctx.Done():
+				return
+			default:
+			}
+			if wait := r.rateLimitWait(provider.GetID()); wait > 0 {
+				r.logger.Debug().Str("provider", provider.GetID()).Dur("wait", wait).Msg("torrent search: Provider is rate limited, not asking it")
+				providerErrors[i] = newSearchRateLimitedError(fmt.Errorf("provider %s is cooling down after a rate limit", provider.GetID()), wait)
+				return
+			}
+
+			var res []*hibiketorrent.AnimeTorrent
+			var err error
+			if searchType == AnimeSearchTypeSmart {
+				res, err = provider.GetProvider().SmartSearch(hibiketorrent.AnimeSmartSearchOptions{
+					Media:         s.queryMedia,
+					Query:         opts.Query,
+					Batch:         opts.Batch,
+					EpisodeNumber: opts.EpisodeNumber,
+					Resolution:    opts.Resolution,
+					AnidbAID:      s.anidbAID,
+					AnidbEID:      s.anidbEID,
+					BestReleases:  opts.BestReleases,
+				})
+			} else {
+				res, err = provider.GetProvider().Search(hibiketorrent.AnimeSearchOptions{
+					Media: s.queryMedia,
+					Query: query,
+				})
+			}
+			if err != nil {
+				providerErrors[i] = r.providerSearchError(provider.GetID(), err)
+				return
+			}
+
+			r.logger.Debug().Str("provider", provider.GetID()).Int("found", len(res)).Msg("torrent search: Found torrents")
+			providerResults[i] = res
+		}(i, provider)
+	}
+	wg.Wait()
+
+	if providerErrors[0] != nil {
+		return nil, providerErrors[0]
+	}
+	// A search cut short is not an empty result (it would be cached as "nothing found").
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	var torrents []*hibiketorrent.AnimeTorrent
+	for i, res := range providerResults {
+		for _, t := range res {
+			if t == nil {
+				continue
+			}
+			if t.Provider == "" {
+				t.Provider = s.providers[i].GetID()
+			}
+			torrents = append(torrents, t)
+		}
+	}
+	return torrents, nil
+}
+
+// providerSearchError logs a provider's raw error (the server log may name it) and returns what
+// clients read; a rate limit starts the provider's cooldown, logged once per cooldown.
+func (r *Repository) providerSearchError(providerID string, err error) error {
+	if !isRateLimitError(err) {
+		r.logger.Warn().Str("provider", providerID).Err(err).Msg("torrent search: Provider search failed")
+		return clientSearchError(err)
+	}
+	if r.startRateLimitCooldown(providerID) {
+		r.logger.Warn().Str("provider", providerID).Err(err).Dur("cooldown", searchRateLimitCooldown).
+			Msg("torrent search: Provider rate limited the server, pausing its searches")
+	}
+	return newSearchRateLimitedError(err, searchRateLimitCooldown)
+}
+
+// rateLimitWait is how long the provider is still cooling down (0: it may be asked).
+func (r *Repository) rateLimitWait(providerID string) time.Duration {
+	r.rateLimitMu.Lock()
+	defer r.rateLimitMu.Unlock()
+	until, ok := r.rateLimitedUntil[providerID]
+	if !ok {
+		return 0
+	}
+	wait := until.Sub(r.now())
+	if wait <= 0 {
+		delete(r.rateLimitedUntil, providerID)
+		return 0
+	}
+	return wait
+}
+
+// startRateLimitCooldown starts (or extends) the provider's cooldown; true when it wasn't
+// cooling down already (the caller logs it then, once).
+func (r *Repository) startRateLimitCooldown(providerID string) bool {
+	r.rateLimitMu.Lock()
+	defer r.rateLimitMu.Unlock()
+	now := r.now()
+	until, ok := r.rateLimitedUntil[providerID]
+	r.rateLimitedUntil[providerID] = now.Add(searchRateLimitCooldown)
+	return !ok || !until.After(now)
+}
+
+// copyTorrents copies each torrent, so a caller can change its copies' fields without racing
+// another caller or the cache.
+func copyTorrents(in []*hibiketorrent.AnimeTorrent) []*hibiketorrent.AnimeTorrent {
+	if in == nil {
+		return nil
+	}
+	out := make([]*hibiketorrent.AnimeTorrent, 0, len(in))
+	for _, t := range in {
+		if t == nil {
+			continue
+		}
+		c := *t
+		out = append(out, &c)
+	}
+	return out
+}
