@@ -288,3 +288,35 @@ func TestRateLimitDetectionFalsePositives(t *testing.T) {
 	require.False(t, IsSearchRateLimited(err))
 	require.EqualValues(t, 2, provider.calls.Load(), "no cooldown after a 404")
 }
+
+// A provider call that never returns (#363 review: a goja promise that never settles) must not
+// hold the search key forever: the waiters get an error after the timeout, and the next search
+// asks the provider again instead of joining the stuck call.
+func TestHangingProviderTimesOut(t *testing.T) {
+	provider := &countingProvider{settings: aiostreamsLikeSettings, gate: make(chan struct{})}
+	defer close(provider.gate)
+	repo := newCountingRepo(t, provider)
+	repo.upstreamTimeout = 50 * time.Millisecond
+
+	errs := make(chan error, 2)
+	for i := 0; i < 2; i++ {
+		go func() {
+			_, err := repo.SearchAnime(context.Background(), episodeSearch(1, "1080p"))
+			errs <- err
+		}()
+	}
+	for i := 0; i < 2; i++ {
+		select {
+		case err := <-errs:
+			require.ErrorIs(t, err, errUpstreamTimeout)
+			require.EqualError(t, err, SearchFailedText)
+		case <-time.After(5 * time.Second):
+			t.Fatal("a search waited for the hanging provider")
+		}
+	}
+	require.EqualValues(t, 1, provider.calls.Load())
+
+	_, err := repo.SearchAnime(context.Background(), episodeSearch(1, "1080p"))
+	require.ErrorIs(t, err, errUpstreamTimeout)
+	require.EqualValues(t, 2, provider.calls.Load(), "the key was released: a new request")
+}

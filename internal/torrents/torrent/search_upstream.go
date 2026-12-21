@@ -2,6 +2,7 @@ package torrent
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	extension "seanime/internal/modules/extensions/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
@@ -53,6 +54,12 @@ func providersUseResolution(providers []extension.AnimeTorrentProviderExtension)
 	return false
 }
 
+// defaultUpstreamTimeout is how long a search waits for its providers (Repository.upstreamTimeout).
+const defaultUpstreamTimeout = 90 * time.Second
+
+// errUpstreamTimeout is the cause of a search whose providers didn't answer in time.
+var errUpstreamTimeout = errors.New("the torrent providers did not answer in time")
+
 // upstreamSearch is what the providers' search needs besides the options.
 type upstreamSearch struct {
 	providers  []extension.AnimeTorrentProviderExtension
@@ -74,8 +81,14 @@ func (r *Repository) fetchProviderTorrents(ctx context.Context, flightKey string
 		// A panic here would be re-raised by singleflight on its own goroutine (and stop the
 		// server): turn it into the search's error, as searchAnime's recover does.
 		defer util.HandlePanicInModuleWithError("torrents/torrent/fetchProviderTorrents", &err)
-		// Not tied to the first caller's request: the others wait for the same answer.
-		return r.searchProviders(context.WithoutCancel(ctx), s)
+		// Not tied to the first caller's request: the others wait for the same answer. It still
+		// ends after upstreamTimeout (searchProviders): an extension call can't be cancelled
+		// and may never return, which would hold the key and every later search on it.
+		torrents, err := r.searchProviders(context.WithoutCancel(ctx), s)
+		if errors.Is(err, errUpstreamTimeout) {
+			r.searchFlight.Forget(flightKey)
+		}
+		return torrents, err
 	})
 	select {
 	case <-ctx.Done():
@@ -161,7 +174,24 @@ func (r *Repository) searchProviders(ctx context.Context, s upstreamSearch) ([]*
 			providerResults[i] = res
 		}(i, provider)
 	}
-	wg.Wait()
+	// Garceslab Anime: wait at most upstreamTimeout. The extension calls ignore ctx (a goja
+	// promise that never settles, an exhausted VM pool), so the goroutines are left to finish
+	// on their own; their results are dropped.
+	done := make(chan struct{})
+	go func() {
+		wg.Wait()
+		close(done)
+	}()
+	timer := time.NewTimer(r.upstreamTimeout)
+	defer timer.Stop()
+	select {
+	case <-done:
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case <-timer.C:
+		r.logger.Warn().Str("provider", s.providers[0].GetID()).Dur("timeout", r.upstreamTimeout).Msg("torrent search: Provider search timed out")
+		return nil, &SearchError{Code: ErrorCodeSearchFailed, Message: SearchFailedText, Err: errUpstreamTimeout}
+	}
 
 	if providerErrors[0] != nil {
 		return nil, providerErrors[0]

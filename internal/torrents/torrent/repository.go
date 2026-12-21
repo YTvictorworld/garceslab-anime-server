@@ -34,6 +34,8 @@ type (
 		rateLimitedUntil map[string]time.Time
 		// now is the clock of the rate-limit cooldown (tests replace it).
 		now func() time.Time
+		// upstreamTimeout is how long a search waits for its providers (tests shorten it).
+		upstreamTimeout time.Duration
 	}
 
 	RepositorySettings struct {
@@ -61,6 +63,7 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 		hooks:                     opts.HookManager,
 		rateLimitedUntil:          make(map[string]time.Time),
 		now:                       time.Now,
+		upstreamTimeout:           defaultUpstreamTimeout,
 	}
 
 	// Garceslab Anime (refactor S-18b (c)): the bank's notices come through the server's event
