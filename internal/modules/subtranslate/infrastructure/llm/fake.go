@@ -126,6 +126,20 @@ func (f *Fake) wait(ctx context.Context) error {
 	return ctx.Err()
 }
 
+// SetGate replaces the gate (nil: answer at once).
+func (f *Fake) SetGate(g chan struct{}) {
+	f.mu.Lock()
+	f.Gate = g
+	f.mu.Unlock()
+}
+
+// SetOnBatch replaces the batch hook.
+func (f *Fake) SetOnBatch(h func(req application.BatchRequest, texts map[int]string) (map[int]string, error)) {
+	f.mu.Lock()
+	f.OnBatch = h
+	f.mu.Unlock()
+}
+
 // SetDown switches the fake server off or on.
 func (f *Fake) SetDown(down bool) {
 	f.mu.Lock()

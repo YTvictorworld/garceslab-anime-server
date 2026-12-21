@@ -25,6 +25,8 @@ type ChunkLine struct {
 	End     time.Duration
 	Speaker string
 	Masked  markers.Masked
+	// Break: a dialogue line that may be re-broken (no position or alignment of its own).
+	Break bool
 }
 
 // ChunkInput is a chunk with its context: the translated pairs before it (or only their
