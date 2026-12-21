@@ -311,3 +311,15 @@ var ErrDisabled = errors.New("subtitle translation is off on this server")
 func maskSample() markers.Masked {
 	return markers.Masked{Text: "Where were you? I waited for you at the station!"}
 }
+
+// Warm loads the default model while a profile with automatic translation waits for its stream
+// (plan §6bis: the load hides behind the release search).
+func (s *Service) Warm(ctx context.Context, profileID int64) {
+	st, llm, online := s.current()
+	if !st.Enabled || !online || llm == nil || !s.prefsFor(ctx, profileID).AutoTranslate {
+		return
+	}
+	cctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	_ = llm.Warm(cctx, st.ModelFor(st.DefaultPreset))
+}

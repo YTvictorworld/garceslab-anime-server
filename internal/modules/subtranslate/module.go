@@ -1,0 +1,242 @@
+// Package subtranslate wires the automatic subtitle translation module (Garceslab Anime): Spanish
+// subtitles made on the server by a local language model when a file has none
+// (docs/features/subtitle-translation.md). Only internal/host imports it.
+package subtranslate
+
+import (
+	"context"
+	"os"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/labstack/echo/v4"
+	"github.com/rs/zerolog"
+
+	library "seanime/internal/modules/library/contracts"
+	playback "seanime/internal/modules/playback/contracts"
+	releases "seanime/internal/modules/releases/contracts"
+	"seanime/internal/modules/subtranslate/application"
+	contracts "seanime/internal/modules/subtranslate/contracts"
+	"seanime/internal/modules/subtranslate/infrastructure/extract"
+	"seanime/internal/modules/subtranslate/infrastructure/files"
+	"seanime/internal/modules/subtranslate/infrastructure/llm"
+	"seanime/internal/modules/subtranslate/infrastructure/source"
+	"seanime/internal/modules/subtranslate/infrastructure/sqlite"
+	"seanime/internal/modules/subtranslate/webapi"
+	"seanime/internal/shared/eventbus"
+	"seanime/internal/shared/logging"
+)
+
+// Deps are what the module needs; host fills them (nil ports: that part is off).
+type Deps struct {
+	Logger  zerolog.Logger
+	Bus     *eventbus.Bus
+	DataDir string
+	// Provider is the debrid service in use (the files are read through it).
+	Provider source.Provider
+	// TrackCache is the release's track probe cache (nil: none).
+	TrackCache releases.TrackProbeCache
+	Prefs      application.Prefs
+	Catalog    application.Catalog
+	Resume     application.Resume
+	Opening    application.OpeningFinder
+	Finder     application.ReleaseFinder
+	Events     application.Events
+	// ClientID reads a request's device id.
+	ClientID func(c echo.Context) string
+	// Getenv reads the SEANIME_SUBTRANSLATE_* variables (nil: os.Getenv).
+	Getenv func(string) string
+}
+
+// Module is the subtitle translation module.
+type Module struct {
+	d       Deps
+	log     zerolog.Logger
+	store   *sqlite.Store
+	service *application.Service
+	handler *webapi.Handler
+	subs    []func()
+	cancel  context.CancelFunc
+	done    chan struct{}
+}
+
+// New builds the module; Start opens its database.
+func New(d Deps) *Module {
+	if d.Getenv == nil {
+		d.Getenv = os.Getenv
+	}
+	return &Module{d: d, log: logging.ForModule(d.Logger, "subtranslate")}
+}
+
+// Name implements host.Module.
+func (m *Module) Name() string { return "subtranslate" }
+
+// Routes implements host.Module.
+func (m *Module) Routes(v1 *echo.Group) {
+	m.ensure()
+	if m.handler != nil {
+		m.handler.Routes(v1)
+	}
+}
+
+// ensure opens the database and builds the service (once).
+func (m *Module) ensure() {
+	if m.service != nil {
+		return
+	}
+	store, err := sqlite.Open(context.Background(), m.d.DataDir)
+	if err != nil {
+		m.log.Error().Err(err).Msg("subtranslate: could not open subtranslate.db; translation is off")
+		return
+	}
+	m.store = store
+	x := extract.New(extract.Options{Logger: &m.log, AllowScan: false})
+	src := source.New(m.d.Provider, x, m.d.TrackCache)
+	events := m.d.Events
+	if events == nil {
+		events = noEvents{}
+	}
+	m.service = application.New(application.Deps{
+		Store: store, Files: files.New(m.d.DataDir), Extractor: src, Quick: src,
+		NewLLM: func(url, key string) application.LLM { return llm.NewService(url, key) },
+		Prefs:  m.d.Prefs, Catalog: m.d.Catalog, Resume: m.d.Resume, Opening: m.d.Opening, Finder: m.d.Finder,
+		Events: events, Log: m.log, EnvSettings: envSettings(m.d.Getenv),
+		DebugText: m.d.Getenv("SEANIME_SUBTRANSLATE_DEBUG_TEXT") == "1",
+	})
+	m.handler = webapi.NewHandler(m.service, m.d.ClientID)
+}
+
+type noEvents struct{}
+
+func (noEvents) SendTo(string, string, any) {}
+
+// Start implements host.Module: the service's loops and the event subscriptions.
+func (m *Module) Start(ctx context.Context) error {
+	m.ensure()
+	if m.service == nil {
+		return nil
+	}
+	if err := m.service.Start(ctx); err != nil {
+		return err
+	}
+	if m.d.Bus == nil {
+		return nil
+	}
+	runCtx, cancel := context.WithCancel(context.Background())
+	m.cancel = cancel
+	m.done = make(chan struct{})
+	ready, err1 := eventbus.Subscribe(m.d.Bus, eventbus.NewTopic[playback.StreamEvent](playback.StreamReadyTopic), eventbus.Options{Name: "subtranslate.stream-ready", Buffer: 32})
+	resolving, err2 := eventbus.Subscribe(m.d.Bus, eventbus.NewTopic[playback.StreamEvent](playback.StreamResolvingTopic), eventbus.Options{Name: "subtranslate.stream-resolving", Policy: eventbus.KeepLatest})
+	stopped, err3 := eventbus.Subscribe(m.d.Bus, eventbus.NewTopic[playback.StreamStoppedEvent](playback.StreamStoppedTopic), eventbus.Options{Name: "subtranslate.stream-stopped", Buffer: 32})
+	next, err4 := eventbus.Subscribe(m.d.Bus, eventbus.NewTopic[playback.NextEpisodeEvent](playback.NextEpisodePreparedTopic), eventbus.Options{Name: "subtranslate.next-episode", Buffer: 16})
+	progress, err5 := eventbus.Subscribe(m.d.Bus, eventbus.NewTopic[library.EpisodeProgressEvent](library.EpisodeProgressTopic), eventbus.Options{Name: "subtranslate.progress", Buffer: 64})
+	for _, err := range []error{err1, err2, err3, err4, err5} {
+		if err != nil {
+			cancel()
+			return err
+		}
+	}
+	m.subs = []func(){ready.Unsubscribe, resolving.Unsubscribe, stopped.Unsubscribe, next.Unsubscribe, progress.Unsubscribe}
+	go func() {
+		defer close(m.done)
+		for {
+			select {
+			case <-runCtx.Done():
+				return
+			case ev := <-ready.C():
+				// The playback start asks StreamStatus itself (the payload of the link); this
+				// covers the players that don't (the web player): the job starts all the same.
+				m.service.StreamStatus(runCtx, fileRequest(ev))
+			case ev := <-resolving.C():
+				m.service.Warm(runCtx, ev.ProfileID)
+			case ev := <-stopped.C():
+				m.service.StopWatching(ev.ClientID)
+			case ev := <-next.C():
+				m.onNextEpisode(runCtx, ev)
+			case ev := <-progress.C():
+				m.service.UpdateEpisodePosition(ev.ProfileID, ev.MediaID, ev.Episode, time.Duration(ev.Position*float64(time.Second)))
+			}
+		}
+	}()
+	return nil
+}
+
+func fileRequest(ev playback.StreamEvent) contracts.FileRequest {
+	return contracts.FileRequest{ProfileID: ev.ProfileID, ClientID: ev.ClientID, Provider: ev.Provider, InfoHash: ev.InfoHash,
+		FileID: ev.FileID, FilePath: ev.FilePath, MediaID: ev.MediaID, Episode: ev.Episode, Position: -1}
+}
+
+func (m *Module) onNextEpisode(ctx context.Context, ev playback.NextEpisodeEvent) {
+	if ev.NotAired {
+		if _, _, err := m.service.WatchAiring(ctx, ev.ProfileID, ev.MediaID, ev.Episode-1); err != nil {
+			m.log.Debug().Err(err).Msg("subtranslate: airing watch not registered")
+		}
+		return
+	}
+	if ev.InfoHash == "" || !ev.Cached {
+		return
+	}
+	_, _ = m.service.Prefetch(ctx, contracts.FileRequest{ProfileID: ev.ProfileID, Provider: ev.Provider, InfoHash: ev.InfoHash,
+		FileID: ev.FileID, FilePath: ev.FilePath, MediaID: ev.MediaID, Episode: ev.Episode})
+}
+
+// Stop implements host.Module.
+func (m *Module) Stop(ctx context.Context) error {
+	if m.cancel != nil {
+		m.cancel()
+		<-m.done
+	}
+	for _, u := range m.subs {
+		u()
+	}
+	var err error
+	if m.service != nil {
+		err = m.service.Stop(ctx)
+	}
+	if m.store != nil {
+		_ = m.store.Close()
+	}
+	return err
+}
+
+// Service is the module's contract for playback (nil when the database couldn't open).
+func (m *Module) Service() contracts.Service {
+	m.ensure()
+	if m.service == nil {
+		return nil
+	}
+	return m.service
+}
+
+// envSettings applies the SEANIME_SUBTRANSLATE_* variables over the saved settings.
+func envSettings(getenv func(string) string) func(application.StoredSettings) (application.StoredSettings, []string) {
+	return func(s application.StoredSettings) (application.StoredSettings, []string) {
+		var fixed []string
+		if v := strings.TrimSpace(getenv("SEANIME_SUBTRANSLATE_ENABLED")); v != "" {
+			s.Enabled = v == "1" || strings.EqualFold(v, "true")
+			fixed = append(fixed, "enabled")
+		}
+		if v := strings.TrimSpace(getenv("SEANIME_SUBTRANSLATE_URL")); v != "" {
+			s.URL = v
+			fixed = append(fixed, "url")
+		}
+		if v := strings.TrimSpace(getenv("SEANIME_SUBTRANSLATE_API_KEY")); v != "" {
+			s.APIKey = v
+			fixed = append(fixed, "apiKey")
+		}
+		if v, err := strconv.Atoi(getenv("SEANIME_SUBTRANSLATE_RETENTION_DAYS")); err == nil {
+			s.RetentionDays = v
+			fixed = append(fixed, "retentionDays")
+		}
+		if v, err := strconv.ParseFloat(getenv("SEANIME_SUBTRANSLATE_MAX_SIZE_GB"), 64); err == nil {
+			s.MaxSizeMB = int(v * 1024)
+			fixed = append(fixed, "maxSizeMb")
+		}
+		if v, err := strconv.Atoi(getenv("SEANIME_SUBTRANSLATE_MAX_LIVE_JOBS")); err == nil {
+			s.MaxLiveJobs = v
+			fixed = append(fixed, "maxLiveJobs")
+		}
+		return s, fixed
+	}
+}
