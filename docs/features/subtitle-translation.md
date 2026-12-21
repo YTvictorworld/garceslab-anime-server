@@ -94,9 +94,16 @@ Environment variables override the saved values (and show as read-only in the we
 `SEANIME_SUBTRANSLATE_RETENTION_DAYS`, `SEANIME_SUBTRANSLATE_MAX_SIZE_GB`,
 `SEANIME_SUBTRANSLATE_MAX_LIVE_JOBS`, `SEANIME_SUBTRANSLATE_DEBUG_TEXT`.
 
-Per profile (the TV player preferences): translate automatically (on by default), variant,
-quality preset, what to show in parts not translated yet, timing correction, prepare the next
-episode.
+Per profile (the TV player preferences, all optional): `autoTranslateSubtitles` (on by
+default), `translationTarget` (`es-419`/`es-ES`), `translationPreset`, `translationGapFallback`
+(`source`: the original semi-transparent, or `none`), `autoSyncSubtitles`, `prepareNextEpisode`.
+
+**Prepare the next episode** (#76) is playback's: at 50 % of an episode one release choice for
+the next one, added to the debrid service at once when cached (at 85 % when not); Next uses it.
+It is dropped when the anime, the profile or the language settings change, or after an hour.
+`SEANIME_PREPARE_NEXT_EPISODE=0` switches it off for the whole server; the profile preference
+`prepareNextEpisode: false` for one profile. Translating that episode ahead also needs the
+server setting "prepare the next episode" and the profile's automatic translation.
 
 ## How it works (server)
 
