@@ -9,7 +9,7 @@ where a first play of *Dragon Ball Super* took about 48 s.
 
 | Step | What it does | Typical time |
 |---|---|---|
-| search | the torrent providers' search (AIOStreams, …); cached per query for repeat plays | depends on the slowest provider (see below) |
+| search | the torrent providers' search (AIOStreams, …); cached per query for repeat plays, one request per episode for every resolution, device and profile (see [Release search requests](../features/release-search-requests.md)) | depends on the slowest provider (see below) |
 | cache check | one batched TorBox `checkcached` call for every search result, **with file lists** | < 1 s |
 | file list | the file list of each candidate, from the cache check's answer (in memory) | ~0 ms |
 | analyze | parsing the file names and picking the episode's file (#37 rules, #39 season guard) | < 0.5 s |

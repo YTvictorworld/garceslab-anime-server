@@ -3766,6 +3766,8 @@ export type DebridClient_StreamState = {
     status: DebridClient_StreamStatus
     torrentName: string
     message: string
+    errorCode?: string
+    retryable?: boolean
 }
 
 /**

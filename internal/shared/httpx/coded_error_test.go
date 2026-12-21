@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/labstack/echo/v4"
@@ -67,5 +68,32 @@ func TestCodedInterface(t *testing.T) {
 	want := `{"error":"route: not ready","errorCode":"NOT_READY","retryable":true}` + "\n"
 	if code != http.StatusInternalServerError || body != want {
 		t.Fatalf("got %d %q, want 500 %q", code, body, want)
+	}
+}
+
+type retryAfterError struct {
+	CodedError
+	seconds int
+}
+
+func (e *retryAfterError) RetryAfterSeconds() int { return e.seconds }
+
+// Garceslab Anime: a RetryAfterCoded error (a rate-limited search) also writes Retry-After,
+// also when wrapped; 0 writes none.
+func TestErrorWritesRetryAfter(t *testing.T) {
+	for _, tc := range []struct {
+		seconds int
+		want    string
+	}{{42, "42"}, {0, ""}} {
+		err := fmt.Errorf("route: %w", &retryAfterError{CodedError: CodedError{Status: http.StatusTooManyRequests, Code: "SEARCH_RATE_LIMITED", Retryable: true, Message: "Wait."}, seconds: tc.seconds})
+		e := echo.New()
+		rec := httptest.NewRecorder()
+		c := e.NewContext(httptest.NewRequest(http.MethodGet, "/", nil), rec)
+		if err := Error(c, err); err != nil {
+			t.Fatal(err)
+		}
+		if rec.Code != http.StatusTooManyRequests || rec.Header().Get("Retry-After") != tc.want {
+			t.Fatalf("seconds %d: got %d, Retry-After %q, want 429 %q", tc.seconds, rec.Code, rec.Header().Get("Retry-After"), tc.want)
+		}
 	}
 }

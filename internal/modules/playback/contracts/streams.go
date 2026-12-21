@@ -93,6 +93,11 @@ type (
 		Status      StreamStatus `json:"status"`
 		TorrentName string       `json:"torrentName"`
 		Message     string       `json:"message"`
+		// Garceslab Anime: a "failed" state's machine code and whether trying again can work,
+		// as in the structured HTTP errors (#14), when the failure has one (SEARCH_RATE_LIMITED:
+		// the release search is rate limited). Left out otherwise.
+		ErrorCode string `json:"errorCode,omitempty"`
+		Retryable *bool  `json:"retryable,omitempty"`
 	}
 
 	StartStreamOptions struct {

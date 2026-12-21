@@ -29,8 +29,11 @@ import (
 const (
 	AnimeSearchTypeSmart  AnimeSearchType = "smart"
 	AnimeSearchTypeSimple AnimeSearchType = "simple"
-	searchMissTTL                         = time.Minute
-	releasingSearchTTL                    = 5 * time.Minute
+	// searchMissTTL keeps an empty result (no release yet, or none with previews): repeated
+	// starts of an episode without releases don't ask the providers again for 3 minutes
+	// (Garceslab Anime; was 1 minute). Errors are never cached.
+	searchMissTTL      = 3 * time.Minute
+	releasingSearchTTL = 5 * time.Minute
 )
 
 var (
@@ -157,13 +160,8 @@ func (r *Repository) searchAnime(ctx context.Context, opts AnimeSearchOptions, f
 		},
 	}
 
-	var searchCacheKey string
-	switch opts.Type {
-	case AnimeSearchTypeSmart:
-		searchCacheKey = fmt.Sprintf("m%d-%s-%d-%s-%t-%t", opts.Media.GetID(), opts.Query, opts.EpisodeNumber, opts.Resolution, opts.BestReleases, opts.Batch)
-	case AnimeSearchTypeSimple:
-		searchCacheKey = fmt.Sprintf("s%d-%s", opts.Media.GetID(), opts.Query)
-	}
+	// Garceslab Anime: the key is what the providers are sent (search_upstream.go).
+	searchCacheKey := animeSearchCacheKey(opts, providers)
 
 	var cacheHit bool
 	if searchCacheKey != "" && !fresh {
@@ -175,12 +173,15 @@ func (r *Repository) searchAnime(ctx context.Context, opts AnimeSearchOptions, f
 		r.logger.Debug().Str("provider", providerCacheKey).Str("type", string(opts.Type)).Msg("torrent search: Cache HIT")
 
 		if len(ret.Previews) == 0 && opts.Type == AnimeSearchTypeSmart && !opts.SkipPreviews {
+			// Garceslab Anime: previews fill in the torrents' fields; on copies, not on the
+			// cached torrents other searches read at the same time.
+			ret = new(*ret)
+			ret.Torrents = copyTorrents(ret.Torrents)
 			previews, err := r.generatePreviews(ctx, ret.Torrents, opts.Media, animeMetadata, &opts)
 			if err != nil {
 				return nil, err
 			}
 
-			ret = new(*ret)
 			ret.Previews = previews
 			if searchCacheKey != "" {
 				cache := getAnimeSearchCache(r.animeProviderSearchCaches, providerCacheKey)
@@ -188,9 +189,7 @@ func (r *Repository) searchAnime(ctx context.Context, opts AnimeSearchOptions, f
 			}
 		}
 
-		if ret != nil {
-			ret = new(*ret)
-		}
+		ret = cloneSearchData(ret)
 		return
 	}
 
@@ -209,102 +208,24 @@ func (r *Repository) searchAnime(ctx context.Context, opts AnimeSearchOptions, f
 		}
 	}
 
+	// Garceslab Anime: one upstream search for identical searches running at the same time,
+	// with the providers' rate-limit cooldown and provider-neutral errors (search_upstream.go).
+	flightKey := ""
+	if searchCacheKey != "" {
+		flightKey = providerCacheKey + "|" + searchCacheKey
+	}
+	torrents, err = r.fetchProviderTorrents(ctx, flightKey, fresh, upstreamSearch{
+		providers:  providers,
+		opts:       opts,
+		queryMedia: queryMedia,
+		anidbAID:   anidbAID,
+		anidbEID:   anidbEID,
+	})
+	if err != nil {
+		return nil, err
+	}
+
 	wg := sync.WaitGroup{}
-	wg.Add(len(providers))
-	providerResults := make([][]*hibiketorrent.AnimeTorrent, len(providers))
-	providerErrors := make([]error, len(providers))
-	for i, provider := range providers {
-		go func(i int, provider extension.AnimeTorrentProviderExtension) {
-			defer util.HandlePanicInModuleThen("torrents/torrent/SearchAnime", func() {})
-			defer wg.Done()
-
-			isMain := i == 0
-			r.logger.Debug().Str("provider", provider.GetID()).Str("type", string(opts.Type)).Str("query", opts.Query).Msg("torrent search: Searching for anime torrents")
-
-			canSmartSearch := provider.GetProvider().GetSettings().CanSmartSearch
-			searchType := opts.Type
-			query := opts.Query
-			if isMain && opts.Type == AnimeSearchTypeSmart && !canSmartSearch {
-				providerErrors[i] = fmt.Errorf("provider %s does not support smart search", provider.GetID())
-				return
-			}
-			if !isMain && opts.Type == AnimeSearchTypeSmart && !canSmartSearch {
-				searchType = AnimeSearchTypeSimple
-			}
-			if searchType == AnimeSearchTypeSimple && opts.Query == "" {
-				query = util.CleanMediaTitle(opts.Media.GetRomajiTitleSafe())
-			}
-
-			switch searchType {
-			case AnimeSearchTypeSmart:
-				select {
-				case <-ctx.Done():
-					return
-				default:
-				}
-
-				res, err := provider.GetProvider().SmartSearch(hibiketorrent.AnimeSmartSearchOptions{
-					Media:         queryMedia,
-					Query:         opts.Query,
-					Batch:         opts.Batch,
-					EpisodeNumber: opts.EpisodeNumber,
-					Resolution:    opts.Resolution,
-					AnidbAID:      anidbAID,
-					AnidbEID:      anidbEID,
-					BestReleases:  opts.BestReleases,
-				})
-				if err != nil {
-					providerErrors[i] = err
-					return
-				}
-
-				r.logger.Debug().Str("provider", provider.GetID()).Int("found", len(res)).Msg("torrent search: Found torrents")
-				providerResults[i] = res
-
-				return
-			case AnimeSearchTypeSimple:
-
-				select {
-				case <-ctx.Done():
-					return
-				default:
-				}
-
-				res, err := provider.GetProvider().Search(hibiketorrent.AnimeSearchOptions{
-					Media: queryMedia,
-					Query: query,
-				})
-				if err != nil {
-					providerErrors[i] = err
-					return
-				}
-
-				r.logger.Debug().Str("provider", provider.GetID()).Int("found", len(res)).Msg("torrent search: Found torrents")
-				providerResults[i] = res
-
-				return
-			}
-
-		}(i, provider)
-	}
-	wg.Wait()
-
-	if providerErrors[0] != nil {
-		return nil, providerErrors[0]
-	}
-
-	for i, res := range providerResults {
-		for _, t := range res {
-			if t == nil {
-				continue
-			}
-			if t.Provider == "" {
-				t.Provider = providers[i].GetID()
-			}
-			torrents = append(torrents, t)
-		}
-	}
-
 	// Place best torrents on top, deduplicate
 	bestReleases := make([]*hibiketorrent.AnimeTorrent, 0)
 	other := make([]*hibiketorrent.AnimeTorrent, 0)
@@ -396,9 +317,7 @@ func (r *Repository) searchAnime(ctx context.Context, opts AnimeSearchOptions, f
 		setSearchCache(cache, searchCacheKey, ret, opts)
 	}
 
-	if ret != nil {
-		ret = new(*ret)
-	}
+	ret = cloneSearchData(ret)
 
 	return
 }

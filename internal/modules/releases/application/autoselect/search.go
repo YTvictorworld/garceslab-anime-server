@@ -210,6 +210,12 @@ func (s *AutoSelect) searchFromProvider(
 			// error
 			if err != nil {
 				lastSearchErr = err
+				// Garceslab Anime: a rate-limited search fails the same for every resolution
+				// and for the single-episode retry: stop instead of asking again.
+				if itorrent.IsSearchRateLimited(err) {
+					s.logger.Warn().Str("provider", provider).Msg("autoselect: Search rate limited, not trying other resolutions")
+					return nil, err
+				}
 				if searchOptions.Batch {
 					// Batch search failed, retry without batch
 					s.logger.Warn().Err(err).Str("provider", provider).Msg("autoselect: Batch search failed, retrying without batch")

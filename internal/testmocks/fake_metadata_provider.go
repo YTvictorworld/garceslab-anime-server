@@ -5,6 +5,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/catalog/contracts/metadata"
 	"seanime/internal/util/result"
+	"sync"
 )
 
 type FakeMetadataProviderBuilder struct {
@@ -14,6 +15,7 @@ type FakeMetadataProviderBuilder struct {
 type FakeMetadataProvider struct {
 	metadataByID map[int]*metadata.AnimeMetadata
 	wrappersByID map[int]metadata_provider.AnimeMetadataWrapper
+	callsMu      sync.Mutex // concurrent searches count their calls (Garceslab Anime)
 	calls        map[int]int
 	cache        *result.BoundedCache[string, *metadata.AnimeMetadata]
 }
@@ -66,11 +68,15 @@ func (b *FakeMetadataProviderBuilder) Build() *FakeMetadataProvider {
 }
 
 func (f *FakeMetadataProvider) MetadataCalls(mediaID int) int {
+	f.callsMu.Lock()
+	defer f.callsMu.Unlock()
 	return f.calls[mediaID]
 }
 
 func (f *FakeMetadataProvider) GetAnimeMetadata(_ metadata.Platform, mediaID int) (*metadata.AnimeMetadata, error) {
+	f.callsMu.Lock()
 	f.calls[mediaID]++
+	f.callsMu.Unlock()
 	if animeMetadata, ok := f.metadataByID[mediaID]; ok {
 		return animeMetadata, nil
 	}

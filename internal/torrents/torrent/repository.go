@@ -3,13 +3,16 @@ package torrent
 import (
 	"seanime/internal/catalog/metadata_provider"
 	extension "seanime/internal/modules/extensions/contracts"
+	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/modules/extensions/contracts/hook"
 	"seanime/internal/util"
 	"seanime/internal/util/result"
 	"slices"
 	"sync"
+	"time"
 
 	"github.com/rs/zerolog"
+	"golang.org/x/sync/singleflight"
 )
 
 type (
@@ -22,6 +25,20 @@ type (
 		mu                        sync.Mutex
 		// hooks is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
 		hooks hook.Manager
+
+		// Garceslab Anime: one upstream search for identical concurrent searches, from any
+		// client, device or profile (search_upstream.go).
+		searchFlight singleflight.Group
+		// upstreamResults holds the providers' raw answers by flight key (search_upstream.go).
+		upstreamResults *result.Cache[string, []*hibiketorrent.AnimeTorrent]
+		// rateLimitMu guards rateLimitedUntil: per provider ID, when the server may ask it again
+		// after it answered "too many requests" (search_upstream.go).
+		rateLimitMu      sync.Mutex
+		rateLimitedUntil map[string]time.Time
+		// now is the clock of the rate-limit cooldown (tests replace it).
+		now func() time.Time
+		// upstreamTimeout is how long a search waits for its providers (tests shorten it).
+		upstreamTimeout time.Duration
 	}
 
 	RepositorySettings struct {
@@ -47,6 +64,10 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 		settings:                  RepositorySettings{},
 		mu:                        sync.Mutex{},
 		hooks:                     opts.HookManager,
+		rateLimitedUntil:          make(map[string]time.Time),
+		upstreamResults:           result.NewCache[string, []*hibiketorrent.AnimeTorrent](),
+		now:                       time.Now,
+		upstreamTimeout:           defaultUpstreamTimeout,
 	}
 
 	// Garceslab Anime (refactor S-18b (c)): the bank's notices come through the server's event
@@ -88,6 +109,7 @@ func (r *Repository) reloadExtensions() {
 	// it after a newer reload had replaced it (a data race). Searches create a provider's cache
 	// on first use (getAnimeSearchCache), so pre-filling isn't needed.
 	r.animeProviderSearchCaches.Clear()
+	r.upstreamResults.Clear()
 
 	// Check if the default provider is in the list of providers
 	//if r.settings.DefaultAnimeProvider != "" && r.settings.DefaultAnimeProvider != "none" {

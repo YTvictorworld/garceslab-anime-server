@@ -408,7 +408,7 @@ func (h *Handler) HandleDebridGetTorrentFilePreviews(c echo.Context) error {
 	magnet, err := h.App.TorrentRepository().ResolveMagnetLink(b.Torrent)
 	if err != nil {
 		// #151: an invalid release (INVALID_TORRENT); #278: no tracker passkey
-		return httpx.Error(c, playback.InvalidTorrentError(logging.RedactError(err).Error(), err))
+		return httpx.Error(c, playback.InvalidTorrentError(logging.ClientError(err).Error(), err)) // #363: no extension dump
 	}
 
 	b.Torrent.MagnetLink = magnet
