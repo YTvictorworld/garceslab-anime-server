@@ -1,7 +1,7 @@
 # Repeated episode searches reuse one request, and rate limits show a clear message (#362)
 
 Date: 2026-12
-Files: `internal/torrents/torrent/search.go`, `internal/torrents/torrent/search_upstream.go`, `internal/torrents/torrent/search_errors.go`, `internal/torrents/torrent/repository.go`, `internal/modules/releases/application/autoselect/search.go`, `internal/modules/playback/application/debridstream/client_text.go`, `internal/modules/playback/application/debridstream/start_stream.go`, `internal/modules/playback/contracts/streams.go`, `internal/shared/httpx/coded_error.go`, `internal/shared/httpx/response.go`, `docs/features/release-search-requests.md`
+Files: `internal/torrents/torrent/search.go`, `internal/torrents/torrent/search_upstream.go`, `internal/torrents/torrent/search_errors.go`, `internal/torrents/torrent/repository.go`, `internal/modules/releases/application/autoselect/search.go`, `internal/modules/playback/application/debridstream/client_text.go`, `internal/modules/playback/application/debridstream/start_stream.go`, `internal/modules/playback/contracts/streams.go`, `internal/shared/httpx/coded_error.go`, `internal/shared/httpx/response.go`, `internal/shared/logging/extension_error.go`, `internal/modules/debrid/webapi/debrid.go`, `internal/modules/playback/webapi/torrentstream.go`, `internal/torrentstream/finder.go`, `internal/testmocks/fake_metadata_provider.go`, `docs/features/release-search-requests.md`
 
 ## 2026-12 (one search request per episode, rate limits, #362)
 
@@ -30,3 +30,12 @@ Files: `internal/torrents/torrent/search.go`, `internal/torrents/torrent/search_
   [Release search requests](../../docs/features/release-search-requests.md); tests in
   `search_dedupe_test.go`, `autoselect/search_test.go`, `start_search_errors_test.go`,
   `coded_error_test.go`.
+- **Review follow-ups** (`search_upstream.go`, `search.go`, `search_errors.go`): the batch flag
+  and "best releases" leave the key too when no provider declares them; each caller gets deep
+  copies of the torrents (auto-select wrote MagnetLink on torrents shared with the cache, a data
+  race); the providers' answer is kept when the shared call ends (no second request in the gap
+  before the callers fill the cache); the shared call gives up after 90 seconds and releases its
+  key; only `status:429`, `RATE_LIMIT_EXCEEDED` or "Too Many Requests" count as a rate limit.
+  An extension's raw error is hidden on the other client paths too (`logging.ClientError`: the
+  file chooser routes, torrent streaming's auto-select). Tests in `search_copies_test.go`,
+  `search_dedupe_test.go`, `extension_error_test.go`.

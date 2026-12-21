@@ -15,14 +15,22 @@ sent depends only on the search, never on who asked: the client, the device and 
 don't matter, and the profile's own choices (auto-select profile, subtitle languages, …) are
 applied to the shared result afterwards. So the server shares searches between everyone:
 
-- **The cache key is what the providers are sent**: the providers, the media, the episode, the
-  batch flag, the search type, the query and "best releases". The **resolution** is part of it
-  only when a provider's smart search filters by resolution, which a provider declares in its
-  settings (`smartSearchFilters` contains `"resolution"`). AIOStreams declares only
-  `"episodeNumber"`, so the four resolution searches of one episode are one request.
+- **The cache key is what the providers read**: the providers, the media, the episode, the
+  search type and the query. The **resolution**, the **batch flag** and **"best releases"** are
+  part of it only when a provider's smart search declares that filter in its settings
+  (`smartSearchFilters` contains `"resolution"`, `"batch"` or `"bestReleases"`); a provider that
+  doesn't declare one is sent the value but ignores it. AIOStreams declares only
+  `"episodeNumber"`, so every search of one episode (each resolution, batch or not) is one
+  request.
 - **Identical searches at the same time share one request** (a single flight): two devices, or
   the TV and auto-select, starting the same episode together make one request and both get the
-  answer.
+  answer. The providers' answer is kept the moment the shared request ends, so a search that
+  arrives just after it (before its callers have built their result) reuses it too.
+- **Every caller gets its own copy** of the releases: auto-select writes into its copies (the
+  magnet link) while the release list of another device reads its own.
+- **A provider that never answers doesn't block the episode**: the shared request gives up after
+  **90 seconds** (an extension call can't be cancelled), answers `SEARCH_FAILED`, and the next
+  search asks again.
 - **An empty result is cached for 3 minutes** (it was 1 minute): starting an episode without
   releases again and again doesn't ask the service each time. Results with releases keep their
   cache times (5 minutes for an airing show, 30 minutes otherwise).
@@ -34,8 +42,9 @@ identical search in flight.
 
 ## After a rate limit
 
-When a provider answers "too many requests" (HTTP 429, `RATE_LIMIT_EXCEEDED`, "rate limit",
-"Too Many Requests"), the server stops asking that provider for **60 seconds**, for every client,
+When a provider answers "too many requests" (`status:429` in its error, AIOStreams' code
+`RATE_LIMIT_EXCEEDED`, or "Too Many Requests"; a bare 429, such as an id `anilist:429` in a 404,
+doesn't count), the server stops asking that provider for **60 seconds**, for every client,
 device and profile. Searches for it fail at once with `SEARCH_RATE_LIMITED` meanwhile; cached
 results are still served. The server log says it once per cooldown (a warning with the provider
 and its raw error). Auto-select stops at the first rate-limited search: it doesn't try the other
@@ -79,9 +88,10 @@ state event:
 
 The "no release found" failure keeps its texts without a code on purpose: the TV's "couldn't find
 this episode" card matches `no torrents found` when the answer has no `errorCode`. Any other
-failure of a stream start whose text is an extension's raw rejection (`promise rejected: …`) shows
-"The release source returned an error. Try again in a moment." instead; the server log keeps the
-detail. The fields follow the structured errors of #14 (see
+failure whose text is an extension's raw error (`promise rejected: …`, `… execution failed: …`)
+shows "The release source returned an error. Try again in a moment." instead, in the debrid
+stream start, the torrent streaming auto-select and both file chooser routes; the server log
+keeps the detail. The fields follow the structured errors of #14 (see
 [File chooser errors](file-chooser-errors.md)).
 
 ## Where it is
@@ -95,9 +105,13 @@ detail. The fields follow the structured errors of #14 (see
   `startError`, the raw-rejection filter), used in `start_stream.go`; the event's fields:
   `StreamState` in `internal/modules/playback/contracts/streams.go`.
 - `Retry-After`: `RetryAfterCoded` in `internal/shared/httpx/coded_error.go`.
+- The neutral text for an extension's raw error: `ClientError` in
+  `internal/shared/logging/extension_error.go`.
 - Tests: `internal/torrents/torrent/search_dedupe_test.go` (4 resolutions → 1 request, repeat → 0,
-  another episode → 1, two devices at once → 1, the cooldown with a fake clock, errors not
-  cached, the JSON answers), `autoselect/search_test.go`
+  another episode → 1, batch ignored unless declared, two devices at once → 1, the cooldown with a
+  fake clock, rate-limit false positives, a hanging provider timing out, errors not cached, the
+  JSON answers), `search_copies_test.go` (auto-select writing its copies while the release list
+  reads, under `-race`; a burst of identical searches → 1 request), `logging/extension_error_test.go`, `autoselect/search_test.go`
   (`TestSearchFromProvider_ResolutionIgnoredOneUpstreamCall`,
   `TestSearchFromProvider_RateLimitStops`), `debridstream/start_search_errors_test.go` (the
   start's answer and event, the unchanged "no torrents found"), `httpx/coded_error_test.go`
