@@ -98538,6 +98538,19 @@
         "comments": []
       },
       {
+        "name": "callsMu",
+        "jsonName": "callsMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": [
+          " concurrent searches count their calls (Garceslab Anime)"
+        ]
+      },
+      {
         "name": "calls",
         "jsonName": "calls",
         "goType": "map[int]int",
@@ -99827,6 +99840,15 @@
         "comments": []
       },
       {
+        "name": "upstreamResults",
+        "jsonName": "upstreamResults",
+        "goType": "",
+        "typescriptType": "any",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "rateLimitMu",
         "jsonName": "rateLimitMu",
         "goType": "sync.Mutex",
@@ -99853,6 +99875,17 @@
         "goType": "",
         "typescriptType": "any",
         "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "upstreamTimeout",
+        "jsonName": "upstreamTimeout",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
         "public": false,
         "comments": []
       }
