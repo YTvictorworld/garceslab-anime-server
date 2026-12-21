@@ -198,6 +198,9 @@ func (s *Service) Lines(ctx context.Context, jobID string, since int64, gapFallb
 	out := subtranslate.Lines{JobID: jobID, Complete: ok && src.Complete}
 	if j.Kind == KindSync {
 		// A timing correction: the lines are the corrected Spanish ones, as they are.
+		if j.Status != domain.JobDone {
+			return out, nil // nothing yet (Seq 0)
+		}
 		if since == 0 {
 			for _, l := range src.Lines {
 				out.Lines = append(out.Lines, toLine(l, l.Text, false))

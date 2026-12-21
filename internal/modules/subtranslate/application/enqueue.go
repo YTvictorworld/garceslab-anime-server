@@ -11,6 +11,7 @@ import (
 	"seanime/internal/modules/subtranslate/domain"
 	"seanime/internal/modules/subtranslate/domain/lang"
 	"seanime/internal/modules/subtranslate/domain/translate"
+	"seanime/internal/shared/logging"
 )
 
 // Errors of Enqueue (the API answers 409 and 422).
@@ -81,7 +82,7 @@ func (s *Service) StreamStatus(ctx context.Context, req subtranslate.FileRequest
 		base.State = subtranslate.StateNoSource
 	case err != nil:
 		base.State, base.Error = subtranslate.StateUnknown, "could not prepare the translation"
-		s.d.Log.Warn().Err(err).Msg("subtranslate: could not prepare a translation")
+		s.d.Log.Warn().Err(logging.RedactError(err)).Msg("subtranslate: could not prepare a translation")
 	default:
 		return merge(base, out)
 	}
@@ -223,7 +224,7 @@ func (s *Service) joinJob(ctx context.Context, j Job, req subtranslate.FileReque
 	s.mu.Lock()
 	_, ok := s.live[j.ID]
 	s.mu.Unlock()
-	if !ok && j.Status.Active() {
+	if !ok && j.Status.Active() && j.Kind == KindTranslate {
 		// Active in the database but not live (it shouldn't happen): load what it has done.
 		loaded := s.loadLiveJob(ctx, j)
 		s.mu.Lock()
@@ -403,6 +404,9 @@ func (s *Service) Retry(ctx context.Context, jobID, preset string, profileID int
 		req := subtranslate.FileRequest{ProfileID: profileID, Provider: j.File.Provider, InfoHash: j.File.InfoHash, FileID: j.File.FileID,
 			FilePath: j.File.FilePath, MediaID: j.MediaID, Episode: j.Episode, Position: -1}
 		return s.Enqueue(ctx, EnqueueInput{FileRequest: req, Reason: domain.ReasonManual, Preset: preset, Target: j.Target})
+	}
+	if j.Kind == KindSync {
+		return s.retrySync(ctx, j)
 	}
 	if j.Status.Active() {
 		return s.JobStatusFor(ctx, jobID, "")

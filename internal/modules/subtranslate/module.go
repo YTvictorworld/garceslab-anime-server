@@ -8,6 +8,8 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/labstack/echo/v4"
@@ -138,8 +140,22 @@ func (m *Module) Start(ctx context.Context) error {
 		}
 	}
 	m.subs = []func(){ready.Unsubscribe, resolving.Unsubscribe, stopped.Unsubscribe, next.Unsubscribe, progress.Unsubscribe}
+	// Slow work (reading a file's header, loading the model) runs in its own goroutine with a
+	// time limit, so the quick events (a device leaving, positions) are never stuck behind it.
+	var workers sync.WaitGroup
+	var warming atomic.Bool
+	slow := func(limit time.Duration, f func(ctx context.Context)) {
+		workers.Add(1)
+		go func() {
+			defer workers.Done()
+			ctx, cancel := context.WithTimeout(runCtx, limit)
+			defer cancel()
+			f(ctx)
+		}()
+	}
 	go func() {
 		defer close(m.done)
+		defer workers.Wait()
 		for {
 			select {
 			case <-runCtx.Done():
@@ -147,13 +163,18 @@ func (m *Module) Start(ctx context.Context) error {
 			case ev := <-ready.C():
 				// The playback start asks StreamStatus itself (the payload of the link); this
 				// covers the players that don't (the web player): the job starts all the same.
-				m.service.StreamStatus(runCtx, fileRequest(ev))
+				slow(2*time.Minute, func(ctx context.Context) { m.service.StreamStatus(ctx, fileRequest(ev)) })
 			case ev := <-resolving.C():
-				m.service.Warm(runCtx, ev.ProfileID)
+				if warming.CompareAndSwap(false, true) {
+					slow(time.Minute, func(ctx context.Context) {
+						defer warming.Store(false)
+						m.service.Warm(ctx, ev.ProfileID)
+					})
+				}
 			case ev := <-stopped.C():
 				m.service.StopWatching(ev.ClientID)
 			case ev := <-next.C():
-				m.onNextEpisode(runCtx, ev)
+				slow(5*time.Minute, func(ctx context.Context) { m.onNextEpisode(ctx, ev) })
 			case ev := <-progress.C():
 				m.service.UpdateEpisodePosition(ev.ProfileID, ev.MediaID, ev.Episode, time.Duration(ev.Position*float64(time.Second)))
 			}

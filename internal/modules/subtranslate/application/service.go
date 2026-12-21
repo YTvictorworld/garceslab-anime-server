@@ -44,20 +44,23 @@ type Service struct {
 	d     Deps
 	langs *lang.Registry
 
-	mu         sync.Mutex
-	settings   StoredSettings
-	fromEnv    []string
-	llm        LLM
-	online     bool
-	lastErr    string
-	checked    time.Time
-	models     []string
-	live       map[string]*liveJob
-	running    int
-	extractN   int
-	started    bool
-	prefetches []time.Time
-	runCtx     context.Context // the loops' context (set by Start)
+	mu       sync.Mutex
+	settings StoredSettings // in force: the saved settings with the environment over them
+	stored   StoredSettings // saved: never the environment's values
+	fromEnv  []string
+	// pendingSyncs are timing corrections found unfinished at start; they run again.
+	pendingSyncs []Job
+	llm          LLM
+	online       bool
+	lastErr      string
+	checked      time.Time
+	models       []string
+	live         map[string]*liveJob
+	running      int
+	extractN     int
+	started      bool
+	prefetches   []time.Time
+	runCtx       context.Context // the loops' context (set by Start)
 	// glossaryMu serializes the glossary's read-modify-writes (chunks and the web).
 	glossaryMu sync.Mutex
 
@@ -101,6 +104,15 @@ func (s *Service) Start(ctx context.Context) error {
 	s.runCtx = runCtx
 	s.started = true
 	s.mu.Unlock()
+	s.mu.Lock()
+	syncs := s.pendingSyncs
+	s.pendingSyncs = nil
+	s.mu.Unlock()
+	for _, j := range syncs {
+		j := j
+		s.wg.Add(1)
+		go func() { defer s.wg.Done(); s.restartSync(j) }()
+	}
 	s.wg.Add(3)
 	go func() { defer s.wg.Done(); s.schedulerLoop(runCtx) }()
 	go func() { defer s.wg.Done(); s.healthLoop(runCtx) }()
@@ -139,6 +151,9 @@ func (s *Service) poke() {
 
 func (s *Service) applySettings(st StoredSettings) {
 	st = st.Normalize()
+	s.mu.Lock()
+	s.stored = st
+	s.mu.Unlock()
 	var env []string
 	if s.d.EnvSettings != nil {
 		st, env = s.d.EnvSettings(st)
@@ -177,7 +192,7 @@ func (s *Service) current() (StoredSettings, LLM, bool) {
 // UpdateSettings saves a patch and applies it at once.
 func (s *Service) UpdateSettings(ctx context.Context, p subtranslate.SettingsPatch) (subtranslate.Settings, error) {
 	s.mu.Lock()
-	next := s.settings.Apply(p)
+	next := s.stored.Apply(p)
 	s.mu.Unlock()
 	if err := s.d.Store.SaveSettings(ctx, next); err != nil {
 		return subtranslate.Settings{}, err

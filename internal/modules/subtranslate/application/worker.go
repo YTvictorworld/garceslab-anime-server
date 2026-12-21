@@ -76,7 +76,7 @@ func (s *Service) schedule(ctx context.Context) {
 func (s *Service) nextExtraction(now time.Time) *liveJob {
 	var best *liveJob
 	for _, lj := range s.live {
-		if lj.complete || lj.extracting || now.Before(lj.retryAt) || !lj.job.Status.Active() {
+		if lj.complete || lj.extracting || now.Before(lj.retryAt) || !lj.job.Status.Active() || lj.job.Kind != KindTranslate {
 			continue
 		}
 		if best == nil || lj.priority(now) < best.priority(now) || lj.priority(now) == best.priority(now) && lj.job.CreatedAt.Before(best.job.CreatedAt) {
@@ -189,7 +189,7 @@ func (s *Service) startChunk(ctx context.Context, st StoredSettings, lj *liveJob
 	cctx, cancel := context.WithCancel(ctx)
 	lj.chunkSeq++
 	id := lj.chunkSeq
-	lj.chunks[id] = &runningChunk{lines: readOrders, need: p.chunk.Need, cancel: cancel}
+	lj.chunks[id] = &runningChunk{lines: readOrders, need: p.chunk.Need, cancel: cancel, gen: lj.gen}
 	if lj.job.Status != domain.JobTranslating {
 		lj.job.Status = domain.JobTranslating
 	}
@@ -269,6 +269,8 @@ func firstSentence(s string) string {
 
 // loadGlossary returns the series glossary, seeding it from the catalog the first time (A3.8).
 func (s *Service) loadGlossary(ctx context.Context, mediaID int) ([]domain.GlossaryEntry, error) {
+	s.glossaryMu.Lock()
+	defer s.glossaryMu.Unlock()
 	g, err := s.d.Store.Glossary(ctx, mediaID)
 	if err != nil {
 		return nil, err
@@ -354,12 +356,19 @@ func (s *Service) finishChunk(ctx context.Context, lj *liveJob, id int64, in Chu
 		s.poke()
 	}()
 	s.mu.Lock()
-	delete(lj.chunks, id)
-	for _, ro := range readOrders {
-		delete(lj.inflight, ro)
+	gen := int64(-1)
+	if rc := lj.chunks[id]; rc != nil {
+		gen = rc.gen
 	}
-	if s.live[lj.job.ID] != lj {
-		// Cancelled or deleted meanwhile: nothing of it is saved any more.
+	delete(lj.chunks, id)
+	if gen == lj.gen {
+		for _, ro := range readOrders {
+			delete(lj.inflight, ro)
+		}
+	}
+	if s.live[lj.job.ID] != lj || gen != lj.gen {
+		// Cancelled or deleted meanwhile, or the job switched to another source track: nothing
+		// of this chunk is kept.
 		s.mu.Unlock()
 		return
 	}
@@ -676,7 +685,12 @@ func (s *Service) resume(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	var syncs []Job
 	for _, j := range jobs {
+		if j.Kind == KindSync {
+			syncs = append(syncs, j) // timing corrections run again from the start
+			continue
+		}
 		lj := s.loadLiveJob(ctx, j)
 		lj.job.Status = domain.JobQueued
 		s.mu.Lock()
@@ -685,6 +699,7 @@ func (s *Service) resume(ctx context.Context) error {
 		}
 		s.mu.Unlock()
 	}
+	s.pendingSyncs = syncs
 	if len(jobs) > 0 {
 		s.d.Log.Info().Int("jobs", len(jobs)).Msg("subtranslate: resuming unfinished translations")
 	}
@@ -765,5 +780,12 @@ func (s *Service) switchSuspiciousSource(lj *liveJob, signs domain.SignsMode) bo
 	lj.lines = map[int]domain.Line{}
 	lj.lineSeq = map[int]int64{}
 	lj.translator = nil
+	// Chunks of the old track still in flight are dropped (their read orders belong to the new
+	// track's lines now).
+	lj.gen++
+	for _, rc := range lj.chunks {
+		rc.cancel()
+	}
+	lj.inflight = map[int]bool{}
 	return true
 }

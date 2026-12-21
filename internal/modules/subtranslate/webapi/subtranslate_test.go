@@ -149,3 +149,11 @@ func TestSettingsNeverReturnTheKey(t *testing.T) {
 	code, _ = call(e, http.MethodPatch, "/api/v1/subtranslate/settings", `{"url":"file:///etc/passwd"}`)
 	require.Equal(t, http.StatusBadRequest, code)
 }
+
+// Review round 2: an unknown preset is refused (each one would be another full translation).
+func TestUnknownPresetIsRefused(t *testing.T) {
+	e, _ := setup(t)
+	code, out := call(e, http.MethodPost, "/api/v1/subtranslate/jobs", `{"provider":"torbox","infoHash":"en","fileId":"1","preset":"zzz"}`)
+	require.Equal(t, http.StatusBadRequest, code)
+	require.Equal(t, "BAD_PRESET", out["errorCode"])
+}

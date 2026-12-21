@@ -53,3 +53,25 @@ func TestResyncLeavesAGoodTrackAlone(t *testing.T) {
 	require.Equal(t, "ok", string(report.Mode))
 	require.Equal(t, es, out)
 }
+
+// Review round 2: saving the settings never writes the values fixed by the environment (the
+// API key above all) into the database.
+func TestEnvironmentSettingsAreNotSaved(t *testing.T) {
+	h := newHarness(t)
+	h.stop()
+	h.svc = application.New(application.Deps{Store: h.store, Files: h.files, Extractor: h.ext, NewLLM: func(string, string) application.LLM { return h.llm },
+		Prefs: h.prefs, Events: h.ev, Clock: h.clock,
+		EnvSettings: func(s application.StoredSettings) (application.StoredSettings, []string) {
+			s.APIKey = "from-env"
+			return s, []string{"apiKey"}
+		}})
+	require.NoError(t, h.svc.Start(context.Background()))
+	t.Cleanup(func() { h.svc.Stop(context.Background()) })
+	require.True(t, h.svc.Settings().APIKeyConfigured)
+	_, err := h.svc.UpdateSettings(context.Background(), subtranslate.SettingsPatch{MaxWaitSec: ptr(7)})
+	require.NoError(t, err)
+	saved, _, err := h.store.LoadSettings(context.Background())
+	require.NoError(t, err)
+	require.Empty(t, saved.APIKey)
+	require.Equal(t, 7, saved.MaxWaitSec)
+}

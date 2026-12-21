@@ -61,6 +61,8 @@ type liveJob struct {
 	headers      map[int]string // every track's header, for switching the source
 	candidates   []domain.Track // the other source tracks, best first
 	chunkSeq     int64
+	// gen grows when the job switches to another source track.
+	gen int64
 
 	lastStatus time.Time
 	seekAt     time.Time
@@ -68,6 +70,7 @@ type liveJob struct {
 }
 
 type runningChunk struct {
+	gen    int64 // the job's source generation when it started
 	lines  []int // read orders
 	need   domain.Need
 	cancel func()

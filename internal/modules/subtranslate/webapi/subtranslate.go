@@ -17,6 +17,7 @@ import (
 	"seanime/internal/modules/subtranslate/application"
 	subtranslate "seanime/internal/modules/subtranslate/contracts"
 	"seanime/internal/modules/subtranslate/domain"
+	"seanime/internal/modules/subtranslate/domain/translate"
 	"seanime/internal/shared/httpx"
 )
 
@@ -160,22 +161,36 @@ func (h *Handler) HandleCreateSubtitleTranslationJob(c echo.Context) error {
 	if b.Reason == string(domain.ReasonPlaying) {
 		reason = domain.ReasonPlaying
 	}
+	if b.Preset != "" {
+		if _, err := translate.PresetByName(b.Preset); err != nil {
+			return httpx.Error(c, coded(http.StatusBadRequest, "BAD_PRESET", "unknown quality preset"))
+		}
+	}
 	st, err := h.svc.Enqueue(c.Request().Context(), application.EnqueueInput{FileRequest: req, Reason: reason, Preset: b.Preset})
-	switch {
-	case errors.Is(err, application.ErrHasSpanish):
-		return httpx.Error(c, coded(http.StatusConflict, "HAS_SPANISH", "this file already has Spanish subtitles"))
-	case errors.Is(err, application.ErrNoSource):
-		return httpx.Error(c, coded(http.StatusUnprocessableEntity, "NO_SOURCE", "this file has no text subtitles to translate from"))
-	case errors.Is(err, application.ErrOffline):
-		return httpx.Error(c, coded(http.StatusServiceUnavailable, "OFFLINE", "the translation server is not available"))
-	case errors.Is(err, application.ErrDisabled):
-		return httpx.Error(c, coded(http.StatusForbidden, "DISABLED", "subtitle translation is off on this server"))
-	case errors.Is(err, application.ErrTooMany):
-		return httpx.Error(c, coded(http.StatusTooManyRequests, "TOO_MANY", "too many translations at once; try again in a moment"))
-	case err != nil:
-		return httpx.Error(c, coded(http.StatusBadGateway, "UNAVAILABLE", "could not read the file's subtitles"))
+	if err != nil {
+		return httpx.Error(c, enqueueError(err))
 	}
 	return httpx.Data(c, st)
+}
+
+// enqueueError turns a failed start into an answer; the underlying error (which can name the
+// debrid service or quote its message) never reaches the client.
+func enqueueError(err error) error {
+	switch {
+	case errors.Is(err, application.ErrHasSpanish):
+		return coded(http.StatusConflict, "HAS_SPANISH", "this file already has Spanish subtitles")
+	case errors.Is(err, application.ErrNoSource):
+		return coded(http.StatusUnprocessableEntity, "NO_SOURCE", "this file has no text subtitles to translate from")
+	case errors.Is(err, application.ErrOffline):
+		return coded(http.StatusServiceUnavailable, "OFFLINE", "the translation server is not available")
+	case errors.Is(err, application.ErrDisabled):
+		return coded(http.StatusForbidden, "DISABLED", "subtitle translation is off on this server")
+	case errors.Is(err, application.ErrTooMany):
+		return coded(http.StatusTooManyRequests, "TOO_MANY", "too many translations at once; try again in a moment")
+	case errors.Is(err, application.ErrNotFound):
+		return coded(http.StatusNotFound, "NOT_FOUND", "translation not found")
+	}
+	return coded(http.StatusBadGateway, "UNAVAILABLE", "could not read the file's subtitles")
 }
 
 // HandleListSubtitleTranslationJobs
@@ -309,9 +324,14 @@ func (h *Handler) HandleRetrySubtitleTranslationJob(c echo.Context) error {
 	}
 	var b body
 	_ = c.Bind(&b)
+	if b.Preset != "" {
+		if _, err := translate.PresetByName(b.Preset); err != nil {
+			return httpx.Error(c, coded(http.StatusBadRequest, "BAD_PRESET", "unknown quality preset"))
+		}
+	}
 	st, err := h.svc.Retry(c.Request().Context(), id, b.Preset, profileID(c))
 	if err != nil {
-		return httpx.Error(c, notFound(err))
+		return httpx.Error(c, enqueueError(err))
 	}
 	return httpx.Data(c, st)
 }
