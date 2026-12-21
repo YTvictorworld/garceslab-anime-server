@@ -40,14 +40,58 @@ The API key of the language server, if you set one, is never sent to the browser
 
 ## Running the language model
 
-The server talks to any server with the OpenAI API (`/v1/chat/completions`, `/v1/models`):
-llama.cpp's `llama-server` behind `llama-swap` is the recommended one (it loads a model on
-demand and unloads it after a few idle minutes). The model must fit entirely on the GPU for the
-first chunk to be ready in a few seconds: a 4B model (the default preset, `equilibrado`), for
-example **Qwen3-4B-Instruct-2507 Q4_K_M** (~2.5 GB, Apache-2.0). A larger model for the optional
-`calidad` preset is not needed.
+The server talks to any server with the OpenAI API (`/v1/chat/completions`, `/v1/models`). The
+chosen setup (the maintainer's decision) is **llama.cpp's `llama-server` behind `llama-swap`**,
+which loads the model on demand and unloads it after a few idle minutes, with
+**Qwen3-4B-Instruct-2507 at Q4_K_M** (~2.5 GB, Apache-2.0) for the default preset `equilibrado`.
+It fits entirely on a 4 GB GPU, so the first chunk of an episode is ready in a few seconds. The
+`calidad` preset is optional and not installed.
 
-Example compose service (the image tag and the model file are your choice; pin them):
+### Getting the model (once, by hand)
+
+The server never downloads models. Get the model once from the **official Qwen repository** on
+Hugging Face, [`Qwen/Qwen3-4B-Instruct-2507`](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507),
+and check every large file against the SHA-256 that Hugging Face publishes for it (each file's
+page shows it as "SHA256", its LFS object id). Qwen publishes this release only as safetensors
+(there is no official GGUF of the 2507 version), so it is converted and quantized locally with
+llama.cpp, the same build as the container, instead of trusting a third-party GGUF.
+
+```sh
+# 1. Download the official files at a fixed revision (no account needed; Apache-2.0).
+REV=cdbee75f17c01a7cc42f958dc650907174af0554      # the revision checked on 2026-12-21
+mkdir -p qwen3-4b-2507 && cd qwen3-4b-2507
+for f in config.json generation_config.json merges.txt model.safetensors.index.json \
+         tokenizer.json tokenizer_config.json vocab.json LICENSE \
+         model-00001-of-00003.safetensors model-00002-of-00003.safetensors model-00003-of-00003.safetensors; do
+  curl -fL -o "$f" "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/resolve/$REV/$f"
+done
+
+# 2. Check the large files against the SHA-256 published for that revision (the same values
+#    as on each file's Hugging Face page):
+sha256sum -c <<'SUMS'
+75311d91bb08cf0b882913da464a1e722a31fb44db35208663487efb7a3d8ed6  model-00001-of-00003.safetensors
+0b48adbb1f60e901153d91907ba11ce63bd4b8b584482e730f48808d055dfba1  model-00002-of-00003.safetensors
+7dd39ccca5e4de123c74c14af44c9bf2eb75df33b4614382af0134528e060d5d  model-00003-of-00003.safetensors
+aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4  tokenizer.json
+SUMS
+cd ..
+
+# 3. Convert to GGUF and quantize to Q4_K_M with llama.cpp (pin the same version as the
+#    llama-swap image; the "full" image has the converter and llama-quantize).
+docker run --rm -v "$PWD:/work" ghcr.io/ggml-org/llama.cpp:full-<pinned-version> \
+  --convert /work/qwen3-4b-2507 --outtype f16 --outfile /work/qwen3-4b-2507-f16.gguf
+docker run --rm -v "$PWD:/work" ghcr.io/ggml-org/llama.cpp:full-<pinned-version> \
+  --quantize /work/qwen3-4b-2507-f16.gguf /work/Qwen3-4B-Instruct-2507-Q4_K_M.gguf Q4_K_M
+
+# 4. Keep the result's hash next to it, then copy the GGUF into the models volume.
+sha256sum Qwen3-4B-Instruct-2507-Q4_K_M.gguf | tee Qwen3-4B-Instruct-2507-Q4_K_M.gguf.sha256
+```
+
+If `sha256sum -c` reports anything but `OK`, delete the files and download them again.
+
+### The container
+
+Example compose service (pin the image tag or digest):
 
 ```yaml
   llm:
@@ -74,7 +118,7 @@ models:
 `-np 2` gives two slots: the first chunk of an episode is split between them.
 
 Then in the web: **Settings → Translation** → enable, URL `http://garceslab-llm:8080/v1`, **Test
-connection**. The model names per preset must match llama-swap's (`equilibrado` by default).
+connection**. The model name per preset must match llama-swap's (`equilibrado` by default).
 
 Without a GPU, a fake model is available for development: `go run
 ./internal/modules/subtranslate/tools/fakellm` answers with Spanish-looking words, so the whole
@@ -162,6 +206,6 @@ that missed them asks `/lines?since=<last seq>`.
 
 - Image subtitles (PGS, VobSub) can't be translated (that needs OCR).
 - Fonts without Spanish characters (ñ, ¿, á) are not replaced yet.
-- Downloading model files from the web is not there: put the file in the models volume yourself.
+- The server never downloads models (the maintainer's decision): see "Getting the model".
 - The TV app's part (the track, the chip, the waiting screen, the settings) comes in a separate
   pull request of the TV app.
