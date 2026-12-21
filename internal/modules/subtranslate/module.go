@@ -221,6 +221,15 @@ func (m *Module) Stop(ctx context.Context) error {
 	return err
 }
 
+// PrepareNextEnabled is the server's "prepare the next episode" switch (on by default).
+func (m *Module) PrepareNextEnabled() bool {
+	m.ensure()
+	if m.service == nil {
+		return true
+	}
+	return m.service.Settings().PrepareNext
+}
+
 // Service is the module's contract for playback (nil when the database couldn't open).
 func (m *Module) Service() contracts.Service {
 	m.ensure()

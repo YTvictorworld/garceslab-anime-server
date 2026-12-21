@@ -215,13 +215,10 @@ type Prefs interface {
 	Prefs(ctx context.Context, profileID int64) (PrefsValues, error)
 }
 
-// PrefsValues are the raw values from the profile (nil: not set).
+// PrefsValues are the raw values from the profile (nil: not set). Automatic translation on/off
+// is the profile's only translation choice; the rest are server settings.
 type PrefsValues struct {
 	AutoTranslate     *bool
-	Target            *string
-	Preset            *string
-	GapFallback       *string
-	AutoSync          *bool
 	IgnoredLabels     string
 	SubtitleLanguages string
 	AutoSkipOpening   *bool

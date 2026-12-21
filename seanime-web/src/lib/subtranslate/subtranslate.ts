@@ -19,6 +19,7 @@ export type SubTranslateSettingsPatch = {
     defaultTarget?: string
     honorifics?: string
     signs?: string
+    gapFallback?: string
     maxWaitSec?: number
     sourceLanguages?: string[]
     prepareNext?: boolean
@@ -157,6 +158,7 @@ export type SubTranslateFormValues = {
     defaultTarget: string
     honorifics: string
     signs: string
+    gapFallback: string
     maxWaitSec: number
     sourceLanguages: string
     prepareNext: boolean
@@ -184,6 +186,7 @@ export function settingsToFormValues(s: SubTranslate_Settings): SubTranslateForm
         defaultTarget: s.defaultTarget || "es-419",
         honorifics: s.honorifics || "keep",
         signs: s.signs || "simple",
+        gapFallback: s.gapFallback || "source",
         maxWaitSec: s.maxWaitSec || 8,
         sourceLanguages: (s.sourceLanguages ?? []).join(", "),
         prepareNext: s.prepareNext,
@@ -245,6 +248,7 @@ export function buildSettingsPatch(s: SubTranslate_Settings, v: SubTranslateForm
     set("defaultTarget", v.defaultTarget, s.defaultTarget)
     set("honorifics", v.honorifics, s.honorifics)
     set("signs", v.signs, s.signs)
+    set("gapFallback", v.gapFallback, s.gapFallback)
     set("maxWaitSec", v.maxWaitSec, s.maxWaitSec)
     set("sourceLanguages", parseLanguageList(v.sourceLanguages), s.sourceLanguages ?? [])
     set("prepareNext", v.prepareNext, s.prepareNext)

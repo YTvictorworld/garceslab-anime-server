@@ -23,6 +23,7 @@ func Schema(others store.OtherTables) sqlitex.ModuleSchema {
 		Module: "profiles",
 		Migrations: []sqlitex.Migration{
 			{Version: 1, Name: "snapshot of the profiles tables", Apply: func(tx *gorm.DB) error { return applySchemaV1(tx, others) }},
+			{Version: 2, Name: "drop the retired per-profile translation preferences", Apply: dropRetiredTranslationPrefs},
 		},
 	}
 }
@@ -102,4 +103,20 @@ func schemaV1() []string {
 		`CREATE INDEX ix_profile_audit_time ON profile_audit(created_at DESC)`,
 		`CREATE INDEX ix_profile_audit_target ON profile_audit(target_profile_id, created_at DESC)`,
 	}
+}
+
+// dropRetiredTranslationPrefs removes, from the stored TV player preferences, the subtitle
+// translation choices that became server settings (variant, quality, gap display, timing
+// correction, "prepare the next episode"); only autoTranslateSubtitles stays per profile. Only
+// rows that have one of them are rewritten, so every other row stays byte for byte the same.
+func dropRetiredTranslationPrefs(tx *gorm.DB) error {
+	keys := []string{"translationTarget", "translationPreset", "translationGapFallback", "autoSyncSubtitles", "prepareNextEpisode"}
+	for _, k := range keys {
+		path := "$.player.tv." + k
+		if err := tx.Exec(`UPDATE profile_settings SET value = json_remove(value, ?)
+WHERE json_valid(value) AND json_type(value, ?) IS NOT NULL`, path, path).Error; err != nil {
+			return err
+		}
+	}
+	return nil
 }

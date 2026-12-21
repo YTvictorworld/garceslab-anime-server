@@ -490,6 +490,7 @@ type settingsFile struct {
 	Honorifics      string            `json:"honorifics,omitempty"`
 	Signs           string            `json:"signs,omitempty"`
 	MaxWaitSec      int               `json:"maxWaitSec,omitempty"`
+	GapFallback     string            `json:"gapFallback,omitempty"`
 	SourceLanguages []string          `json:"sourceLanguages,omitempty"`
 	PrepareNext     bool              `json:"prepareNext"`
 	AiringQueue     bool              `json:"airingQueue"`
@@ -518,7 +519,7 @@ func (s *Store) LoadSettings(ctx context.Context) (application.StoredSettings, b
 	}
 	out := application.StoredSettings{APIKey: f.APIKey}
 	out.Enabled, out.URL, out.Models, out.DefaultPreset, out.DefaultTarget = f.Enabled, f.URL, f.Models, f.DefaultPreset, f.DefaultTarget
-	out.Honorifics, out.Signs, out.MaxWaitSec, out.SourceLanguages = f.Honorifics, f.Signs, f.MaxWaitSec, f.SourceLanguages
+	out.Honorifics, out.Signs, out.MaxWaitSec, out.SourceLanguages, out.GapFallback = f.Honorifics, f.Signs, f.MaxWaitSec, f.SourceLanguages, f.GapFallback
 	out.PrepareNext, out.AiringQueue, out.AutoSync, out.RetentionDays, out.MaxSizeMB = f.PrepareNext, f.AiringQueue, f.AutoSync, f.RetentionDays, f.MaxSizeMB
 	out.MaxLiveJobs, out.Slots, out.AllowScan, out.NightFrom, out.NightTo = f.MaxLiveJobs, f.Slots, f.AllowScan, f.NightFrom, f.NightTo
 	out.APIKeyConfigured = f.APIKey != ""
@@ -528,7 +529,7 @@ func (s *Store) LoadSettings(ctx context.Context) (application.StoredSettings, b
 // SaveSettings implements application.Store.
 func (s *Store) SaveSettings(ctx context.Context, st application.StoredSettings) error {
 	f := settingsFile{Enabled: st.Enabled, URL: st.URL, APIKey: st.APIKey, Models: st.Models, DefaultPreset: st.DefaultPreset,
-		DefaultTarget: st.DefaultTarget, Honorifics: st.Honorifics, Signs: st.Signs, MaxWaitSec: st.MaxWaitSec, SourceLanguages: st.SourceLanguages,
+		DefaultTarget: st.DefaultTarget, Honorifics: st.Honorifics, Signs: st.Signs, MaxWaitSec: st.MaxWaitSec, GapFallback: st.GapFallback, SourceLanguages: st.SourceLanguages,
 		PrepareNext: st.PrepareNext, AiringQueue: st.AiringQueue, AutoSync: st.AutoSync, RetentionDays: st.RetentionDays, MaxSizeMB: st.MaxSizeMB,
 		MaxLiveJobs: st.MaxLiveJobs, Slots: st.Slots, AllowScan: st.AllowScan, NightFrom: st.NightFrom, NightTo: st.NightTo}
 	data, err := json.Marshal(f)

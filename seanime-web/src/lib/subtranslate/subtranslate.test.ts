@@ -22,6 +22,7 @@ function settings(over: Partial<SubTranslate_Settings> = {}): SubTranslate_Setti
         defaultTarget: "es-419",
         honorifics: "keep",
         signs: "simple",
+        gapFallback: "source",
         maxWaitSec: 8,
         sourceLanguages: ["en", "pt-BR"],
         prepareNext: true,
@@ -115,5 +116,16 @@ describe("subtitle translation helpers", () => {
         expect(jobIsActive("done")).toBe(false)
         expect(airingIsOpen("waiting")).toBe(true)
         expect(airingIsOpen("cancelled")).toBe(false)
+    })
+})
+
+describe("gap display setting", () => {
+    it("is a server setting sent only when changed", () => {
+        const s = { enabled: true, url: "http://garceslab-llm:8080/v1", apiKeyConfigured: false, models: {}, defaultPreset: "equilibrado",
+            defaultTarget: "es-419", honorifics: "keep", signs: "simple", gapFallback: "source", maxWaitSec: 10, sourceLanguages: ["en"],
+            prepareNext: true, airingQueue: true, autoSync: false, retentionDays: 0, maxSizeMb: 0, maxLiveJobs: 3, slots: 2,
+            allowScan: false, nightFrom: 0, nightTo: 0 } as any
+        const v = { ...settingsToFormValues(s), gapFallback: "none" }
+        expect(buildSettingsPatch(s, v)).toEqual({ gapFallback: "none" })
     })
 })

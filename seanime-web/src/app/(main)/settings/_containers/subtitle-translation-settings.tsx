@@ -168,6 +168,7 @@ const settingsSchema = defineSchema(({ z }) => z.object({
     defaultTarget: z.string(),
     honorifics: z.string(),
     signs: z.string(),
+    gapFallback: z.string(),
     maxWaitSec: z.number().min(5).max(10),
     sourceLanguages: z.string(),
     prepareNext: z.boolean(),
@@ -275,6 +276,15 @@ function SettingsFormCard({ settings }: { settings: SubTranslate_Settings }) {
                                 { value: "none", label: "Don't translate" },
                                 { value: "simple", label: "Only simple ones" },
                                 { value: "all", label: "Translate all" },
+                            ]}
+                        />
+                        <Field.Select
+                            name="gapFallback"
+                            label="Parts not translated yet"
+                            help="What the translated track shows while a line isn't ready. For every profile; each profile only switches automatic translation on or off on the TV."
+                            options={[
+                                { value: "source", label: "The original line, faded" },
+                                { value: "none", label: "Nothing" },
                             ]}
                         />
                         <Field.Text

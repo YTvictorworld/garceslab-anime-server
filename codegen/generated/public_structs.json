@@ -80098,51 +80098,6 @@
         "required": false,
         "public": true,
         "comments": []
-      },
-      {
-        "name": "TranslationTarget",
-        "jsonName": "translationTarget",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TranslationPreset",
-        "jsonName": "translationPreset",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "TranslationGapFallback",
-        "jsonName": "translationGapFallback",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AutoSyncSubtitles",
-        "jsonName": "autoSyncSubtitles",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "PrepareNextEpisode",
-        "jsonName": "prepareNextEpisode",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
       }
     ],
     "comments": [
@@ -87013,42 +86968,6 @@
         "comments": []
       },
       {
-        "name": "Target",
-        "jsonName": "Target",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Preset",
-        "jsonName": "Preset",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "GapFallback",
-        "jsonName": "GapFallback",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "AutoSync",
-        "jsonName": "AutoSync",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "IgnoredLabels",
         "jsonName": "IgnoredLabels",
         "goType": "string",
@@ -87077,7 +86996,8 @@
       }
     ],
     "comments": [
-      " PrefsValues are the raw values from the profile (nil: not set)."
+      " PrefsValues are the raw values from the profile (nil: not set). Automatic translation on/off",
+      " is the profile's only translation choice; the rest are server settings."
     ]
   },
   {
@@ -88977,6 +88897,15 @@
         ]
       },
       {
+        "name": "GapFallback",
+        "jsonName": "gapFallback",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "SourceLanguages",
         "jsonName": "sourceLanguages",
         "goType": "[]string",
@@ -89091,7 +89020,11 @@
     ],
     "comments": [
       " Settings are the server's translation settings (Settings → Translation). The API key is",
-      " never sent to the browser: only APIKeyConfigured."
+      " never sent to the browser: only APIKeyConfigured. Every translation choice is the server's",
+      " (a profile only switches automatic translation on or off).",
+      "",
+      " TODO(users): any profile can change them today, as the owner is the only one using the web;",
+      " roles and permissions come with the users system and the separate admin dashboard (#101)."
     ]
   },
   {
@@ -89179,6 +89112,15 @@
         "jsonName": "maxWaitSec",
         "goType": "int",
         "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GapFallback",
+        "jsonName": "gapFallback",
+        "goType": "string",
+        "typescriptType": "string",
         "required": false,
         "public": true,
         "comments": []

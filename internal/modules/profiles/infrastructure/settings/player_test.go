@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	contractsettings "seanime/internal/modules/profiles/contracts/settings"
 	"seanime/internal/modules/profiles/infrastructure/store"
 
 	"github.com/stretchr/testify/assert"
@@ -230,46 +231,36 @@ func TestPlayerPrefsTranslation(t *testing.T) {
 	s, ana, bruno := newPlayerTestStore(t)
 	ctx := context.Background()
 
-	// Old data (a profile with only older fields) keeps them and reads the new ones as nil.
+	// Old data (a profile with only older fields) keeps them and reads the new one as nil.
 	_, err := s.PatchPlayerPrefs(ctx, bruno, patchOf(t, `{"tv": {"preferredSubtitleLanguages": "spa"}}`))
 	require.NoError(t, err)
 	b, err := s.PlayerPrefs(ctx, bruno)
 	require.NoError(t, err)
 	assert.Equal(t, "spa", *b.TV.PreferredSubtitleLanguages)
 	assert.Nil(t, b.TV.AutoTranslateSubtitles)
-	assert.Nil(t, b.TV.TranslationTarget)
-	assert.Nil(t, b.TV.PrepareNextEpisode)
 
-	got, err := s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"autoTranslateSubtitles": false, "translationTarget": "es-ES",
-		"translationPreset": "calidad", "translationGapFallback": "none", "autoSyncSubtitles": true, "prepareNextEpisode": false}}`))
+	got, err := s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"autoTranslateSubtitles": false}}`))
 	require.NoError(t, err)
 	assert.False(t, *got.TV.AutoTranslateSubtitles)
-	assert.Equal(t, "es-ES", *got.TV.TranslationTarget)
-	assert.Equal(t, "calidad", *got.TV.TranslationPreset)
-	assert.Equal(t, "none", *got.TV.TranslationGapFallback)
-	assert.True(t, *got.TV.AutoSyncSubtitles)
-	assert.False(t, *got.TV.PrepareNextEpisode)
 
-	// Another field later keeps them.
-	got, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"translationTarget": "es-419"}}`))
+	// The retired per-profile translation keys (now server settings) are accepted and dropped,
+	// so an older client is not refused.
+	got, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"translationTarget": "es-ES", "translationPreset": "calidad",
+		"translationGapFallback": "none", "autoSyncSubtitles": true, "prepareNextEpisode": false, "subtitleFontSize": 40}}`))
 	require.NoError(t, err)
-	assert.Equal(t, "es-419", *got.TV.TranslationTarget)
-	assert.Equal(t, "calidad", *got.TV.TranslationPreset)
-	assert.False(t, *got.TV.PrepareNextEpisode)
+	assert.False(t, *got.TV.AutoTranslateSubtitles, "the profile's choice stays")
+	assert.Equal(t, 40, *got.TV.SubtitleFontSize)
+	raw, err := json.Marshal(got)
+	require.NoError(t, err)
+	for _, k := range contractsettings.RetiredTVKeys() {
+		assert.NotContains(t, string(raw), k)
+	}
 
 	for _, bad := range []string{
-		`{"tv": {"translationTarget": "es"}}`,
-		`{"tv": {"translationTarget": "en-US"}}`,
-		`{"tv": {"translationPreset": "turbo"}}`,
-		`{"tv": {"translationGapFallback": "italic"}}`,
 		`{"tv": {"autoTranslateSubtitles": "yes"}}`,
-		`{"tv": {"prepareNextEpisode": 1}}`,
+		`{"tv": {"somethingElse": 1}}`,
 	} {
 		_, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, bad))
 		assert.ErrorIs(t, err, ErrInvalidSetting, bad)
 	}
-	a, err := s.PlayerPrefs(ctx, ana)
-	require.NoError(t, err)
-	assert.Equal(t, "es-419", *a.TV.TranslationTarget)
-	assert.Equal(t, "none", *a.TV.TranslationGapFallback)
 }

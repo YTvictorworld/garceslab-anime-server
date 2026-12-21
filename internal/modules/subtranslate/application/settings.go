@@ -24,6 +24,7 @@ func DefaultSettings() StoredSettings {
 		Honorifics:      translate.HonorificsKeep,
 		Signs:           string(domain.SignsSimple),
 		MaxWaitSec:      10,
+		GapFallback:     "source",
 		SourceLanguages: domain.DefaultSourceOrder(),
 		PrepareNext:     true,
 		AiringQueue:     true,
@@ -58,6 +59,9 @@ func (s StoredSettings) Normalize() StoredSettings {
 	case domain.SignsNone, domain.SignsSimple, domain.SignsAll:
 	default:
 		s.Signs = d.Signs
+	}
+	if s.GapFallback != "none" {
+		s.GapFallback = "source"
 	}
 	if s.MaxWaitSec < 5 {
 		s.MaxWaitSec = 5
@@ -142,6 +146,9 @@ func (s StoredSettings) Apply(p subtranslate.SettingsPatch) StoredSettings {
 	if p.MaxWaitSec != nil {
 		s.MaxWaitSec = *p.MaxWaitSec
 	}
+	if p.GapFallback != nil {
+		s.GapFallback = *p.GapFallback
+	}
 	if p.SourceLanguages != nil {
 		var langs []string
 		for _, l := range *p.SourceLanguages {
@@ -195,28 +202,11 @@ func (s StoredSettings) ModelFor(preset string) string {
 // ResolvePrefs applies the server defaults to a profile's raw values. Automatic translation is
 // on by default (A3.2).
 func ResolvePrefs(v PrefsValues, s StoredSettings) ProfilePrefs {
-	p := ProfilePrefs{AutoTranslate: true, Target: s.DefaultTarget, Preset: s.DefaultPreset, GapFallback: "source", AutoSync: s.AutoSync}
+	// The variant, the quality, the gap display and timing correction come from the server
+	// (the owner's decision: a profile only switches automatic translation on or off).
+	p := ProfilePrefs{AutoTranslate: true, Target: s.DefaultTarget, Preset: s.DefaultPreset, GapFallback: s.GapFallback, AutoSync: s.AutoSync}
 	if v.AutoTranslate != nil {
 		p.AutoTranslate = *v.AutoTranslate
-	}
-	if v.Target != nil && (strings.EqualFold(*v.Target, "es-ES") || strings.EqualFold(*v.Target, "es-419")) {
-		p.Target = *v.Target
-		if strings.EqualFold(p.Target, "es-es") {
-			p.Target = "es-ES"
-		} else {
-			p.Target = "es-419"
-		}
-	}
-	if v.Preset != nil {
-		if _, err := translate.PresetByName(*v.Preset); err == nil && *v.Preset != "" {
-			p.Preset = *v.Preset
-		}
-	}
-	if v.GapFallback != nil && *v.GapFallback == "none" {
-		p.GapFallback = "none"
-	}
-	if v.AutoSync != nil {
-		p.AutoSync = *v.AutoSync
 	}
 	if v.AutoSkipOpening != nil {
 		p.AutoSkipOpening = *v.AutoSkipOpening

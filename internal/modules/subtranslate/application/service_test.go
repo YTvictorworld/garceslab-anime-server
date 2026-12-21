@@ -247,8 +247,9 @@ func TestTwoProfilesShareOneJob(t *testing.T) {
 	a := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
 	b := h.svc.StreamStatus(context.Background(), req(f, 2, "tv2"))
 	require.Equal(t, a.JobID, b.JobID)
-	h.prefs[3] = application.PrefsValues{Target: ptr("es-ES")}
-	c := h.svc.StreamStatus(context.Background(), req(f, 3, "tv3"))
+	// The variant is a server setting now; another variant is still another job.
+	c, err := h.svc.Enqueue(context.Background(), application.EnqueueInput{FileRequest: req(f, 3, "tv3"), Reason: domain.ReasonManual, Target: "es-ES"})
+	require.NoError(t, err)
 	require.NotEqual(t, a.JobID, c.JobID, "another variant is another job")
 	h.waitDone(a.JobID)
 	h.waitDone(c.JobID)

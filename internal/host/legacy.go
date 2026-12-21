@@ -380,7 +380,6 @@ func playbackPorts(app *core.App, guards *security.Guards) playback.Ports {
 			return lfs, err
 		},
 		// Garceslab Anime (#76): the profile's "prepare the next episode" preference (on when unset).
-		PrepareNextEnabled: prepareNextEnabled(profileSettingsOf(app)),
 	}
 }
 

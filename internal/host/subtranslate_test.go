@@ -93,15 +93,13 @@ func ptr[T any](v T) *T { return &v }
 
 func TestSubtranslatePrefsReadTheProfilesTVPrefs(t *testing.T) {
 	store := &fakePlayerPrefs{prefs: &settings.PlayerPrefs{TV: &settings.TVPlayerPrefs{
-		AutoTranslateSubtitles: ptr(false), TranslationTarget: ptr("es-ES"), TranslationPreset: ptr("calidad"),
-		TranslationGapFallback: ptr("none"), AutoSyncSubtitles: ptr(true), AutoSkipOpEd: ptr(true),
+		AutoTranslateSubtitles: ptr(false), AutoSkipOpEd: ptr(true),
 		IgnoredSubtitleLabels: ptr("signs"), PreferredSubtitleLanguages: ptr("spa,eng"),
 	}}}
 	v, err := subtranslatePrefs{store: store}.Prefs(context.Background(), 4)
 	require.NoError(t, err)
 	assert.Equal(t, []int64{4}, store.asked)
-	assert.Equal(t, subtranslate.PrefsValues{AutoTranslate: ptr(false), Target: ptr("es-ES"), Preset: ptr("calidad"),
-		GapFallback: ptr("none"), AutoSync: ptr(true), IgnoredLabels: "signs", SubtitleLanguages: "spa,eng", AutoSkipOpening: ptr(true)}, v)
+	assert.Equal(t, subtranslate.PrefsValues{AutoTranslate: ptr(false), IgnoredLabels: "signs", SubtitleLanguages: "spa,eng", AutoSkipOpening: ptr(true)}, v)
 
 	v, err = subtranslatePrefs{store: &fakePlayerPrefs{prefs: &settings.PlayerPrefs{}}}.Prefs(context.Background(), 4)
 	require.NoError(t, err)
@@ -109,15 +107,6 @@ func TestSubtranslatePrefsReadTheProfilesTVPrefs(t *testing.T) {
 
 	_, err = subtranslatePrefs{store: &fakePlayerPrefs{err: errors.New("db")}}.Prefs(context.Background(), 4)
 	assert.Error(t, err)
-}
-
-func TestPrepareNextEnabledPerProfile(t *testing.T) {
-	ctx := context.Background()
-	assert.True(t, prepareNextEnabled(nil)(ctx, 1), "no profiles: on")
-	assert.True(t, prepareNextEnabled(&fakePlayerPrefs{prefs: &settings.PlayerPrefs{}})(ctx, 1), "unset: on")
-	assert.True(t, prepareNextEnabled(&fakePlayerPrefs{err: errors.New("db")})(ctx, 1), "unreadable: on")
-	off := &fakePlayerPrefs{prefs: &settings.PlayerPrefs{TV: &settings.TVPlayerPrefs{PrepareNextEpisode: ptr(false)}}}
-	assert.False(t, prepareNextEnabled(off)(ctx, 1))
 }
 
 // seriesPlatform answers one anime and its characters; any other method panics.

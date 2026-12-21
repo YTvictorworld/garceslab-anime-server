@@ -63,8 +63,9 @@ type playerPrefsReader interface {
 	PlayerPrefs(ctx context.Context, profileID int64) (*settings.PlayerPrefs, error)
 }
 
-// subtranslatePrefs reads a profile's TV player preferences (the translation choices, the
-// subtitle languages and labels, the auto skip of the opening).
+// subtranslatePrefs reads a profile's TV player preferences: automatic translation on/off (the
+// only translation choice of a profile), the subtitle languages and labels, the auto skip of the
+// opening.
 type subtranslatePrefs struct{ store playerPrefsReader }
 
 func (p subtranslatePrefs) Prefs(ctx context.Context, profileID int64) (subtranslate.PrefsValues, error) {
@@ -78,10 +79,6 @@ func (p subtranslatePrefs) Prefs(ctx context.Context, profileID int64) (subtrans
 	}
 	tv := prefs.TV
 	v.AutoTranslate = tv.AutoTranslateSubtitles
-	v.Target = tv.TranslationTarget
-	v.Preset = tv.TranslationPreset
-	v.GapFallback = tv.TranslationGapFallback
-	v.AutoSync = tv.AutoSyncSubtitles
 	v.AutoSkipOpening = tv.AutoSkipOpEd
 	if tv.IgnoredSubtitleLabels != nil {
 		v.IgnoredLabels = *tv.IgnoredSubtitleLabels
@@ -90,21 +87,6 @@ func (p subtranslatePrefs) Prefs(ctx context.Context, profileID int64) (subtrans
 		v.SubtitleLanguages = *tv.PreferredSubtitleLanguages
 	}
 	return v, nil
-}
-
-// prepareNextEnabled is the playback module's per-profile switch of "prepare the next episode"
-// (#76): the profile's prepareNextEpisode player preference, on when unset or unreadable.
-func prepareNextEnabled(store playerPrefsReader) func(ctx context.Context, profileID int64) bool {
-	return func(ctx context.Context, profileID int64) bool {
-		if store == nil {
-			return true
-		}
-		prefs, err := store.PlayerPrefs(ctx, profileID)
-		if err != nil || prefs == nil || prefs.TV == nil || prefs.TV.PrepareNextEpisode == nil {
-			return true
-		}
-		return *prefs.TV.PrepareNextEpisode
-	}
 }
 
 // subtranslateCatalog reads a series from the active AniList platform (titles, synopsis, airing)

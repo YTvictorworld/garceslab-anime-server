@@ -40,17 +40,11 @@ type TVPlayerPrefs struct {
 	TimeZone                   *string  `json:"timeZone,omitempty"`
 	// Garceslab Anime: automatic subtitle translation (docs/features/subtitle-translation.md)
 	// and "prepare the next episode" (#76). nil = the server's default.
-	// AutoTranslateSubtitles: translate files without Spanish subtitles automatically (default on).
-	// TranslationTarget: "es-419" or "es-ES". TranslationPreset: "equilibrado", "calidad" or "rapido".
-	// TranslationGapFallback: "source" (the original line, shown semi-transparent) or "none".
-	// AutoSyncSubtitles: correct the timing of subtitles that are out of sync.
-	// PrepareNextEpisode: choose the next episode's release at the middle of an episode (default on).
-	AutoTranslateSubtitles *bool   `json:"autoTranslateSubtitles,omitempty"`
-	TranslationTarget      *string `json:"translationTarget,omitempty"`
-	TranslationPreset      *string `json:"translationPreset,omitempty"`
-	TranslationGapFallback *string `json:"translationGapFallback,omitempty"`
-	AutoSyncSubtitles      *bool   `json:"autoSyncSubtitles,omitempty"`
-	PrepareNextEpisode     *bool   `json:"prepareNextEpisode,omitempty"`
+	// AutoTranslateSubtitles: translate files without Spanish subtitles automatically (default
+	// on). It is the profile's only translation choice: the variant, the quality, what parts not
+	// translated yet show, timing correction and "prepare the next episode" are server settings
+	// (Settings → Translation).
+	AutoTranslateSubtitles *bool `json:"autoTranslateSubtitles,omitempty"`
 }
 
 // WebPlayerPrefs are the web player's preferences: the video core settings
@@ -152,9 +146,6 @@ func (p *PlayerPrefs) Validate() error {
 			checkFloat("tv.speed", t.Speed, 0.25, 4),
 			checkFloat("tv.longPressFastForwardSpeed", t.LongPressFastForwardSpeed, 1, 8),
 			checkTimeZone("tv.timeZone", t.TimeZone),
-			checkOneOf("tv.translationTarget", t.TranslationTarget, "es-419", "es-ES"),
-			checkOneOf("tv.translationPreset", t.TranslationPreset, "equilibrado", "calidad", "rapido"),
-			checkOneOf("tv.translationGapFallback", t.TranslationGapFallback, "source", "none"),
 		} {
 			if err != nil {
 				return err
@@ -201,7 +192,7 @@ func (patch PlayerPrefsPatch) Apply(cur *PlayerPrefs) (*PlayerPrefs, error) {
 				continue
 			}
 			var in TVPlayerPrefs
-			if err := strictUnmarshal(raw, &in); err != nil {
+			if err := strictUnmarshal(withoutRetiredTVKeys(raw), &in); err != nil {
 				return nil, fmt.Errorf("%w: player.tv: %v", ErrInvalidSetting, err)
 			}
 			if next.TV == nil {
@@ -234,6 +225,37 @@ func (patch PlayerPrefsPatch) Apply(cur *PlayerPrefs) (*PlayerPrefs, error) {
 		return nil, err
 	}
 	return next, nil
+}
+
+// RetiredTVKeys are TV player preferences that became server settings (the subtitle
+// translation's variant, quality, gap display, timing correction and "prepare the next
+// episode"). A client that still sends them is not refused: they are dropped.
+func RetiredTVKeys() []string {
+	return []string{"translationTarget", "translationPreset", "translationGapFallback", "autoSyncSubtitles", "prepareNextEpisode"}
+}
+
+// withoutRetiredTVKeys removes RetiredTVKeys from a TV section (anything not an object is left
+// for the strict decoder to refuse).
+func withoutRetiredTVKeys(raw json.RawMessage) json.RawMessage {
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return raw
+	}
+	changed := false
+	for _, k := range RetiredTVKeys() {
+		if _, ok := m[k]; ok {
+			delete(m, k)
+			changed = true
+		}
+	}
+	if !changed {
+		return raw
+	}
+	out, err := json.Marshal(m)
+	if err != nil {
+		return raw
+	}
+	return out
 }
 
 func strictUnmarshal(raw json.RawMessage, out any) error {
@@ -293,21 +315,6 @@ func mergeTV(dst, src *TVPlayerPrefs) {
 	}
 	if src.AutoTranslateSubtitles != nil {
 		dst.AutoTranslateSubtitles = src.AutoTranslateSubtitles
-	}
-	if src.TranslationTarget != nil {
-		dst.TranslationTarget = src.TranslationTarget
-	}
-	if src.TranslationPreset != nil {
-		dst.TranslationPreset = src.TranslationPreset
-	}
-	if src.TranslationGapFallback != nil {
-		dst.TranslationGapFallback = src.TranslationGapFallback
-	}
-	if src.AutoSyncSubtitles != nil {
-		dst.AutoSyncSubtitles = src.AutoSyncSubtitles
-	}
-	if src.PrepareNextEpisode != nil {
-		dst.PrepareNextEpisode = src.PrepareNextEpisode
 	}
 }
 

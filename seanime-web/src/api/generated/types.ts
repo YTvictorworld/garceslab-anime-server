@@ -4817,11 +4817,6 @@ export type TVPlayerPrefs = {
     longPressFastForwardSpeed?: number
     timeZone?: string
     autoTranslateSubtitles?: boolean
-    translationTarget?: string
-    translationPreset?: string
-    translationGapFallback?: string
-    autoSyncSubtitles?: boolean
-    prepareNextEpisode?: boolean
 }
 
 /**
@@ -5101,7 +5096,11 @@ export type SubTranslate_ServiceInfo = {
  * - Package: modules/subtranslate/contracts
  * @description
  *  Settings are the server's translation settings (Settings → Translation). The API key is
- *  never sent to the browser: only APIKeyConfigured.
+ *  never sent to the browser: only APIKeyConfigured. Every translation choice is the server's
+ *  (a profile only switches automatic translation on or off).
+ *  
+ *  TODO(users): any profile can change them today, as the owner is the only one using the web;
+ *  roles and permissions come with the users system and the separate admin dashboard (#101).
  */
 export type SubTranslate_Settings = {
     enabled: boolean
@@ -5128,6 +5127,7 @@ export type SubTranslate_Settings = {
      * 5–10
      */
     maxWaitSec: number
+    gapFallback: string
     sourceLanguages?: Array<string>
     prepareNext: boolean
     airingQueue: boolean

@@ -32,14 +32,17 @@ Files: `internal/modules/playback/application/debridstream/`, `internal/modules/
   (`findOrTakePrepared`), only on the same debrid service and with the same auto-select profile,
   TV languages and resolution (`SelectionKey`); otherwise, and after an hour, the start searches
   as before. One preparation at a time per profile; every failure is silent. Off for the whole
-  server with `SEANIME_PREPARE_NEXT_EPISODE=0`, per profile with the TV player preference
-  `prepareNextEpisode` (default on). Tests in `preparenext/service_test.go` (fake clock),
+  server with `SEANIME_PREPARE_NEXT_EPISODE=0` or the server setting "prepare the next episode"
+  (Settings → Translation, default on). Tests in `preparenext/service_test.go` (fake clock),
   `domain/preparenext_test.go`, `debridstream/prepare_test.go`, `playback/prepare_next_test.go`.
-- **New TV player preferences** (`profiles/contracts/settings/player.go`): optional
-  `autoTranslateSubtitles`, `translationTarget` (`es-419`/`es-ES`), `translationPreset`,
-  `translationGapFallback` (`source`/`none`), `autoSyncSubtitles` and `prepareNextEpisode`,
-  validated when saved; profiles saved before keep their data (nil: the server's default). Tests
-  in `profiles/infrastructure/settings/player_test.go`.
+- **New TV player preference** (`profiles/contracts/settings/player.go`): optional
+  `autoTranslateSubtitles` (default on), the profile's only translation choice; every other
+  translation choice is a server setting. The keys of an earlier draft (`translationTarget`,
+  `translationPreset`, `translationGapFallback`, `autoSyncSubtitles`, `prepareNextEpisode`) are
+  dropped when a client sends them, and profiles.db's migration 2 (`profiles` module) removes
+  them from stored preferences (only the rows that have them). Tests in
+  `profiles/infrastructure/settings/player_test.go` and
+  `profiles/infrastructure/store/module_schemas_test.go`.
 - **Host wiring** (`internal/host/subtranslate.go`, `modules.go`, `legacy.go`): the subtitle
   translation module is an active module, with adapters over core.App's profile preferences,
   AniList platform (titles, airing, character names), per-episode positions, debrid provider,

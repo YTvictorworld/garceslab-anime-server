@@ -61,6 +61,9 @@ func activeModules(deps Deps) []Module {
 		}
 		return svc.StreamStatus(ctx, req)
 	}
+	// "Prepare the next episode" (#76) is a server setting (Settings → Translation), not a
+	// profile's: playback asks the translation module.
+	deps.PlaybackPorts.PrepareNextEnabled = func(context.Context, int64) bool { return subtranslateModule.PrepareNextEnabled() }
 	// The profiles (refactor step S-12): core.NewApp built the module (openProfiles); it gets its
 	// endpoints' ports now that core.App exists.
 	if deps.Profiles != nil {

@@ -72,7 +72,7 @@ type JobStatus struct {
 	// Sync is the timing-corrected Spanish track of a file that has Spanish (Adenda 4), when
 	// one was made or is being made.
 	Sync *JobStatus `json:"sync,omitempty"`
-	// GapFallback is the profile's choice for untranslated parts: "source" or "none".
+	// GapFallback is the server's choice for untranslated parts: "source" or "none".
 	GapFallback string `json:"gapFallback,omitempty"`
 }
 
@@ -168,7 +168,11 @@ type GlossaryEntry struct {
 }
 
 // Settings are the server's translation settings (Settings → Translation). The API key is
-// never sent to the browser: only APIKeyConfigured.
+// never sent to the browser: only APIKeyConfigured. Every translation choice is the server's
+// (a profile only switches automatic translation on or off).
+//
+// TODO(users): any profile can change them today, as the owner is the only one using the web;
+// roles and permissions come with the users system and the separate admin dashboard (#101).
 type Settings struct {
 	Enabled          bool              `json:"enabled"`
 	URL              string            `json:"url"`
@@ -179,15 +183,18 @@ type Settings struct {
 	Honorifics       string            `json:"honorifics"`    // "keep" or "adapt"
 	Signs            string            `json:"signs"`         // "none", "simple" or "all"
 	MaxWaitSec       int               `json:"maxWaitSec"`    // 5–10
-	SourceLanguages  []string          `json:"sourceLanguages"`
-	PrepareNext      bool              `json:"prepareNext"`
-	AiringQueue      bool              `json:"airingQueue"`
-	AutoSync         bool              `json:"autoSync"`
-	RetentionDays    int               `json:"retentionDays"` // 0: never
-	MaxSizeMB        int               `json:"maxSizeMb"`     // 0: no cap
-	MaxLiveJobs      int               `json:"maxLiveJobs"`
-	Slots            int               `json:"slots"`
-	AllowScan        bool              `json:"allowScan"`
+	// GapFallback is what the translated track shows where a line isn't translated yet:
+	// "source" (the original line, italic and semi-transparent) or "none".
+	GapFallback     string   `json:"gapFallback"`
+	SourceLanguages []string `json:"sourceLanguages"`
+	PrepareNext     bool     `json:"prepareNext"`
+	AiringQueue     bool     `json:"airingQueue"`
+	AutoSync        bool     `json:"autoSync"`
+	RetentionDays   int      `json:"retentionDays"` // 0: never
+	MaxSizeMB       int      `json:"maxSizeMb"`     // 0: no cap
+	MaxLiveJobs     int      `json:"maxLiveJobs"`
+	Slots           int      `json:"slots"`
+	AllowScan       bool     `json:"allowScan"`
 	// NightFrom/NightTo limit the airing queue's jobs to a window (equal: no window).
 	NightFrom int `json:"nightFrom"`
 	NightTo   int `json:"nightTo"`
@@ -206,6 +213,7 @@ type SettingsPatch struct {
 	Honorifics      *string            `json:"honorifics,omitempty"`
 	Signs           *string            `json:"signs,omitempty"`
 	MaxWaitSec      *int               `json:"maxWaitSec,omitempty"`
+	GapFallback     *string            `json:"gapFallback,omitempty"`
 	SourceLanguages *[]string          `json:"sourceLanguages,omitempty"`
 	PrepareNext     *bool              `json:"prepareNext,omitempty"`
 	AiringQueue     *bool              `json:"airingQueue,omitempty"`
