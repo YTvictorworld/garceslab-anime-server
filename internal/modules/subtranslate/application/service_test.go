@@ -45,6 +45,10 @@ type fakeExtractor struct {
 	partial int
 	// partialErr is the error after the partial lines (nil: a format problem).
 	partialErr error
+	// failWith, when set, is returned before any line.
+	failWith error
+	// partialSeq, when set, gives the partial count of each reading in turn (the last repeats).
+	partialSeq []int
 }
 
 func (x *fakeExtractor) add(f domain.FileRef, tracks []domain.Track, lines int) {
@@ -99,8 +103,15 @@ func (x *fakeExtractor) Lines(ctx context.Context, f domain.FileRef, track int, 
 		})
 	}
 	x.mu.Lock()
-	partial, perr := x.partial, x.partialErr
+	partial, perr, failWith := x.partial, x.partialErr, x.failWith
+	if len(x.partialSeq) > 0 {
+		i := min(x.reads-1, len(x.partialSeq)-1)
+		partial = x.partialSeq[i]
+	}
 	x.mu.Unlock()
+	if failWith != nil {
+		return failWith
+	}
 	if partial > 0 && partial < len(all) {
 		if err := emit(all[:partial]); err != nil {
 			return err

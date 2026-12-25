@@ -3,6 +3,7 @@ package application_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync"
 	"testing"
 	"time"
@@ -184,4 +185,48 @@ func TestTransientReadErrorsNeverCompleteTheEpisode(t *testing.T) {
 	}, 30*time.Second, 5*time.Millisecond)
 	lines, _ = h.svc.Lines(context.Background(), st.JobID, 0, "source")
 	require.Len(t, lines.Lines, 60)
+}
+
+func (h *harness) nudgeUntil(cond func() bool) {
+	h.t.Helper()
+	require.Eventually(h.t, func() bool {
+		h.clock.Add(6 * time.Minute)
+		_, _ = h.svc.UpdateSettings(context.Background(), subtranslate.SettingsPatch{})
+		return cond()
+	}, 30*time.Second, 5*time.Millisecond)
+}
+
+func (h *harness) reads() int {
+	h.ext.mu.Lock()
+	defer h.ext.mu.Unlock()
+	return h.ext.reads
+}
+
+// Re-review: a file whose subtitles can't be read fails clearly instead of retrying for ever at
+// 0 %: at once for an unreadable file, and after four format failures in a row with no line.
+func TestUnreadableSubtitlesFailTheJob(t *testing.T) {
+	h := newHarness(t)
+	f := file(96)
+	h.ext.add(f, english(), 30)
+	h.ext.mu.Lock()
+	h.ext.failWith = fmt.Errorf("%w: encrypted track", application.ErrUnreadable)
+	h.ext.mu.Unlock()
+	st := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
+	require.Eventually(t, func() bool {
+		s, _ := h.svc.JobStatusFor(context.Background(), st.JobID, "")
+		return s.State == subtranslate.StateFailed
+	}, 10*time.Second, time.Millisecond)
+
+	g := file(97)
+	h.ext.add(g, english(), 30)
+	h.ext.mu.Lock()
+	h.ext.failWith = fmt.Errorf("%w: no cluster found", application.ErrSourceFormat)
+	h.ext.mu.Unlock()
+	st2 := h.svc.StreamStatus(context.Background(), req(g, 1, "tv1"))
+	h.nudgeUntil(func() bool {
+		s, _ := h.svc.JobStatusFor(context.Background(), st2.JobID, "")
+		return s.State == subtranslate.StateFailed
+	})
+	s, _ := h.svc.JobStatusFor(context.Background(), st2.JobID, "")
+	require.Contains(t, s.Error, "can't be read")
 }

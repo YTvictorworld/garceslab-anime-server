@@ -622,7 +622,10 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 	case errors.Is(err, ErrUnreadable):
 		fail = "this file's subtitles can't be read"
 	case errors.Is(err, context.Canceled):
-	case errors.Is(err, ErrSourceFormat) && lj.extractFails+1 >= maxExtractFails && len(lj.lines) > 0:
+	case errors.Is(err, ErrSourceFormat) && lj.extractFails+1 >= maxExtractFails && len(lj.lines) == 0:
+		// The same format problem with nothing read at all: the file's subtitles can't be read.
+		fail = "this file's subtitles can't be read"
+	case errors.Is(err, ErrSourceFormat) && lj.extractFails+1 >= maxExtractFails:
 		// A format problem keeps stopping the reading at the same place (no new lines for
 		// maxExtractFails readings): finish the episode with the lines it has (a started job
 		// always finishes, Adenda 2) instead of idling at 99 % forever. Link, HTTP and network

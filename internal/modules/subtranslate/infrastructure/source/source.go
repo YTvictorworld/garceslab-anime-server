@@ -157,7 +157,9 @@ func (s *Source) Lines(ctx context.Context, f domain.FileRef, track int, focus t
 	if err != nil {
 		return err
 	}
+	emitted := 0
 	err = s.x.Extract(ctx, s.link(f), h, uint64(track), focus, func(lines []domain.Line) error {
+		emitted += len(lines)
 		for i := range lines {
 			// A block without any duration would never show: give it a reading time.
 			if lines[i].End <= lines[i].Start {
@@ -166,9 +168,15 @@ func (s *Source) Lines(ctx context.Context, f domain.FileRef, track int, focus t
 		}
 		return emit(lines)
 	})
-	if err != nil && (errors.Is(err, extract.ErrCorrupt) || errors.Is(err, extract.ErrUnsupportedEncoding)) {
-		// The header was fine; part of the track can't be parsed: a format problem at one
-		// place, not a file that can't be read at all.
+	return lineError(err, emitted)
+}
+
+// lineError classifies a reading's error. Lines were read, then part of the track couldn't be
+// parsed: a format problem at one place (ErrSourceFormat), not a file that can't be read at all.
+// Corruption before any line, or an encoding this reader doesn't know, means the file's
+// subtitles can't be read (ErrUnreadable: the job fails clearly).
+func lineError(err error, emitted int) error {
+	if err != nil && emitted > 0 && errors.Is(err, extract.ErrCorrupt) {
 		return fmt.Errorf("%w: %v", application.ErrSourceFormat, err)
 	}
 	return classify(err)
