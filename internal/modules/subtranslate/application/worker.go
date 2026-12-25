@@ -61,7 +61,9 @@ func (s *Service) schedule(ctx context.Context) {
 		}
 	}
 	// The thermal guard holds new chunks while the machine runs hot (the running ones finish).
-	for online && !s.thermal.Paused() && s.running < st.Slots {
+	// The optional pause between batches (quieter fans, a cooler GPU).
+	pacing := now.Before(s.nextChunkAt)
+	for online && !pacing && !s.thermal.Paused() && s.running < st.Slots {
 		lj, chunk, ok := s.bestChunk(now, signs, st.Slots)
 		if !ok || !s.startChunk(ctx, st, lj, chunk) {
 			break
@@ -354,6 +356,9 @@ func (s *Service) finishChunk(ctx context.Context, lj *liveJob, id int64, in Chu
 	defer func() {
 		s.mu.Lock()
 		s.running--
+		if st.BatchPauseSec > 0 {
+			s.nextChunkAt = s.d.Clock.Now().Add(time.Duration(st.BatchPauseSec) * time.Second)
+		}
 		s.mu.Unlock()
 		s.poke()
 	}()

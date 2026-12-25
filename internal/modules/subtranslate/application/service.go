@@ -66,6 +66,7 @@ type Service struct {
 	runCtx       context.Context // the loops' context (set by Start)
 	// thermal is the guard that pauses translation when the machine runs hot.
 	thermal       domain.ThermalGuard
+	nextChunkAt   time.Time // no chunk starts before (the pause between batches)
 	thermalWarned bool
 	// glossaryMu serializes the glossary's read-modify-writes (chunks and the web).
 	glossaryMu sync.Mutex

@@ -87533,6 +87533,18 @@
         "comments": []
       },
       {
+        "name": "nextChunkAt",
+        "jsonName": "nextChunkAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": [
+          " no chunk starts before (the pause between batches)"
+        ]
+      },
+      {
         "name": "thermalWarned",
         "jsonName": "thermalWarned",
         "goType": "bool",
@@ -89076,6 +89088,15 @@
         "comments": []
       },
       {
+        "name": "BatchPauseSec",
+        "jsonName": "batchPauseSec",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "AllowScan",
         "jsonName": "allowScan",
         "goType": "bool",
@@ -89331,6 +89352,15 @@
       {
         "name": "ThermalGPUResume",
         "jsonName": "thermalGpuResume",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BatchPauseSec",
+        "jsonName": "batchPauseSec",
         "goType": "int",
         "typescriptType": "number",
         "required": false,

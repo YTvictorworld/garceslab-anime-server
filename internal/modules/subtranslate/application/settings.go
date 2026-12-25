@@ -104,6 +104,12 @@ func (s StoredSettings) Normalize() StoredSettings {
 	if s.ThermalGPUResume <= 0 || s.ThermalGPUResume >= s.ThermalGPUPause {
 		s.ThermalGPUResume = min(d0.ThermalGPUResume, s.ThermalGPUPause-5)
 	}
+	if s.BatchPauseSec < 0 {
+		s.BatchPauseSec = 0
+	}
+	if s.BatchPauseSec > 60 {
+		s.BatchPauseSec = 60
+	}
 	if s.ContextTokens < 2048 {
 		s.ContextTokens = DefaultContextTokens
 	}
@@ -217,6 +223,9 @@ func (s StoredSettings) Apply(p subtranslate.SettingsPatch) StoredSettings {
 	}
 	if p.ThermalGPUResume != nil {
 		s.ThermalGPUResume = *p.ThermalGPUResume
+	}
+	if p.BatchPauseSec != nil {
+		s.BatchPauseSec = *p.BatchPauseSec
 	}
 	if p.AllowScan != nil {
 		s.AllowScan = *p.AllowScan

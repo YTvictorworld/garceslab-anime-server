@@ -184,6 +184,7 @@ const settingsSchema = defineSchema(({ z }) => z.object({
     thermalGpuPause: z.number().min(0),
     thermalCpuResume: z.number().min(0),
     thermalGpuResume: z.number().min(0),
+    batchPauseSec: z.number().min(0),
     allowScan: z.boolean(),
     nightFrom: z.number().min(0).max(23),
     nightTo: z.number().min(0).max(23),
@@ -407,6 +408,12 @@ function SettingsFormCard({ settings }: { settings: SubTranslate_Settings }) {
                                     label="Resume when the GPU is at (°C)"
                                     min={0}
                                     help="0 uses the default, 65."
+                                />
+                                <Field.Number
+                                    name="batchPauseSec"
+                                    label="Pause between batches (seconds)"
+                                    min={0}
+                                    help="A pause after each request to the model: a cooler GPU and quieter fans, at a cost in speed (4 s kept the GPU at 66–69 °C at about 56 % of the speed). 0: no pause."
                                 />
                                 <Field.Switch
                                     side="right"

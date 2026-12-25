@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"seanime/internal/modules/subtranslate/application"
+	subtranslate "seanime/internal/modules/subtranslate/contracts"
 )
 
 type fakeThermo struct {
@@ -92,5 +93,30 @@ func TestThermalGuardWithoutSensors(t *testing.T) {
 	f := file(92)
 	h.ext.add(f, english(), 10)
 	st := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
+	h.waitDone(st.JobID)
+}
+
+// The optional pause between batches: after a chunk, the next one waits that long.
+func TestPauseBetweenBatches(t *testing.T) {
+	h := newHarness(t)
+	_, err := h.svc.UpdateSettings(context.Background(), subtranslate.SettingsPatch{BatchPauseSec: ptr(4), Slots: ptr(1)})
+	require.NoError(t, err)
+	f := file(93)
+	h.ext.add(f, english(), 40)
+	st := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
+	require.Eventually(t, func() bool { b, _ := h.llm.Counts(); return b == 1 }, 10*time.Second, time.Millisecond)
+	require.Eventually(t, func() bool { return h.svc.Info(context.Background()).Running == 0 }, 10*time.Second, time.Millisecond)
+	_, _ = h.svc.UpdateSettings(context.Background(), subtranslate.SettingsPatch{}) // wake the scheduler
+	b, _ := h.llm.Counts()
+	require.Equal(t, 1, b, "no second batch before the pause ends")
+	for i := 0; i < 20; i++ {
+		s, _ := h.svc.JobStatusFor(context.Background(), st.JobID, "")
+		if s.State == subtranslate.StateReady {
+			break
+		}
+		h.clock.Add(4 * time.Second)
+		_, _ = h.svc.UpdateSettings(context.Background(), subtranslate.SettingsPatch{})
+		require.Eventually(t, func() bool { return h.svc.Info(context.Background()).Running == 0 }, 10*time.Second, time.Millisecond)
+	}
 	h.waitDone(st.JobID)
 }

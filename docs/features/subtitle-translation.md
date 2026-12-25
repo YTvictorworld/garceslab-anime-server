@@ -171,6 +171,11 @@ at or below **70 °C** and the GPU at or below **65 °C** (Settings → Translat
 already running finishes). The live status shows the temperatures and whether it is paused. If no
 temperature can be read, nothing pauses and the log warns once.
 
+**Gentle pacing (optional):** "pause between batches" (Settings → Translation → Advanced, 0 s by
+default) waits that long after each request to the model. It keeps the GPU under about 70 °C and
+the fans quieter: 4 s after each 15-line batch kept the GPU at 66–69 °C and the CPU at 65–67 °C on
+the test server, at about 56 % of the throughput.
+
 Where the readings come from (the server's container has no GPU):
 
 - **CPU:** the kernel's thermal zones (`/sys/class/thermal`, the `x86_pkg_temp` zone on Intel),

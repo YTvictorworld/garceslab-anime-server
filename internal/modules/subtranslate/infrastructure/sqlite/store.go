@@ -500,6 +500,7 @@ type settingsFile struct {
 	ThermalGPUPause  int               `json:"thermalGpuPause,omitempty"`
 	ThermalCPUResume int               `json:"thermalCpuResume,omitempty"`
 	ThermalGPUResume int               `json:"thermalGpuResume,omitempty"`
+	BatchPauseSec    int               `json:"batchPauseSec,omitempty"`
 	AllowScan        bool              `json:"allowScan"`
 	NightFrom        int               `json:"nightFrom,omitempty"`
 	NightTo          int               `json:"nightTo,omitempty"`
@@ -525,6 +526,7 @@ func (s *Store) LoadSettings(ctx context.Context) (application.StoredSettings, b
 	out.MaxLiveJobs, out.Slots, out.AllowScan, out.NightFrom, out.NightTo = f.MaxLiveJobs, f.Slots, f.AllowScan, f.NightFrom, f.NightTo
 	out.ContextTokens = f.ContextTokens
 	out.ThermalCPUPause, out.ThermalGPUPause, out.ThermalCPUResume, out.ThermalGPUResume = f.ThermalCPUPause, f.ThermalGPUPause, f.ThermalCPUResume, f.ThermalGPUResume
+	out.BatchPauseSec = f.BatchPauseSec
 	out.APIKeyConfigured = f.APIKey != ""
 	return out, true, nil
 }
@@ -536,7 +538,7 @@ func (s *Store) SaveSettings(ctx context.Context, st application.StoredSettings)
 		PrepareNext: st.PrepareNext, AiringQueue: st.AiringQueue, AutoSync: st.AutoSync, RetentionDays: st.RetentionDays, MaxSizeMB: st.MaxSizeMB,
 		MaxLiveJobs: st.MaxLiveJobs, Slots: st.Slots, AllowScan: st.AllowScan, NightFrom: st.NightFrom, NightTo: st.NightTo,
 		ContextTokens: st.ContextTokens, ThermalCPUPause: st.ThermalCPUPause, ThermalGPUPause: st.ThermalGPUPause,
-		ThermalCPUResume: st.ThermalCPUResume, ThermalGPUResume: st.ThermalGPUResume}
+		ThermalCPUResume: st.ThermalCPUResume, ThermalGPUResume: st.ThermalGPUResume, BatchPauseSec: st.BatchPauseSec}
 	data, err := json.Marshal(f)
 	if err != nil {
 		return err

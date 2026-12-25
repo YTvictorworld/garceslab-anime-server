@@ -34,6 +34,7 @@ export type SubTranslateSettingsPatch = {
     thermalGpuPause?: number
     thermalCpuResume?: number
     thermalGpuResume?: number
+    batchPauseSec?: number
     allowScan?: boolean
     nightFrom?: number
     nightTo?: number
@@ -179,6 +180,7 @@ export type SubTranslateFormValues = {
     thermalGpuPause: number
     thermalCpuResume: number
     thermalGpuResume: number
+    batchPauseSec: number
     allowScan: boolean
     nightFrom: number
     nightTo: number
@@ -212,6 +214,7 @@ export function settingsToFormValues(s: SubTranslate_Settings): SubTranslateForm
         thermalGpuPause: s.thermalGpuPause || 0,
         thermalCpuResume: s.thermalCpuResume || 0,
         thermalGpuResume: s.thermalGpuResume || 0,
+        batchPauseSec: s.batchPauseSec || 0,
         allowScan: s.allowScan,
         nightFrom: s.nightFrom || 0,
         nightTo: s.nightTo || 0,
@@ -278,6 +281,7 @@ export function buildSettingsPatch(s: SubTranslate_Settings, v: SubTranslateForm
     set("thermalGpuPause", v.thermalGpuPause, s.thermalGpuPause || 0)
     set("thermalCpuResume", v.thermalCpuResume, s.thermalCpuResume || 0)
     set("thermalGpuResume", v.thermalGpuResume, s.thermalGpuResume || 0)
+    set("batchPauseSec", v.batchPauseSec, s.batchPauseSec || 0)
     set("allowScan", v.allowScan, s.allowScan)
     set("nightFrom", v.nightFrom, s.nightFrom || 0)
     set("nightTo", v.nightTo, s.nightTo || 0)

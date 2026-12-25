@@ -200,11 +200,15 @@ type Settings struct {
 	// The thermal guard (°C, medians of the last 3 readings 5 s apart): translation pauses when
 	// the CPU reaches ThermalCPUPause or the GPU ThermalGPUPause, and resumes once the CPU is at
 	// ThermalCPUResume or less and the GPU at ThermalGPUResume or less.
-	ThermalCPUPause  int  `json:"thermalCpuPause"`
-	ThermalGPUPause  int  `json:"thermalGpuPause"`
-	ThermalCPUResume int  `json:"thermalCpuResume"`
-	ThermalGPUResume int  `json:"thermalGpuResume"`
-	AllowScan        bool `json:"allowScan"`
+	ThermalCPUPause  int `json:"thermalCpuPause"`
+	ThermalGPUPause  int `json:"thermalGpuPause"`
+	ThermalCPUResume int `json:"thermalCpuResume"`
+	ThermalGPUResume int `json:"thermalGpuResume"`
+	// BatchPauseSec is a pause after each request to the model (0: none): it keeps the GPU
+	// cooler and the fans quieter, at a cost in speed (4 s kept the GPU at 66–69 °C at ~56 %
+	// of the throughput).
+	BatchPauseSec int  `json:"batchPauseSec"`
+	AllowScan     bool `json:"allowScan"`
 	// NightFrom/NightTo limit the airing queue's jobs to a window (equal: no window).
 	NightFrom int `json:"nightFrom"`
 	NightTo   int `json:"nightTo"`
@@ -237,6 +241,7 @@ type SettingsPatch struct {
 	ThermalGPUPause  *int               `json:"thermalGpuPause,omitempty"`
 	ThermalCPUResume *int               `json:"thermalCpuResume,omitempty"`
 	ThermalGPUResume *int               `json:"thermalGpuResume,omitempty"`
+	BatchPauseSec    *int               `json:"batchPauseSec,omitempty"`
 	AllowScan        *bool              `json:"allowScan,omitempty"`
 	NightFrom        *int               `json:"nightFrom,omitempty"`
 	NightTo          *int               `json:"nightTo,omitempty"`

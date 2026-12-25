@@ -5150,6 +5150,7 @@ export type SubTranslate_Settings = {
     thermalGpuPause: number
     thermalCpuResume: number
     thermalGpuResume: number
+    batchPauseSec: number
     allowScan: boolean
     nightFrom: number
     nightTo: number
