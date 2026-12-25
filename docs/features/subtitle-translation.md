@@ -165,6 +165,18 @@ At start, llama-server's log shows `blocksync: init=0 dev0 flags=4 -> 0` when it
 Other heat sources: a background process at 99 % CPU on the host (a browser kiosk, for example)
 adds its own heat to the GPU's; check `top` on the host when the machine runs hot.
 
+### Memory of the model container
+
+On the test server the `llm` container's memory grew from about 360 MB to about 1.2 GB while
+translating and didn't drop after a cancel. That is most likely llama-server's **prompt cache in
+RAM**: recent builds keep earlier prompts in host memory to reuse them (the long system prompt is
+the same for every batch), up to `--cache-ram` MiB (8192 by default in the builds that have it).
+It isn't a leak: it stops growing at the limit and goes away when llama-swap unloads the model
+(`ttl: 300`, five idle minutes). To cap it, add `--cache-ram 512` (MiB; `0` turns it off, at the
+cost of re-reading the system prompt each time) to the `cmd` line, after checking that the
+pinned build has the flag: `docker run --rm --entrypoint /app/llama-server <image> --help | grep
+cache-ram`.
+
 ### Thermal guard
 
 The server pauses translation when the machine runs hot and continues when it has cooled down. It

@@ -7,6 +7,8 @@
 # - --poll 0 -t 2: no CPU busy-polling between requests.
 # - Qwen3-4B-Instruct-2507 IQ4_XS: same quality as Q4_K_M, a better answer format, ~20 % faster,
 #   ~200 MB less GPU memory. Q4_K_M is the fallback (change the file name).
+# - Memory: llama-server's prompt cache in RAM can grow to ~1 GB while translating; add
+#   "--cache-ram 512" (MiB) to cap it if your build has the flag (see the docs).
 # - LD_PRELOAD=/config/libblocksync.so: the GPU wait sleeps instead of spinning a CPU core at
 #   99 % (built from deploy/llm/blocksync.c; required on laptop GPUs).
 models:
