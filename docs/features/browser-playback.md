@@ -12,8 +12,11 @@ server come next (#100, PR 2).
 
 - **Settings → Playback → Torrent & Debrid Streaming** has a new first choice, **Play in the
   browser (recommended)**, the default on a device that never chose. "External player link" stays,
-  and so does **Play externally** in an episode's menu. The desktop app is unchanged (its built-in
-  player switch decides).
+  and a browser that picked it in Settings keeps it. The choice is stored only when someone picks
+  it, so a browser that was only using the old default (the external player link, never stored)
+  now plays in the browser after the update: the owner chose this. To go back, pick "External
+  player link" once. **Play externally** stays in an episode's menu. The desktop app is unchanged
+  (its built-in player switch decides).
 - Pressing play: the player opens, "Checking that this browser can play the episode...", then the
   episode plays.
 - When the browser can't play the release, the player says so in plain words, instead of a black

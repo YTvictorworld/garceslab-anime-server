@@ -74,9 +74,12 @@ export const playbackTorrentStreamingOptions = [
 ]
 
 
-// Garceslab Anime: "default" is the desktop media player, which is parked (#143). Since #100 the
-// default is the browser's own player (a device that already chose the external player link keeps
-// it); the desktop app uses its built-in player switch instead.
+// Garceslab Anime: "default" is the desktop media player, which is parked (#143). Since #372 (#100)
+// the default is the browser's own player. atomWithStorage only stores a value the person picked
+// in Settings: a browser that picked "External player link" there keeps it, but one that only had
+// the old default (the external player link, never stored) now plays in the browser. The owner
+// chose this (docs/features/browser-playback.md). The desktop app reads "browser" as the external
+// player link and uses its built-in player switch (useCurrentDevicePlaybackSettings).
 export const __playback_torrentStreamingAtom = atomWithStorage<string>("sea-playback-torrentstream", PlaybackTorrentStreaming.Browser)
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
