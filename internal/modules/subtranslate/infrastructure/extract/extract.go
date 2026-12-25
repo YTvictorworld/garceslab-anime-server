@@ -203,7 +203,7 @@ func (r *run) phase(ctx context.Context, cues []cuePoint) error {
 				r.doneCluster[c.cluster] = true
 				s := r.newStream(c.cluster, false)
 				if err := r.scan(ctx, s, true); err != nil {
-					if !errors.Is(err, ErrCorrupt) {
+					if fatalRead(ctx, err) {
 						return err
 					}
 					r.warnOnce("cluster not readable", err)
@@ -213,7 +213,7 @@ func (r *run) phase(ctx context.Context, cues []cuePoint) error {
 			continue
 		}
 		if err := r.cueBlock(ctx, cache, c); err != nil {
-			if !errors.Is(err, ErrCorrupt) {
+			if fatalRead(ctx, err) {
 				return err
 			}
 			r.warnOnce("cue block not readable", err)
@@ -409,4 +409,14 @@ func (r *run) findFirstCluster(ctx context.Context) (int64, error) {
 		pos += e.total()
 	}
 	return 0, fmt.Errorf("%w: no cluster found", ErrCorrupt)
+}
+
+// fatalRead reports whether an error at one cue stops the whole reading: the context ended, or
+// the file can't be fetched any more (the link refused, the server ignores ranges, an unexpected
+// HTTP status). Anything else about one block (a malformed or unexpected element, a short or odd
+// block) only loses that line: the reading goes on, so one bad block can't leave the rest of the
+// episode untranslated.
+func fatalRead(ctx context.Context, err error) bool {
+	return ctx.Err() != nil || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) ||
+		errors.Is(err, ErrLinkRejected) || errors.Is(err, ErrNoRange) || errors.Is(err, ErrHTTPStatus)
 }

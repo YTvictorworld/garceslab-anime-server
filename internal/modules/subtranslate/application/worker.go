@@ -15,6 +15,10 @@ import (
 	"seanime/internal/shared/logging"
 )
 
+// maxExtractFails is how many readings in a row may fail before the episode is finished with the
+// lines already read.
+const maxExtractFails = 4
+
 // seekSettle is how long a position must stay before in-flight chunks that no longer matter
 // are cancelled (repeated quick seeks, A3.6).
 const seekSettle = 300 * time.Millisecond
@@ -617,6 +621,21 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 	case errors.Is(err, ErrUnreadable):
 		fail = "this file's subtitles can't be read"
 	case errors.Is(err, context.Canceled):
+	case lj.extractFails+1 >= maxExtractFails && len(lj.lines) > 0:
+		// It keeps failing at the same place: finish the episode with the lines it has (a
+		// started job always finishes, Adenda 2) instead of idling at 99 % forever.
+		lj.complete = true
+		lj.extractFails = 0
+		src = SourceData{Codec: lj.codec, Header: lj.header, Duration: lj.duration, Complete: true, Chapters: lj.chapters}
+		for _, l := range lj.lines {
+			src.Lines = append(src.Lines, l)
+		}
+		sort.Slice(src.Lines, func(i, j int) bool { return src.Lines[i].ReadOrder < src.Lines[j].ReadOrder })
+		save = true
+		total, done, fallback := lj.counts(lj.translatable(domain.SignsMode(st.Signs)))
+		lj.job.LinesTotal, lj.job.LinesDone, lj.job.LinesFallback = total, done, fallback
+		s.d.Log.Warn().Err(logging.RedactError(err)).Str("job", lj.job.ID).Int("lines", len(lj.lines)).
+			Msg("subtranslate: some subtitle lines can't be read; finishing the episode with the rest")
 	default:
 		lj.extractFails++
 		wait := 10 * time.Second << min(lj.extractFails-1, 5)

@@ -22,7 +22,11 @@ The implementation plan, with the order of the code, is in
   semi-transparent (only inside the translated track; the file's own tracks never change). A
   profile can choose to show nothing there instead.
 - **A started translation always finishes**, even if you stop watching, close the app or the
-  server restarts. Only cancelling it in Settings → Translation stops it.
+  server restarts. Only cancelling it in Settings → Translation stops it. It translates the whole
+  episode, not only the part around you: after the urgent window and the stretch ahead of you it
+  goes on in the background (behind any urgent work). If some subtitle lines of the file can't be
+  read (a damaged block), they are skipped; if reading keeps failing, the episode is finished with
+  the lines that could be read instead of waiting at 99 %.
 - **Translations are kept** (about 30–80 KB per episode). They are not deleted automatically
   unless you set a retention in the settings (at least 90 days) or a size cap.
 - **The next episode is prepared while you watch**: at half the episode the server picks the

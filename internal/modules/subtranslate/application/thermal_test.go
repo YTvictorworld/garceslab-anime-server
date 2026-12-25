@@ -120,3 +120,30 @@ func TestPauseBetweenBatches(t *testing.T) {
 	}
 	h.waitDone(st.JobID)
 }
+
+// Test server: a job translated a few minutes around the viewer and then idled at 99 % because
+// reading the rest of the subtitles kept failing. A started job finishes the episode: after a
+// few failed readings, with the lines it has.
+func TestJobFinishesWhenTheRestCantBeRead(t *testing.T) {
+	h := newHarness(t)
+	f := file(94)
+	h.ext.add(f, english(), 60)
+	h.ext.mu.Lock()
+	h.ext.partial = 25
+	h.ext.mu.Unlock()
+	st := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
+	for i := 0; i < 12; i++ {
+		s, _ := h.svc.JobStatusFor(context.Background(), st.JobID, "")
+		if s.State == subtranslate.StateReady {
+			break
+		}
+		h.clock.Add(6 * time.Minute) // past any retry wait
+		_, _ = h.svc.UpdateSettings(context.Background(), subtranslate.SettingsPatch{})
+		require.Eventually(t, func() bool { return h.svc.Info(context.Background()).Running == 0 }, 10*time.Second, time.Millisecond)
+	}
+	s := h.waitDone(st.JobID)
+	require.Equal(t, 100, s.Progress)
+	lines, _ := h.svc.Lines(context.Background(), st.JobID, 0, "source")
+	require.Len(t, lines.Lines, 25)
+	require.True(t, lines.Complete)
+}
