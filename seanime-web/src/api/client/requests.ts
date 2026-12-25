@@ -1,4 +1,5 @@
 import { getServerBaseUrl } from "@/api/client/server-url"
+import { pageUrl } from "@/lib/server/same-origin"
 import { SERVER_AUTH_TOKEN_STORAGE_KEY, serverAuthTokenAtom } from "@/app/(main)/_atoms/server-status.atoms"
 import { getClientId, getClientIdProof, setClientIdentity } from "@/lib/server/client-id"
 import { serverErrorToastText } from "@/lib/server/server-error-messages"
@@ -84,7 +85,7 @@ function _handleAuthFailure() {
     if (authRedirectInProgress) return
 
     authRedirectInProgress = true
-    window.location.replace("/public/auth")
+    window.location.replace(pageUrl("/public/auth"))
 }
 
 function checkAuthError(error: SeaError | AxiosError | null | undefined) {

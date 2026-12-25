@@ -120,6 +120,19 @@ Browser playback uses the server's existing access rules; this change adds none:
 The future rule is a password (an account) for remote viewers, once there are accounts and the
 admin panel is separate from the viewers' web (#101).
 
+## The password page
+
+On a server with a password, the web shows "Password required" (`/public/auth`); after the
+password it goes back to the home page of **the same server it was loaded from** (an SSH tunnel on
+`localhost`, the LAN address, the tailnet address), never another host: every navigation of the
+password flow goes through `lib/server/same-origin.ts`, which turns any target on another origin
+into this origin's home page. The web's server address is always the page's own
+(`getServerBaseUrl`); no other server address is stored.
+
+The server's log no longer shows `GET /public/auth` (or any other page) as a 404 error: the page
+was always served (200), but the request logger ran after the router's 404 and before the static
+files' fallback to the web page.
+
 ## The subtitle renderer in the Docker image
 
 ASS and SRT subtitles are drawn by JASSUB (libass in a web worker), whose worker and WebAssembly

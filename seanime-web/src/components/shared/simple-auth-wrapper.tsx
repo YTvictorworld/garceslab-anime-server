@@ -1,4 +1,5 @@
 import { useGetSettings } from "@/api/hooks/settings.hooks"
+import { pageUrl } from "@/lib/server/same-origin"
 import { useGetStatus } from "@/api/hooks/status.hooks"
 import { serverAuthTokenAtom } from "@/app/(main)/_atoms/server-status.atoms"
 import { useSetServerStatus } from "@/app/(main)/_hooks/use-server-status"
@@ -38,7 +39,7 @@ export function SimpleAuthWrapper({ children }: SimpleAuthWrapperProps) {
         if (serverStatus) {
             if (serverStatus.serverHasPassword && !password) {
                 setRedirecting(true)
-                window.location.href = "/public/auth"
+                window.location.assign(pageUrl("/public/auth"))
             }
         }
     }, [serverStatus, password])

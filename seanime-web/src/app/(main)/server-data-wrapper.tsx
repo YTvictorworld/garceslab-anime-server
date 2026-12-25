@@ -1,4 +1,5 @@
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
+import { pageUrl } from "@/lib/server/same-origin"
 import { Status } from "@/api/generated/types"
 import { useGetStatus } from "@/api/hooks/status.hooks"
 import { serverAuthTokenAtom } from "@/app/(main)/_atoms/server-status.atoms"
@@ -65,7 +66,7 @@ export function ServerDataWrapper(props: ServerDataWrapperProps) {
 
     React.useEffect(() => {
         if (resolvedServerStatus?.serverHasPassword && !password && pathname !== "/public/auth") {
-            window.location.href = "/public/auth"
+            window.location.assign(pageUrl("/public/auth"))
             console.warn("Redirecting to auth")
         }
     }, [resolvedServerStatus?.serverHasPassword, password, pathname])

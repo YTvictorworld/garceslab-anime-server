@@ -1,7 +1,7 @@
 # The browser plays torrent and debrid streams when it can play the release as it is (#372)
 
 Date: 2026-12
-Files: `.dockerignore`, `seanime-web/src/app/(main)/_features/native-player/`, `seanime-web/src/app/(main)/_features/layout/main-layout.tsx`, `seanime-web/src/app/(main)/entry/_lib/stream-playback-type.ts`, `seanime-web/src/app/(main)/entry/_containers/debrid-stream/_lib/handle-debrid-stream.ts`, `seanime-web/src/app/(main)/entry/_containers/torrent-stream/_lib/handle-torrent-stream.ts`, `seanime-web/src/app/(main)/_atoms/playback.atoms.tsx`, `seanime-web/src/app/(main)/settings/_components/playback-settings.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core-audio-menu.tsx`, `seanime-web/src/app/(main)/_features/media-core/media-core-overlays.tsx`, `seanime-web/src/lib/server/server-error-messages.ts`, `seanime-web/src/api/client/requests.ts`, `internal/host/route_responses_characterization_test.go`, `internal/testutil/pgsfixture/`, `scripts/fixtures/`, `docs/features/browser-playback.md`, `docs/development/test-videos.md`
+Files: `.dockerignore`, `internal/host/routes.go`, `seanime-web/src/lib/server/same-origin.ts`, `seanime-web/src/app/public/auth/server-auth.tsx`, `seanime-web/src/app/(main)/_features/native-player/`, `seanime-web/src/app/(main)/_features/layout/main-layout.tsx`, `seanime-web/src/app/(main)/entry/_lib/stream-playback-type.ts`, `seanime-web/src/app/(main)/entry/_containers/debrid-stream/_lib/handle-debrid-stream.ts`, `seanime-web/src/app/(main)/entry/_containers/torrent-stream/_lib/handle-torrent-stream.ts`, `seanime-web/src/app/(main)/_atoms/playback.atoms.tsx`, `seanime-web/src/app/(main)/settings/_components/playback-settings.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core-audio-menu.tsx`, `seanime-web/src/app/(main)/_features/media-core/media-core-overlays.tsx`, `seanime-web/src/lib/server/server-error-messages.ts`, `seanime-web/src/api/client/requests.ts`, `internal/host/route_responses_characterization_test.go`, `internal/testutil/pgsfixture/`, `scripts/fixtures/`, `docs/features/browser-playback.md`, `docs/development/test-videos.md`
 
 ## 2026-12 (playback: watching streams in the browser, #372, first step of #100)
 
@@ -36,3 +36,7 @@ Files: `.dockerignore`, `seanime-web/src/app/(main)/_features/native-player/`, `
   left out the subtitle renderer's worker files (`/jassub/` answered with the web page), so no ASS
   or SRT subtitle showed in a browser; they are included now, and `jassub` is pinned to 2.5.6 (was
   `^2.5.6`), the version they were built from.
+- **The password page and the log** (`internal/host/routes.go`, `same-origin.ts`, `server-auth.tsx`,
+  `server-data-wrapper.tsx`, `simple-auth-wrapper.tsx`, `requests.ts`): the password flow's
+  navigations always stay on the page's own origin (`same-origin.test.ts`), and page loads of the
+  web interface are no longer logged as "404" errors (`web_page_log_test.go`).
