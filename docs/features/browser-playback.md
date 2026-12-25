@@ -33,7 +33,11 @@ server come next (#100, PR 2).
 - **Audio tracks:** Chrome, Edge and Firefox play one audio track of a file (the first one they can
   decode); only Safari and the desktop app can switch. In those browsers the audio menu says so
   ("This browser plays one audio track: Japanese. To switch the audio, watch on the TV or in an
-  external player."). Tracks a browser can't decode are marked "(can't play here)". Switching in
+  external player."). Tracks a browser can't decode are marked "(can't play here)". When the
+  release's **first** audio track can't play, both Chrome and Firefox skip to the next one they can
+  decode (measured with `h264-dts-then-aac.mkv`: both played the AAC track's 1 kHz tone, not the
+  DTS one), so the player says so when it starts: *"This browser can't play this release's first
+  audio track, English (DTS 5.1), so it plays the Japanese (AAC) track instead."* Switching in
   every browser comes with the server's repackaging (#100, PR 2).
 
 Settings → Playback, before and after:

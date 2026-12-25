@@ -203,6 +203,21 @@ describe("checkBrowserPlayback", () => {
         expect(v).toEqual({ playable: true, unplayableAudioTracks: [3], mainAudioTrack: 2, canSwitchAudioTracks: false })
     })
 
+    it("says so when the first audio track can't play and the browser plays the next one (measured in Chrome and Firefox)", async () => {
+        // Both browsers played the second track (AAC, 1 kHz) of this file, not the DTS one.
+        for (const env of [chrome, firefox, olderChromium]) {
+            expect(await checkBrowserPlayback(header("h264-dts-then-aac.mkv"), env)).toEqual({
+                playable: true,
+                unplayableAudioTracks: [2],
+                mainAudioTrack: 3,
+                canSwitchAudioTracks: false,
+                audioNotice: "This browser can't play this release's first audio track, English (DTS 5.1), so it plays the Japanese (AAC) track instead.",
+            })
+        }
+        // No notice when the first track plays.
+        expect(await checkBrowserPlayback(header("h264-dual-audio.mkv"), chrome)).not.toHaveProperty("audioNotice")
+    })
+
     it("Firefox plays H.264 8-bit and HEVC in MKV, refuses Hi10p, and refuses FLAC inside MKV", async () => {
         for (const name of [...always, "hevc10-opus.mkv"]) {
             expect((await checkBrowserPlayback(header(name), firefox)).playable, name).toBe(true)

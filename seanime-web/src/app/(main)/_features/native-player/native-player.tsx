@@ -234,6 +234,7 @@ export function NativePlayer() {
                             if (pendingCheckRef.current !== playbackInfo.id) return
                             pendingCheckRef.current = null
                             if (verdict.playable) {
+                                if (verdict.audioNotice) toast.info(verdict.audioNotice, { duration: 8000 })
                                 applyWatch(playbackInfo, {
                                     unplayableAudioTracks: verdict.unplayableAudioTracks,
                                     mainAudioTrack: verdict.mainAudioTrack,

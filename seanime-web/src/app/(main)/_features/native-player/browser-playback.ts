@@ -52,6 +52,12 @@ export type BrowserPlaybackVerdict =
     /** Without audioTracks the browser plays one audio track: the first it can decode. */
     mainAudioTrack: number | null
     canSwitchAudioTracks: boolean
+    /**
+     * Set when the browser can't play the release's first audio track and plays a later one
+     * instead (Chrome and Firefox both skip to the first track they can decode): said to the
+     * person, so the language change isn't a surprise.
+     */
+    audioNotice?: string
 }
     | {
     playable: false
@@ -297,7 +303,32 @@ export async function checkBrowserPlayback(header: ReleaseHeader, env: BrowserMe
         }
     }
 
-    return { playable: true, unplayableAudioTracks: unplayable, mainAudioTrack: main, canSwitchAudioTracks: env.canSwitchAudioTracks }
+    const verdict: BrowserPlaybackVerdict = { playable: true, unplayableAudioTracks: unplayable, mainAudioTrack: main, canSwitchAudioTracks: env.canSwitchAudioTracks }
+    const first = audioTracks[0]
+    const played = audioTracks.find(t => t.number === main)
+    if (first && played && played.number !== first.number) {
+        verdict.audioNotice = `This browser can't play this release's first audio track, ${audioTrackLabel(first)}, so it plays the ${audioTrackLabel(played)} track instead.`
+    }
+    return verdict
+}
+
+// "English (DTS 5.1)": the track's name or language, and its codec.
+function audioTrackLabel(track: MKVParser_TrackInfo): string {
+    const lang = track.name || languageName(track.language || track.languageIETF || "")
+    const codec = describeAudioTrack(track).label
+    return lang ? `${lang} (${codec})` : codec
+}
+
+const languageNames: Record<string, string> = {
+    eng: "English", en: "English", jpn: "Japanese", ja: "Japanese", spa: "Spanish", es: "Spanish",
+    fre: "French", fra: "French", fr: "French", ger: "German", deu: "German", de: "German",
+    ita: "Italian", it: "Italian", por: "Portuguese", pt: "Portuguese", chi: "Chinese", zho: "Chinese", zh: "Chinese",
+    kor: "Korean", ko: "Korean", rus: "Russian", ru: "Russian",
+}
+
+function languageName(code: string): string {
+    if (!code || code === "und") return ""
+    return languageNames[code.toLowerCase()] ?? code.toUpperCase()
 }
 
 //

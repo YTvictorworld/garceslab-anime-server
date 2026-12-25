@@ -627,6 +627,115 @@
       "mimeCodec": "video/x-matroska; codecs=\"avc1, ac-3\""
     }
   },
+  "h264-dts-then-aac.mkv": {
+    "mimeType": "video/x-matroska",
+    "mkvMetadata": {
+      "duration": 6.021,
+      "timecodeScale": 1000000,
+      "muxingApp": "Lavf",
+      "writingApp": "Lavf",
+      "tracks": [
+        {
+          "number": 1,
+          "uid": 1,
+          "type": "video",
+          "codecID": "V_MPEG4/ISO/AVC",
+          "language": "und",
+          "default": true,
+          "forced": false,
+          "enabled": true,
+          "codecPrivate": "\u0001d\u0000\u001f��\u0000\u001agd\u0000\u001f��@P\u0005�\u0001\u0010\u0000\u0000\u0003\u0000\u0010\u0000\u0000\u0003\u0003\u0000��\u0019`\u0001\u0000\u0005h��r����\u0000",
+          "video": {
+            "PixelWidth": 1280,
+            "PixelHeight": 720
+          }
+        },
+        {
+          "number": 2,
+          "uid": 2,
+          "type": "audio",
+          "codecID": "A_DTS",
+          "language": "eng",
+          "default": true,
+          "forced": false,
+          "enabled": true,
+          "audio": {
+            "SamplingFrequency": 48000,
+            "Channels": 6,
+            "BitDepth": 32
+          }
+        },
+        {
+          "number": 3,
+          "uid": 3,
+          "type": "audio",
+          "codecID": "A_AAC",
+          "language": "jpn",
+          "default": true,
+          "forced": false,
+          "enabled": true,
+          "audio": {
+            "SamplingFrequency": 48000,
+            "Channels": 2,
+            "BitDepth": 32
+          }
+        }
+      ],
+      "videoTracks": [
+        {
+          "number": 1,
+          "uid": 1,
+          "type": "video",
+          "codecID": "V_MPEG4/ISO/AVC",
+          "language": "und",
+          "default": true,
+          "forced": false,
+          "enabled": true,
+          "codecPrivate": "\u0001d\u0000\u001f��\u0000\u001agd\u0000\u001f��@P\u0005�\u0001\u0010\u0000\u0000\u0003\u0000\u0010\u0000\u0000\u0003\u0003\u0000��\u0019`\u0001\u0000\u0005h��r����\u0000",
+          "video": {
+            "PixelWidth": 1280,
+            "PixelHeight": 720
+          }
+        }
+      ],
+      "audioTracks": [
+        {
+          "number": 2,
+          "uid": 2,
+          "type": "audio",
+          "codecID": "A_DTS",
+          "language": "eng",
+          "default": true,
+          "forced": false,
+          "enabled": true,
+          "audio": {
+            "SamplingFrequency": 48000,
+            "Channels": 6,
+            "BitDepth": 32
+          }
+        },
+        {
+          "number": 3,
+          "uid": 3,
+          "type": "audio",
+          "codecID": "A_AAC",
+          "language": "jpn",
+          "default": true,
+          "forced": false,
+          "enabled": true,
+          "audio": {
+            "SamplingFrequency": 48000,
+            "Channels": 2,
+            "BitDepth": 32
+          }
+        }
+      ],
+      "subtitleTracks": [],
+      "chapters": [],
+      "attachments": [],
+      "mimeCodec": "video/x-matroska; codecs=\"avc1, dts, mp4a.40.2\""
+    }
+  },
   "h264-dts.mkv": {
     "mimeType": "video/x-matroska",
     "mkvMetadata": {

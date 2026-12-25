@@ -22,6 +22,7 @@ with the experimental DTS and TrueHD encoders) and Go. It takes a few seconds.
 | `h264-aac.mkv` | H.264 High 8-bit, 1280×720 | AAC 2.0 (Japanese) | ASS (English, its font attached), SRT (Spanish) |
 | `h264-aac.mp4` | H.264 High 8-bit | AAC 2.0 | index at the start (`faststart`) |
 | `h264-dual-audio.mkv` | H.264 High | AAC 2.0 (Japanese, default) + AC-3 5.1 (English) | for audio switching |
+| `h264-dts-then-aac.mkv` | H.264 High | DTS 5.1 at 440 Hz (English, default) + AAC 2.0 at 1 kHz (Japanese) | the first track a browser can't play; the tones tell which track a player picked |
 | `hi10p-flac51.mkv` | H.264 High 10 (Hi10p) | FLAC 5.1 | |
 | `hevc10-opus.mkv` | HEVC Main 10 | Opus 2.0 | |
 | `h264-ac3.mkv`, `h264-eac3.mkv`, `h264-dts.mkv`, `h264-truehd.mkv`, `h264-flac51.mkv` | H.264 High | AC-3, E-AC-3, DTS, TrueHD, FLAC, all 5.1 | |

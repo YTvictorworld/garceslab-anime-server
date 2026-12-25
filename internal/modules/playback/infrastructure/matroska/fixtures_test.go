@@ -59,6 +59,8 @@ var generatedFixtures = map[string]expectedFixture{
 	"h264-aac.mp4": {videoCodec: "h264", videoProfile: "High", pixFmt: "yuv420p", audio: []string{"aac:2"}, mp4: true},
 	"h264-dual-audio.mkv": {videoCodec: "h264", videoProfile: "High", pixFmt: "yuv420p", audio: []string{"aac:2", "ac3:6"},
 		codecID: "V_MPEG4/ISO/AVC", cues: true},
+	"h264-dts-then-aac.mkv": {videoCodec: "h264", videoProfile: "High", pixFmt: "yuv420p", audio: []string{"dts:6", "aac:2"},
+		codecID: "V_MPEG4/ISO/AVC", cues: true},
 	"hi10p-flac51.mkv": {videoCodec: "h264", videoProfile: "High 10", pixFmt: "yuv420p10le", audio: []string{"flac:6"},
 		codecID: "V_MPEG4/ISO/AVC", cues: true},
 	"hevc10-opus.mkv": {videoCodec: "hevc", videoProfile: "Main 10", pixFmt: "yuv420p10le", audio: []string{"opus:2"},

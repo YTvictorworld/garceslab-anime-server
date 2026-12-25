@@ -59,6 +59,14 @@ ff -f lavfi -i "$VIDEO_IN" -f lavfi -i "$AUDIO_IN" -f lavfi -i "$AUDIO_IN" \
     -metadata:s:a:0 language=jpn -metadata:s:a:1 language=eng -disposition:a:0 default -disposition:a:1 0 \
     $COMMON "$out/h264-dual-audio.mkv"
 
+# 3b. Two audio tracks whose FIRST can't be played by a browser: DTS 5.1 at 440 Hz (English,
+# default), then AAC stereo at 1 kHz (Japanese). The tones differ so a test can tell which track a
+# player picked.
+ff -f lavfi -i "$VIDEO_IN" -f lavfi -i "$AUDIO_IN" -f lavfi -i "sine=frequency=1000:sample_rate=48000:duration=$DURATION" \
+    -map 0:v -map 1:a -map 2:a $H264 -c:a:0 dca -strict -2 -b:a:0 768k -ac:a:0 6 -c:a:1 aac -b:a:1 128k -ac:a:1 2 \
+    -metadata:s:a:0 language=eng -metadata:s:a:1 language=jpn -disposition:a:0 default -disposition:a:1 0 \
+    $COMMON "$out/h264-dts-then-aac.mkv"
+
 # 4. Hi10p (H.264 High 10) + FLAC 5.1.
 ff -f lavfi -i "$VIDEO_IN" -f lavfi -i "$AUDIO_IN" -map 0:v -map 1:a \
     -c:v libx264 -preset veryfast -profile:v high10 -pix_fmt yuv420p10le -crf 32 -g 48 \
