@@ -23,7 +23,8 @@ const ThermalSamples = 3
 
 // ThermalGuard decides whether translation pauses because the machine runs hot, from the
 // median of the last readings of each sensor, with a gap between pausing and resuming. A sensor
-// that can't be read doesn't take part.
+// that can't be read doesn't take part, and its history is dropped: with no valid data nothing
+// pauses (and a pause in progress ends).
 type ThermalGuard struct {
 	cpu, gpu []float64
 	paused   bool
@@ -35,9 +36,12 @@ type Reading struct {
 	OK bool
 }
 
+// push adds a reading; one that can't be read clears that sensor's history: old values must not
+// keep deciding (a sensor that stopped during a pause would hold it for ever, and the status
+// would keep showing its last temperature).
 func push(s []float64, r Reading) []float64 {
 	if !r.OK {
-		return s
+		return nil
 	}
 	s = append(s, r.C)
 	if len(s) > ThermalSamples {

@@ -147,6 +147,9 @@ function LiveStatusCard() {
                     <span>Next episodes being prepared: <b className="text-[--foreground]">{info.prefetches}</b></span>
                     <span>Saved translations: <b className="text-[--foreground]">{info.stored}</b> ({formatMB(info.storedMb)})</span>
                     {!!info.checkedAt && <span>Last checked: {new Date(info.checkedAt * 1000).toLocaleTimeString()}</span>}
+                    <span>CPU: <b className="text-[--foreground]">{info.cpuTempC ? `${Math.round(info.cpuTempC)} °C` : "unknown"}</b></span>
+                    <span>GPU: <b className="text-[--foreground]">{info.gpuTempC ? `${Math.round(info.gpuTempC)} °C` : "unknown"}</b></span>
+                    {info.thermalPaused && <span><Badge intent="warning" size="sm">Paused: the machine is hot</Badge></span>}
                 </div>
             </div>
         </SettingsCard>

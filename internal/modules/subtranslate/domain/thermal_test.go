@@ -73,3 +73,32 @@ func TestThermalGuardWithoutSensors(t *testing.T) {
 		t.Fatal("no medians without readings")
 	}
 }
+
+// Review: a sensor that stops answering during a pause must not hold it (nor show its last value).
+func TestThermalSensorLostDuringAPause(t *testing.T) {
+	var g ThermalGuard
+	l := DefaultThermalLimits()
+	for i := 0; i < 3; i++ {
+		g.Add(r(60), r(85), l)
+	}
+	if !g.Paused() {
+		t.Fatal("paused at 85 °C")
+	}
+	g.Add(r(60), none, l)
+	if _, _, _, gok := g.Medians(); gok {
+		t.Fatal("the GPU is unknown once it can't be read")
+	}
+	if g.Paused() {
+		t.Fatal("the CPU is cool and the GPU unknown: resume")
+	}
+	var h ThermalGuard
+	for i := 0; i < 3; i++ {
+		h.Add(r(90), none, l)
+	}
+	for i := 0; i < 1000; i++ {
+		h.Add(none, none, l)
+	}
+	if h.Paused() {
+		t.Fatal("no valid data: no pause")
+	}
+}
