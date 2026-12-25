@@ -170,7 +170,7 @@ func (c *Client) Complete(ctx context.Context, req ChatRequest) (ChatResponse, e
 		return ChatResponse{}, fmt.Errorf("decoding the reply: %w", jerr)
 	}
 	if resp.StatusCode != http.StatusOK {
-		e := &HTTPError{Status: resp.Status}
+		e := &HTTPError{Status: resp.Status, Body: firstLine(string(data), 300)}
 		if reply.Error != nil {
 			e.Detail = firstLine(reply.Error.Message, 300)
 		}
@@ -203,6 +203,8 @@ func (c *Client) Complete(ctx context.Context, req ChatRequest) (ChatResponse, e
 type HTTPError struct {
 	Status string
 	Detail string
+	// Body is the first line of the answer (only for classifying it; never logged).
+	Body string
 }
 
 func (e *HTTPError) Error() string { return "chat completion: " + e.Status }
@@ -371,7 +373,7 @@ func (c *Client) completeRaw(ctx context.Context, req ChatRequest) (ChatResponse
 	var r rawReply
 	jerr := json.Unmarshal(data, &r)
 	if resp.StatusCode != http.StatusOK {
-		e := &HTTPError{Status: resp.Status}
+		e := &HTTPError{Status: resp.Status, Body: firstLine(string(data), 300)}
 		if r.Error != nil {
 			e.Detail = firstLine(r.Error.Message, 300)
 		}

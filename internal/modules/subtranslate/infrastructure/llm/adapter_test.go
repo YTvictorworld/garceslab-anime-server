@@ -86,16 +86,39 @@ func TestFakeTranslateKeepsWhatMatters(t *testing.T) {
 	}
 }
 
-// llama-swap answers 500 when llama-server couldn't start (out of GPU memory): that is not an
-// answer that failed the checks.
+// llama-swap answers 502 when llama-server couldn't start or failed its health check: that is
+// "the model couldn't start". A 500 about one request is a failed request (the retry ladder),
+// and a 502 without llama-swap's start error is an unavailable server.
 func TestModelThatCouldNotStart(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, _ = w.Write([]byte(`{"error":{"message":"upstream command exited prematurely"}}`))
-	}))
-	defer srv.Close()
-	_, err := NewService(srv.URL+"/v1", "").TranslateBatch(context.Background(), application.BatchRequest{RequestID: "b1", Lines: []application.BatchLine{{ID: 0, Text: "x"}}})
-	if !errors.Is(err, application.ErrModelFailed) {
-		t.Fatalf("%v", err)
+	cases := []struct {
+		code int
+		body string
+		want error
+	}{
+		{502, "unable to start process: upstream command exited prematurely", application.ErrModelFailed},
+		{502, `{"error":{"message":"health check timed out"}}`, application.ErrModelFailed},
+		{500, `{"error":{"message":"upstream command exited prematurely: cudaMalloc failed: out of memory"}}`, application.ErrModelFailed},
+		{502, "bad gateway", application.ErrLLMUnavailable},
+		{500, `{"error":{"message":"the request exceeds the available context size"}}`, nil},
+	}
+	for _, c := range cases {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(c.code)
+			_, _ = w.Write([]byte(c.body))
+		}))
+		_, err := NewService(srv.URL+"/v1", "").TranslateBatch(context.Background(), application.BatchRequest{RequestID: "b1", Lines: []application.BatchLine{{ID: 0, Text: "x"}}})
+		srv.Close()
+		if err == nil {
+			t.Fatalf("%d %s: no error", c.code, c.body)
+		}
+		if c.want == nil {
+			if errors.Is(err, application.ErrModelFailed) || errors.Is(err, application.ErrLLMUnavailable) {
+				t.Errorf("%d %s: a request-specific error must not stop the chunk for good: %v", c.code, c.body, err)
+			}
+			continue
+		}
+		if !errors.Is(err, c.want) {
+			t.Errorf("%d %s: %v, want %v", c.code, c.body, err, c.want)
+		}
 	}
 }

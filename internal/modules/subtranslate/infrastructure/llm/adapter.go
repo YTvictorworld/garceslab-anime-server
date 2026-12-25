@@ -246,13 +246,18 @@ func classify(err error) error {
 	if errors.As(err, &he) {
 		code := 0
 		fmt.Sscanf(he.Status, "%d", &code)
-		if code == http.StatusBadGateway || code == http.StatusServiceUnavailable || code == http.StatusGatewayTimeout {
+		switch {
+		case code == http.StatusBadGateway && modelStartFailed(he):
+			// llama-swap answers 502 when llama-server couldn't start or failed its health check
+			// (out of GPU memory, a wrong path or flag).
+			return fmt.Errorf("%w: %s", application.ErrModelFailed, he.Status)
+		case code == http.StatusBadGateway || code == http.StatusServiceUnavailable || code == http.StatusGatewayTimeout:
 			return fmt.Errorf("%w: %s", application.ErrLLMUnavailable, he.Status)
-		}
-		if code == http.StatusInternalServerError {
-			// llama-swap's answer when llama-server failed to start (e.g. out of GPU memory).
+		case code == http.StatusInternalServerError && modelStartFailed(he):
 			return fmt.Errorf("%w: %s", application.ErrModelFailed, he.Status)
 		}
+		// Any other answer (a 500 about this request) is a failed request: the chunk's retry
+		// ladder handles it.
 		return err
 	}
 	var ne net.Error
@@ -269,4 +274,17 @@ func redact(err error) string {
 		return ue.Unwrap().Error()
 	}
 	return "request failed"
+}
+
+// modelStartFailed recognises llama-swap's answer for a model that couldn't start: its error
+// text names the process, its start or its health check.
+func modelStartFailed(he *HTTPError) bool {
+	t := strings.ToLower(he.Detail + " " + he.Body)
+	for _, m := range []string{"unable to start", "failed to start", "start process", "upstream command exited", "process exited",
+		"health check", "healthcheck", "exited prematurely", "cudamalloc", "out of memory"} {
+		if strings.Contains(t, m) {
+			return true
+		}
+	}
+	return false
 }
