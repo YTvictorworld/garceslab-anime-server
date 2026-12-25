@@ -248,3 +248,27 @@ func TestProgressResetsTheFormatCountFirst(t *testing.T) {
 	lines, _ := h.svc.Lines(context.Background(), st.JobID, 0, "source")
 	require.False(t, lines.Complete, "progress started the count again")
 }
+
+// Re-review: progress also resets the growing wait between failed readings (10 s again, not
+// the 5 minutes reached after many failures without progress).
+func TestProgressResetsTheRetryWait(t *testing.T) {
+	h := newHarness(t)
+	f := file(99)
+	h.ext.add(f, english(), 60)
+	h.ext.mu.Lock()
+	h.ext.clock = h.clock
+	h.ext.partialErr = errors.New("extract: open link: temporary failure")
+	h.ext.partialSeq = []int{20, 20, 20, 20, 20, 20, 30, 30}
+	h.ext.mu.Unlock()
+	h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
+	h.nudgeUntil(func() bool { return h.reads() >= 7 }) // the 7th reading makes progress
+	require.Eventually(t, func() bool {
+		h.clock.Add(11 * time.Second)
+		_, _ = h.svc.UpdateSettings(context.Background(), subtranslate.SettingsPatch{})
+		return h.reads() >= 8
+	}, 20*time.Second, 5*time.Millisecond)
+	h.ext.mu.Lock()
+	gap := h.ext.starts[7].Sub(h.ext.starts[6])
+	h.ext.mu.Unlock()
+	require.Less(t, gap, 2*time.Minute, "after progress the next retry comes after the short wait")
+}

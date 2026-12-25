@@ -606,7 +606,7 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 	// Progress (new lines in this reading) resets the count first, so a reading that brought
 	// lines and then stopped never counts as one more failure in a row.
 	if len(lj.lines) > lj.linesAtExtract {
-		lj.extractFails = 0
+		lj.extractFails, lj.netFails = 0, 0 // and the wait before the next retry is short again
 	}
 	switch {
 	case err == nil && s.switchSuspiciousSource(lj, domain.SignsMode(st.Signs)):

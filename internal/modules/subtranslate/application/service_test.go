@@ -49,6 +49,9 @@ type fakeExtractor struct {
 	failWith error
 	// partialSeq, when set, gives the partial count of each reading in turn (the last repeats).
 	partialSeq []int
+	// clock and starts record when each reading started (fake time).
+	clock  *fakeClock
+	starts []time.Time
 }
 
 func (x *fakeExtractor) add(f domain.FileRef, tracks []domain.Track, lines int) {
@@ -73,6 +76,9 @@ func (x *fakeExtractor) Tracks(_ context.Context, f domain.FileRef) (application
 func (x *fakeExtractor) Lines(ctx context.Context, f domain.FileRef, track int, focus time.Duration, emit func([]domain.Line) error) error {
 	x.mu.Lock()
 	x.reads++
+	if x.clock != nil {
+		x.starts = append(x.starts, x.clock.Now())
+	}
 	n := x.lines[f.Key()]
 	block := x.block
 	if x.failures > 0 {
