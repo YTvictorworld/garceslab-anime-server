@@ -108,12 +108,16 @@ Example compose service (pin the image tag or digest):
 ```
 
 ```yaml
-# llm/llama-swap.yaml
+# llm/llama-swap.yaml (also in the repository: deploy/llm/llama-swap.yaml)
 models:
   equilibrado:
     cmd: llama-server --port ${PORT} -m /models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf -ngl 99 -c 8192 -np 1 --poll 0 -t 2 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --jinja --no-webui
+    env:
+      - "LD_PRELOAD=/config/libblocksync.so"   # REQUIRED on laptop GPUs, see "Heat" below
     ttl: 300
 ```
+
+and mount the shim next to the config: `- ./llm/libblocksync.so:/config/libblocksync.so:ro`.
 
 **On a 4 GB GPU (the RTX 3050 Laptop) use `-c 8192 -np 1`**, as above: `-c 16384 -np 2` does not
 fit (the compute buffers fail with "cudaMalloc out of memory" and llama-server exits; measured on
@@ -126,6 +130,30 @@ requests.
 
 Then in the web: **Settings → Translation** → enable, URL `http://garceslab-llm:8080/v1`, **Test
 connection**. The model name per preset must match llama-swap's (`equilibrado` by default).
+
+### Heat: the CUDA busy-wait (required on laptop GPUs)
+
+By default the CUDA runtime makes the thread that waits for the GPU **spin**: llama-server's main
+thread sits at ~99 % of a CPU core during every request. On the mini PC that took the CPU to about
+92 °C within a minute. The fix is a tiny `LD_PRELOAD` shim, `deploy/llm/blocksync.c`, that sets
+`cudaDeviceScheduleBlockingSync` (the driver's "blocking sync") on the GPU before llama.cpp creates
+its context, so waiting sleeps instead. Measured on the test server: llama-server at ~5 % CPU, the
+CPU at about 68–70 °C, and only 1–3 % less speed. **It is required on laptop GPUs.**
+
+Build it once with the same C library as the llama-swap image (check with `docker run --rm
+--entrypoint cat <image> /etc/os-release` and use that distribution's image; a library built on a
+newer system may not load in an older one):
+
+```sh
+# in the folder with llama-swap.yaml (llm/), e.g. for an Ubuntu 24.04 based image
+docker run --rm -v "$PWD:/w" -w /w ubuntu:24.04 sh -c \
+  'apt-get update -qq && apt-get install -y -qq gcc >/dev/null && gcc -O2 -shared -fPIC -o libblocksync.so blocksync.c -ldl'
+```
+
+At start, llama-server's log shows `blocksync: init=0 dev0 flags=4 -> 0` when it worked.
+
+Other heat sources: a background process at 99 % CPU on the host (a browser kiosk, for example)
+adds its own heat to the GPU's; check `top` on the host when the machine runs hot.
 
 Without a GPU, a fake model is available for development: `go run
 ./internal/modules/subtranslate/tools/fakellm` answers with Spanish-looking words, so the whole

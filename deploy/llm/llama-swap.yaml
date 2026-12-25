@@ -1,0 +1,15 @@
+# llama-swap configuration for the subtitle translation's language model on a 4 GB laptop GPU
+# (RTX 3050 Laptop), as measured on the test server. See docs/features/subtitle-translation.md.
+#
+# - -c 8192 -np 1: one request at a time with an 8192-token context (-c 16384 -np 2 runs out of
+#   GPU memory and llama-server exits). The server's defaults match (model slots 1, context per
+#   request 8192).
+# - --poll 0 -t 2: no CPU busy-polling between requests.
+# - LD_PRELOAD=/config/libblocksync.so: the GPU wait sleeps instead of spinning a CPU core at
+#   99 % (built from deploy/llm/blocksync.c; required on laptop GPUs).
+models:
+  equilibrado:
+    cmd: llama-server --port ${PORT} -m /models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf -ngl 99 -c 8192 -np 1 --poll 0 -t 2 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --jinja --no-webui
+    env:
+      - "LD_PRELOAD=/config/libblocksync.so"
+    ttl: 300
