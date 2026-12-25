@@ -33,6 +33,20 @@ server come next (#100, PR 2).
   external player."). Tracks a browser can't decode are marked "(can't play here)". Switching in
   every browser comes with the server's repackaging (#100, PR 2).
 
+Settings → Playback, before and after:
+
+![Before: only the parked desktop player and the external player link](../images/browser-playback-settings-before.webp)
+![After: "Play in the browser (recommended)" first](../images/browser-playback-settings-after.webp)
+
+The player in Chromium with the generated test videos: ASS subtitles with the file's font (a
+dialogue line and a slanted sign), PGS image subtitles, the audio menu of a two-track file, and the
+message for a DTS release:
+
+![ASS subtitles with the attached font](../images/browser-playback-ass.webp)
+![PGS image subtitles](../images/browser-playback-pgs.webp)
+![The audio menu in a browser that plays one track](../images/browser-playback-audio-menu.webp)
+![The message for a release whose audio the browser can't play](../images/browser-playback-cant-play.webp)
+
 ## Which releases play directly
 
 Measured with the [generated test videos](../development/test-videos.md) in Chromium 155 and
@@ -90,6 +104,17 @@ The check is the security module's `GuardRemoteServerPlayback`
 (`internal/modules/security/webapi/remote_playback.go`), passed to the playback routes as a port
 (`RemotePlaybackGuard`) and used by `POST /api/v1/debrid/stream/start` and
 `POST /api/v1/torrentstream/start`.
+
+## The subtitle renderer in the Docker image
+
+ASS and SRT subtitles are drawn by JASSUB (libass in a web worker), whose worker and WebAssembly
+files the web build serves from `/jassub/`. The Docker image left them out (`.dockerignore` excluded
+`seanime-web/public/jassub`, and the files the web build regenerates there didn't reach its output), so in a
+browser served by the image the renderer never started and no ASS or SRT subtitle showed; the
+desktop app has its own copy and wasn't affected. The files are committed and now go into the image;
+`jassub` is pinned to the exact version they were built from (2.5.6).
+
+## Security details
 
 The stream's address the browser gets is the server's own (with the server's signed token when a
 password is set); the debrid link stays on the server, as for the desktop app

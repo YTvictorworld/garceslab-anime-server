@@ -1,7 +1,7 @@
 # The browser plays torrent and debrid streams when it can play the release as it is (#372)
 
 Date: 2026-12
-Files: `seanime-web/src/app/(main)/_features/native-player/`, `seanime-web/src/app/(main)/_features/layout/main-layout.tsx`, `seanime-web/src/app/(main)/entry/_lib/stream-playback-type.ts`, `seanime-web/src/app/(main)/entry/_containers/debrid-stream/_lib/handle-debrid-stream.ts`, `seanime-web/src/app/(main)/entry/_containers/torrent-stream/_lib/handle-torrent-stream.ts`, `seanime-web/src/app/(main)/_atoms/playback.atoms.tsx`, `seanime-web/src/app/(main)/settings/_components/playback-settings.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core-audio-menu.tsx`, `seanime-web/src/app/(main)/_features/media-core/media-core-overlays.tsx`, `internal/modules/security/webapi/remote_playback.go`, `internal/modules/playback/webapi/debrid.go`, `internal/modules/playback/webapi/torrentstream.go`, `internal/modules/playback/module.go`, `internal/host/legacy.go`, `internal/testutil/pgsfixture/`, `scripts/fixtures/`, `docs/features/browser-playback.md`, `docs/development/test-videos.md`
+Files: `.dockerignore`, `seanime-web/src/app/(main)/_features/native-player/`, `seanime-web/src/app/(main)/_features/layout/main-layout.tsx`, `seanime-web/src/app/(main)/entry/_lib/stream-playback-type.ts`, `seanime-web/src/app/(main)/entry/_containers/debrid-stream/_lib/handle-debrid-stream.ts`, `seanime-web/src/app/(main)/entry/_containers/torrent-stream/_lib/handle-torrent-stream.ts`, `seanime-web/src/app/(main)/_atoms/playback.atoms.tsx`, `seanime-web/src/app/(main)/settings/_components/playback-settings.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core-audio-menu.tsx`, `seanime-web/src/app/(main)/_features/media-core/media-core-overlays.tsx`, `internal/modules/security/webapi/remote_playback.go`, `internal/modules/playback/webapi/debrid.go`, `internal/modules/playback/webapi/torrentstream.go`, `internal/modules/playback/module.go`, `internal/host/legacy.go`, `internal/testutil/pgsfixture/`, `scripts/fixtures/`, `docs/features/browser-playback.md`, `docs/development/test-videos.md`
 
 ## 2026-12 (playback: watching streams in the browser, #372, first step of #100)
 
@@ -32,4 +32,7 @@ Files: `seanime-web/src/app/(main)/_features/native-player/`, `seanime-web/src/a
   generated files for every format (H.264, Hi10p, HEVC 10-bit, AC-3, E-AC-3, DTS, TrueHD, FLAC 5.1,
   ASS, SRT, PGS, no seek index), with a PGS writer since ffmpeg can't encode PGS. See
   `docs/development/test-videos.md`.
-- `jassub` is pinned to 2.5.6 (was `^2.5.6`).
+- **ASS and SRT subtitles in a browser served by the Docker image** (`.dockerignore`): the image
+  left out the subtitle renderer's worker files (`/jassub/` answered with the web page), so no ASS
+  or SRT subtitle showed in a browser; they are included now, and `jassub` is pinned to 2.5.6 (was
+  `^2.5.6`), the version they were built from.
