@@ -368,7 +368,10 @@ func (r *run) flush() error {
 		return batch[i].ReadOrder < batch[j].ReadOrder
 	})
 	r.emitted += len(batch)
-	return r.emit(batch)
+	if err := r.emit(batch); err != nil {
+		return emitError{err}
+	}
+	return nil
 }
 
 // warnOnce logs the first problem of a kind per call (no text, no URL).
@@ -417,6 +420,13 @@ func (r *run) findFirstCluster(ctx context.Context) (int64, error) {
 // block) only loses that line: the reading goes on, so one bad block can't leave the rest of the
 // episode untranslated.
 func fatalRead(ctx context.Context, err error) bool {
-	return ctx.Err() != nil || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) ||
+	var ee emitError
+	return errors.As(err, &ee) || ctx.Err() != nil || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) ||
 		errors.Is(err, ErrLinkRejected) || errors.Is(err, ErrNoRange) || errors.Is(err, ErrHTTPStatus)
 }
+
+// emitError is the caller's own error from emit: it always stops the reading.
+type emitError struct{ err error }
+
+func (e emitError) Error() string { return e.err.Error() }
+func (e emitError) Unwrap() error { return e.err }

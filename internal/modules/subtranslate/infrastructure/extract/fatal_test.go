@@ -10,7 +10,8 @@ import (
 // Only errors that stop fetching the file stop the reading; one bad block loses one line.
 func TestFatalRead(t *testing.T) {
 	ctx := context.Background()
-	for _, err := range []error{ErrLinkRejected, fmt.Errorf("x: %w", ErrNoRange), fmt.Errorf("%w: 404", ErrHTTPStatus), context.Canceled} {
+	for _, err := range []error{ErrLinkRejected, fmt.Errorf("x: %w", ErrNoRange), fmt.Errorf("%w: 404", ErrHTTPStatus), context.Canceled,
+		fmt.Errorf("flush: %w", emitError{errors.New("the caller stopped")})} {
 		if !fatalRead(ctx, err) {
 			t.Errorf("%v must stop the reading", err)
 		}
