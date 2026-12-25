@@ -290,3 +290,13 @@ func TestSplitBatchKeepsTheHalfThatCameBack(t *testing.T) {
 		}
 	}
 }
+
+// Review: Chinese or Japanese text takes about a token a character, not one per three.
+func TestTokenEstimateForCJK(t *testing.T) {
+	zh := strings.Repeat("你昨天晚上去哪里了我一直在车站等你", 10) // 170 characters
+	latin := strings.Repeat("abc", 57)            // 171 characters
+	ez := application.EstimateTokens(application.BatchRequest{Lines: []application.BatchLine{{Text: zh}}})
+	el := application.EstimateTokens(application.BatchRequest{Lines: []application.BatchLine{{Text: latin}}})
+	require.GreaterOrEqual(t, ez, 170, "one token per CJK character at least")
+	require.Less(t, el, 100, "Latin text stays about three characters a token")
+}

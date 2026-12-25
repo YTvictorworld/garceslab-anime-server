@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/rs/zerolog"
@@ -498,20 +499,40 @@ func ContextBudget(contextTokens int) int {
 }
 
 // EstimateTokens is a conservative count of a batch request's prompt tokens: about three
-// characters a token (subtitle text, JSON punctuation and the placeholders tokenize short),
-// plus the JSON of each line and context entry.
+// characters a token for Latin text (subtitle text, JSON punctuation and the placeholders
+// tokenize short), but one token for each Chinese, Japanese or Korean character (they rarely
+// share a token), plus the JSON of each line and context entry.
 func EstimateTokens(req BatchRequest) int {
-	chars := utf8.RuneCountInString(req.System) + utf8.RuneCountInString(req.RetryNote) + 80
+	latin, cjk := 80, 0
+	add := func(s string, extra int) {
+		latin += extra
+		for _, r := range s {
+			if isCJK(r) {
+				cjk++
+			} else {
+				latin++
+			}
+		}
+	}
+	add(req.System, 0)
+	add(req.RetryNote, 0)
 	for _, l := range req.Lines {
-		chars += utf8.RuneCountInString(l.Text) + utf8.RuneCountInString(l.Who) + 30
+		add(l.Text, 30)
+		add(l.Who, 0)
 	}
 	for _, c := range req.ContextBefore {
-		chars += utf8.RuneCountInString(c.Src) + utf8.RuneCountInString(c.Tgt) + 20
+		add(c.Src, 20)
+		add(c.Tgt, 0)
 	}
 	for _, a := range req.ContextAfter {
-		chars += utf8.RuneCountInString(a) + 4
+		add(a, 4)
 	}
-	return chars/3 + 1
+	return latin/3 + cjk + 1
+}
+
+// isCJK reports whether a rune is a Chinese, Japanese or Korean character.
+func isCJK(r rune) bool {
+	return unicode.Is(unicode.Han, r) || unicode.Is(unicode.Hiragana, r) || unicode.Is(unicode.Katakana, r) || unicode.Is(unicode.Hangul, r)
 }
 
 // finish fills Final for the lines accepted so far when a chunk stops early (the server went
