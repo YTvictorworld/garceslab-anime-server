@@ -603,6 +603,11 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 	var src SourceData
 	save := false
 	fail := ""
+	// Progress (new lines in this reading) resets the count first, so a reading that brought
+	// lines and then stopped never counts as one more failure in a row.
+	if len(lj.lines) > lj.linesAtExtract {
+		lj.extractFails = 0
+	}
 	switch {
 	case err == nil && s.switchSuspiciousSource(lj, domain.SignsMode(st.Signs)):
 		// A mislabelled signs track: the next candidate is read instead.
@@ -643,9 +648,6 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 		s.d.Log.Warn().Err(logging.RedactError(err)).Str("job", lj.job.ID).Int("lines", len(lj.lines)).
 			Msg("subtranslate: some subtitle lines can't be read; finishing the episode with the rest")
 	default:
-		if len(lj.lines) > lj.linesAtExtract {
-			lj.extractFails = 0 // progress: the failures count again from zero
-		}
 		if errors.Is(err, ErrSourceFormat) {
 			lj.extractFails++
 		}

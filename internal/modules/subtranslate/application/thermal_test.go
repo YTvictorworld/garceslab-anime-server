@@ -230,3 +230,21 @@ func TestUnreadableSubtitlesFailTheJob(t *testing.T) {
 	s, _ := h.svc.JobStatusFor(context.Background(), st2.JobID, "")
 	require.Contains(t, s.Error, "can't be read")
 }
+
+// Re-review: progress resets the count before it is checked, so a reading that brought lines
+// and then stopped never closes the episode early.
+func TestProgressResetsTheFormatCountFirst(t *testing.T) {
+	h := newHarness(t)
+	f := file(98)
+	h.ext.add(f, english(), 60)
+	// Three readings stop at line 20 (the count reaches 3); every later one gets a little
+	// further (progress) and stops again.
+	h.ext.mu.Lock()
+	h.ext.partialSeq = []int{20, 20, 20, 30, 32, 34, 36, 38, 40}
+	h.ext.mu.Unlock()
+	st := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
+	h.nudgeUntil(func() bool { return h.reads() >= 6 })
+	require.Eventually(t, func() bool { return h.svc.Info(context.Background()).Running == 0 }, 10*time.Second, time.Millisecond)
+	lines, _ := h.svc.Lines(context.Background(), st.JobID, 0, "source")
+	require.False(t, lines.Complete, "progress started the count again")
+}
