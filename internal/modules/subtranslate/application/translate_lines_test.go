@@ -244,3 +244,49 @@ func TestDefaultsForA4GBGPU(t *testing.T) {
 	require.Equal(t, 1, st.Slots)
 	require.Equal(t, 8192, st.ContextTokens)
 }
+
+// Review: when the second half of a split batch fails, the first half's translations are kept
+// (not asked again), whether the failure is a bad answer or the model going away.
+func TestSplitBatchKeepsTheHalfThatCameBack(t *testing.T) {
+	long := strings.Repeat("Where were you when the lights went out in the old station by the river? ", 3)
+	var texts []string
+	for i := 0; i < 40; i++ {
+		texts = append(texts, long)
+	}
+	for _, failure := range []error{errors.New("reply is not the expected JSON"), application.ErrModelFailed} {
+		fake := &llm.Fake{}
+		tr := newTranslator(t, fake)
+		tr.ContextTokens = application.DefaultContextTokens
+		tr.Preset.BatchSize, tr.Preset.MaxBatchChars = 40, 100000
+		calls := 0
+		fake.SetOnBatch(func(r application.BatchRequest, texts map[int]string) (map[int]string, error) {
+			calls++
+			if calls == 2 {
+				return nil, failure
+			}
+			return texts, nil
+		})
+		res, _, _, err := tr.TranslateChunk(context.Background(), chunk(texts...))
+		reqs := fake.Requests()
+		first := map[int]bool{}
+		for _, l := range reqs[0].Lines {
+			first[l.ID] = true
+		}
+		for _, r := range res {
+			if first[r.ID] {
+				require.NotEmpty(t, r.Final, "%v: the first half is kept", failure)
+				require.False(t, r.Fallback)
+			}
+		}
+		if errors.Is(failure, application.ErrModelFailed) {
+			require.ErrorIs(t, err, application.ErrModelFailed)
+			continue
+		}
+		require.NoError(t, err)
+		for _, r := range reqs[2:] {
+			for _, l := range r.Lines {
+				require.False(t, first[l.ID], "the first half isn't asked again")
+			}
+		}
+	}
+}

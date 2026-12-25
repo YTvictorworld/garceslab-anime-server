@@ -159,29 +159,31 @@ func (t *ChunkTranslator) TranslateChunk(ctx context.Context, in ChunkInput) ([]
 				note = retryNote(in.Lines, pending, issues)
 				st.RetriedLines += len(pending)
 			}
-			outs, props, err := t.batch(ctx, &st, system, in.Lines, allIndexes(len(in.Lines)), in.Before, in.After, temp, note, attempt == 0)
+			// The retry sends only the lines still pending: a batch split to fit the context
+			// keeps the half that came back.
+			outs, props, err := t.batch(ctx, &st, system, in.Lines, pending, in.Before, in.After, temp, note, attempt == 0)
+			proposals = append(proposals, props...)
 			if err != nil {
-				if fatal(ctx, err) {
-					return results, st, proposals, err
-				}
 				for _, i := range pending {
 					if issues[i] == nil {
 						issues[i] = []string{translate.IssueMissing}
 					}
 				}
 			}
-			proposals = append(proposals, props...)
 			pending = t.accept(in.Lines, pending, outs, check, results, accepted, issues, attempt == 0)
+			if err != nil && fatal(ctx, err) {
+				return t.finish(in, results, accepted, masks), st, proposals, err
+			}
 		}
 		// Rung 3: the failing lines in halves (the model sees fewer lines at a time).
 		if len(pending) > 1 {
 			half := (len(pending) + 1) / 2
 			for _, part := range [][]int{pending[:half], pending[half:]} {
 				outs, _, err := t.batch(ctx, &st, system, in.Lines, part, in.Before, in.After, t.Preset.RetryTemperature, "", false)
-				if err != nil && fatal(ctx, err) {
-					return results, st, proposals, err
-				}
 				t.accept(in.Lines, part, outs, check, results, accepted, issues, false)
+				if err != nil && fatal(ctx, err) {
+					return t.finish(in, results, accepted, masks), st, proposals, err
+				}
 			}
 			pending = notAccepted(pending, accepted)
 		}
@@ -510,4 +512,15 @@ func EstimateTokens(req BatchRequest) int {
 		chars += utf8.RuneCountInString(a) + 4
 	}
 	return chars/3 + 1
+}
+
+// finish fills Final for the lines accepted so far when a chunk stops early (the server went
+// away): they are kept; the others are translated again later.
+func (t *ChunkTranslator) finish(in ChunkInput, results []LineResult, accepted []bool, masks []markers.Masked) []LineResult {
+	for i := range in.Lines {
+		if accepted[i] {
+			results[i].Final = masks[i].Restore(results[i].Text)
+		}
+	}
+	return results
 }

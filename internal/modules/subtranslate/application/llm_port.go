@@ -28,8 +28,9 @@ type LLM interface {
 var ErrLLMUnavailable = errors.New("the translation server is not available")
 
 // ErrModelFailed wraps a server that answers but whose model couldn't run the request: llama-swap
-// answers 502 (with its start error) when llama-server failed to start or its health check (out of GPU memory, a wrong path or flag). The jobs
-// wait, nothing falls back, and the settings page says so.
+// answers 502 (with its start error) when llama-server failed to start or its health check (out
+// of GPU memory, a wrong path or flag). The jobs wait, nothing falls back, and the settings page
+// says so.
 var ErrModelFailed = errors.New("the translation model couldn't start")
 
 // MsgModelFailed is what the settings page shows for ErrModelFailed.
