@@ -60,7 +60,8 @@ func (s *Service) schedule(ctx context.Context) {
 			s.startExtraction(ctx, lj)
 		}
 	}
-	for online && s.running < st.Slots {
+	// The thermal guard holds new chunks while the machine runs hot (the running ones finish).
+	for online && !s.thermal.Paused() && s.running < st.Slots {
 		lj, chunk, ok := s.bestChunk(now, signs, st.Slots)
 		if !ok || !s.startChunk(ctx, st, lj, chunk) {
 			break

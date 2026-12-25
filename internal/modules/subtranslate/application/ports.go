@@ -268,6 +268,12 @@ type ReleaseFinder interface {
 	Pick(ctx context.Context, profileID int64, mediaID, episode int) (ReleasePick, error)
 }
 
+// Thermometer reads the machine's temperatures in °C (an error: that sensor can't be read).
+type Thermometer interface {
+	CPU() (float64, error)
+	GPU() (float64, error)
+}
+
 // Events sends websocket events to devices.
 type Events interface {
 	SendTo(clientID string, event string, payload any)

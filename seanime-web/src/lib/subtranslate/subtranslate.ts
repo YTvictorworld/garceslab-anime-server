@@ -30,6 +30,10 @@ export type SubTranslateSettingsPatch = {
     maxLiveJobs?: number
     slots?: number
     contextTokens?: number
+    thermalCpuPause?: number
+    thermalGpuPause?: number
+    thermalCpuResume?: number
+    thermalGpuResume?: number
     allowScan?: boolean
     nightFrom?: number
     nightTo?: number
@@ -171,6 +175,10 @@ export type SubTranslateFormValues = {
     maxLiveJobs: number
     slots: number
     contextTokens: number
+    thermalCpuPause: number
+    thermalGpuPause: number
+    thermalCpuResume: number
+    thermalGpuResume: number
     allowScan: boolean
     nightFrom: number
     nightTo: number
@@ -200,6 +208,10 @@ export function settingsToFormValues(s: SubTranslate_Settings): SubTranslateForm
         maxLiveJobs: s.maxLiveJobs || 0,
         slots: s.slots || 0,
         contextTokens: s.contextTokens || 0,
+        thermalCpuPause: s.thermalCpuPause || 0,
+        thermalGpuPause: s.thermalGpuPause || 0,
+        thermalCpuResume: s.thermalCpuResume || 0,
+        thermalGpuResume: s.thermalGpuResume || 0,
         allowScan: s.allowScan,
         nightFrom: s.nightFrom || 0,
         nightTo: s.nightTo || 0,
@@ -262,6 +274,10 @@ export function buildSettingsPatch(s: SubTranslate_Settings, v: SubTranslateForm
     set("maxLiveJobs", v.maxLiveJobs, s.maxLiveJobs || 0)
     set("slots", v.slots, s.slots || 0)
     set("contextTokens", v.contextTokens, s.contextTokens || 0)
+    set("thermalCpuPause", v.thermalCpuPause, s.thermalCpuPause || 0)
+    set("thermalGpuPause", v.thermalGpuPause, s.thermalGpuPause || 0)
+    set("thermalCpuResume", v.thermalCpuResume, s.thermalCpuResume || 0)
+    set("thermalGpuResume", v.thermalGpuResume, s.thermalGpuResume || 0)
     set("allowScan", v.allowScan, s.allowScan)
     set("nightFrom", v.nightFrom, s.nightFrom || 0)
     set("nightTo", v.nightTo, s.nightTo || 0)

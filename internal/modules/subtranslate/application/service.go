@@ -11,6 +11,7 @@ import (
 	"github.com/rs/zerolog"
 
 	subtranslate "seanime/internal/modules/subtranslate/contracts"
+	"seanime/internal/modules/subtranslate/domain"
 	"seanime/internal/modules/subtranslate/domain/lang"
 	"seanime/internal/modules/subtranslate/domain/markers"
 )
@@ -29,8 +30,10 @@ type Deps struct {
 	Opening OpeningFinder
 	Finder  ReleaseFinder
 	Events  Events
-	Clock   Clock
-	Log     zerolog.Logger
+	// Thermometer reads the CPU and GPU temperatures for the thermal guard (nil: no guard).
+	Thermometer Thermometer
+	Clock       Clock
+	Log         zerolog.Logger
 	// EnvSettings are settings fixed by environment variables (they win over the saved ones).
 	EnvSettings func(s StoredSettings) (StoredSettings, []string)
 	// DebugText allows subtitle text in logs (development only).
@@ -61,6 +64,9 @@ type Service struct {
 	started      bool
 	prefetches   []time.Time
 	runCtx       context.Context // the loops' context (set by Start)
+	// thermal is the guard that pauses translation when the machine runs hot.
+	thermal       domain.ThermalGuard
+	thermalWarned bool
 	// glossaryMu serializes the glossary's read-modify-writes (chunks and the web).
 	glossaryMu sync.Mutex
 
@@ -112,6 +118,10 @@ func (s *Service) Start(ctx context.Context) error {
 		j := j
 		s.wg.Add(1)
 		go func() { defer s.wg.Done(); s.restartSync(j) }()
+	}
+	if s.d.Thermometer != nil {
+		s.wg.Add(1)
+		go func() { defer s.wg.Done(); s.thermalLoop(runCtx) }()
 	}
 	s.wg.Add(3)
 	go func() { defer s.wg.Done(); s.schedulerLoop(runCtx) }()
@@ -263,7 +273,15 @@ func (s *Service) checkHealth(ctx context.Context) {
 func (s *Service) Info(ctx context.Context) subtranslate.ServiceInfo {
 	s.mu.Lock()
 	info := subtranslate.ServiceInfo{Enabled: s.settings.Enabled, Online: s.online, Models: append([]string(nil), s.models...),
-		LastError: s.lastErr, Running: s.running}
+		LastError: s.lastErr, Running: s.running, ThermalPaused: s.thermal.Paused()}
+	if c, ok, g, gok := s.thermal.Medians(); ok || gok {
+		if ok {
+			info.CPUTempC = c
+		}
+		if gok {
+			info.GPUTempC = g
+		}
+	}
 	if !s.checked.IsZero() {
 		info.CheckedAt = s.checked.Unix()
 	}

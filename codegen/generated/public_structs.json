@@ -87271,6 +87271,17 @@
         "comments": []
       },
       {
+        "name": "Thermometer",
+        "jsonName": "Thermometer",
+        "goType": "Thermometer",
+        "typescriptType": "SubTranslate_Thermometer",
+        "usedTypescriptType": "SubTranslate_Thermometer",
+        "usedStructName": "modules/subtranslate/application.Thermometer",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "Clock",
         "jsonName": "Clock",
         "goType": "Clock",
@@ -87509,6 +87520,26 @@
         "comments": [
           " the loops' context (set by Start)"
         ]
+      },
+      {
+        "name": "thermal",
+        "jsonName": "thermal",
+        "goType": "domain.ThermalGuard",
+        "typescriptType": "SubTranslate_ThermalGuard",
+        "usedTypescriptType": "SubTranslate_ThermalGuard",
+        "usedStructName": "modules/subtranslate/domain.ThermalGuard",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "thermalWarned",
+        "jsonName": "thermalWarned",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
       },
       {
         "name": "glossaryMu",
@@ -89009,6 +89040,42 @@
         "comments": []
       },
       {
+        "name": "ThermalCPUPause",
+        "jsonName": "thermalCpuPause",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ThermalGPUPause",
+        "jsonName": "thermalGpuPause",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ThermalCPUResume",
+        "jsonName": "thermalCpuResume",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ThermalGPUResume",
+        "jsonName": "thermalGpuResume",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "AllowScan",
         "jsonName": "allowScan",
         "goType": "bool",
@@ -89235,6 +89302,42 @@
         "comments": []
       },
       {
+        "name": "ThermalCPUPause",
+        "jsonName": "thermalCpuPause",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ThermalGPUPause",
+        "jsonName": "thermalGpuPause",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ThermalCPUResume",
+        "jsonName": "thermalCpuResume",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ThermalGPUResume",
+        "jsonName": "thermalGpuResume",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "AllowScan",
         "jsonName": "allowScan",
         "goType": "bool",
@@ -89360,6 +89463,33 @@
         "goType": "int",
         "typescriptType": "number",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ThermalPaused",
+        "jsonName": "thermalPaused",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CPUTempC",
+        "jsonName": "cpuTempC",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPUTempC",
+        "jsonName": "gpuTempC",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": false,
         "public": true,
         "comments": []
       },
@@ -91248,6 +91378,118 @@
     ]
   },
   {
+    "filepath": "../internal/modules/subtranslate/domain/thermal.go",
+    "filename": "thermal.go",
+    "name": "ThermalLimits",
+    "formattedName": "SubTranslate_ThermalLimits",
+    "package": "modules/subtranslate/domain",
+    "fields": [
+      {
+        "name": "CPUPause",
+        "jsonName": "CPUPause",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPUPause",
+        "jsonName": "GPUPause",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CPUResume",
+        "jsonName": "CPUResume",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPUResume",
+        "jsonName": "GPUResume",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ThermalLimits are when translation pauses and resumes (°C). The defaults come from the test",
+      " server's thermal benchmark: pause at a CPU of 82 °C or a GPU of 80 °C, resume once the CPU is",
+      " at 70 °C or less and the GPU at 65 °C or less."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/subtranslate/domain/thermal.go",
+    "filename": "thermal.go",
+    "name": "ThermalGuard",
+    "formattedName": "SubTranslate_ThermalGuard",
+    "package": "modules/subtranslate/domain",
+    "fields": [
+      {
+        "name": "cpu",
+        "jsonName": "cpu",
+        "goType": "[]float64",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "paused",
+        "jsonName": "paused",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ThermalGuard decides whether translation pauses because the machine runs hot, from the",
+      " median of the last readings of each sensor, with a gap between pausing and resuming. A sensor",
+      " that can't be read doesn't take part."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/subtranslate/domain/thermal.go",
+    "filename": "thermal.go",
+    "name": "Reading",
+    "formattedName": "SubTranslate_Reading",
+    "package": "modules/subtranslate/domain",
+    "fields": [
+      {
+        "name": "C",
+        "jsonName": "C",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OK",
+        "jsonName": "OK",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Reading is one sensor reading (OK false: it couldn't be read)."
+    ]
+  },
+  {
     "filepath": "../internal/modules/subtranslate/domain/timing/text.go",
     "filename": "text.go",
     "name": "TextMatch",
@@ -92881,6 +93123,88 @@
     ],
     "comments": [
       " Store implements application.Store on subtranslate.db."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/subtranslate/infrastructure/thermal/thermal.go",
+    "filename": "thermal.go",
+    "name": "Config",
+    "formattedName": "SubTranslate_Config",
+    "package": "modules/subtranslate/infrastructure/thermal",
+    "fields": [
+      {
+        "name": "ThermalDir",
+        "jsonName": "ThermalDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HwmonDir",
+        "jsonName": "HwmonDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPUFile",
+        "jsonName": "GPUFile",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxAge",
+        "jsonName": "MaxAge",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Now",
+        "jsonName": "Now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Config says where to read."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/subtranslate/infrastructure/thermal/thermal.go",
+    "filename": "thermal.go",
+    "name": "Thermometer",
+    "formattedName": "SubTranslate_Thermometer",
+    "package": "modules/subtranslate/infrastructure/thermal",
+    "fields": [
+      {
+        "name": "c",
+        "jsonName": "c",
+        "goType": "Config",
+        "typescriptType": "SubTranslate_Config",
+        "usedTypescriptType": "SubTranslate_Config",
+        "usedStructName": "modules/subtranslate/infrastructure/thermal.Config",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Thermometer implements the application's Thermometer."
     ]
   },
   {

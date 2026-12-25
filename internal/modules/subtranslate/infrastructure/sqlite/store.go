@@ -477,28 +477,32 @@ func (settingsRow) TableName() string { return "subtranslate_settings" }
 // settingsFile is the saved form of the settings (the API key included: it never leaves the
 // server).
 type settingsFile struct {
-	Enabled         bool              `json:"enabled"`
-	URL             string            `json:"url"`
-	APIKey          string            `json:"apiKey,omitempty"`
-	Models          map[string]string `json:"models,omitempty"`
-	DefaultPreset   string            `json:"defaultPreset,omitempty"`
-	DefaultTarget   string            `json:"defaultTarget,omitempty"`
-	Honorifics      string            `json:"honorifics,omitempty"`
-	Signs           string            `json:"signs,omitempty"`
-	MaxWaitSec      int               `json:"maxWaitSec,omitempty"`
-	GapFallback     string            `json:"gapFallback,omitempty"`
-	SourceLanguages []string          `json:"sourceLanguages,omitempty"`
-	PrepareNext     bool              `json:"prepareNext"`
-	AiringQueue     bool              `json:"airingQueue"`
-	AutoSync        bool              `json:"autoSync"`
-	RetentionDays   int               `json:"retentionDays,omitempty"`
-	MaxSizeMB       int               `json:"maxSizeMb,omitempty"`
-	MaxLiveJobs     int               `json:"maxLiveJobs,omitempty"`
-	Slots           int               `json:"slots,omitempty"`
-	ContextTokens   int               `json:"contextTokens,omitempty"`
-	AllowScan       bool              `json:"allowScan"`
-	NightFrom       int               `json:"nightFrom,omitempty"`
-	NightTo         int               `json:"nightTo,omitempty"`
+	Enabled          bool              `json:"enabled"`
+	URL              string            `json:"url"`
+	APIKey           string            `json:"apiKey,omitempty"`
+	Models           map[string]string `json:"models,omitempty"`
+	DefaultPreset    string            `json:"defaultPreset,omitempty"`
+	DefaultTarget    string            `json:"defaultTarget,omitempty"`
+	Honorifics       string            `json:"honorifics,omitempty"`
+	Signs            string            `json:"signs,omitempty"`
+	MaxWaitSec       int               `json:"maxWaitSec,omitempty"`
+	GapFallback      string            `json:"gapFallback,omitempty"`
+	SourceLanguages  []string          `json:"sourceLanguages,omitempty"`
+	PrepareNext      bool              `json:"prepareNext"`
+	AiringQueue      bool              `json:"airingQueue"`
+	AutoSync         bool              `json:"autoSync"`
+	RetentionDays    int               `json:"retentionDays,omitempty"`
+	MaxSizeMB        int               `json:"maxSizeMb,omitempty"`
+	MaxLiveJobs      int               `json:"maxLiveJobs,omitempty"`
+	Slots            int               `json:"slots,omitempty"`
+	ContextTokens    int               `json:"contextTokens,omitempty"`
+	ThermalCPUPause  int               `json:"thermalCpuPause,omitempty"`
+	ThermalGPUPause  int               `json:"thermalGpuPause,omitempty"`
+	ThermalCPUResume int               `json:"thermalCpuResume,omitempty"`
+	ThermalGPUResume int               `json:"thermalGpuResume,omitempty"`
+	AllowScan        bool              `json:"allowScan"`
+	NightFrom        int               `json:"nightFrom,omitempty"`
+	NightTo          int               `json:"nightTo,omitempty"`
 }
 
 // LoadSettings implements application.Store (ok false: never saved).
@@ -520,6 +524,7 @@ func (s *Store) LoadSettings(ctx context.Context) (application.StoredSettings, b
 	out.PrepareNext, out.AiringQueue, out.AutoSync, out.RetentionDays, out.MaxSizeMB = f.PrepareNext, f.AiringQueue, f.AutoSync, f.RetentionDays, f.MaxSizeMB
 	out.MaxLiveJobs, out.Slots, out.AllowScan, out.NightFrom, out.NightTo = f.MaxLiveJobs, f.Slots, f.AllowScan, f.NightFrom, f.NightTo
 	out.ContextTokens = f.ContextTokens
+	out.ThermalCPUPause, out.ThermalGPUPause, out.ThermalCPUResume, out.ThermalGPUResume = f.ThermalCPUPause, f.ThermalGPUPause, f.ThermalCPUResume, f.ThermalGPUResume
 	out.APIKeyConfigured = f.APIKey != ""
 	return out, true, nil
 }
@@ -530,7 +535,8 @@ func (s *Store) SaveSettings(ctx context.Context, st application.StoredSettings)
 		DefaultTarget: st.DefaultTarget, Honorifics: st.Honorifics, Signs: st.Signs, MaxWaitSec: st.MaxWaitSec, GapFallback: st.GapFallback, SourceLanguages: st.SourceLanguages,
 		PrepareNext: st.PrepareNext, AiringQueue: st.AiringQueue, AutoSync: st.AutoSync, RetentionDays: st.RetentionDays, MaxSizeMB: st.MaxSizeMB,
 		MaxLiveJobs: st.MaxLiveJobs, Slots: st.Slots, AllowScan: st.AllowScan, NightFrom: st.NightFrom, NightTo: st.NightTo,
-		ContextTokens: st.ContextTokens}
+		ContextTokens: st.ContextTokens, ThermalCPUPause: st.ThermalCPUPause, ThermalGPUPause: st.ThermalGPUPause,
+		ThermalCPUResume: st.ThermalCPUResume, ThermalGPUResume: st.ThermalGPUResume}
 	data, err := json.Marshal(f)
 	if err != nil {
 		return err

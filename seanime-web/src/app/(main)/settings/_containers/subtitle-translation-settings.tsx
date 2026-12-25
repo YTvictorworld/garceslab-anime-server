@@ -180,6 +180,10 @@ const settingsSchema = defineSchema(({ z }) => z.object({
     maxLiveJobs: z.number().min(0),
     slots: z.number().min(0),
     contextTokens: z.number().min(0),
+    thermalCpuPause: z.number().min(0),
+    thermalGpuPause: z.number().min(0),
+    thermalCpuResume: z.number().min(0),
+    thermalGpuResume: z.number().min(0),
     allowScan: z.boolean(),
     nightFrom: z.number().min(0).max(23),
     nightTo: z.number().min(0).max(23),
@@ -379,6 +383,30 @@ function SettingsFormCard({ settings }: { settings: SubTranslate_Settings }) {
                                     label="Context per request (tokens)"
                                     min={0}
                                     help="The model's context for one request: llama-server's -c divided by -np. 8192 on a 4 GB GPU. Batches are split to fit. 0 uses the server's default."
+                                />
+                                <Field.Number
+                                    name="thermalCpuPause"
+                                    label="Pause when the CPU reaches (°C)"
+                                    min={0}
+                                    help="Translation pauses while the CPU's median temperature (3 readings, 5 s apart) is at or above this. 0 uses the default, 82."
+                                />
+                                <Field.Number
+                                    name="thermalGpuPause"
+                                    label="Pause when the GPU reaches (°C)"
+                                    min={0}
+                                    help="0 uses the default, 80."
+                                />
+                                <Field.Number
+                                    name="thermalCpuResume"
+                                    label="Resume when the CPU is at (°C)"
+                                    min={0}
+                                    help="Translation resumes once the CPU is at or below this and the GPU at or below its value. 0 uses the default, 70."
+                                />
+                                <Field.Number
+                                    name="thermalGpuResume"
+                                    label="Resume when the GPU is at (°C)"
+                                    min={0}
+                                    help="0 uses the default, 65."
                                 />
                                 <Field.Switch
                                     side="right"

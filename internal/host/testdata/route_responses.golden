@@ -314,7 +314,7 @@ POST /api/v1/subtranslate/airing/:id/cancel -> 404 application/json {error="tran
 POST /api/v1/subtranslate/airing/:id/check -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
 GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
 PUT /api/v1/subtranslate/glossary/:mediaId -> 400 application/json {error="bad glossary" errorCode:string retryable:bool}
-GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number thermalPaused:bool}}
 GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
 POST /api/v1/subtranslate/jobs -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
 DELETE /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
@@ -324,7 +324,7 @@ GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad trans
 GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/jobs/:id/position -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/jobs/:id/retry -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
-GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] thermalCpuPause:number thermalCpuResume:number thermalGpuPause:number thermalGpuResume:number url:string}}
 PATCH /api/v1/subtranslate/settings -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
 GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/test -> 200 application/json {data:{error:string millis:number models:null ok:bool tokensPerSecond:number}}
@@ -818,12 +818,12 @@ GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientD
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
 GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
-GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number thermalPaused:bool}}
 GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
 GET /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
 GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
 GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
-GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] thermalCpuPause:number thermalCpuResume:number thermalGpuPause:number thermalGpuResume:number url:string}}
 GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
 GET /api/v1/theme -> 200 application/json {data:{accentColor:string animeEntryScreenLayout:string animeLibraryCollectionDefaultSorting:string backgroundColor:string continueWatchingDefaultSorting:string createdAt:string customCSS:string disableCarouselAutoScroll:bool disableLibraryScreenGenreSelector:bool disableSidebarTransparency:bool enableBlurringEffects:bool enableColorSettings:bool enableMediaCardBlurredBackground:bool enableMediaPageBlurredBackground:bool expandSidebarOnHover:bool hideAnimeSpoilerDescriptions:bool hideAnimeSpoilerSkipNextEpisode:bool hideAnimeSpoilerThumbnails:bool hideAnimeSpoilerTitles:bool hideAnimeSpoilers:bool hideDownloadedEpisodeCardFilename:bool hideEpisodeCardDescription:bool hideTopNavbar:bool homeItems:null id:number libraryScreenBannerType:string libraryScreenCustomBackgroundBlur:string libraryScreenCustomBackgroundImage:string libraryScreenCustomBackgroundOpacity:number libraryScreenCustomBannerImage:string libraryScreenCustomBannerOpacity:number libraryScreenCustomBannerPosition:string mangaLibraryCollectionDefaultSorting:string mediaPageBannerInfoBoxSize:string mediaPageBannerSize:string mediaPageBannerType:string mobileCustomCSS:string showAnimeUnwatchedCount:bool showEpisodeCardAnimeInfo:bool showMangaUnreadCount:bool sidebarBackgroundColor:string smallerEpisodeCarouselSize:bool unpinnedMenuItems:null updatedAt:string useLegacyEpisodeCard:bool}}
 GET /api/v1/torrent-client/details -> 501 application/json {code:string error="Torrent clients: this feature is parked in Garceslab Anime"}
@@ -1503,7 +1503,7 @@ POST /api/v1/subtranslate/airing/:id/cancel -> 404 application/json {error="tran
 POST /api/v1/subtranslate/airing/:id/check -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
 GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
 PUT /api/v1/subtranslate/glossary/:mediaId -> 400 application/json {error="bad glossary" errorCode:string retryable:bool}
-GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number thermalPaused:bool}}
 GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
 POST /api/v1/subtranslate/jobs -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
 DELETE /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
@@ -1513,7 +1513,7 @@ GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad trans
 GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/jobs/:id/position -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/jobs/:id/retry -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
-GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] thermalCpuPause:number thermalCpuResume:number thermalGpuPause:number thermalGpuResume:number url:string}}
 PATCH /api/v1/subtranslate/settings -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
 GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/test -> 200 application/json {data:{error:string millis:number models:null ok:bool tokensPerSecond:number}}
@@ -1841,7 +1841,7 @@ POST /api/v1/subtranslate/airing/:id/cancel -> 404 application/json {error="tran
 POST /api/v1/subtranslate/airing/:id/check -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
 GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
 PUT /api/v1/subtranslate/glossary/:mediaId -> 400 application/json {error="bad glossary" errorCode:string retryable:bool}
-GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number thermalPaused:bool}}
 GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
 POST /api/v1/subtranslate/jobs -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
 DELETE /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
@@ -1851,7 +1851,7 @@ GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad trans
 GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/jobs/:id/position -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/jobs/:id/retry -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
-GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] thermalCpuPause:number thermalCpuResume:number thermalGpuPause:number thermalGpuResume:number url:string}}
 PATCH /api/v1/subtranslate/settings -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
 GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/test -> 200 application/json {data:{error:string millis:number models:null ok:bool tokensPerSecond:number}}
@@ -4749,7 +4749,7 @@ POST /api/v1/subtranslate/airing/:id/cancel -> 404 application/json {error="tran
 POST /api/v1/subtranslate/airing/:id/check -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
 GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
 PUT /api/v1/subtranslate/glossary/:mediaId -> 400 application/json {error="bad glossary" errorCode:string retryable:bool}
-GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number thermalPaused:bool}}
 GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
 POST /api/v1/subtranslate/jobs -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
 DELETE /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
@@ -4759,7 +4759,7 @@ GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad trans
 GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/jobs/:id/position -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/jobs/:id/retry -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
-GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] thermalCpuPause:number thermalCpuResume:number thermalGpuPause:number thermalGpuResume:number url:string}}
 PATCH /api/v1/subtranslate/settings -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
 GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/test -> 200 application/json {data:{error:string millis:number models:null ok:bool tokensPerSecond:number}}
@@ -5105,7 +5105,7 @@ POST /api/v1/subtranslate/airing/:id/cancel -> 404 application/json {error="tran
 POST /api/v1/subtranslate/airing/:id/check -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
 GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
 PUT /api/v1/subtranslate/glossary/:mediaId -> 400 application/json {error="bad glossary" errorCode:string retryable:bool}
-GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number thermalPaused:bool}}
 GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
 POST /api/v1/subtranslate/jobs -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
 DELETE /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
@@ -5115,7 +5115,7 @@ GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad trans
 GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/jobs/:id/position -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/jobs/:id/retry -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
-GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] thermalCpuPause:number thermalCpuResume:number thermalGpuPause:number thermalGpuResume:number url:string}}
 PATCH /api/v1/subtranslate/settings -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
 GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/test -> 200 application/json {data:{error:string millis:number models:null ok:bool tokensPerSecond:number}}
@@ -5443,7 +5443,7 @@ POST /api/v1/subtranslate/airing/:id/cancel -> 404 application/json {error="tran
 POST /api/v1/subtranslate/airing/:id/check -> 404 application/json {error="translation not found" errorCode:string retryable:bool}
 GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
 PUT /api/v1/subtranslate/glossary/:mediaId -> 400 application/json {error="bad glossary" errorCode:string retryable:bool}
-GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number thermalPaused:bool}}
 GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
 POST /api/v1/subtranslate/jobs -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
 DELETE /api/v1/subtranslate/jobs/:id -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
@@ -5453,7 +5453,7 @@ GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad trans
 GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/jobs/:id/position -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/jobs/:id/retry -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
-GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] thermalCpuPause:number thermalCpuResume:number thermalGpuPause:number thermalGpuResume:number url:string}}
 PATCH /api/v1/subtranslate/settings -> 400 application/json {error="bad request body" errorCode:string retryable:bool}
 GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/test -> 200 application/json {data:{error:string millis:number models:null ok:bool tokensPerSecond:number}}
@@ -5799,7 +5799,7 @@ POST /api/v1/subtranslate/airing/:id/cancel -> 200 application/json {}
 POST /api/v1/subtranslate/airing/:id/check -> 200 application/json {}
 GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
 PUT /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {}
-GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number}}
+GET /api/v1/subtranslate/info -> 200 application/json {data:{checkedAt:number enabled:bool finishing:number models:null online:bool prefetches:number queued:number running:number stored:number storedMb:number thermalPaused:bool}}
 GET /api/v1/subtranslate/jobs -> 200 application/json {data:[]}
 POST /api/v1/subtranslate/jobs -> 200 application/json {}
 DELETE /api/v1/subtranslate/jobs/:id -> 200 application/json {}
@@ -5809,7 +5809,7 @@ GET /api/v1/subtranslate/jobs/:id/file -> 400 application/json {error="bad trans
 GET /api/v1/subtranslate/jobs/:id/lines -> 400 application/json {error="bad translation id" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/jobs/:id/position -> 200 application/json {}
 POST /api/v1/subtranslate/jobs/:id/retry -> 200 application/json {}
-GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] url:string}}
+GET /api/v1/subtranslate/settings -> 200 application/json {data:{airingQueue:bool allowScan:bool apiKeyConfigured:bool autoSync:bool contextTokens:number defaultPreset:string defaultTarget:string enabled:bool gapFallback:string honorifics:string maxLiveJobs:number maxSizeMb:number maxWaitSec:number models:{…} nightFrom:number nightTo:number prepareNext:bool retentionDays:number signs:string slots:number sourceLanguages:[…] thermalCpuPause:number thermalCpuResume:number thermalGpuPause:number thermalGpuResume:number url:string}}
 PATCH /api/v1/subtranslate/settings -> 200 application/json {}
 GET /api/v1/subtranslate/status -> 400 application/json {error="provider, infoHash and fileId are required" errorCode:string retryable:bool}
 POST /api/v1/subtranslate/test -> 200 application/json {}

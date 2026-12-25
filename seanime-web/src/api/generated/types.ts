@@ -5087,6 +5087,9 @@ export type SubTranslate_ServiceInfo = {
     finishing: number
     prefetches: number
     stored: number
+    thermalPaused: boolean
+    cpuTempC?: number
+    gpuTempC?: number
     storedMb: number
 }
 
@@ -5143,6 +5146,10 @@ export type SubTranslate_Settings = {
     maxLiveJobs: number
     slots: number
     contextTokens: number
+    thermalCpuPause: number
+    thermalGpuPause: number
+    thermalCpuResume: number
+    thermalGpuResume: number
     allowScan: boolean
     nightFrom: number
     nightTo: number

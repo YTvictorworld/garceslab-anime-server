@@ -16,23 +16,27 @@ const DefaultURL = "http://garceslab-llm:8080/v1"
 // episode, never delete).
 func DefaultSettings() StoredSettings {
 	return StoredSettings{Settings: subtranslate.Settings{
-		Enabled:         false,
-		URL:             DefaultURL,
-		Models:          map[string]string{translate.PresetBalanced: translate.PresetBalanced, translate.PresetQuality: translate.PresetQuality},
-		DefaultPreset:   translate.PresetBalanced,
-		DefaultTarget:   "es-419",
-		Honorifics:      translate.HonorificsKeep,
-		Signs:           string(domain.SignsSimple),
-		MaxWaitSec:      10,
-		GapFallback:     "source",
-		SourceLanguages: domain.DefaultSourceOrder(),
-		PrepareNext:     true,
-		AiringQueue:     true,
-		AutoSync:        false,
-		MaxLiveJobs:     3,
-		Slots:           1, // a 4 GB GPU runs one request at a time (-np 1)
-		ContextTokens:   DefaultContextTokens,
-		AllowScan:       false,
+		Enabled:          false,
+		URL:              DefaultURL,
+		Models:           map[string]string{translate.PresetBalanced: translate.PresetBalanced, translate.PresetQuality: translate.PresetQuality},
+		DefaultPreset:    translate.PresetBalanced,
+		DefaultTarget:    "es-419",
+		Honorifics:       translate.HonorificsKeep,
+		Signs:            string(domain.SignsSimple),
+		MaxWaitSec:       10,
+		GapFallback:      "source",
+		SourceLanguages:  domain.DefaultSourceOrder(),
+		PrepareNext:      true,
+		AiringQueue:      true,
+		AutoSync:         false,
+		MaxLiveJobs:      3,
+		Slots:            1, // a 4 GB GPU runs one request at a time (-np 1)
+		ContextTokens:    DefaultContextTokens,
+		ThermalCPUPause:  82,
+		ThermalGPUPause:  80,
+		ThermalCPUResume: 70,
+		ThermalGPUResume: 65,
+		AllowScan:        false,
 	}}
 }
 
@@ -86,6 +90,19 @@ func (s StoredSettings) Normalize() StoredSettings {
 	}
 	if s.Slots > 4 {
 		s.Slots = 4
+	}
+	d0 := DefaultSettings()
+	if s.ThermalCPUPause <= 0 || s.ThermalCPUPause > 105 {
+		s.ThermalCPUPause = d0.ThermalCPUPause
+	}
+	if s.ThermalGPUPause <= 0 || s.ThermalGPUPause > 100 {
+		s.ThermalGPUPause = d0.ThermalGPUPause
+	}
+	if s.ThermalCPUResume <= 0 || s.ThermalCPUResume >= s.ThermalCPUPause {
+		s.ThermalCPUResume = min(d0.ThermalCPUResume, s.ThermalCPUPause-5)
+	}
+	if s.ThermalGPUResume <= 0 || s.ThermalGPUResume >= s.ThermalGPUPause {
+		s.ThermalGPUResume = min(d0.ThermalGPUResume, s.ThermalGPUPause-5)
 	}
 	if s.ContextTokens < 2048 {
 		s.ContextTokens = DefaultContextTokens
@@ -188,6 +205,18 @@ func (s StoredSettings) Apply(p subtranslate.SettingsPatch) StoredSettings {
 	}
 	if p.ContextTokens != nil {
 		s.ContextTokens = *p.ContextTokens
+	}
+	if p.ThermalCPUPause != nil {
+		s.ThermalCPUPause = *p.ThermalCPUPause
+	}
+	if p.ThermalGPUPause != nil {
+		s.ThermalGPUPause = *p.ThermalGPUPause
+	}
+	if p.ThermalCPUResume != nil {
+		s.ThermalCPUResume = *p.ThermalCPUResume
+	}
+	if p.ThermalGPUResume != nil {
+		s.ThermalGPUResume = *p.ThermalGPUResume
 	}
 	if p.AllowScan != nil {
 		s.AllowScan = *p.AllowScan

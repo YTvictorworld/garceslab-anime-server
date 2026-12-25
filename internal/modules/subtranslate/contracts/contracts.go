@@ -196,8 +196,15 @@ type Settings struct {
 	Slots           int      `json:"slots"`
 	// ContextTokens is the model's context per request (llama-server -c ÷ -np; 8192 on a 4 GB
 	// GPU): batches are split so prompt and answer fit.
-	ContextTokens int  `json:"contextTokens"`
-	AllowScan     bool `json:"allowScan"`
+	ContextTokens int `json:"contextTokens"`
+	// The thermal guard (°C, medians of the last 3 readings 5 s apart): translation pauses when
+	// the CPU reaches ThermalCPUPause or the GPU ThermalGPUPause, and resumes once the CPU is at
+	// ThermalCPUResume or less and the GPU at ThermalGPUResume or less.
+	ThermalCPUPause  int  `json:"thermalCpuPause"`
+	ThermalGPUPause  int  `json:"thermalGpuPause"`
+	ThermalCPUResume int  `json:"thermalCpuResume"`
+	ThermalGPUResume int  `json:"thermalGpuResume"`
+	AllowScan        bool `json:"allowScan"`
 	// NightFrom/NightTo limit the airing queue's jobs to a window (equal: no window).
 	NightFrom int `json:"nightFrom"`
 	NightTo   int `json:"nightTo"`
@@ -207,28 +214,32 @@ type Settings struct {
 
 // SettingsPatch changes some settings (nil keeps). APIKey "" clears it.
 type SettingsPatch struct {
-	Enabled         *bool              `json:"enabled,omitempty"`
-	URL             *string            `json:"url,omitempty"`
-	APIKey          *string            `json:"apiKey,omitempty"`
-	Models          *map[string]string `json:"models,omitempty"`
-	DefaultPreset   *string            `json:"defaultPreset,omitempty"`
-	DefaultTarget   *string            `json:"defaultTarget,omitempty"`
-	Honorifics      *string            `json:"honorifics,omitempty"`
-	Signs           *string            `json:"signs,omitempty"`
-	MaxWaitSec      *int               `json:"maxWaitSec,omitempty"`
-	GapFallback     *string            `json:"gapFallback,omitempty"`
-	SourceLanguages *[]string          `json:"sourceLanguages,omitempty"`
-	PrepareNext     *bool              `json:"prepareNext,omitempty"`
-	AiringQueue     *bool              `json:"airingQueue,omitempty"`
-	AutoSync        *bool              `json:"autoSync,omitempty"`
-	RetentionDays   *int               `json:"retentionDays,omitempty"`
-	MaxSizeMB       *int               `json:"maxSizeMb,omitempty"`
-	MaxLiveJobs     *int               `json:"maxLiveJobs,omitempty"`
-	Slots           *int               `json:"slots,omitempty"`
-	ContextTokens   *int               `json:"contextTokens,omitempty"`
-	AllowScan       *bool              `json:"allowScan,omitempty"`
-	NightFrom       *int               `json:"nightFrom,omitempty"`
-	NightTo         *int               `json:"nightTo,omitempty"`
+	Enabled          *bool              `json:"enabled,omitempty"`
+	URL              *string            `json:"url,omitempty"`
+	APIKey           *string            `json:"apiKey,omitempty"`
+	Models           *map[string]string `json:"models,omitempty"`
+	DefaultPreset    *string            `json:"defaultPreset,omitempty"`
+	DefaultTarget    *string            `json:"defaultTarget,omitempty"`
+	Honorifics       *string            `json:"honorifics,omitempty"`
+	Signs            *string            `json:"signs,omitempty"`
+	MaxWaitSec       *int               `json:"maxWaitSec,omitempty"`
+	GapFallback      *string            `json:"gapFallback,omitempty"`
+	SourceLanguages  *[]string          `json:"sourceLanguages,omitempty"`
+	PrepareNext      *bool              `json:"prepareNext,omitempty"`
+	AiringQueue      *bool              `json:"airingQueue,omitempty"`
+	AutoSync         *bool              `json:"autoSync,omitempty"`
+	RetentionDays    *int               `json:"retentionDays,omitempty"`
+	MaxSizeMB        *int               `json:"maxSizeMb,omitempty"`
+	MaxLiveJobs      *int               `json:"maxLiveJobs,omitempty"`
+	Slots            *int               `json:"slots,omitempty"`
+	ContextTokens    *int               `json:"contextTokens,omitempty"`
+	ThermalCPUPause  *int               `json:"thermalCpuPause,omitempty"`
+	ThermalGPUPause  *int               `json:"thermalGpuPause,omitempty"`
+	ThermalCPUResume *int               `json:"thermalCpuResume,omitempty"`
+	ThermalGPUResume *int               `json:"thermalGpuResume,omitempty"`
+	AllowScan        *bool              `json:"allowScan,omitempty"`
+	NightFrom        *int               `json:"nightFrom,omitempty"`
+	NightTo          *int               `json:"nightTo,omitempty"`
 }
 
 // ServiceInfo is the live state shown in Settings → Translation.
@@ -243,7 +254,11 @@ type ServiceInfo struct {
 	Finishing  int      `json:"finishing"`
 	Prefetches int      `json:"prefetches"`
 	Stored     int      `json:"stored"`
-	StoredMB   float64  `json:"storedMb"`
+	// The thermal guard: paused, and the current medians (0: not known).
+	ThermalPaused bool    `json:"thermalPaused"`
+	CPUTempC      float64 `json:"cpuTempC,omitempty"`
+	GPUTempC      float64 `json:"gpuTempC,omitempty"`
+	StoredMB      float64 `json:"storedMb"`
 }
 
 // TestResult is the answer of "Test connection".

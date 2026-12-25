@@ -161,6 +161,44 @@ At start, llama-server's log shows `blocksync: init=0 dev0 flags=4 -> 0` when it
 Other heat sources: a background process at 99 % CPU on the host (a browser kiosk, for example)
 adds its own heat to the GPU's; check `top` on the host when the machine runs hot.
 
+### Thermal guard
+
+The server pauses translation when the machine runs hot and continues when it has cooled down. It
+reads the CPU and GPU temperatures every 5 s and uses the **median of the last 3 readings**: a
+single CPU reading can jump 15–25 °C for less than 5 s, even when idle. It pauses when the CPU
+median is at or above **82 °C** or the GPU median at or above **80 °C**, and resumes when the CPU is
+at or below **70 °C** and the GPU at or below **65 °C** (Settings → Translation → Advanced; a chunk
+already running finishes). The live status shows the temperatures and whether it is paused. If no
+temperature can be read, nothing pauses and the log warns once.
+
+Where the readings come from (the server's container has no GPU):
+
+- **CPU:** the kernel's thermal zones (`/sys/class/thermal`, the `x86_pkg_temp` zone on Intel),
+  else hwmon's `coretemp`/`k10temp`. A container usually sees the host's through its read-only
+  `/sys`; if not, mount it: `- /sys/class/thermal:/host/thermal:ro` and set
+  `SEANIME_SUBTRANSLATE_THERMAL_DIR=/host/thermal` (`SEANIME_SUBTRANSLATE_HWMON_DIR` likewise).
+- **GPU:** a small sidecar next to the language model writes `nvidia-smi`'s reading to a shared
+  volume every 5 s; the server reads `/llm-status/gpu-temp` (`SEANIME_SUBTRANSLATE_GPU_TEMP_FILE`,
+  `off` to disable). A reading older than 30 s doesn't count.
+
+```yaml
+services:
+  seanime:
+    volumes:
+      - llm_status:/llm-status:ro
+  llm-temp:                                  # the GPU temperature for the thermal guard
+    image: ghcr.io/mostlygeek/llama-swap:v286-cuda-b13709-non-root   # any image with a shell; CDI adds nvidia-smi
+    user: "0:0"                              # to write into the new volume
+    restart: unless-stopped
+    devices: ["nvidia.com/gpu=all"]
+    entrypoint: ["sh", "-c", "while true; do nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits > /status/gpu-temp.tmp && mv /status/gpu-temp.tmp /status/gpu-temp; sleep 5; done"]
+    volumes:
+      - llm_status:/status
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  llm_status:
+```
+
 Without a GPU, a fake model is available for development: `go run
 ./internal/modules/subtranslate/tools/fakellm` answers with Spanish-looking words, so the whole
 flow can be tried; never use it on a real server.

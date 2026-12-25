@@ -25,6 +25,7 @@ import (
 	"seanime/internal/modules/subtranslate/infrastructure/llm"
 	"seanime/internal/modules/subtranslate/infrastructure/source"
 	"seanime/internal/modules/subtranslate/infrastructure/sqlite"
+	"seanime/internal/modules/subtranslate/infrastructure/thermal"
 	"seanime/internal/modules/subtranslate/webapi"
 	"seanime/internal/shared/eventbus"
 	"seanime/internal/shared/logging"
@@ -104,6 +105,11 @@ func (m *Module) ensure() {
 		NewLLM: func(url, key string) application.LLM { return llm.NewService(url, key) },
 		Prefs:  m.d.Prefs, Catalog: m.d.Catalog, Resume: m.d.Resume, Opening: m.d.Opening, Finder: m.d.Finder,
 		Events: events, Log: m.log, EnvSettings: envSettings(m.d.Getenv),
+		Thermometer: thermal.New(thermal.Config{
+			ThermalDir: m.d.Getenv("SEANIME_SUBTRANSLATE_THERMAL_DIR"),
+			HwmonDir:   m.d.Getenv("SEANIME_SUBTRANSLATE_HWMON_DIR"),
+			GPUFile:    gpuTempFile(m.d.Getenv),
+		}),
 		DebugText: m.d.Getenv("SEANIME_SUBTRANSLATE_DEBUG_TEXT") == "1",
 	})
 	m.handler = webapi.NewHandler(m.service, m.d.ClientID)
@@ -237,6 +243,19 @@ func (m *Module) Service() contracts.Service {
 		return nil
 	}
 	return m.service
+}
+
+// gpuTempFile is where the GPU temperature sidecar writes (SEANIME_SUBTRANSLATE_GPU_TEMP_FILE;
+// default /llm-status/gpu-temp, the volume the docs' compose mounts; "off" disables it).
+func gpuTempFile(getenv func(string) string) string {
+	switch v := strings.TrimSpace(getenv("SEANIME_SUBTRANSLATE_GPU_TEMP_FILE")); v {
+	case "":
+		return "/llm-status/gpu-temp"
+	case "off":
+		return ""
+	default:
+		return v
+	}
 }
 
 // envSettings applies the SEANIME_SUBTRANSLATE_* variables over the saved settings.
