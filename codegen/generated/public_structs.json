@@ -77042,15 +77042,6 @@
         "comments": []
       },
       {
-        "name": "RemotePlaybackGuard",
-        "jsonName": "RemotePlaybackGuard",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
         "name": "LocalFiles",
         "jsonName": "LocalFiles",
         "goType": "",
@@ -77130,15 +77121,6 @@
       {
         "name": "StrictFilesystemPathGuard",
         "jsonName": "StrictFilesystemPathGuard",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "RemotePlaybackGuard",
-        "jsonName": "RemotePlaybackGuard",
         "goType": "",
         "typescriptType": "any",
         "required": true,
