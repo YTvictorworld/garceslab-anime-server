@@ -263,7 +263,7 @@ func notAccepted(idx []int, accepted []bool) []int {
 // fatal: the chunk can't go on (cancelled, or the server is down): the caller keeps the lines
 // already validated and tries later.
 func fatal(ctx context.Context, err error) bool {
-	return ctx.Err() != nil || errors.Is(err, ErrLLMUnavailable)
+	return ctx.Err() != nil || errors.Is(err, ErrLLMUnavailable) || errors.Is(err, ErrModelFailed)
 }
 
 // accept validates the answers of the pending lines and returns those still failing.

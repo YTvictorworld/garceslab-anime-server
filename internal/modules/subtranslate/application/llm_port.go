@@ -27,6 +27,17 @@ type LLM interface {
 // timeout): the jobs wait, nothing falls back.
 var ErrLLMUnavailable = errors.New("the translation server is not available")
 
+// ErrModelFailed wraps a server that answers but whose model couldn't run the request: llama-swap
+// answers 500 when llama-server failed to start (out of GPU memory, a wrong path or flag). The jobs
+// wait, nothing falls back, and the settings page says so.
+var ErrModelFailed = errors.New("the translation model couldn't start")
+
+// MsgModelFailed is what the settings page shows for ErrModelFailed.
+const MsgModelFailed = "the translation model couldn't start (check its memory and settings)"
+
+// MsgUnavailable is what the settings page shows when the server doesn't answer.
+const MsgUnavailable = "the translation server does not answer"
+
 // ContextPair is a source line before the batch and its translation (empty when it is not
 // translated yet: a parallel slot gets only the source).
 type ContextPair struct {

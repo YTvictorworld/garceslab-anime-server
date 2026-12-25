@@ -3,6 +3,7 @@ package llm
 import (
 	"context"
 	"errors"
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -82,5 +83,19 @@ func TestFakeTranslateKeepsWhatMatters(t *testing.T) {
 	}
 	if FakeTranslate("Where were you?") != FakeTranslate("Where were you?") {
 		t.Fatal("deterministic")
+	}
+}
+
+// llama-swap answers 500 when llama-server couldn't start (out of GPU memory): that is not an
+// answer that failed the checks.
+func TestModelThatCouldNotStart(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+		_, _ = w.Write([]byte(`{"error":{"message":"upstream command exited prematurely"}}`))
+	}))
+	defer srv.Close()
+	_, err := NewService(srv.URL+"/v1", "").TranslateBatch(context.Background(), application.BatchRequest{RequestID: "b1", Lines: []application.BatchLine{{ID: 0, Text: "x"}}})
+	if !errors.Is(err, application.ErrModelFailed) {
+		t.Fatalf("%v", err)
 	}
 }

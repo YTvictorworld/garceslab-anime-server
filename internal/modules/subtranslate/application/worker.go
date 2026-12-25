@@ -373,9 +373,17 @@ func (s *Service) finishChunk(ctx context.Context, lj *liveJob, id int64, in Chu
 		s.mu.Unlock()
 		return
 	}
-	if err != nil && errors.Is(err, ErrLLMUnavailable) {
+	switch {
+	case err != nil && errors.Is(err, ErrLLMUnavailable):
 		s.online = false
-		s.lastErr = "the translation server does not answer"
+		s.lastErr = MsgUnavailable
+	case err != nil && errors.Is(err, ErrModelFailed):
+		// The server answers but its model doesn't run: wait (the health check tries again
+		// in a minute) and say why on the settings page.
+		s.online = false
+		s.lastErr = MsgModelFailed
+	case err == nil && s.lastErr == MsgModelFailed:
+		s.lastErr = "" // the model runs again
 	}
 	var parts []PartLine
 	memory := map[string]string{}

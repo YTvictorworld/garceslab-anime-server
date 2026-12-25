@@ -249,6 +249,10 @@ func classify(err error) error {
 		if code == http.StatusBadGateway || code == http.StatusServiceUnavailable || code == http.StatusGatewayTimeout {
 			return fmt.Errorf("%w: %s", application.ErrLLMUnavailable, he.Status)
 		}
+		if code == http.StatusInternalServerError {
+			// llama-swap's answer when llama-server failed to start (e.g. out of GPU memory).
+			return fmt.Errorf("%w: %s", application.ErrModelFailed, he.Status)
+		}
 		return err
 	}
 	var ne net.Error

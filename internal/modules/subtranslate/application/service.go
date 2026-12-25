@@ -242,9 +242,14 @@ func (s *Service) checkHealth(ctx context.Context) {
 	s.checked = s.d.Clock.Now()
 	if err != nil {
 		s.online = false
-		s.lastErr = "the translation server does not answer"
+		s.lastErr = MsgUnavailable
 	} else {
-		s.online, s.lastErr, s.models = true, "", models
+		// The server answers. A model that failed to start keeps its message until a request
+		// works again; the jobs try again now.
+		s.online, s.models = true, models
+		if s.lastErr != MsgModelFailed {
+			s.lastErr = ""
+		}
 	}
 	now := s.online
 	s.mu.Unlock()
@@ -298,7 +303,7 @@ func (s *Service) TestConnection(ctx context.Context) subtranslate.TestResult {
 	start := s.d.Clock.Now()
 	models, err := llm.Models(ctx)
 	if err != nil {
-		return subtranslate.TestResult{Error: "the translation server does not answer"}
+		return subtranslate.TestResult{Error: MsgUnavailable}
 	}
 	pair, _ := s.langs.NewPair("en", st.DefaultTarget)
 	tr := &ChunkTranslator{LLM: llm, Pair: pair, Preset: presetOrDefault(st.DefaultPreset), Model: st.ModelFor(st.DefaultPreset), Log: s.d.Log, ContextTokens: st.ContextTokens}
@@ -306,8 +311,18 @@ func (s *Service) TestConnection(ctx context.Context) subtranslate.TestResult {
 	out := subtranslate.TestResult{Models: models, Millis: s.d.Clock.Now().Sub(start).Milliseconds()}
 	if err != nil {
 		out.Error = "the model did not answer"
+		if errors.Is(err, ErrModelFailed) {
+			out.Error = MsgModelFailed
+		}
+		s.noteModelResult(err)
 		return out
 	}
+	if stats.Requests == 0 && stats.FailedRequests > 0 {
+		// Every request failed without an answer: not a translation that failed the checks.
+		out.Error = "the model did not answer"
+		return out
+	}
+	s.noteModelResult(nil)
 	out.OK = len(res) == 1 && !res[0].Fallback
 	if len(res) == 1 {
 		out.Sample = res[0].Final
@@ -346,4 +361,18 @@ func (s *Service) Warm(ctx context.Context, profileID int64) {
 	cctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	_ = llm.Warm(cctx, st.ModelFor(st.DefaultPreset))
+}
+
+// noteModelResult records on the settings page whether the model runs (nil: it answered).
+func (s *Service) noteModelResult(err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	switch {
+	case err == nil:
+		if s.lastErr == MsgModelFailed {
+			s.lastErr = ""
+		}
+	case errors.Is(err, ErrModelFailed):
+		s.lastErr = MsgModelFailed
+	}
 }

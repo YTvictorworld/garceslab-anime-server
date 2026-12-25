@@ -75,3 +75,50 @@ func TestEnvironmentSettingsAreNotSaved(t *testing.T) {
 	require.Empty(t, saved.APIKey)
 	require.Equal(t, 7, saved.MaxWaitSec)
 }
+
+// Test connection and the live status tell a model that couldn't start from an answer that
+// failed the checks; the jobs wait instead of keeping lines in English.
+func TestModelThatCouldNotStartIsSaidPlainly(t *testing.T) {
+	h := newHarness(t)
+	h.llm.SetOnBatch(func(application.BatchRequest, map[int]string) (map[int]string, error) {
+		return nil, application.ErrModelFailed
+	})
+	res := h.svc.TestConnection(context.Background())
+	require.False(t, res.OK)
+	require.Equal(t, application.MsgModelFailed, res.Error)
+	require.Equal(t, application.MsgModelFailed, h.svc.Info(context.Background()).LastError)
+
+	f := file(80)
+	h.ext.add(f, english(), 12)
+	st := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
+	require.Eventually(t, func() bool { return !h.svc.Info(context.Background()).Online }, 10*time.Second, time.Millisecond)
+	lines, err := h.svc.Lines(context.Background(), st.JobID, 0, "source")
+	require.NoError(t, err)
+	for _, l := range lines.Lines {
+		require.True(t, l.Pending, "nothing was kept as a translation")
+	}
+	b, l := h.llm.Counts()
+	require.Zero(t, l, "no line-by-line retries against a model that doesn't run")
+	_ = b
+	// Once it runs again, a passing test clears the message.
+	h.llm.SetOnBatch(nil)
+	require.True(t, h.svc.TestConnection(context.Background()).OK)
+	require.Empty(t, h.svc.Info(context.Background()).LastError)
+}
+
+// A real answer that fails the checks keeps the old message.
+func TestAnswerThatFailsTheChecks(t *testing.T) {
+	h := newHarness(t)
+	h.llm.SetOnBatch(func(r application.BatchRequest, texts map[int]string) (map[int]string, error) {
+		for k := range texts {
+			texts[k] = "Where were you? I waited for you at the station!"
+		}
+		return texts, nil
+	})
+	h.llm.SetOnLine(func(application.LineRequest, string) (string, error) {
+		return "Where were you? I waited for you at the station!", nil
+	})
+	res := h.svc.TestConnection(context.Background())
+	require.False(t, res.OK)
+	require.Contains(t, res.Error, "did not pass the checks")
+}
