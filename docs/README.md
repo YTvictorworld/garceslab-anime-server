@@ -45,6 +45,7 @@ What Garceslab Anime adds to Seanime, and how each feature behaves.
 | [Release search requests and rate limits](features/release-search-requests.md) | How the server shares one search request between resolutions, devices and profiles, caches empty results, pauses after a rate limit, and the SEARCH_RATE_LIMITED error clients get |
 | [Subtitle-aware auto-select](features/subtitle-autoselect.md) | Auto-select that never plays another show with the same name (a live action) and prefers releases with the profile's subtitle language (probed tracks and hints in release names, releases TorBox hasn't cached yet); finding the episode file in season-named and single-file debrid releases; track codecs and the `trackprobe-stats` report |
 | [Search as you type (title index)](features/title-search.md) | Search as you type with the local title index (anime-offline-database, ODbL) |
+| [Watching any stream in the browser and on the TV: the transcoder plan](features/transcoder-implementation.md) | Implementation plan for issue #100: client capability profiles, the direct / remux / audio-only / full decision, HLS sessions from debrid streams, the browser player, the shared GPU and heat budget with subtitle translation, the image and the tests |
 | [TV app updates (optional)](features/tv-updates.md) | Optional TV app updates confirmed from the web or the TV: the updater URL and token, the server and updater APIs, the playback check, security |
 
 <!-- END GENERATED INDEX: features -->
