@@ -111,8 +111,9 @@ Browser playback uses the server's existing access rules; this change adds none:
 - **Without a server password, a device on the internet is refused** by the media access check
   (`403 this action requires either a server password or a trusted local origin`), as before.
 - **With a server password**, every request needs it, as before.
-- The TV starts streams with the same requests as before and gets the same answers: nothing on the
-  server's side changed for it.
+- **The TV doesn't change.** The TV app isn't touched, and the server's own code isn't either
+  (only test helpers and tests were added; the Docker image now also ships the browser's subtitle
+  renderer files): the TV sends the same requests and gets the same answers.
 
 The future rule is a password (an account) for remote viewers, once there are accounts and the
 admin panel is separate from the viewers' web (#101).
