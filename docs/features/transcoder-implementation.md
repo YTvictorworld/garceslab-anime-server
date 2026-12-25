@@ -1,334 +1,332 @@
-# Watching any stream in the browser and on the TV: the transcoder plan
-<!-- summary: Implementation plan for issue #100: client capability profiles, the direct / remux / audio-only / full decision, HLS sessions from debrid streams, the browser player, the shared GPU and heat budget with subtitle translation, the image and the tests -->
+# Watching any stream in the browser and on the TV: the plan
+<!-- summary: Implementation plan for issue #100, light version: browser direct play first, device profiles with a direct / remux / audio-only decision on the CPU, device-aware auto-select ranking, OCR of image subtitles into text; full video conversion kept as a later option -->
 
-> **Status: plan only, nothing implemented.** Implementation starts once the owner approves this
-> plan and answers the [questions](#questions-for-the-owner-preguntas-para-el-dueño). Issue #100.
-> Base: `main` at `7d853035e` (release 1.2.0). The design follows the adopted design (refactor
-> plan §8.8, "★ 2.ª PRIORIDAD", 2026-12-12), §4.6 bis (the stream start's states) and §6.3
-> (the transcoder is not parked).
+> **Status: plan only, nothing implemented.** Issue #100. Base: `main` at `7d853035e`
+> (release 1.2.0). **Scope decided by the owner (2026-12-25): the "light" version**, built as the
+> first stage of the full design (refactor plan §8.8, "★ 2.ª PRIORIDAD") so nothing is thrown
+> away later. No GPU work, no burned subtitles. Full video conversion stays documented as a
+> [later option](#10-later-option-full-video-conversion).
 
 ## Contents
 
 1. [What the person using the app gets](#1-what-the-person-using-the-app-gets)
 2. [Where things are today](#2-where-things-are-today)
 3. [The design, mapped onto the code](#3-the-design-mapped-onto-the-code)
-4. [Reused versus new](#4-reused-versus-new)
-5. [The API between the clients and the server](#5-the-api-between-the-clients-and-the-server)
-6. [The browser player](#6-the-browser-player)
-7. [The TV](#7-the-tv)
-8. [One GPU, one heat budget: sharing with subtitle translation](#8-one-gpu-one-heat-budget-sharing-with-subtitle-translation)
-9. [Infrastructure on the mini PC](#9-infrastructure-on-the-mini-pc)
-10. [Security](#10-security)
-11. [Tests](#11-tests)
-12. [Steps (one commit each)](#12-steps-one-commit-each)
-13. [Size](#13-size)
-14. [Risks](#14-risks)
-15. [Questions for the owner (preguntas para el dueño)](#questions-for-the-owner-preguntas-para-el-dueño)
+4. [OCR of image subtitles](#4-ocr-of-image-subtitles)
+5. [Device-aware auto-select](#5-device-aware-auto-select)
+6. [Reused versus new](#6-reused-versus-new)
+7. [The API between the clients and the server](#7-the-api-between-the-clients-and-the-server)
+8. [The browser player](#8-the-browser-player)
+9. [The TV](#9-the-tv)
+10. [Later option: full video conversion](#10-later-option-full-video-conversion)
+11. [Infrastructure on the mini PC](#11-infrastructure-on-the-mini-pc)
+12. [Security](#12-security)
+13. [Tests](#13-tests)
+14. [Steps (one commit each)](#14-steps-one-commit-each)
+15. [Size](#15-size)
+16. [Risks](#16-risks)
+17. [Owner decisions and remaining questions](#17-owner-decisions-and-remaining-questions)
 
 ---
 
 ## 1. What the person using the app gets
 
-- **In the browser** (Chrome, Edge, Firefox, Safari; a PC or a phone, at home or away through
-  the tailnet): press play on any torrent or debrid episode and it plays in the page, with
-  nothing installed. Subtitles (text, ASS with their fonts and image subtitles) and the audio
-  track can be changed in the player, and so can the quality (Auto, Original, 1080p, 720p,
-  480p) for slow connections.
-- **On the TV:** nothing changes for releases that already play. Releases the TV can't decode
-  (Hi10p, multichannel FLAC, DTS, TrueHD) and image subtitles it can't draw (PGS) play through
-  the server instead of failing.
-- **When something still fails**, the player says what happened and what to try, in plain words
-  ("The server is already converting 2 videos…", "The link to this episode expired, press play
-  again"), instead of a silent failure or "External player link is not set".
-- **The server works only when it has to:** a release the device can play as it is still plays
-  directly; the GPU only runs when the video itself has to be converted.
+- **First, soon (its own small PR):** in a browser (at home, or away through the tailnet), press
+  play on a torrent or debrid episode and it plays in the page, with nothing installed, whenever
+  the browser can play the file as it is (in Chrome and Edge: H.264 8-bit video with AAC, Opus or
+  FLAC stereo audio, which covers most web releases and many Blu-ray ones). Subtitles (text, ASS
+  with their fonts, PGS) and the audio track can be changed. When it can't play, the page says
+  why in plain words instead of "External player link is not set".
+- **Then:**
+  - releases whose **container or audio** the device can't play are repackaged or have only
+    their audio converted by the server, on the CPU: MKV in Firefox/Safari, E-AC-3/AC-3 in a
+    browser, DTS, TrueHD or FLAC 5.1 on the TV;
+  - **auto-select picks what this device plays as it is**, then releases with text subtitles over
+    image subtitles; it no longer throws away a good release because of its subtitle language,
+    since subtitle translation (PR #368) covers English and French text subtitles;
+  - **image subtitles (PGS) become text** once per file, in the background, on the mini PC: the
+    TV can show them and the translation can translate them.
+- **Not in this scope:** converting the **video** itself (Hi10p on the TV, HEVC in a browser
+  without HEVC, a lower quality for mobile data). A release that needs it is ranked last by
+  auto-select and, if chosen by hand, the player says why it can't play here.
 
 ## 2. Where things are today
 
 ### Server (`internal/modules/playback`)
 
-| Piece | Where | What it does today | Gap for #100 |
+| Piece | Where | Today | Gap for this scope |
 |---|---|---|---|
-| Transcoder (was `internal/mediastream`) | `infrastructure/transcoder` (package `mediastream`) behind the `Transcoder` port | Direct play and HLS transcoding of **local files**; one **current media container** for the whole server (`playback.go`, `currentMediaContainer`); routes `/api/v1/mediastream/*` | Only local paths; one stream for everybody; nothing calls it for debrid streams |
-| `cassette` | `infrastructure/transcoder/cassette` | HLS sessions (keyed by **file path**), ffmpeg pipelines per quality and per audio track, on-demand segments at the seek position, a quality ladder with an "Original" tier that copies H.264 8-bit (`isTransmuxableVideo`), audio copy or AAC (`DecideAudioTranscode`), hardware profiles (nvidia, qsv, qsv-low-power, vaapi, videotoolbox, custom, CPU fallback), a `Governor` that caps ffmpeg processes (default `NumCPU*2`), a client tracker that kills idle pipelines | Keyframes come from `ffprobe -show_entries packet` over the **whole file** (`keyframe.go`): fine on a disk, a full download for a debrid link. The nvidia profile always decodes on the GPU, which can't decode 10-bit H.264. No subtitle burn-in. MPEG-TS segments only |
-| Matroska parser | `infrastructure/matroska` (`mkvparser`) | Tracks, `CodecPrivate`, attachments, chapters, **Cues** (`GetMetadata` reads `IDCues`), subtitle events from a stream (`ExtractSubtitles`) | Profile and bit depth of the video are not read from `CodecPrivate` (`generateMimeCodec` only says `avc1`/`hvc1`) |
-| Direct stream manager | `infrastructure/directstream` | Serves a debrid file to a client with Range (`/api/v1/directstream/stream?id=…` + HMAC), its fonts, its subtitle events over the websocket, with the file cache and the paced reads of #199/#238 | Only byte serving (the "relay" the TV falls back to) |
-| Stream start | `application/debridstream`, `domain/startstream.go` | The state machine of §4.6 bis: `selecting → adding → downloading_in_debrid → choosing_file → waiting_link → ready`; playback types `none`, `noneAndAwait`, `default` (parked desktop players: fails), `externalPlayerLink`, `nativeplayer` | No "choosing the path" step, no client profile |
-| Viewer sessions | `application/viewersessions` | Up to 3 viewers; a direct stream takes a viewer slot, a relayed one the lane | A transcoded stream is a new kind of relayed stream |
-| Settings | `shared/settings.Store`, `models.MediastreamSettings` | Transcoding on/off, hwaccel, preset, ffmpeg paths (web tab "Transcoding / Direct Play") | No limit of simultaneous conversions, no heat guard |
-| HMAC tokens | `internal/util/hmac_auth.go`, `security/webapi/server_auth_middleware.go` | `?token=` signed for a path, **prefix match** allowed | Enough for HLS segments under one session prefix |
+| Transcoder (was `internal/mediastream`) | `infrastructure/transcoder` behind the `Transcoder` port | Direct play and HLS of **local files**; one **current media container** for the whole server (`playback.go`) | Only local paths, one stream at a time, unused for debrid |
+| `cassette` | `infrastructure/transcoder/cassette` | HLS sessions keyed by **file path**, pipelines per quality and per audio track, segments on demand at the seek position, an "Original" tier that copies the video (`isTransmuxableVideo`), audio copy or AAC (`DecideAudioTranscode`), a `Governor` capping ffmpeg processes, idle-pipeline cleanup | Keyframes come from `ffprobe -show_entries packet` over the **whole file** (`keyframe.go`): a full download for a debrid link |
+| Matroska parser | `infrastructure/matroska` | Tracks, `CodecPrivate`, attachments, **Cues** (`GetMetadata` reads `IDCues`), subtitle events from a stream (`ExtractSubtitles`) | Video profile and bit depth not read from `CodecPrivate`; no PGS bitmap decoding |
+| Direct stream manager | `infrastructure/directstream` | Serves a debrid file with Range (`/api/v1/directstream/stream?id=…` + HMAC), fonts and subtitle events over the websocket, with the file cache and paced reads (#199/#238) | — (reused as is) |
+| Stream start | `application/debridstream`, `domain/startstream.go` | The state machine of §4.6 bis; playback types `none`, `noneAndAwait`, `default` (parked: fails), `externalPlayerLink`, `nativeplayer` | No client profile, no "choosing the path" step |
+| Track probe | `application/debridstream/track_probe.go` + `releases` auto-select | Reads the MKV header of the top cached candidates for subtitle languages | Doesn't know the device, excludes instead of ranking |
+| Viewer sessions | `application/viewersessions` | Up to 3 viewers; direct streams take a viewer slot | An HLS stream is a new relayed kind |
 
 ### Web (`seanime-web/src/app/(main)`)
 
-- **A browser can't play torrent or debrid streams at all.** `getPlaybackType`
+- A browser **can't play torrent or debrid streams at all**: `getPlaybackType`
   (`entry/_containers/debrid-stream/_lib/handle-debrid-stream.ts:51-72` and the torrent copy)
-  returns `nativeplayer` only inside the Electron app; a browser always gets
-  `externalPlayerLink`, and without a link set it shows "External player link is not set".
-  "Default" was the desktop media player, parked in #143 (S-16c) and shown as "Coming soon"
-  (#149: `settings/_components/playback-settings.tsx:345-379`, `DesktopPlayerComingSoon`).
-- **The player itself already exists and works in a browser:** `VideoCore`
-  (`_features/video-core/video-core.tsx`) with hls.js 1.6.16 (`video-core-hls.ts`, quality and
-  audio switching), JASSUB for ASS with the file's fonts (`video-core-subtitles.ts`), a canvas
-  renderer for PGS (`video-core-pgs-renderer.ts`), media-captions for SRT/VTT, audio track
-  menus. `NativePlayer` (`_features/native-player/native-player.tsx`) feeds it from the
-  websocket (`watch`, `subtitle-event`, `error`), but it is **mounted only in Electron**
-  (`_features/layout/main-layout.tsx:69-77`).
-- `codec-utils.ts` only calls `canPlayType` (with the Matroska-on-Chromium trick), only for the
-  local-file page `/mediastream`; no MediaCapabilities, no talk with the server.
-- `/mediastream` (local files, hls.js against `/api/v1/mediastream/transcode/*`) works but is
-  unreachable in practice: the local library scanner is parked.
+  returns `nativeplayer` only inside the Electron app, otherwise `externalPlayerLink`. "Default"
+  (the desktop player) is parked (#143) and shows "Coming soon" (#149,
+  `settings/_components/playback-settings.tsx:345-379`).
+- **The player already exists and works in a browser:** `VideoCore` with hls.js 1.6.16, JASSUB
+  for ASS with the file's fonts, a canvas renderer for PGS, media-captions for SRT/VTT, audio
+  and quality menus. `NativePlayer` feeds it from the websocket (`watch`, `subtitle-event`,
+  `error`) but is **mounted only in Electron** (`_features/layout/main-layout.tsx:69-77`).
+- `codec-utils.ts` only calls `canPlayType`, only for the local-file page.
 
-### Mini PC
+### Subtitle translation (PR #368, draft)
 
-- RTX 3050 Laptop (GA107, 4 GB, 35 W), i5-11400H (6 cores, 12 threads), Intel UHD (Tiger Lake)
-  for the kiosk display. NVIDIA driver with open kernel modules, PRIME offload, RTD3 (the GPU
-  sleeps when idle), CDI for Docker (`nixos/nvidia-gpu.nix` in homelab-config). The GPU is
-  already enabled (2026-12-21) for subtitle translation.
-- The server image is Alpine with Alpine's `ffmpeg`: **no NVENC**, and the GPU is **not passed**
-  to the server container (checked 2026-12-06).
-- Measured with translation (PR #368, Qwen3-4B on llama-swap): GPU at 99 % and the CPU at about
-  95 °C within 3 minutes, mostly from CUDA's busy-wait; a blocking-sync shim fixes the CPU part.
-  **Heat is a real limit on this laptop.**
-
-### GPU facts that shape the design (public NVIDIA sources)
-
-- **NVENC sessions:** NVIDIA's Video Codec SDK 13.1 application note says non-qualified GPUs
-  (GeForce) are limited to **12 concurrent encode sessions per system**, and the support matrix
-  lists 12 for the RTX 3050 Laptop (1 NVENC unit). Older drivers had 3, then 5, then 8. The
-  session count is not what limits us: **one NVENC unit, CPU decoding of Hi10p and heat are.**
-  The default limit is therefore set by heat, not by the session cap (section 8).
-- **NVDEC on Ampere** decodes H.264 **8-bit only** (no High10), HEVC 8/10/12-bit and AV1 8/10-bit.
-  NVENC on Ampere encodes H.264 8-bit and HEVC 8/10-bit; **no AV1 encode, no H.264 10-bit
-  encode**. So Hi10p is decoded on the CPU (about 2–3 cores for 1080p in real time) and encoded
-  with NVENC.
-- **NVIDIA's user-space libraries are glibc libraries.** They can't be loaded from an Alpine
-  (musl) image, so the server image moves to Debian (section 9).
+`internal/modules/subtranslate` translates text subtitles on the GPU (llama-swap, Qwen3-4B). Its
+scheduler has no pause or throttle hook. It matters here only because OCR feeds it text and uses
+CPU (section 4.6).
 
 ## 3. The design, mapped onto the code
 
 ### 3.1 Overview
 
 ```
-client ── start (+ capability profile, quality) ──► debridstream start (state machine)
-                                                     … waiting_link → choosing_path → ready
-                                                                        │
-                       domain.DecidePath(source, profile, request, guard)┘
-                                                                        │
-          ┌──────────────── direct ──────────┬── remux / audio / full ──┴─────────┐
-          ▼                                  ▼                                     ▼
- TV: debrid link as today        HLS session (cassette, per session id)   refused: plain-language
- web: /directstream/stream       ffmpeg reads a loopback source URL       error (busy, hot, expired)
-      (MKV by Range, today's      served by the direct stream reader
-      native player path)         (cache + backoff, no debrid URL in ffmpeg)
+client ── start (+ capability profile) ──► debridstream start (state machine)
+                                            … waiting_link → choosing_path → ready
+                                                               │
+              domain.DecidePath(source, profile, request) ─────┘
+                                                               │
+     ┌──────── direct ─────────┬──── remux / audio (CPU) ──────┴──── not playable here ────┐
+     ▼                         ▼                                                          ▼
+TV: debrid link (today)   HLS session (cassette, per session id),          plain-language reason
+web: /directstream/stream ffmpeg copies the video, audio copy or AAC,      (a future "full" rung
+     (today's native      reads a loopback URL served by the cached        plugs in here)
+     player path)         direct stream reader
 ```
 
 ### 3.2 Source description (new, `playback/domain/source.go`)
 
-A pure description of what the file holds, built from the MKV header the server already reads
-(`mkvparser.GetMetadata`), never from ffprobe over the network:
+Pure, built from the MKV header the server already reads (`mkvparser.GetMetadata`), never from
+ffprobe over the network:
 
-- container (`mkv`, `mp4`, other);
-- video: codec (`h264`, `hevc`, `av1`, `vp9`, other), **profile and bit depth** read from
-  `CodecPrivate` (new pure parser `domain/codecprivate.go`: `avcC` byte 1 is `profile_idc`,
-  110 = High 10, 122/244 = 4:2:2/4:4:4; `hvcC` gives `general_profile_idc` and
-  `bitDepthLumaMinus8`), width, height, frame rate;
-- audio tracks: codec (`aac`, `opus`, `flac`, `ac3`, `eac3`, `dts`, `truehd`, `mp3`, `vorbis`),
-  channels, language, default;
-- subtitle tracks: kind `text` (SRT/plain), `ass`, `image` (PGS, VobSub), language, forced;
-- duration, and whether the file has **Cues** for the video track (needed to copy video, 3.6).
+- container; video codec, **profile and bit depth** from `CodecPrivate` (new pure parser
+  `domain/codecprivate.go`: `avcC` byte 1 is `profile_idc`, 110 = High 10; `hvcC` gives the
+  profile and `bitDepthLumaMinus8`), width, height;
+- audio tracks: codec, channels, language, default;
+- subtitle tracks: kind `text` (SRT), `ass`, `image` (PGS, VobSub), language, forced;
+- duration, and whether the Cues index the video keyframes densely enough to copy the video
+  (gaps of at most 10 s) and whether they index the subtitle track (used by OCR, section 4.3).
 
 ### 3.3 Client capability profiles (new, `playback/domain/clientprofile.go`)
 
-Each client sends a profile with the start request (JSON in section 5.2). The server validates
-and clamps it:
-
-- **`lg-webos` preset (fixed, server-side table):** containers MKV and MP4; H.264 up to High
-  8-bit; HEVC Main/Main10; audio AAC, AC-3, E-AC-3, Opus, MP3, FLAC up to 2 channels; no DTS, no
-  TrueHD; subtitles text and ASS (shown as text), **no image subtitles**; HLS native. The TV
-  sends `{"preset":"lg-webos"}` plus an optional `model` so a model table can later override a
-  field. The server owns the preset so a TV update isn't needed to fix a wrong guess.
-- **`browser` (declared):** the web detects it (section 6.2) and sends the full list. The server
-  never trusts it to widen anything dangerous: unknown codecs are ignored, `maxHeight` is
-  clamped to 2160, a missing field means "not supported".
+- **`lg-webos` preset, a table on the server:** MKV and MP4; H.264 up to High 8-bit; HEVC
+  Main/Main10; AAC, AC-3, E-AC-3, Opus, MP3, FLAC up to 2 channels; no DTS, no TrueHD; text and
+  ASS subtitles (shown as text), no image subtitles; HLS native. The TV sends
+  `{"preset":"lg-webos"}` and an optional `model`, so a wrong guess is fixed on the server
+  without a TV update.
+- **`browser`, declared:** detected by the web (section 8.2). The server ignores unknown codecs
+  and treats a missing field as "not supported".
 
 ### 3.4 The decision ladder (new, `playback/domain/decide.go`)
 
-`DecidePath(source, profile, request, guard) (Decision, error)`: a **pure function**, table-tested,
-no clock, no network. `request` holds the chosen audio track, the chosen subtitle track (or
-none), the quality (`auto`, `original`, `1080p`, `720p`, `480p`) and, for `auto`, the measured
-bandwidth. `guard` is what the GPU and heat budget allows right now (section 8): may a full
-conversion start, the highest output height, the encoder to use.
+`DecidePath(source, profile, request) (Decision, error)`: a **pure function**, table-tested.
+`request` holds the chosen audio and subtitle tracks. It returns the cheapest path that works:
 
-It returns **the cheapest path that works**, in this order:
-
-| Path | When | ffmpeg work | GPU |
+| Rung | When | ffmpeg work | Where |
 |---|---|---|---|
-| `direct` | container, video, chosen audio and chosen subtitles all playable as they are, and the quality is `original` (or `auto` with enough bandwidth) | none | no |
-| `remux` | video, audio and subtitles playable, container not (MKV in Firefox/Safari, or a browser that needs HLS) | copy video and audio into HLS segments | no |
-| `audio` | video and subtitles playable, chosen audio not (E-AC-3, DTS, TrueHD, FLAC 5.1 on the TV) | copy video, audio → AAC (stereo, or 5.1 at 384k when the client takes 6 channels) | no |
-| `full` | video not playable (Hi10p, HEVC in a browser without HEVC, 4:4:4), a lower quality asked, **or** the chosen subtitles are image subtitles the client can't draw (then `burnSubtitle = true`) | decode (GPU or CPU, 3.5), scale, overlay image subtitles if burning, encode H.264 8-bit | yes (NVENC) unless the encoder is CPU or QSV |
+| `direct` | container, video, chosen audio and chosen subtitles playable as they are | none | — |
+| `remux` | video and audio playable, container not (MKV in Firefox/Safari) | copy video and audio into HLS segments | CPU, negligible |
+| `audio` | video playable, chosen audio not (E-AC-3/AC-3 in a browser, DTS, TrueHD, FLAC 5.1 on the TV) | copy video, audio → AAC (stereo, or 5.1 at 384k when the client takes 6 channels) | CPU, a few % of one core |
+| *(reserved)* `full` | video not playable | **not in this scope**: returns `NotPlayable` with the reason | — |
 
-Extra rules:
+- **Designed for the later rung:** the ladder is an ordered list of rungs, each a small function
+  `func(source, profile, request) (Decision, bool)`. The later `full` rung (section 10) is one
+  more function at the end; the types already have the fields it needs (`Video.Action` is
+  `copy` today, `encode` later). Nothing above it changes.
+- Subtitles never change the path: the browser draws text, ASS and PGS itself; the TV draws text
+  and ASS, and gets image subtitles as **OCR text** (section 4). Burning subtitles into the video
+  is dropped.
+- `remux` and `audio` copy the video, so segments must start on keyframes: they need the Cues
+  (3.5). Without usable Cues the result is `NotPlayable` with "this file has no seek index"
+  (auto-select ranks such releases lower for devices that would need a copy path).
+- Every decision has **reasons in plain words** ("The audio is DTS; the server converts it to
+  AAC"), logged on one line with the path, the client preset and a short source summary (never a
+  URL), and shown in the player's "Playback info".
 
-- `remux` and `audio` copy the video, so their segments must start on keyframes: they need the
-  file's Cues (3.6). Without Cues they become `full` (reason "this file has no seek index").
-- Text and ASS subtitles are **never burned** by default: the browser draws ASS with JASSUB and
-  the TV draws text. A client that draws neither gets the server's existing ASS → text
-  conversion (`/directstream/subs/convert-subs`), still as a separate track.
-- When `guard` refuses a full conversion: the TV is offered `direct` anyway with a warning (it
-  may still play) and the browser gets `TRANSCODE_BUSY` or `SERVER_TOO_HOT` (5.6). When `guard`
-  caps the height (heat), `full` encodes at that height and the reason says so.
-- `auto` quality: with a bandwidth hint lower than about 1.3 × the source bitrate, the ladder
-  picks the highest tier that fits (forcing `full`); without a hint it starts at the source and
-  lets hls.js switch between at most three offered tiers.
-- Every decision carries **reasons in plain words** ("The video is H.264 10-bit; this browser
-  plays only 8-bit", "The audio is E-AC-3; it is converted to AAC"). They are logged on one line
-  with the path, the client preset and a short source summary (never a URL), and shown in the
-  player's "Playback info".
+### 3.5 The transcoder for debrid streams, CPU only (`playback/infrastructure/transcoder`)
 
-### 3.5 Encoder plan (new, `playback/domain/encodeplan.go`, pure)
+`cassette` is reused, not rewritten:
 
-Turns a `full` decision into what ffmpeg must do, with a **GPU decoder table** for the 3050
-(H.264 8-bit 4:2:0 yes; H.264 10-bit no; HEVC 8/10/12-bit yes; AV1 8/10-bit yes; VP9 yes):
+1. **Sessions keyed by session id**, not by file path, with no single "current media container"
+   on the new path. The local-file routes keep working through an adapter.
+2. **Loopback source:** ffmpeg reads
+   `http://127.0.0.1:43211/internal/playback/source/<sessionId>?k=<secret>`, served by the
+   **direct stream reader** (its file cache, paced reads, 429/backoff). The debrid URL never
+   reaches ffmpeg's command line or logs; the video and audio pipelines share one download; an
+   expired link (403/410) is seen by Go code and answered as `SOURCE_EXPIRED`. ffmpeg input gets
+   `-reconnect` flags, `-protocol_whitelist http,tcp` and
+   `-format_whitelist matroska,webm,mov,mp4`.
+3. **Keyframes from the MKV Cues** (one ranged read near the end of the file; mkvmerge writes a
+   cue for every video keyframe by default) instead of ffprobe over the whole file. Local files
+   keep today's extraction.
+4. **Pipelines:** video always `copy`; audio `copy` or AAC (`DecideAudioTranscode`, today's
+   code). One quality only (the original), so no quality ladder.
+5. **Subtitle side channel:** the video ffmpeg also copies the subtitle tracks into a Matroska
+   pipe; `mkvparser.ExtractSubtitles` reads it and the server sends the same `subtitle-event`
+   messages the native player already handles (deduplicated with `GetSubtitleEventKey` after a
+   seek).
+6. **Lifetime:** a session ends with its viewer session, on `DELETE`, or after 60 s without
+   requests. Segments live on the container's `/tmp` tmpfs and are removed with the session.
+   An HLS session takes a **viewer slot** (at most 3, as today); no other limit is needed for
+   copy work.
 
-- **GPU decode possible** (H.264 8-bit, HEVC, AV1): `-hwaccel cuda -hwaccel_output_format cuda`,
-  `scale_cuda=W:H:format=nv12`, `h264_nvenc` (today's nvidia profile).
-- **GPU decode impossible** (Hi10p, 4:2:2/4:4:4): CPU decode with a **thread cap**
-  (`-threads N`, N from the heat guard, default 4 of 12), `scale=W:H,format=nv12` (10 → 8-bit),
-  then `h264_nvenc` from system memory. This replaces today's "always `-hwaccel cuda`".
-- **Burn-in of image subtitles:** CPU path `[0:v][0:s:N]overlay` before `format=nv12`; on the
-  GPU path the video is downloaded for the overlay (`hwdownload`), which is simpler and safe at
-  1080p; a CUDA overlay is a later optimisation, not part of this plan.
-- **Encoder choice:** `auto` (NVENC when the image has it and the GPU answers, else QSV if the
-  Intel device is passed, else libx264 `veryfast`), or forced by the owner in the settings.
-  `DetectHwAccelFailure` stays: a failing NVENC falls back to the next encoder for the next
-  segment range, and the reason is logged.
-- The plan is turned into ffmpeg arguments in `infrastructure/transcoder`; tests compare the
-  arguments with golden files.
+### 3.6 The use case and the start
 
-### 3.6 The transcoder for remote sources (`playback/infrastructure/transcoder`)
+- `domain/startstream.go` gains **`choosing_path`** between `waiting_link` and `ready` (planned in
+  §4.6 bis); its reason is the decision's first reason.
+- New use case `application/playbacksession` with ports `SourceProbe` (MKV header + Cues of a
+  link), `Transcoder` (widened: open a session from an input and a decision), `Clock`.
+- New playback type **`browser`**: starts like `nativeplayer`, then sends `watch` with the direct
+  stream URL (`direct`) or the session's master playlist (`streamType: "hls"`). `nativeplayer`
+  stays for the Electron build.
 
-`cassette` is reused, not rewritten. Changes:
+## 4. OCR of image subtitles
 
-1. **Sessions keyed by session id**, not by file path, and no single "current media container"
-   on the new path: several people can watch different streams. The local-file routes
-   (`/mediastream/*`) keep working through an adapter that opens one session per client.
-2. **Source abstraction:** `Input{Kind: local | loopback, Path | URL, Duration, Keyframes}`.
-   For a debrid stream, ffmpeg reads
-   `http://127.0.0.1:43211/internal/playback/source/<sessionId>?k=<secret>`: a loopback-only
-   route served by the **direct stream reader** (the same Range reader with its file cache, paced
-   reads and 429/backoff handling the relay already uses). Reasons:
-   - the debrid URL never appears in ffmpeg's command line, its logs or `ps` (the "debrid links
-     are secrets" rule and the redactor of §4.6 bis);
-   - the video pipeline and each audio pipeline are separate ffmpeg processes; reading through
-     one cached reader means the file is downloaded from the debrid service **once**;
-   - an expired link (403/410 from the CDN) is seen by Go code, which can say `SOURCE_EXPIRED`
-     instead of an ffmpeg exit code.
-   ffmpeg gets `-reconnect 1 -reconnect_on_network_error 1 -reconnect_delay_max 5`,
-   `-protocol_whitelist http,tcp` and `-format_whitelist matroska,webm,mov,mp4,mpegts` on the
-   input, so a crafted file can't make it open other protocols or files.
-3. **Keyframes without reading the whole file:**
-   - copy paths (`remux`, `audio`): keyframe times from the MKV **Cues** the parser already
-     reads (one ranged read near the end of the file). mkvmerge writes a cue for every video
-     keyframe by default. A file whose cues are too sparse (gaps over 10 s) is treated as having
-     none, and the decision becomes `full`;
-   - `full`: segment boundaries on a fixed 4 s grid with forced keyframes at each boundary
-     (`ForcedIDR` already exists; `makeDummyKeyframes` already builds such a grid from the
-     duration). No index of the source is needed at all;
-   - local files keep today's ffprobe extraction.
-4. **Pipelines from the decision:** video `copy` or encode with the encoder plan; audio `copy`
-   or AAC. The master playlist lists only the tiers the decision offers (at most three) and the
-   audio tracks.
-5. **Subtitle side channel for HLS sessions:** the video ffmpeg of each head also writes the
-   subtitle tracks (text, ASS and image, all copied, no work) to a Matroska pipe. The existing
-   `mkvparser.ExtractSubtitles` reads that pipe and the server sends the same `subtitle-event`
-   messages the native player already handles. No second download, and the web's JASSUB, PGS and
-   media-captions code stays as it is. Events are deduplicated by `GetSubtitleEventKey` after a
-   seek starts a new head.
-6. **Session lifetime:** a session ends when its viewer session ends, on `DELETE`, or after
-   60 s without segment requests (the client tracker already purges idle pipelines). Segments
-   live under the transcode directory on the container's `/tmp` tmpfs, removed with the session;
-   a size cap per session (default 2 GB) evicts segments far behind the playhead.
+### 4.1 What and why
 
-### 3.7 The use case and the start state machine
+A Blu-ray release often has only PGS subtitles (*Yu Yu Hakusho* ep 1 was picked for "having
+English subtitles" and showed none on the TV). The TV can't draw image subtitles, and the
+translation needs text. OCR turns a PGS track into a text track **once per file**, in the
+background, on the mini PC, with nothing sent outside.
 
-- `domain/startstream.go` gains the step **`choosing_path`** between `waiting_link` and `ready`
-  (planned in §4.6 bis). Its reason is the decision's first reason.
-- New use case `application/playbacksession` (ports in its `ports.go`):
-  - `SourceProbe`: the MKV header and Cues of a link (adapter over `mkvparser` + the direct
-    stream reader; the header is already read for the track probe of the auto-select);
-  - `Transcoder`: the existing port, widened to `OpenSession(ctx, Input, EncodePlan) (Session,
-    error)` and the segment getters by session id;
-  - `GPUBudget`: section 8;
-  - `Clock`, for the idle timeout tests.
-- The new playback type **`browser`** (the browser's built-in player) behaves like
-  `nativeplayer` for the start, then sends `watch` with either the direct stream URL (path
-  `direct`) or the session's master playlist (`streamType: "hls"`). `nativeplayer` stays for the
-  Electron build.
-- Viewer sessions: an HLS session is a relayed stream. It takes a **viewer slot** (not the single
-  relay lane), so three people can still watch at once; the full-conversion limit is separate
-  and smaller.
+### 4.2 The engine: Tesseract 5
 
-### 3.8 Settings (owner only)
+- **Tesseract 5** (Apache-2.0), run as the `tesseract` command, with the "eng", "fra" and "spa"
+  language data.
+- **Why:** it is free and fully local, runs on the CPU only (no GPU, no clash with translation),
+  is packaged in Alpine (`tesseract-ocr` 5.5.x and `tesseract-ocr-data-*` in the community
+  repository) so the image stays Alpine, adds tens of MB rather than hundreds, and is what the
+  established PGS-to-SRT tools use (Subtitle Edit, PgsToSrt, pgsrip). Subtitle bitmaps are clean,
+  high-contrast lines of text, the case Tesseract handles best.
+- **Rejected:** PaddleOCR and EasyOCR (Python with Paddle/PyTorch, hundreds of MB, slow on a CPU,
+  they want a GPU); any cloud OCR (not local, would send the owner's media out).
 
-Stored as a normal setting of the `playback` module through `shared/settings.Store`, applied to
-**new sessions without a restart** (running sessions keep theirs), on the administration side
-(today the server settings in the web; after #101 the separate admin panel):
+### 4.3 How it runs
 
-| Setting | Default | Notes |
-|---|---|---|
-| `browserPlayback` | on | the browser's built-in player for torrent and debrid streams |
-| `maxFullTranscodes` | **1** (see the questions) | simultaneous `full` conversions; shown next to "the GPU allows up to 12 sessions; heat is the real limit on this laptop" |
-| `maxHlsSessions` | 3 | remux + audio + full together (cheap ones use no GPU; capped by the viewer slots anyway) |
-| `encoder` | `auto` | `auto`, `nvidia`, `qsv`, `cpu` (today's hwaccel field, kept) |
-| `heatGuard` | on, thresholds of section 8 | |
-| existing `MediastreamSettings` | unchanged | ffmpeg paths default to the image's jellyfin-ffmpeg |
+1. **Trigger:** a stream starts (or "prepare the next episode" picks a release, #368) whose
+   chosen or preferred subtitle track is an image track and there is no text track in a
+   preferred or translatable language; also on demand from the subtitle menu.
+2. **Read the PGS packets** with the Matroska parser through the direct stream reader:
+   - when the Cues index the subtitle track (recent mkvmerge versions write cues for subtitle
+     tracks), only those blocks are read with ranged requests: a few MB per episode;
+   - otherwise one background sequential read of the file (about the size of the episode),
+     paced like the relay, starting **at the current playback position** so the lines the viewer
+     needs come first, then the rest.
+3. **Decode PGS** with a new pure Go decoder (`playback/infrastructure/pgs`: display sets, PCS,
+   WDS, PDS palettes, ODS run-length bitmaps, bounds-checked, fuzz-tested), giving each subtitle
+   its start, end, position and an RGBA bitmap.
+4. **Prepare each bitmap:** crop to the objects, flatten on the alpha and luma to black text on
+   white, upscale ×2, threshold; identical bitmaps (same hash) are recognised once.
+5. **Recognise** with `tesseract - - -l eng --psm 6 tsv` (language from the track; one process
+   at a time, `OMP_THREAD_LIMIT=1`, `nice 10`, a 10 s timeout per image), which gives the text
+   and a confidence per word.
+6. **Write a text track** (SRT, plus the position: top or bottom) and keep it in the module's own
+   storage: a row in a new `ocr_tracks` table in `playback`'s database (versioned migration, the
+   module owns its data) and the SRT in the data folder, keyed by the file's identity (release
+   hash + file index + track number), with a size cap and the same retention rules as the
+   translation cache.
 
-## 4. Reused versus new
+A 24-minute episode has about 300–400 subtitle events; at roughly 0.1–0.3 s each on one core the
+whole track takes 1–2 minutes of one core, and the first lines are ready within seconds.
+
+### 4.4 Who uses the result
+
+- **TV and web:** an extra subtitle track named "English (OCR, automatic)", offered on every path
+  (direct included), through the same delivery as the translated subtitles of #368.
+- **Translation:** `playback/contracts` exposes the OCR track as a subtitle source;
+  `subtranslate` treats it like any English or French text track, so a PGS-only release ends
+  with Spanish subtitles too.
+
+### 4.5 Quality limits, and what the plan does about them
+
+- **Works well:** clean Blu-ray dialogue (white or yellow text with an outline, one or two lines,
+  bottom of the screen): expect almost all lines right, with occasional errors on italics and
+  punctuation.
+- **Doesn't work:** signs and titles drawn over the picture, karaoke, decorated or curved fonts,
+  Japanese text, very small text.
+- **What the plan does:**
+  - lines with a mean word confidence under 60 are dropped, not shown wrong;
+  - events that look like signs (several objects in one display set, at the top of the screen,
+    or with unusual colours) are skipped; they would be wrong anyway;
+  - the track name says it is automatic, and the original PGS track stays available in the
+    browser (which draws it);
+  - the log records how many lines were kept, dropped and skipped, per file.
+- Auto-select still **prefers a real text track** over an image track that needs OCR (section 5).
+
+### 4.6 CPU and the translation (the only coordination left with #368)
+
+OCR runs one image at a time on one thread at low priority, so it uses at most one of the 12
+threads. Translation runs on the GPU, but heats the CPU through CUDA's busy-wait unless the
+blocking-sync shim is in place (measured: ~95 °C in 3 minutes). The plan:
+
+- the shim is a prerequisite on the mini PC (already the plan of #368);
+- the OCR worker reads the CPU package temperature (`/sys/class/hwmon`, `coretemp`) and waits
+  while it is at 90 °C or more, resuming at 85 °C;
+- OCR results feed translation, so OCR for the episode being watched runs before background
+  translation chunks of other episodes; no change to `subtranslate`'s scheduler is needed for this
+  scope.
+
+## 5. Device-aware auto-select
+
+The rules live in `releases/domain` (§4.6 ter). The track probe already reads the MKV header of
+the top cached candidates; it now also gets the **requesting device's profile** and runs the same
+`DecidePath` per candidate. **Nothing is excluded for codecs or subtitle language any more; the
+candidates are ranked**, in this order:
+
+1. **Playable on this device:** `direct` > `remux` > `audio` > not playable (Hi10p on the TV, no
+   seek index) last; still a candidate, used only when nothing else exists, with the reason shown.
+2. **Subtitles:**
+   - a text track (ASS/SRT) in the preferred language (Spanish);
+   - a text track in a translatable language (English, French), which translation turns into
+     Spanish;
+   - other text tracks;
+   - an image track (PGS) in a preferred or translatable language, which OCR turns into text;
+   - no usable subtitles.
+3. Then today's order (cached, resolution, group, size).
+
+The audio/video exclusions of today (E-AC-3/DDP, DTS, TrueHD, Hi10p…) become these ranks. Old
+clients without a profile are ranked with the TV preset, which is today's behaviour for the TV.
+
+## 6. Reused versus new
 
 | Reused as it is | Reused with changes | New |
 |---|---|---|
-| hls.js player, quality and audio switching (`video-core-hls.ts`, `video-core-audio.ts`) | `cassette`: sessions by id, remote input, Cues keyframes, fixed grid for `full`, encoder plan, subtitle side channel | `domain/source.go`, `codecprivate.go`, `clientprofile.go`, `decide.go`, `encodeplan.go` |
-| JASSUB, PGS canvas, media-captions renderers | `nvidiaProfile`: CPU decode for what NVDEC can't decode | `application/playbacksession` + HTTP routes `/api/v1/playback/sessions`, `/api/v1/playback/hls/*` |
-| `NativePlayer` websocket protocol (`watch`, `subtitle-event`, `error`) | `NativePlayer`: mounted in the browser too | loopback source route `/internal/playback/source/*` |
-| `mkvparser` (tracks, Cues, `ExtractSubtitles`) | `startstream.go`: `choosing_path` step | `GPUBudget` + heat guard (`internal/shared/gpubudget`) and its llama-swap adapter |
-| direct stream reader (cache, backoff, Range) | `debridstream` start: playback type `browser`, the profile | browser capability detection (`_features/video-core/_lib/client-profile.ts`) |
-| HMAC prefix tokens, server password middleware | settings page "Transcoding / Direct Play" → limits and guard | plain-language error mapping in the web player |
-| `DecideAudioTranscode`, `BuildQualityLadder`, `DetectHwAccelFailure`, `ForcedIDR`, `makeDummyKeyframes` | auto-select: exclusions become preferences (§4.6 ter) | fixture generator script; image smoke test |
+| `VideoCore`, hls.js, JASSUB, PGS canvas, media-captions, audio menus | `NativePlayer`: mounted in the browser | `domain/source.go`, `codecprivate.go`, `clientprofile.go`, `decide.go` |
+| `NativePlayer` websocket protocol | `cassette`: sessions by id, loopback input, Cues keyframes, copy-only pipelines | `application/playbacksession`, routes `/api/v1/playback/sessions`, `/api/v1/playback/hls/*` |
+| `mkvparser` (tracks, Cues, `ExtractSubtitles`) | `startstream.go`: `choosing_path` | loopback source route |
+| direct stream reader (cache, backoff, Range) | debrid start: playback type `browser`, the profile | PGS decoder, OCR worker, `ocr_tracks` table |
+| HMAC prefix tokens, server password middleware | track probe + auto-select: ranking per device | browser capability detection |
+| `DecideAudioTranscode` | settings page: "Play in the browser" | fixture generator |
 
-## 5. The API between the clients and the server
+## 7. The API between the clients and the server
 
-All routes are under the server password / HMAC token rules (section 10). Error bodies follow the
-structured contract (`errorCode`, `retryable`, `details`) of
-[File chooser errors](file-chooser-errors.md); no text names the debrid service.
+All routes go through the server password / HMAC rules (section 12). Errors follow the structured
+contract (`errorCode`, `retryable`, `details`) of [File chooser errors](file-chooser-errors.md); no
+text names the debrid service.
 
-### 5.1 Starting
+### 7.1 Starting
 
-`POST /api/v1/debrid/stream/start` (and the torrent-stream twin) gains two optional fields:
+`POST /api/v1/debrid/stream/start` (and the torrent-stream twin) gains optional
+`"playbackType": "browser"` and `"clientProfile": {…}`. Old clients send neither and behave
+exactly as today. When the link is ready the server runs `choosing_path` and sends `watch`
+(browser) or a `playback-decision` event (TV) with the decision.
 
-```json
-{
-  "playbackType": "browser",
-  "clientProfile": { "...": "see 5.2" },
-  "quality": "auto",
-  "bandwidthKbps": 6000
-}
-```
-
-Old clients send neither and behave exactly as today. When the link is ready the server runs
-`choosing_path` and sends the `watch` event (browser) or, for the TV, a `playback-decision` event
-with the decision and the URL to play (the debrid link for `direct`, the master playlist
-otherwise).
-
-### 5.2 Capability profile
+### 7.2 Capability profile
 
 ```json
 {
   "preset": "browser",
   "containers": ["mkv", "mp4", "hls-ts"],
   "video": [
-    { "codec": "h264", "maxBitDepth": 8, "profiles": ["baseline", "main", "high"], "maxHeight": 2160 },
-    { "codec": "hevc", "maxBitDepth": 10, "maxHeight": 2160 }
+    { "codec": "h264", "maxBitDepth": 8, "profiles": ["baseline", "main", "high"] },
+    { "codec": "hevc", "maxBitDepth": 10 }
   ],
   "audio": [
     { "codec": "aac", "maxChannels": 6 },
@@ -336,432 +334,302 @@ otherwise).
     { "codec": "flac", "maxChannels": 2 }
   ],
   "subtitles": { "text": true, "ass": true, "image": true },
-  "hls": "mse",
-  "screenHeight": 1080
+  "hls": "mse"
 }
 ```
 
-The TV sends `{"preset": "lg-webos", "model": "…"}`; the server fills the rest from its table.
+The TV sends `{"preset": "lg-webos", "model": "…"}`.
 
-### 5.3 The decision (in `watch`, `playback-decision` and `GET /sessions/{id}`)
+### 7.3 The decision
 
 ```json
 {
-  "sessionId": "b9f1…(128-bit, random)",
-  "path": "full",
-  "burnSubtitle": false,
-  "video": { "action": "encode", "codec": "h264", "height": 1080, "decodeOn": "cpu", "encoder": "nvenc" },
+  "sessionId": "b9f1…",
+  "path": "audio",
+  "video": { "action": "copy", "codec": "h264" },
   "audio": { "action": "encode", "codec": "aac", "channels": 2 },
-  "reasons": ["The video is H.264 10-bit; this browser plays only 8-bit"],
+  "reasons": ["The audio is DTS; the server converts it to AAC"],
   "playUrl": "/api/v1/playback/hls/b9f1…/master.m3u8?token=…",
-  "qualities": ["original", "720p", "480p"],
-  "audioTracks": [{ "index": 0, "language": "jpn", "codec": "flac", "channels": 6, "default": true }],
-  "subtitleTracks": [{ "index": 2, "language": "spa", "kind": "ass", "default": true }]
+  "audioTracks": [{ "index": 1, "language": "jpn", "codec": "dts", "channels": 6, "default": true }],
+  "subtitleTracks": [
+    { "index": 3, "language": "eng", "kind": "image" },
+    { "id": "ocr-3", "language": "eng", "kind": "text", "automatic": true, "state": "working" }
+  ]
 }
 ```
 
-`decodeOn` and `encoder` are shown only in "Playback info"; clients must not depend on them.
+`sessionId` and `playUrl` are absent on `direct`. An OCR track's `state` is `working`, `ready` or
+`failed`; the client is told when it changes by a websocket event.
 
-### 5.4 HLS session routes
+### 7.4 Routes
 
 | Route | What |
 |---|---|
 | `GET /api/v1/playback/sessions/{id}` | the decision, the state, the reasons |
-| `PATCH /api/v1/playback/sessions/{id}` | `{quality}`, `{audioTrack}`, `{subtitleTrack}`; answers the new decision. Choosing an image subtitle on the TV switches the path to `full` with burn-in (new `playUrl`); choosing a track the client draws keeps the path |
-| `DELETE /api/v1/playback/sessions/{id}` | ends it (the player closed) |
-| `GET /api/v1/playback/hls/{id}/master.m3u8` | the master playlist (tiers + audio renditions) |
-| `GET /api/v1/playback/hls/{id}/{quality}/index.m3u8`, `…/{quality}/segment-{n}.ts` | video |
-| `GET /api/v1/playback/hls/{id}/audio/{track}/index.m3u8`, `…/audio/{track}/segment-{n}.ts` | audio |
+| `PATCH /api/v1/playback/sessions/{id}` | `{audioTrack}`: an audio track the client can't decode moves the session to `audio` (new `playUrl`) |
+| `DELETE /api/v1/playback/sessions/{id}` | the player closed |
+| `GET /api/v1/playback/hls/{id}/master.m3u8`, `…/video/index.m3u8`, `…/video/segment-{n}.ts`, `…/audio/{track}/index.m3u8`, `…/audio/{track}/segment-{n}.ts` | HLS |
 | `GET /api/v1/playback/hls/{id}/att/{name}` | fonts for JASSUB |
-| `GET /api/v1/playback/transcode-status` (owner) | active sessions with path and reason, the guard's state, temperatures, encoder |
-| `GET/PATCH /api/v1/playback/transcode-settings` (owner) | section 3.8 |
+| `GET /api/v1/playback/ocr/{trackId}.srt` | an OCR track (also offered on `direct`) |
+| `POST /api/v1/playback/ocr` | ask for OCR of a track now (subtitle menu) |
 
-Segment names are parsed with a strict pattern (`^segment-\d{1,6}\.ts$`), qualities and track
-numbers against the session's own lists: nothing from the path reaches the filesystem.
+Segment names match `^segment-\d{1,6}\.ts$`; track numbers are checked against the session's own
+list. Nothing from the path reaches the filesystem.
 
-### 5.5 Quality switch
+### 7.5 Errors in plain words
 
-- `auto`: hls.js switches between the offered tiers; the server encodes only the tier being
-  requested and the client tracker stops a tier nobody asks for, so a switch costs one encoder,
-  not three.
-- A manual choice sets `hls.currentLevel`; choosing `original` on a session whose original tier
-  is a copy costs no GPU.
-- A quality that changes the path (for example `original` → `720p` on a `remux` session) is a
-  `PATCH`, which answers a new `playUrl`; the player reloads at the same position.
-
-### 5.6 Errors in plain words
-
-| `errorCode` | Status | Message shown (English UI) | Meaning (Spanish) |
+| `errorCode` | Status | Message shown | Meaning (Spanish) |
 |---|---|---|---|
-| `TRANSCODE_BUSY` | 409 | "The server is already converting {n} videos. Try again when one ends, or pick a release your device can play as it is." | Límite de conversiones lleno |
-| `SERVER_TOO_HOT` | 503 | "The server is too hot to convert another video right now. Try a lower quality or wait a few minutes." | El guardián de temperatura no deja empezar |
-| `SOURCE_EXPIRED` | 410 | "The link to this episode expired. Press play again." | El enlace del debrid caducó |
-| `SOURCE_UNREADABLE` | 502 | "The server couldn't read this episode's file. Try another release." | La fuente falla o está cortada |
-| `NO_ENCODER` | 500 | "The server can't convert videos (no working encoder). Ask the server's owner." | ffmpeg sin codificador |
-| `UNSUPPORTED_SOURCE` | 422 | "This file uses a format the server can't convert ({codec})." | Códec desconocido |
-| `SESSION_ENDED` | 404 | "This playback ended. Press play again." | Sesión caducada o cerrada |
-| `SLOTS_FULL` | 409 | today's `LANES_FULL` text | Las 3 plazas de espectador en uso |
+| `NOT_PLAYABLE_HERE` | 422 | "This release's video ({reason}) can't play on this device. Pick another release." | El vídeo necesitaría conversión completa (fuera de alcance) |
+| `NO_SEEK_INDEX` | 422 | "This file can't be repackaged for this device. Pick another release or another browser." | Sin índice para copiar el vídeo |
+| `SOURCE_EXPIRED` | 410 | "The link to this episode expired. Press play again." | Caducó el enlace del debrid |
+| `SOURCE_UNREADABLE` | 502 | "The server couldn't read this episode's file. Try another release." | La fuente falla |
+| `SESSION_ENDED` | 404 | "This playback ended. Press play again." | Sesión cerrada |
+| `SLOTS_FULL` | 409 | today's `LANES_FULL` text | Las 3 plazas en uso |
+| `PASSWORD_REQUIRED` | 403 | "Set a server password to play in the browser from outside your home network." | Falta contraseña para uso remoto |
 
-The browser maps hls.js fatal errors and `MediaError` 3/4 to these too (a decode error on a
-`direct` path asks the server for a new decision with the failing codec marked unsupported, once).
+The browser maps `MediaError` 3/4 on a `direct` path to one automatic retry with the failing codec
+marked unsupported (a new decision), then to these messages.
 
-## 6. The browser player
+## 8. The browser player
 
-### 6.1 Player
+### 8.1 First PR: direct play in the browser (steps 1–2)
 
-- **Mount `NativePlayer` outside Electron** (`main-layout.tsx`): it is the same `VideoCore` the
-  desktop app uses. The playback type for streams becomes `browser` when the server's
-  `browserPlayback` is on; "External player link" stays as a choice in the settings, and the
-  parked "Desktop media player" stays parked.
-- `direct` plays the MKV from `/api/v1/directstream/stream` as the native player does today
-  (Chromium plays MKV with H.264/AAC/Opus/FLAC). Firefox and Safari don't play MKV, so their
-  profile has no `mkv` and the server answers `remux`.
-- HLS uses **hls.js** (already a dependency, 1.6.16, pinned); Safari and iOS use native HLS
-  (already handled in `video-core-hls.ts`). No new player library.
-- **jassub** is pinned exactly (today `^2.5.6`).
+- Mount `NativePlayer` outside Electron (`main-layout.tsx`); in the browser the playback type for
+  streams becomes `browser`. On the server, in that first PR, `browser` is simply today's
+  `nativeplayer` path (direct stream by Range, subtitle events over the websocket): **no
+  transcoder, no infrastructure change**.
+- Before starting, a quick check with `canPlayType` of the release's codecs (from the header the
+  server already sends) gives a plain message when the browser can't play it ("This browser can't
+  play DTS audio. Try another release, or Chrome/Edge."), instead of a black screen.
+- Settings → "Torrent & Debrid Streaming": a new first choice **"Play in the browser
+  (recommended)"**; "External player link" stays; the parked desktop player stays parked.
+- `jassub` pinned exactly (today `^2.5.6`).
 
-### 6.2 Capability detection (new `client-profile.ts`)
+### 8.2 Capability detection (the main PR)
 
-- `MediaCapabilities.decodingInfo({type: "media-source", …})` for H.264 High 8-bit, High 10
-  (`avc1.6e0028`), HEVC Main10 (`hvc1.2.4.L120.90`), AV1, and for audio AAC, Opus, FLAC, AC-3,
-  E-AC-3 with 2 and 6 channels; `canPlayType` as the fallback (and for `file` playback of MKV,
-  with the Matroska-on-Chromium trick of `codec-utils.ts`). Only `supported && smooth` counts.
-- `screen.height × devicePixelRatio` caps `maxHeight`; mobile phones send 1080 at most.
-- The result is cached per browser for a day and re-detected after a browser update (user agent
-  change).
+`client-profile.ts`: `MediaCapabilities.decodingInfo` (type `media-source`) for H.264 High
+8-bit and High 10, HEVC Main10, AV1, and AAC, Opus, FLAC, AC-3, E-AC-3 with 2 and 6 channels;
+`canPlayType` as the fallback and for MKV by URL (the Matroska-on-Chromium trick of
+`codec-utils.ts`). Only `supported && smooth` counts. Cached per browser for a day.
 
-### 6.3 Subtitles: draw in the browser, don't burn
+### 8.3 Subtitles and tracks
 
-- **ASS:** JASSUB in the browser, with the fonts from the session (`/att/`). Burning ASS would
-  cost a full conversion of every release with ASS (nearly all anime fansubs), and the subtitle
-  could no longer be changed or turned off. Burn-in is kept only for image subtitles on clients
-  that can't draw them; the browser draws PGS with its canvas renderer, so in practice burn-in is
-  for the TV.
-- **Events** reach the player through the existing `subtitle-event` messages: from the direct
-  stream reader on `direct` (as today) and from the subtitle side channel on HLS (3.6).
-- **Translated subtitles** (PR #368) are offered as one more track in `subtitleTracks`, through
-  `subtranslate`'s contract, on every path.
+- Drawn in the browser: ASS with JASSUB (fonts from `/att/`), PGS with the canvas renderer, text
+  with media-captions. The OCR text track is offered too (useful to copy, search, or for the
+  translation's result).
+- Audio: `audioTracks[i].enabled` on `direct` (Chromium), HLS audio renditions on `remux`/`audio`;
+  an undecodable track triggers the `PATCH`.
 
-### 6.4 Track switching
+### 8.4 Remote use
 
-- Audio: HLS audio renditions (`hls.audioTrack`) on HLS paths; `audioTracks[i].enabled` on
-  `direct` (Chromium only; elsewhere the path is `remux`, so HLS). An audio track the client
-  can't decode turns a `direct` or `remux` session into `audio` through `PATCH`.
-- Subtitles: client-side switch; only an image subtitle on a client without image support needs
-  a `PATCH` (new path).
+Away from home through the tailnet, **only with a server password** (owner's decision). The
+server's upload speed limits direct play from outside; a lower quality for mobile data needs the
+later "full" rung (section 10).
 
-### 6.5 Settings and messages
+## 9. The TV
 
-- "Video playback" → "Torrent & Debrid Streaming": a new first choice **"Play in the browser
-  (recommended)"**, replacing the dead end; the "Coming soon" desktop player stays.
-- "Playback info" in the player shows the path and its reasons ("Converted on the server: the
-  video is 10-bit").
-- The server settings get the limits and the heat guard (3.8), and a small live status
-  (sessions, temperatures) from `transcode-status`.
-
-## 7. The TV
-
-The TV keeps direct play from the debrid link. In a **separate TV PR** after the server's
-(the TV repo, one PR, tested with GA Test):
+The TV keeps direct play from the debrid link. A **separate TV PR** after the server's (one PR,
+tested with GA Test):
 
 - send `{"preset":"lg-webos"}` with the start;
-- with a `full`/`audio` decision (Hi10p, FLAC 5.1, DTS, TrueHD, or a PGS subtitle chosen), play
-  the server's HLS URL (webOS plays HLS natively) instead of failing first;
-- the relay fallback (`videoTrackProblem`, MediaError 3/4 after the header was read) asks for a
-  new decision instead of a byte relay;
-- update `streamFailureMessage` ("Garceslab Anime can't transcode torrent or debrid streams") in
-  `src/lib/player/direct-stream-format.ts`;
-- PGS on the TV: today `src/lib/player/mkv/mkv-demux.ts` skips image subtitles; choosing one now
-  means burn-in.
+- with an `audio` decision (DTS, TrueHD, FLAC 5.1), play the server's HLS URL (webOS plays HLS
+  natively) instead of failing first;
+- the relay fallback (MediaError 3/4 after the header was read) asks for a new decision;
+- show OCR text tracks like any text track (`src/lib/player/mkv/mkv-demux.ts` skips image
+  subtitles today; the OCR track arrives as an external text track, like translated ones);
+- `streamFailureMessage` (`src/lib/player/direct-stream-format.ts`) says in plain words when the
+  video can't play on the TV (Hi10p) and that another release will be tried.
 
-## 8. One GPU, one heat budget: sharing with subtitle translation
+## 10. Later option: full video conversion
 
-### 8.1 What PR #368 does today
+Kept as a documented option, **not in this scope**. It would plug into the ladder as the `full`
+rung (3.4) and serve: Hi10p on the TV, HEVC in browsers without HEVC, and **lower qualities
+(720p/480p, an "Auto" quality) for mobile data**, which the owner wants later. What it needs,
+recorded so nothing is lost:
 
-Subtitle translation (`internal/modules/subtranslate`) has one scheduler goroutine
-(`application/worker.go`) that hands chunks to up to `Slots` parallel LLM requests (default 2,
-1–4, matching llama-server `-np 2`). It has no pause, no throttle and no GPU lock; its only gate
-is `online` (the health check of llama-swap). llama-swap runs Qwen3-4B Q4_K_M with
-`-c 16384 -np 2`, q8_0 KV cache and `ttl: 300`; `Warm` loads the model when a stream starts
-resolving. That is about 2.5 GB of weights plus about 1.2 GB of KV cache: **close to the whole
-4 GB**, while an NVENC session with a CUDA context needs roughly 200–400 MB. Translation also
-drives the GPU to 99 % and, without the blocking-sync shim, the CPU to about 95 °C.
+- **GPU facts (public NVIDIA sources, 2026-12):**
+  - NVENC session cap: **12 per system** on non-qualified (GeForce) GPUs, per the Video Codec
+    SDK 13.1 application note and the support matrix; the RTX 3050 Laptop has 1 NVENC unit.
+  - NVDEC on Ampere: H.264 **8-bit only**, HEVC 8/10/12-bit, AV1 8/10-bit. So Hi10p would be
+    decoded on the CPU and encoded with NVENC.
+- **Image:** NVIDIA's user-space libraries are glibc libraries and don't load in Alpine. Full
+  conversion on the GPU would need a Debian base with jellyfin-ffmpeg 8.1.3-2
+  (`jellyfin-ffmpeg8_8.1.3-2-trixie_amd64.deb`, sha256
+  `82bd7422530740af738891c54b548eadf9bb572ff875976eddbe231e6f02482b`), `nvidia.com/gpu=all` and
+  `NVIDIA_DRIVER_CAPABILITIES=compute,video,utility` in compose. A CPU-only `full` rung (libx264,
+  available in Alpine's ffmpeg) is possible but heats the CPU.
+- **A shared GPU and heat budget with translation:** fewer translation slots while converting,
+  llama-swap `POST /api/models/pause`/`resume` when VRAM is short (the model + KV cache take ~3.7
+  of the 4 GB), CPU/GPU temperature thresholds with hysteresis.
+- **Owner-set limit of simultaneous conversions** (settings, applied without a restart, on the
+  admin side), a quality ladder (Original/1080p/720p/480p, at most three tiers per session),
+  fixed 4 s segments with forced keyframes (no source index needed), `SERVER_TOO_HOT` and
+  `TRANSCODE_BUSY` errors.
+- **No burned subtitles** even then: image subtitles reach the TV as OCR text.
 
-### 8.2 The shared budget (new `internal/shared/gpubudget`)
+## 11. Infrastructure on the mini PC
 
-One budget object, created by the host composition root and given to both modules (shared
-kernel, no module imports the other):
+**No GPU and no image base change for this scope.** The CPU-only work runs on today's Alpine
+image:
 
-- **Policy (pure, `gpubudget/policy.go`, table-tested):** inputs: active full conversions and
-  their decode side (GPU or CPU), translation demand (urgent window or background), CPU package
-  temperature, GPU temperature, free VRAM. Outputs: `translationSlots` (0–2), `allowFull`
-  (bool + reason), `maxOutputHeight`, `cpuDecodeThreads`, `encoderPreset`. With hysteresis
-  (a state changes back only 5 °C below its threshold and after 60 s).
-- **Default rules** (owner can change thresholds):
+- Alpine's ffmpeg already has what the copy paths need: the Matroska demuxer, the MPEG-TS/HLS
+  segment muxer and the native AAC encoder. The image smoke test (step 14) checks it.
+- **Added to the image:** `tesseract-ocr` and `tesseract-ocr-data-eng`, `-fra`, `-spa` from Alpine's
+  community repository, pinned to the version of the image's Alpine release (`=~5.5`), checked by
+  the smoke test (`tesseract --version`, `tesseract --list-langs`). About +40 MB.
+- **Compose:** no change. The `/tmp` tmpfs (8 GB) holds the HLS segments; copy segments of one
+  episode take about the episode's size, removed when the session ends. The OCR SRT files go to
+  the data volume (small: tens of KB per track).
+- **CPU use:** repackaging and AAC encoding take a few % of one core per viewer; OCR takes one
+  thread at low priority for 1–2 minutes per PGS track, paused when the CPU is at 90 °C.
+- **Prerequisite shared with #368:** the blocking-sync shim on the translation container (heat).
+- **Remote access:** Tailscale on the host (the owner's plan) and a server password.
+- NixOS: no change.
 
-  | Situation | Translation | New full conversion |
-  |---|---|---|
-  | No conversion | normal (`Slots`) | allowed |
-  | 1 conversion | 1 slot | allowed up to `maxFullTranscodes` |
-  | 2 conversions | paused | refused (`TRANSCODE_BUSY`) |
-  | CPU ≥ 90 °C or GPU ≥ 83 °C for 20 s | paused | allowed at most 720p, 4 decode threads, faster NVENC preset |
-  | CPU ≥ 95 °C or GPU ≥ 87 °C | paused | refused (`SERVER_TOO_HOT`); running ones drop to 720p at the next head |
-  | Free VRAM < 600 MB when a conversion starts | llama-swap paused (model unloaded) until the conversion ends | allowed |
+## 12. Security
 
-  **Watching beats translating in the background**; when translation is for the episode being
-  watched right now, the question of which one wins is for the owner (questions).
-- **Sensors adapter:** CPU from `/sys/class/hwmon` (`coretemp`, "Package id 0"; readable in the
-  container); GPU from `nvidia-smi --query-gpu=temperature.gpu,utilization.gpu,memory.used,memory.total --format=csv,noheader`
-  every 5 s **only while something uses the GPU** (no polling wakes the sleeping GPU).
-  `CGO_ENABLED=0` stays (no NVML binding).
-- **llama-swap adapter:** `POST /api/models/pause` and `/api/models/resume` (llama-swap's API:
-  pause unloads the model and refuses requests until resumed). Pinned to a llama-swap version
-  that has them.
-- **Subtranslate change (small, in #368's code once merged):** `schedule()` in `worker.go` uses
-  `min(settings.Slots, budget.TranslationSlots())` next to the `online` check, and a paused
-  budget counts as "offline, not failed": chunks wait, nothing is marked failed, the urgent
-  window resumes first.
-- **The blocking-sync shim** of the translation container is a prerequisite for #100 on the
-  mini PC: without it the CPU is already at 95 °C before any conversion.
-
-### 8.3 Order with #368
-
-#368 is first in the owner's order. This plan's budget step (step 11) goes after #368 is merged
-and changes only `worker.go`'s slot count in `subtranslate`. If #100 starts before #368 is
-merged, step 11 adds the budget with only the transcoder as a user and the subtranslate hook
-lands in #368 itself.
-
-## 9. Infrastructure on the mini PC
-
-Nothing here is applied by this plan; the owner applies it at deploy time, test server first.
-
-### 9.1 The server image (in this repo, step 16)
-
-- **Runtime base: Debian trixie slim**, pinned by digest at implementation time
-  (`debian:trixie-slim@sha256:…`). Reason: NVIDIA's driver libraries injected by CDI are glibc
-  libraries and don't load in Alpine (musl).
-- **ffmpeg: jellyfin-ffmpeg 8.1.3-2**, the Debian trixie package, downloaded from the GitHub
-  release and checked by SHA-256:
-  - `jellyfin-ffmpeg8_8.1.3-2-trixie_amd64.deb`, sha256
-    `82bd7422530740af738891c54b548eadf9bb572ff875976eddbe231e6f02482b`;
-  - the arm64 package of the same release for the arm64 image (no NVENC there; CPU/V4L2).
-  It has NVENC/NVDEC/CUDA filters, QSV (oneVPL), VA-API, libass and libplacebo, and is
-  maintained for exactly this use. Binaries in `/usr/lib/jellyfin-ffmpeg/`; the default ffmpeg
-  and ffprobe paths point there.
-- Still rootless (uid 1000), `read_only`, `cap_drop: ALL`, `no-new-privileges`.
-- `ENV NVIDIA_DRIVER_CAPABILITIES=compute,video,utility` (video = NVENC/NVDEC, utility =
-  `nvidia-smi`).
-- **CI image smoke test:** `ffmpeg -hide_banner -encoders` contains `h264_nvenc`, `h264_qsv`,
-  `libx264`; `-hwaccels` contains `cuda`; `-filters` contains `subtitles`, `overlay`,
-  `scale_cuda`; a 1-second CPU encode of a fixture works. (CI has no GPU; NVENC itself is tested
-  on the test server.)
-- Size: about +120 MB over today's image (accepted in the questions).
-
-### 9.2 Compose (homelab server compose, applied by the owner)
-
-```yaml
-services:
-  seanime:
-    devices:
-      - nvidia.com/gpu=all          # CDI, already enabled on the host
-      # - /dev/dri/renderD128       # optional: Intel QSV as second encoder (questions)
-    environment:
-      NVIDIA_DRIVER_CAPABILITIES: compute,video,utility
-    tmpfs:
-      - /tmp:size=8g,mode=1777      # unchanged; segments live here, capped per session
-```
-
-The `llm` service of #368: llama-swap image pinned by version (not `:cuda` floating), with the
-blocking-sync shim, `ttl: 300` kept.
-
-### 9.3 Host (NixOS)
-
-No change: the driver, CDI (`hardware.nvidia-container-toolkit.enable`) and RTD3 are in place.
-Check on the test server that `nvidia-smi` inside the server container shows the GPU, that RTD3
-wakes it for NVENC (a few hundred ms on the first segment) and lets it sleep again after.
-
-### 9.4 Network for watching away from home
-
-Through **Tailscale on the host** (the owner's plan): no port opened on the router, traffic
-encrypted by WireGuard. The server's upload speed limits direct play from outside (a 1080p BD
-release is 8–15 Mbps); `auto` quality and 720p/480p are for that.
-
-## 10. Security
-
-**Now (owner only):**
+**Now (owner only, before #101):**
 
 - Reach the server only over the LAN or the tailnet; never a public port or the VPS tunnel.
-- **A server password is required before using the browser player from outside** (strict mode
-  stays as decided in #308: Tailscale is treated like the LAN).
-- All new routes go through the server password middleware; HLS URLs carry an HMAC token
-  signed for the session prefix `/api/v1/playback/hls/{id}/`, valid for the session's life (max
-  12 h), so a leaked URL dies with the session.
-- Session ids are 128-bit random; a session belongs to its viewer session and client id;
-  another client's id answers `SESSION_ENDED`.
-- The loopback source route accepts only `127.0.0.1`/`::1` **and** a per-session secret; it is
-  not registered on the public router group.
-- ffmpeg: input protocol and format whitelists (3.6); no user text in ffmpeg arguments (tracks
-  and qualities are indexes checked against the session); the custom hwaccel JSON stays owner
-  only and validated (`customPatterns`).
-- Limits against exhaustion: sessions per client 1, `maxHlsSessions`, `maxFullTranscodes`, the
-  idle timeout, the segment size cap, the heat guard.
-- Logs and messages: the redactor of §4.6 bis for every URL; tests with a fake secret prove the
-  debrid link never reaches ffmpeg's arguments, logs, events or answers; no client text names
-  the debrid service.
+- **Browser playback from outside requires a server password** (owner's decision). A request
+  from outside the LAN (Tailscale included) for the browser player without one answers
+  `PASSWORD_REQUIRED`. The LAN keeps working as today.
+- New routes go through the server password middleware; HLS and OCR URLs carry an HMAC token
+  signed for the session prefix, valid for the session's life (max 12 h).
+- Session ids are 128-bit random and belong to their viewer session and client id.
+- The loopback source route accepts only `127.0.0.1`/`::1` **and** a per-session secret, and is
+  not on the public router group.
+- ffmpeg: protocol and format whitelists; no user text in its arguments.
+- The PGS decoder reads untrusted data: bounds checks on every length, a cap on bitmap size
+  (1920×1080) and on objects per display set, a fuzz test. Tesseract only ever gets PNGs the
+  server made, with a timeout.
+- The redactor of §4.6 bis for every URL; tests with a fake secret prove the debrid link never
+  reaches ffmpeg's arguments, logs, events or answers; no client text names the debrid service.
 
-**Before other people use it: #101 first.** The settings of section 3.8 and `transcode-status`
-move to the admin panel; viewers get only the playback routes. Per-user limits come with the
-accounts.
+**Before other people use it: #101 first** (the admin panel apart from the viewers' web). Per-user
+limits come with the accounts.
 
-## 11. Tests
+## 13. Tests
 
-### 11.1 Fixtures (generated, never copyrighted)
+### 13.1 Fixtures (generated, never copyrighted)
 
-`scripts/fixtures/make-transcode-fixtures.sh` generates small (6 s, 320×180 to 1280×720) files
-with ffmpeg from `testsrc2` + `sine`, deterministic, into a git-ignored folder; tests that need
-them skip with a message when ffmpeg is missing, and a CI job installs the same pinned
-jellyfin-ffmpeg to run them.
+`scripts/fixtures/make-transcode-fixtures.sh` generates small (6 s) files with ffmpeg from
+`testsrc2` + `sine`, deterministic, into a git-ignored folder; tests skip with a message without
+ffmpeg, and a CI job installs ffmpeg and tesseract to run them.
 
 | Fixture | How |
 |---|---|
-| H.264 8-bit + AAC (direct everywhere) | `libx264 -profile:v high -pix_fmt yuv420p`, `aac` |
-| **Hi10p** (H.264 10-bit) + **FLAC 5.1** | `libx264 -profile:v high10 -pix_fmt yuv420p10le`, `flac -ac 6` |
+| H.264 8-bit + AAC | `libx264 -profile:v high -pix_fmt yuv420p`, `aac` |
+| **Hi10p** + **FLAC 5.1** | `libx264 -profile:v high10 -pix_fmt yuv420p10le`, `flac -ac 6` |
 | **HEVC 10-bit** + Opus | `libx265 -pix_fmt yuv420p10le`, `libopus` |
-| **AC-3 5.1** and **E-AC-3** | `ac3 -ac 6`, `eac3` |
-| DTS, TrueHD | `dca -strict -2`, `truehd -strict -2` (experimental encoders, enough for detection) |
-| **ASS** with an attached font | a hand-written `.ass` with styles + the repo's Roboto (Apache-2.0) as attachment |
-| **PGS** | a small Go test helper writes a minimal `.sup` (one PCS/WDS/PDS/ODS/END display set, a coloured box); ffmpeg copies it into the MKV (ffmpeg can't encode PGS) |
-| VobSub | `dvdsub` encoder from a bitmap of the same box |
-| No Cues | muxed to a pipe (`-f matroska pipe:1 > file`): the Matroska muxer can't write Cues to a non-seekable output |
-| Sparse Cues | keyframes every 20 s (`-g 500` at 25 fps), so the cues are 20 s apart |
-| Cut-off file | the H.264 fixture truncated at 60 % |
+| **AC-3 5.1**, **E-AC-3** | `ac3 -ac 6`, `eac3` |
+| DTS, TrueHD | `dca -strict -2`, `truehd -strict -2` |
+| **ASS** with a font | a hand-written `.ass` + the repo's Roboto (Apache-2.0) attached |
+| **PGS** (clean dialogue) | a Go test helper renders known sentences ("The quick brown fox…") with the repo's Roboto, white with a black outline, into a minimal `.sup` (PCS/WDS/PDS/ODS/END); ffmpeg copies it into the MKV (ffmpeg can't encode PGS) |
+| **PGS** (sign-like) | the same helper: rotated coloured text at the top, two objects |
+| No Cues | muxed to a pipe (`-f matroska pipe:1 > file`): no Cues on a non-seekable output |
+| Sparse Cues | keyframes every 20 s |
+| Cut-off file | truncated at 60 % |
 
-### 11.2 Layers
+### 13.2 Layers
 
-- **Domain (pure, most of the cases):** `codecprivate` (every profile byte), `source` (each
-  fixture's header → description), `DecidePath` (a table of about 50 rows: each fixture × TV and
-  browser profiles × quality × chosen tracks × guard states, checking the path, the burn flag
-  and the reasons), `encodeplan` (Hi10p → CPU decode; HEVC 10 → GPU decode + `format=nv12`;
-  PGS → overlay), the budget policy (thresholds, hysteresis, with a fake clock).
-- **Infrastructure with real ffmpeg (CPU encoder):** each path on each fixture: ffprobe the
-  produced segments (codec, `pix_fmt yuv420p`, AAC channels, a keyframe at each segment start,
-  durations within 0.1 s, the subtitle side channel's events equal the source's); seeking to
-  the middle produces the right first segment; Cues keyframes equal ffprobe's for mkvmerge-like
-  files.
+- **Domain (pure):** `codecprivate` per profile byte; `source` per fixture header; `DecidePath`
+  as a table (each fixture × TV and browser profiles × chosen tracks: path and reasons; the
+  reserved `full` rung returns `NotPlayable`); a test that a fake extra rung plugs in at the end
+  without changing the others; auto-select ranking (table of candidates per device).
+- **Transcoder with real ffmpeg:** `remux` and `audio` on each fixture: segments ffprobe'd
+  (video copied bit-exact, AAC channels, a keyframe at each segment start, durations); seeking
+  to the middle; Cues keyframes equal ffprobe's; no-Cues fixture → `NO_SEEK_INDEX`.
 - **Loopback source:** `httptest` debrid server with Range, 429 + `Retry-After`, 403/410 →
-  `SOURCE_EXPIRED`, a stall; one download for two concurrent ffmpeg readers.
-- **Security:** a fake secret in the debrid URL never appears in ffmpeg's arguments, logs, events
-  or HTTP answers; path traversal and unknown qualities/tracks answer 404; the loopback route
-  refuses non-loopback and a wrong secret; HMAC token of another session refused.
-- **Concurrency:** sessions map, limit and budget under `-race -count=20`; the third full
-  conversion refused while two run; settings change applies to new sessions only.
-- **HTTP:** golden answers of the new routes; old clients (no profile) get exactly today's
-  answers (characterization goldens of the start stay green).
-- **Web (vitest):** profile detection with mocked `canPlayType`/`mediaCapabilities`; hls.js and
-  `MediaError` → error code → message; the playback-type choice.
-- **On the test server, with the GPU (manual, listed in the PR):** NVENC smoke; Hi10p + FLAC 5.1
-  in Chrome; seeking; two conversions at once and the third refused; 30 minutes of one
-  conversion **with translation running**, logging `nvidia-smi` and CPU temperature every 5 s
-  (the heat guard must keep the CPU under its threshold); an 8-bit H.264 + AAC release still
-  direct on the TV (GA Test); a PGS release on the TV with burn-in.
+  `SOURCE_EXPIRED`, a stall; one download for two readers.
+- **PGS and OCR:** the decoder against the helper's known bitmaps; fuzzing; OCR of the clean
+  fixture recognises at least 95 % of the characters of the known sentences; the sign-like
+  fixture is skipped or dropped, never shown wrong; the SRT timings equal the display sets'; the
+  worker waits on a fake hot CPU and resumes; OCR runs once per file (second request served from
+  storage).
+- **Security:** fake secret never in arguments/logs/events/answers; path traversal and unknown
+  tracks → 404; loopback route refuses non-loopback and a wrong secret; another session's token
+  refused; outside request without a password → `PASSWORD_REQUIRED`.
+- **Concurrency:** sessions map and OCR worker under `-race -count=20`.
+- **HTTP:** golden answers of the new routes; old clients get exactly today's answers (the start's
+  characterization goldens stay green).
+- **Web (vitest):** profile detection with mocked `canPlayType`/`mediaCapabilities`; playback type
+  choice; `MediaError` → message.
+- **On the test server (manual, listed in the PR):** from a phone on mobile data through the
+  tailnet, a direct-play release in Chrome; the same in Firefox (remux); a DTS release in Chrome
+  and on the TV (audio, GA Test); a PGS-only release: OCR track on the TV and translated to
+  Spanish; CPU temperature logged during OCR with translation running.
 
-## 12. Steps (one commit each)
+## 14. Steps (one commit each)
 
-Server and web in **one PR** (#100 is one piece), commits in this order; each commit builds and
-passes its tests. The TV PR follows.
+**PR 1 (first, small, so the owner can watch from outside soon):**
 
-| # | Commit | Tests in the commit |
+| # | Commit | Tests |
 |---|---|---|
-| 1 | `test(playback): generate sample videos for every format the server must handle` (fixture script, PGS helper, CI job with pinned ffmpeg) | the generator's own check (each file probes as expected) |
-| 2 | `feat(web): play torrent and debrid streams in the browser when the device can play the file as it is` (mount `NativePlayer` in the browser, playback type `browser` on the server = today's native path, settings choice, plain-language errors for the direct case) | vitest: playback type choice, error messages; server: start with `browser` behaves like `nativeplayer` |
-| 3 | `feat(playback): read the video's profile and bit depth and describe each file's tracks` (`codecprivate.go`, `source.go`) | table tests per profile byte and per fixture header |
-| 4 | `feat(playback): choose per device whether to play directly, repackage, convert the audio or convert everything` (`clientprofile.go`, `decide.go`, TV preset) | the ~50-row decision table |
-| 5 | `feat(playback): plan the conversion per file (GPU or CPU decoding, burned image subtitles)` (`encodeplan.go`, ffmpeg argument builder) | golden ffmpeg arguments |
-| 6 | `refactor(transcoder): let several people convert different videos at once` (sessions by id, local-file adapter) | existing cassette tests + new multi-session tests, `-race -count=20` |
-| 7 | `feat(transcoder): convert debrid streams through the server's own cached reader` (loopback source, whitelists, `SOURCE_EXPIRED`) | httptest source (Range, 429, 410, stall), secret-leak tests |
-| 8 | `feat(transcoder): seek in debrid streams without downloading the whole file` (Cues keyframes, fixed grid for `full`) | Cues vs ffprobe equality, sparse/no-cues fallback |
-| 9 | `feat(transcoder): repackage, audio-only and full conversion from the decision, with burned image subtitles` | real-ffmpeg tests per fixture and path |
-| 10 | `feat(transcoder): subtitles keep working during server conversion` (side channel → `subtitle-event`) | events equal the source's, dedupe after a seek |
-| 11 | `feat(playback): the server stops overheating by sharing the GPU between conversion and translation` (`shared/gpubudget`, sensors, llama-swap pause, subtranslate slot hook) | policy table with fake clock, adapters with fakes, `-race` |
-| 12 | `feat(playback): owner settings for how many videos the server converts at once` (settings store, admin routes, applies without restart) | store tests, golden routes |
-| 13 | `feat(playback): browsers get a converted stream when they can't play the file as it is` (use case `playbacksession`, `choosing_path` step, session routes, viewer slot, decision logs, error codes) | httptest routes, start goldens unchanged for old clients, limit and refusal tests |
-| 14 | `feat(web): pick quality, audio and subtitles while the server converts the video` (HLS session in the player, capability detection, quality menu with Auto, `PATCH` on path changes, "Playback info" reasons, server settings page) | vitest: detection, menus, error mapping |
-| 15 | `feat(autoselect): releases a device can't play directly are no longer skipped, only ranked lower` | releases domain table tests |
-| 16 | `build(docker): server image with GPU video conversion` (Debian trixie slim, pinned jellyfin-ffmpeg, smoke test) | image smoke job |
-| 17 | `docs(playback): how browser playback and server conversion work` (feature page, homelab compose notes, modifications entry, this plan marked done) | docs index and links checks |
+| 1 | `test(playback): generate sample videos for every format the server must handle` (fixture script, PGS helper, CI job) | the generator checks each file probes as expected |
+| 2 | `feat(web): play torrent and debrid streams in the browser when the device can play the file as it is` (`NativePlayer` in the browser, playback type `browser`, settings choice, plain messages, password required from outside) | vitest: playback type, messages; server: `browser` behaves like `nativeplayer`, `PASSWORD_REQUIRED` from outside |
 
-**If the owner agrees (question 1), commits 1–2 can go out first as their own small PR:** with
-no infrastructure change the owner can already watch, from the browser and away from home,
-every release whose video is H.264 8-bit and whose audio is AAC, Opus or FLAC stereo (most web
-releases and many BD ones), with ASS and PGS subtitles. Releases with Hi10p, HEVC (in browsers
-without HEVC) or AC-3/E-AC-3/DTS/TrueHD audio need the rest.
+**PR 2 (#100 light, one piece):**
 
-**TV PR (after the server's):** profile, HLS for converted decisions, relay asks for conversion,
-messages, PGS burn-in. About 3–4 commits.
+| # | Commit | Tests |
+|---|---|---|
+| 3 | `feat(playback): read the video's profile and bit depth and describe each file's tracks` | tables per profile byte and per fixture |
+| 4 | `feat(playback): choose per device whether to play directly, repackage or convert only the audio` (profiles, TV preset, ladder with the reserved rung) | the decision table; extra-rung plug-in test |
+| 5 | `refactor(transcoder): let several people use the server's repackaging at once` (sessions by id, local-file adapter) | existing cassette tests + multi-session, `-race -count=20` |
+| 6 | `feat(transcoder): read debrid streams through the server's own cached reader` (loopback source, whitelists, `SOURCE_EXPIRED`) | httptest source, secret-leak tests |
+| 7 | `feat(transcoder): repackage debrid streams and convert only their audio, seeking without downloading the whole file` (Cues keyframes, copy pipelines) | real-ffmpeg tests per fixture |
+| 8 | `feat(transcoder): subtitles keep working while the server repackages the video` (side channel) | events equal the source's, dedupe after a seek |
+| 9 | `feat(playback): browsers and the TV get a repackaged stream when they can't play the file as it is` (use case, `choosing_path`, routes, viewer slot, decision logs, errors) | httptest routes, start goldens unchanged for old clients |
+| 10 | `feat(web): play repackaged streams and switch audio and subtitles in the browser` (capability detection, HLS session, "Playback info") | vitest |
+| 11 | `feat(autoselect): pick releases this device plays as they are, and never drop one only for its subtitle language` | ranking tables per device |
+| 12 | `feat(playback): read image subtitles from the video file` (PGS decoder, Cues-based or background read) | known bitmaps, fuzzing |
+| 13 | `feat(playback): image subtitles become text the TV can show and the translation can translate` (Tesseract worker, storage table, track delivery, contract for `subtranslate`, heat wait) | OCR accuracy on the fixture, sign skipping, once per file, fake hot CPU |
+| 14 | `build(docker): add text recognition for image subtitles to the server image` (tesseract + eng/fra/spa, smoke test of ffmpeg and tesseract) | image smoke job |
+| 15 | `docs(playback): how browser playback, repackaging and subtitle recognition work` (feature page, plan marked done) | docs index and links checks |
 
-## 13. Size
+**PR 3 (TV, after PR 2):** profile, HLS for `audio` decisions, relay asks for a decision, OCR
+tracks, messages. About 3 commits.
+
+## 15. Size
 
 | Part | Commits | Estimate |
 |---|---|---|
-| Fixtures + browser direct play (1–2) | 2 | 1–1.5 days |
-| Domain: source, profiles, decision, encoder plan (3–5) | 3 | 2 days |
-| Transcoder: multi-session, remote source, keyframes, paths, subtitles (6–10) | 5 | 4–5 days |
-| GPU budget, settings, use case and routes (11–13) | 3 | 2.5–3 days |
-| Web HLS player, auto-select, image, docs (14–17) | 4 | 2.5–3 days |
-| **Server + web PR** | **17** | **about 12–15 working days** |
-| TV PR | 3–4 | 2–3 days + GA Test |
-| Test-server checks with the GPU (thermal soak, NVENC, TV) | — | 1 day with the owner |
+| PR 1: fixtures + browser direct play | 2 | **1–1.5 days** |
+| PR 2: domain (3–4) | 2 | 1.5 days |
+| PR 2: transcoder copy paths, source, subtitles, use case (5–9) | 5 | 3–3.5 days |
+| PR 2: web, auto-select (10–11) | 2 | 1.5 days |
+| PR 2: PGS + OCR + image + docs (12–15) | 4 | 2.5 days |
+| **PR 2 total** | **13** | **about 8–9 working days** |
+| PR 3: TV | 3 | 2 days + GA Test |
+| Test-server checks with the owner | — | half a day |
 
-## 14. Risks
+## 16. Risks
 
-| Risk | Why | What covers it |
-|---|---|---|
-| **Heat** | the laptop already reaches ~95 °C with translation alone without the shim; Hi10p decoding loads 2–3 CPU cores on top of NVENC | the shim is a prerequisite; the heat guard (pause translation, cap 720p, cap decode threads, refuse new conversions); default `maxFullTranscodes` 1; a 30-minute soak test on the test server before production |
-| **VRAM (4 GB)** | the translation model + KV cache take ~3.7 GB; a CUDA context + NVENC needs 200–400 MB | free-VRAM check before a conversion; llama-swap pause (unload) while converting; QSV or CPU encoding as the fallback; measure on the test server |
-| **NVENC session limit** | consumer GPUs have a per-system cap | today's cap is 12 (SDK 13.1 / support matrix); our limit (1–2) is far below it; `nvidia-smi` checked at start-up; a refused session falls back to QSV/CPU and logs why |
-| **10-bit H.264 decoding** | NVDEC (and Intel's decoder) can't decode Hi10p | decoded on the CPU by design with a thread cap; one Hi10p 1080p stream fits; 2 at once plus translation is what the guard refuses |
-| Debrid CDN limits and expiring links | ffmpeg reading a URL directly handles neither 429 nor expiry | ffmpeg reads the loopback source served by the existing reader (backoff, cache), `SOURCE_EXPIRED` asks the player to start again |
-| Files without useful Cues | copy paths need keyframe-aligned segments | they become `full` (costs GPU, still plays); logged with the reason |
-| The cached reader with several concurrent readers at different offsets | video and audio pipelines read different places | tested in step 7; if the cache can't serve both, audio is muxed into the video pipeline for remote sources (one ffmpeg per head) |
-| Browser detection lies (`canPlayType` "probably" but playback fails) | browsers differ | one automatic retry with a new decision marking the codec unsupported (5.6) |
-| Overlap with #368 in `playback` and `subtranslate` | both PRs change the start and the events | #368 merges first; step 11's hook is one line in `worker.go`; rebase by merging `main` |
-| Image switch Alpine → Debian | new base, bigger image | smoke test in CI, test server first, compose `image:` pinned so a rollback is one line |
+| Risk | What covers it |
+|---|---|
+| Files without usable Cues can't be repackaged | `NO_SEEK_INDEX` with a plain message; auto-select ranks them lower for devices that need a copy path |
+| The cached reader serving several readers at different offsets (video, audio, OCR) | tested in step 6; if needed, the audio is muxed in the video pipeline for remote sources (one ffmpeg per head) |
+| OCR quality on decorated subtitles | confidence threshold, sign skipping, the track marked automatic, a real text track always preferred |
+| OCR without subtitle Cues needs one full background read per file | done once per file, paced, starting at the playback position; stored for good |
+| CPU heat with translation | the blocking-sync shim (prerequisite), OCR on one low-priority thread that waits at 90 °C |
+| Browser detection says "probably" and playback fails | one automatic retry with a new decision, then a plain message |
+| Overlap with #368 in `playback` | #368 merges first; OCR feeds `subtranslate` through a contract, no change to its scheduler |
+| Hi10p releases stay unplayable on the TV | ranked last; the later `full` rung (section 10) is the fix when the owner wants it |
 
----
+## 17. Owner decisions and remaining questions
 
-## Questions for the owner (preguntas para el dueño)
+**Decided by the owner (2026-12-25):**
 
-Solo decisiones de verdad; lo demás ya está decidido en el plan.
+- The light version above; direct play in the browser ships first as its own PR.
+- No burned subtitles; image subtitles become text by OCR.
+- Auto-select ranks and never excludes; language is not a reason to drop a release.
+- Full video conversion and an "Auto" quality: later (section 10).
+- A server password is required for browser playback from outside.
+- Owner-only use is fine before #101.
 
-1. **¿Quieres que salga antes una PR pequeña con los pasos 1 y 2** (reproducir en el navegador
-   las releases que el navegador ya puede reproducir tal cual, sin tocar el mini PC), para ver
-   anime desde fuera ya, y el resto de #100 en la PR grande? Tú dijiste que #100 va "de una sola
-   pieza"; esto sería la única excepción. Si dices que no, todo va junto (~12–15 días).
-2. **¿Cuántas conversiones completas a la vez por defecto: 1 o 2?** La GPU permite 12 sesiones,
-   pero el límite real es el calor del portátil y que Hi10p se decodifica en la CPU.
-   Recomiendo **1** (puedes subirlo en los ajustes cuando quieras).
-3. **Cuando estás viendo un episodio que necesita conversión y a la vez se está traduciendo el
-   subtítulo de ese mismo episodio, ¿qué gana?** (a) la conversión (la traducción va más lenta o
-   se pausa si hace calor; recomendado), o (b) la traducción (la conversión baja a 720p o usa la
-   CPU).
-4. **Si la memoria de la GPU no alcanza para las dos cosas, ¿qué prefieres?** (a) pausar la
-   traducción (se descarga el modelo) mientras dure la conversión; (b) traducir con menos
-   contexto para que quepan las dos; (c) convertir con la gráfica Intel (QSV) mientras se
-   traduce, pasando también la Intel al contenedor (la usa el kiosco, pero su parte de vídeo es
-   independiente). Recomiendo (a), y (c) como respaldo si en el servidor de prueba va bien.
-5. **¿Aceptas cambiar la imagen del servidor de Alpine a Debian** (unos 120 MB más) con el
-   ffmpeg de Jellyfin fijado por versión y suma SHA-256? Sin esto la GPU no se puede usar desde
-   el contenedor.
-6. **Límites de temperatura del guardián:** propongo pausar la traducción y bajar a 720p con la
-   CPU a 90 °C (o la GPU a 83 °C) y no empezar conversiones nuevas a 95 °C (GPU 87 °C).
-   ¿Te parecen bien o prefieres otros?
-7. **Desde fuera de casa, ¿la calidad por defecto es "Auto" o una fija** (por ejemplo 720p, que
-   gasta menos datos móviles pero obliga a convertir siempre)? Recomiendo "Auto".
-8. **Contraseña del servidor:** para usar el reproductor del navegador desde fuera (Tailscale),
-   el plan exige que el servidor tenga contraseña. ¿De acuerdo, o prefieres que Tailscale cuente
-   como casa también para esto (como hoy en el modo estricto)?
+**Defaults chosen in this plan (say so if you want another):** OCR languages English, French
+and Spanish; OCR on by default when a release has only image subtitles in a useful language; the
+OCR of the next episode starts when "prepare the next episode" (#368) picks it.
 
-Sources for the GPU facts: [NVENC application note, Video Codec SDK 13.1](https://docs.nvidia.com/video-technologies/video-codec-sdk/13.1/nvenc-application-note/index.html),
-[NVIDIA video encode and decode support matrix](https://developer.nvidia.com/video-encode-decode-support-matrix),
-[jellyfin-ffmpeg v8.1.3-2 release](https://github.com/jellyfin/jellyfin-ffmpeg/releases/tag/v8.1.3-2),
-[llama-swap API (pause, resume, unload)](https://github.com/mostlygeek/llama-swap#readme).
+**Remaining questions:** none.
