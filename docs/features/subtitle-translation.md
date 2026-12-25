@@ -161,6 +161,9 @@ docker run --rm -v "$PWD:/w" -w /w ubuntu:24.04 sh -c \
 ```
 
 At start, llama-server's log shows `blocksync: init=0 dev0 flags=4 -> 0` when it worked.
+`LD_PRELOAD` is inherited by every program llama-server (or llama-swap, when set on the model)
+starts; the shim only changes how CUDA waits, so that is harmless, but set it per model in
+`llama-swap.yaml` (as above), not for the whole container.
 
 Other heat sources: a background process at 99 % CPU on the host (a browser kiosk, for example)
 adds its own heat to the GPU's; check `top` on the host when the machine runs hot.
@@ -209,16 +212,24 @@ services:
       - llm_status:/llm-status:ro
   llm-temp:                                  # the GPU temperature for the thermal guard
     image: ghcr.io/mostlygeek/llama-swap:v286-cuda-b13709-non-root   # any image with a shell; CDI adds nvidia-smi
-    user: "0:0"                              # to write into the new volume
+    user: "1000:1000"                        # not root (the image's user; see the note below)
     restart: unless-stopped
     devices: ["nvidia.com/gpu=all"]
     entrypoint: ["sh", "-c", "while true; do nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits > /status/gpu-temp.tmp && mv /status/gpu-temp.tmp /status/gpu-temp; sleep 5; done"]
     volumes:
-      - llm_status:/status
+      - llm_status:/status                   # the only writable place
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
     security_opt: ["no-new-privileges:true"]
 volumes:
   llm_status:
 ```
+
+The sidecar runs without root, without capabilities and with a read-only filesystem; it only
+writes into `llm_status`, which the server mounts read-only. A new named volume belongs to root:
+make it writable for the sidecar's user once, `docker run --rm -v <project>_llm_status:/s alpine
+chown 1000:1000 /s` (use the user id the image runs as, `docker run --rm --entrypoint id <image>`).
 
 Without a GPU, a fake model is available for development: `go run
 ./internal/modules/subtranslate/tools/fakellm` answers with Spanish-looking words, so the whole
