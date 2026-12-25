@@ -44,3 +44,17 @@ func TestExampleConfigFitsA4GBLaptopGPU(t *testing.T) {
 		}
 	}
 }
+
+// The shim carries the project's license and checks each CUDA call it makes.
+func TestBlockSyncShimHeader(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("..", "blocksync.c"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(b)
+	for _, want := range []string{"SPDX-License-Identifier: GPL-3.0", "GNU General Public License", "int g = cg(&d, i);", "inherited by every child process"} {
+		if !strings.Contains(s, want) {
+			t.Errorf("blocksync.c lacks %q", want)
+		}
+	}
+}

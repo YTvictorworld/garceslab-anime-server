@@ -1,3 +1,14 @@
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// Garceslab Anime, a fork of Seanime (GPL-3.0). This file is part of it.
+//
+// This program is free software: you can redistribute it and/or modify it under the terms of the
+// GNU General Public License as published by the Free Software Foundation, version 3 of the
+// License. It is distributed in the hope that it will
+// be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+// FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (LICENSE in the
+// repository) for more details.
+//
 // blocksync: an LD_PRELOAD shim for llama-server on laptop GPUs (Garceslab Anime, subtitle
 // translation; docs/features/subtitle-translation.md, "Heat: the CUDA busy-wait").
 //
@@ -13,6 +24,9 @@
 //   env:
 //     - "LD_PRELOAD=/config/libblocksync.so"
 // BLOCKSYNC_FLAGS overrides the flags (4 = blocking sync, the default; 2 = yield).
+// LD_PRELOAD is inherited by every child process: set it per model in llama-swap.yaml, not for the
+// whole container (the shim only changes how CUDA waits, so in other programs it does nothing
+// harmful).
 #include <dlfcn.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,5 +45,11 @@ __attribute__((constructor)) static void blocksync_init(void) {
     if (!sf) sf = (cuSetFlags_t)dlsym(h, "cuDevicePrimaryCtxSetFlags");
     if (!ci || !cc || !cg || !sf) { fprintf(stderr, "blocksync: missing syms\n"); return; }
     int r = ci(0), n = 0; cc(&n);
-    for (int i = 0; i < n; i++) { int d; cg(&d, i); int e = sf(d, flags); fprintf(stderr, "blocksync: init=%d dev%d flags=%u -> %d\n", r, i, flags, e); }
+    for (int i = 0; i < n; i++) {
+        int d = 0;
+        int g = cg(&d, i);
+        if (g != 0) { fprintf(stderr, "blocksync: init=%d dev%d not found -> %d\n", r, i, g); continue; }
+        int e = sf(d, flags);
+        fprintf(stderr, "blocksync: init=%d dev%d flags=%u -> %d\n", r, i, flags, e);
+    }
 }
