@@ -169,6 +169,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 ### playback-and-debrid
 
 - [2026-12 · A start waiting for its link answers when a plugin's file check fails (#267)](modifications/playback-and-debrid/2026-12-awaited-start-answers-after-file-check-267.md)
+- [2026-12 · The browser plays torrent and debrid streams when it can play the release as it is (#372)](modifications/playback-and-debrid/2026-12-browser-plays-streams-372.md)
 - [2026-12 · Tests that lock what the debrid providers do today (#202)](modifications/playback-and-debrid/2026-12-debrid-characterization-tests-202.md)
 - [2026-12 · Debrid stream start: stall cutoff, no useless metadata lookup, messages that don't name the service](modifications/playback-and-debrid/2026-12-debrid-start-stall-cut-no-lookup-neutral-messages.md)
 - [2026-12 · Seeking in a direct stream no longer waits for the disk (#199)](modifications/playback-and-debrid/2026-12-direct-stream-seek-under-load-199.md)

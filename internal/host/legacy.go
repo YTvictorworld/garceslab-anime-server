@@ -373,6 +373,7 @@ func playbackPorts(app *core.App, guards *security.Guards) playback.Ports {
 		MediaConsumptionGuard:     guards.GuardMediaConsumption,
 		MediaConsumptionDenied:    guards.MediaConsumptionDenied,
 		StrictFilesystemPathGuard: guards.GuardStrictFilesystemPath,
+		RemotePlaybackGuard:       guards.GuardRemoteServerPlayback,
 		LocalFiles: func() ([]*localfile.LocalFile, error) {
 			lfs, _, err := db_bridge.GetLocalFiles(app.Database)
 			return lfs, err

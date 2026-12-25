@@ -130,6 +130,8 @@ jobs:
           cache: npm
           cache-dependency-path: seanime-web/package-lock.json
       - run: npm ci --no-fund
+      # The web's unit tests (vitest), e.g. the browser player's "can it play this?" check.
+      - run: npm test
       - run: npm run build
       - name: npm audit (high, not blocking)
         run: npm audit --audit-level=high

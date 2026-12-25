@@ -2,13 +2,14 @@ import { HibikeTorrent_AnimeTorrent, HibikeTorrent_BatchEpisodeFiles } from "@/a
 import { useDebridStartStream } from "@/api/hooks/debrid.hooks"
 import {
     ElectronPlaybackMethod,
-    PlaybackTorrentStreaming,
     useCurrentDevicePlaybackSettings,
     useExternalPlayerLink,
 } from "@/app/(main)/_atoms/playback.atoms"
 import { __debridStream_currentSessionAutoSelectAtom } from "@/app/(main)/entry/_containers/debrid-stream/debrid-stream-page"
 import { __debridstream_stateAtom } from "@/app/(main)/entry/_containers/torrent-stream/playback-play-pill"
 import { ForcePlaybackMethod, useForcePlaybackMethod } from "@/app/(main)/entry/_lib/handle-play-media"
+import { chooseStreamPlaybackType, streamsUseBuiltInPlayer } from "@/app/(main)/entry/_lib/stream-playback-type"
+import { nativePlayer_openExternallyAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
 import { clientIdAtom } from "@/app/websocket-provider"
 import { logger } from "@/lib/helpers/debug"
 import { __isElectronDesktop__ } from "@/types/constants"
@@ -48,34 +49,36 @@ export function useHandleStartDebridStream() {
 
     const { resetForcePlaybackMethod, getForcePlaybackMethod } = useForcePlaybackMethod()
 
+    // Garceslab Anime: the choice is shared with the other stream hook (stream-playback-type.ts);
+    // in a browser, "Play in the browser" plays through the server's direct stream (#100).
     const getPlaybackType = React.useCallback((forcePlaybackMethod?: ForcePlaybackMethod) => {
-        if (
-            (!forcePlaybackMethod && __isElectronDesktop__ && electronPlaybackMethod === ElectronPlaybackMethod.NativePlayer) ||
-            (forcePlaybackMethod && forcePlaybackMethod === "nativeplayer")
-        ) {
-            return "nativeplayer"
-        }
-        if (!!externalPlayerLink?.length && (
-            (!forcePlaybackMethod && torrentStreamingPlayback === PlaybackTorrentStreaming.ExternalPlayerLink) ||
-            (forcePlaybackMethod && forcePlaybackMethod === "externalPlayerLink")
-        )) {
-            return "externalPlayerLink"
-        }
-        // Garceslab Anime: "default" is the desktop media player, which is parked (#143) and refused
-        // by the server, so fall back to a playable choice: the external player link if one is set,
-        // otherwise the built-in player of Denshi. A browser has no built-in player for streams, so
-        // it keeps the external player link and is asked to set one.
-        if (!!externalPlayerLink?.length || !__isElectronDesktop__) {
-            return "externalPlayerLink"
-        }
-        return "nativeplayer"
+        return chooseStreamPlaybackType({
+            isElectronDesktop: __isElectronDesktop__,
+            electronUsesBuiltInPlayer: electronPlaybackMethod === ElectronPlaybackMethod.NativePlayer,
+            streamingChoice: torrentStreamingPlayback,
+            externalPlayerLink,
+            force: forcePlaybackMethod,
+        })
     }, [externalPlayerLink, torrentStreamingPlayback, electronPlaybackMethod])
+
+    // In a browser playing the stream itself, the player's "can't play this here" message offers
+    // to start the same stream in the external player, when a link is set (#100).
+    const setOpenExternally = useSetAtom(nativePlayer_openExternallyAtom)
+    const rememberOpenExternally = (variables: Parameters<typeof mutate>[0]) => {
+        if ((variables as { preload?: boolean }).preload) return // only prepared, not shown
+        if (__isElectronDesktop__ || variables.playbackType !== "nativeplayer" || !externalPlayerLink?.length) {
+            setOpenExternally(null)
+            return
+        }
+        const { preload: _preload, ...rest } = variables as typeof variables & { preload?: boolean }
+        setOpenExternally({ run: () => mutate({ ...rest, playbackType: "externalPlayerLink" } as typeof variables) })
+    }
 
     const handleStreamSelection = (params: DebridStreamSelectionProps) => {
         const forcePlaybackMethod = getForcePlaybackMethod()
         resetForcePlaybackMethod()
         logger("DEBRID STREAM SELECTION").info("Starting debrid stream", params, getPlaybackType(forcePlaybackMethod))
-        mutate({
+        const variables: Parameters<typeof mutate>[0] = {
             mediaId: params.mediaId,
             episodeNumber: params.episodeNumber,
             torrent: params.torrent,
@@ -85,7 +88,9 @@ export function useHandleStartDebridStream() {
             clientId: clientId || "",
             autoSelect: false,
             batchEpisodeFiles: params.batchEpisodeFiles,
-        }, {
+        }
+        rememberOpenExternally(variables)
+        mutate(variables, {
             onSuccess: () => {
             },
             onError: () => {
@@ -98,7 +103,7 @@ export function useHandleStartDebridStream() {
         const forcePlaybackMethod = getForcePlaybackMethod()
         resetForcePlaybackMethod()
         logger("DEBRID STREAM SELECTION").info("Starting debrid stream (auto select)", params, getPlaybackType(forcePlaybackMethod))
-        mutate({
+        const variables: Parameters<typeof mutate>[0] = {
             mediaId: params.mediaId,
             episodeNumber: params.episodeNumber,
             torrent: undefined,
@@ -107,7 +112,9 @@ export function useHandleStartDebridStream() {
             playbackType: getPlaybackType(forcePlaybackMethod),
             clientId: clientId || "",
             autoSelect: true,
-        }, {
+        }
+        rememberOpenExternally(variables)
+        mutate(variables, {
             onSuccess: () => {
             },
             onError: () => {
@@ -120,7 +127,11 @@ export function useHandleStartDebridStream() {
     }
 
     return {
-        isUsingNativePlayer: __isElectronDesktop__ && electronPlaybackMethod === ElectronPlaybackMethod.NativePlayer,
+        isUsingNativePlayer: streamsUseBuiltInPlayer({
+            isElectronDesktop: __isElectronDesktop__,
+            electronUsesBuiltInPlayer: electronPlaybackMethod === ElectronPlaybackMethod.NativePlayer,
+            streamingChoice: torrentStreamingPlayback,
+        }),
         handleStreamSelection,
         handleAutoSelectStream,
         isPending,

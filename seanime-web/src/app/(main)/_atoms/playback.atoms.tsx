@@ -1,5 +1,6 @@
 import { Nullish } from "@/api/generated/types"
 import { useMediastreamActiveOnDevice } from "@/app/(main)/mediastream/_lib/mediastream.atoms"
+import { __isElectronDesktop__ } from "@/types/constants"
 import { atom } from "jotai"
 import { useAtom } from "jotai/react"
 import { atomWithStorage } from "jotai/utils"
@@ -47,9 +48,17 @@ export const __playback_downloadedMediaAtom = atomWithStorage<string>("sea-playb
 export const enum PlaybackTorrentStreaming {
     Default = "default", // Desktop media player
     ExternalPlayerLink = "externalPlayerLink",
+    // Garceslab Anime (#100): the browser's own player, through the server's direct stream.
+    Browser = "browser",
 }
 
 export const playbackTorrentStreamingOptions = [
+    {
+        label: <div className="flex items-center gap-4 md:gap-2 w-full">
+            <PiVideoFill className="text-2xl flex-none" />
+            <p className="max-w-[90%]">Play in the browser</p>
+        </div>, value: PlaybackTorrentStreaming.Browser,
+    },
     {
         label: <div className="flex items-center gap-4 md:gap-2 w-full">
             <PiVideoFill className="text-2xl flex-none" />
@@ -65,9 +74,10 @@ export const playbackTorrentStreamingOptions = [
 ]
 
 
-// Garceslab Anime: "default" is the desktop media player, which is parked (#143), so the default is
-// the external player link.
-export const __playback_torrentStreamingAtom = atomWithStorage<string>("sea-playback-torrentstream", PlaybackTorrentStreaming.ExternalPlayerLink)
+// Garceslab Anime: "default" is the desktop media player, which is parked (#143). Since #100 the
+// default is the browser's own player (a device that already chose the external player link keeps
+// it); the desktop app uses its built-in player switch instead.
+export const __playback_torrentStreamingAtom = atomWithStorage<string>("sea-playback-torrentstream", PlaybackTorrentStreaming.Browser)
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -82,7 +92,10 @@ export function useCurrentDevicePlaybackSettings() {
     // a playable choice. For streaming it was only the desktop player: the external player link.
     // For downloaded media, "default" with media streaming on for this device is how the
     // "Transcoding / Direct Play" choice is stored, so it stays; otherwise the external player link.
+    // "Play in the browser" (#100) means nothing in the desktop app, which has its built-in player
+    // switch: there it reads as the external player link, the default before.
     const torrentStreamingPlayback = storedTorrentStreamingPlayback === PlaybackTorrentStreaming.Default
+        || (__isElectronDesktop__ && storedTorrentStreamingPlayback === PlaybackTorrentStreaming.Browser)
         ? PlaybackTorrentStreaming.ExternalPlayerLink
         : storedTorrentStreamingPlayback
     const downloadedMediaPlayback = storedDownloadedMediaPlayback === PlaybackDownloadedMedia.Default && mediastreamActiveOnDevice === false

@@ -353,10 +353,19 @@ export function PlaybackSettings() {
                 <div className="space-y-4">
                     {usingNativePlayer && <OverrideNotice />}
                     <PlaybackChoiceGroup
-                        columns="two"
+                        columns={__isElectronDesktop__ ? "two" : "three"}
                         value={torrentStreamingPlayback}
                         onValueChange={handleTorrentMethodChange}
                         options={[
+                            // Garceslab Anime (#100): the browser's own player, when it can play
+                            // the release as it is. The desktop app has its built-in player.
+                            ...(!__isElectronDesktop__ ? [{
+                                value: PlaybackTorrentStreaming.Browser,
+                                title: "Play in the browser (recommended)",
+                                description: "Watch here, also away from home. If this browser can't play a release, the player says why.",
+                                icon: FaHtml5,
+                                preview: <MediastreamPreview disabled={false} />,
+                            }] : []),
                             {
                                 value: PlaybackTorrentStreaming.Default,
                                 title: "Desktop media player",
