@@ -180,7 +180,6 @@ func (env *profilesTestEnv) mount() {
 		MediaConsumptionGuard:     MediaConsumptionGuard(app),
 		MediaConsumptionDenied:    MediaConsumptionDenied(app),
 		StrictFilesystemPathGuard: StrictFilesystemPathGuard(app),
-		RemotePlaybackGuard:       testGuards(app).GuardRemoteServerPlayback,
 		LocalFiles: func() ([]*localfile.LocalFile, error) {
 			lfs, _, err := db_bridge.GetLocalFiles(app.Database)
 			return lfs, err

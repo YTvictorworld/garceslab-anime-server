@@ -1,5 +1,5 @@
 # Watching torrent and debrid streams in the browser
-<!-- summary: The browser plays torrent and debrid streams in the page when it can play the release as it is (no conversion), checks first and explains when it can't, needs the server password from outside the home network; which formats play in Chrome, Edge and Firefox -->
+<!-- summary: The browser plays torrent and debrid streams in the page when it can play the release as it is (no conversion), checks first and explains when it can't, under the server's existing access rules (the tailnet counts as home); which formats play in Chrome, Edge and Firefox -->
 
 Since #372 (the first step of #100), a web browser plays torrent and debrid episodes **in the
 page**, with the same player as the desktop app: subtitles (ASS with the file's fonts, SRT, PGS),
@@ -87,23 +87,22 @@ guide: whatever the browser answers is what happens.
    shown in plain words, and server errors are shown without links or the debrid service's name
    (`sanitizeServerError`). The console logs the stream's id, never its address.
 
-## Security: the server password from outside the home network
+## Who can watch: the server's existing access rules
 
-Watching through the server from outside the home network **needs a server password**. A start
-of a stream played through the server (playback type `nativeplayer`, the browser's or the desktop
-app's player) from an address that isn't this machine, a private LAN address or a link-local one is
-refused with `403 PASSWORD_REQUIRED: To watch from outside your home network, set a server password
-first.`, before it takes a viewing slot. **The tailnet counts as outside**: its IPv4 range
-(100.64.0.0/10) and its IPv6 range (`fd7a:115c:a1e0::/48`, a private range, but reachable from
-anywhere) are refused without a password. A forwarded address (`X-Forwarded-For`) counts only from a
-trusted proxy. With a password set, the password middleware has already checked the request, so the
-start goes on. The TV's starts (the device plays the link) and every start from the home network are
-unchanged.
+Browser playback uses the server's existing access rules; this change adds none:
 
-The check is the security module's `GuardRemoteServerPlayback`
-(`internal/modules/security/webapi/remote_playback.go`), passed to the playback routes as a port
-(`RemotePlaybackGuard`) and used by `POST /api/v1/debrid/stream/start` and
-`POST /api/v1/torrentstream/start`.
+- **The home network and the tailnet (Tailscale) are the same.** Tailscale is the owner's own way
+  to reach the server from outside, not a way to share it, so a tailnet device starts a stream
+  exactly like a device at home, with or without a server password (decided in #308, locked by the
+  #352 tests and by the route-response golden, section "stream starts with a body that parses").
+- **Without a server password, a device on the internet is refused** by the media access check
+  (`403 this action requires either a server password or a trusted local origin`), as before.
+- **With a server password**, every request needs it, as before.
+- The TV starts streams with the same requests as before and gets the same answers: nothing on the
+  server's side changed for it.
+
+The future rule is a password (an account) for remote viewers, once there are accounts and the
+admin panel is separate from the viewers' web (#101).
 
 ## The subtitle renderer in the Docker image
 
@@ -128,9 +127,8 @@ password is set); the debrid link stays on the server, as for the desktop app
   that no message names the debrid service or shows a link; `stream-playback-type.test.ts` covers
   the playback type choice (browser, external player, "Play externally", the desktop app
   unchanged).
-- Go: `internal/modules/security/webapi/remote_playback_test.go` (home network, tailnet IPv4 and
-  IPv6, public, forwarded addresses, with and without a password),
-  `internal/modules/playback/webapi/remote_playback_test.go` (both start routes refuse before doing
-  anything) and `internal/host/remote_playback_test.go` (through the real routes: no viewing slot
-  taken, the TV's start unchanged, the home network and the password let it through).
+- Go: the route-response golden (`internal/host/route_responses_characterization_test.go`) sends
+  the torrent and debrid stream starts a real body with `nativeplayer` from the home network, the
+  tailnet and the internet, on a server without a password: the tailnet answers as the home network,
+  the internet gets 403.
 - The generated test videos: [Generated test videos](../development/test-videos.md).

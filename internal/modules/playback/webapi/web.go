@@ -62,9 +62,6 @@ type WebSecurity interface {
 	GuardPrivilegedMediastream(c echo.Context, settings *models.MediastreamSettings) error
 	GuardPrivilegedLocalExecution(c echo.Context) error
 	GuardMediaConsumption(c echo.Context) error
-	// GuardRemoteServerPlayback refuses a stream played through the server from outside the home
-	// network on a server without a password (403 PASSWORD_REQUIRED).
-	GuardRemoteServerPlayback(c echo.Context) error
 	// RequestClientIDOr returns the request's client id, or the one the request claims when the
 	// client identity middleware resolved none.
 	RequestClientIDOr(c echo.Context, claimed string) string

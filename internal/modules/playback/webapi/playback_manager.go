@@ -40,9 +40,6 @@ type Ports struct {
 	MediaConsumptionGuard     func(c echo.Context) error
 	MediaConsumptionDenied    func(r *http.Request) error
 	StrictFilesystemPathGuard func(c echo.Context, path string) error
-	// RemotePlaybackGuard answers 403 PASSWORD_REQUIRED and returns an error for a stream played
-	// through the server from outside the home network without a server password. nil: allowed.
-	RemotePlaybackGuard func(c echo.Context) error
 	// LocalFiles returns the library's local files.
 	LocalFiles func() ([]*localfile.LocalFile, error)
 }

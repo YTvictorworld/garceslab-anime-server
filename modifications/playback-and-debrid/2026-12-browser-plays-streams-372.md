@@ -1,7 +1,7 @@
 # The browser plays torrent and debrid streams when it can play the release as it is (#372)
 
 Date: 2026-12
-Files: `.dockerignore`, `seanime-web/src/app/(main)/_features/native-player/`, `seanime-web/src/app/(main)/_features/layout/main-layout.tsx`, `seanime-web/src/app/(main)/entry/_lib/stream-playback-type.ts`, `seanime-web/src/app/(main)/entry/_containers/debrid-stream/_lib/handle-debrid-stream.ts`, `seanime-web/src/app/(main)/entry/_containers/torrent-stream/_lib/handle-torrent-stream.ts`, `seanime-web/src/app/(main)/_atoms/playback.atoms.tsx`, `seanime-web/src/app/(main)/settings/_components/playback-settings.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core-audio-menu.tsx`, `seanime-web/src/app/(main)/_features/media-core/media-core-overlays.tsx`, `internal/modules/security/webapi/remote_playback.go`, `internal/modules/playback/webapi/debrid.go`, `internal/modules/playback/webapi/torrentstream.go`, `internal/modules/playback/module.go`, `internal/host/legacy.go`, `internal/testutil/pgsfixture/`, `scripts/fixtures/`, `docs/features/browser-playback.md`, `docs/development/test-videos.md`
+Files: `.dockerignore`, `seanime-web/src/app/(main)/_features/native-player/`, `seanime-web/src/app/(main)/_features/layout/main-layout.tsx`, `seanime-web/src/app/(main)/entry/_lib/stream-playback-type.ts`, `seanime-web/src/app/(main)/entry/_containers/debrid-stream/_lib/handle-debrid-stream.ts`, `seanime-web/src/app/(main)/entry/_containers/torrent-stream/_lib/handle-torrent-stream.ts`, `seanime-web/src/app/(main)/_atoms/playback.atoms.tsx`, `seanime-web/src/app/(main)/settings/_components/playback-settings.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core-audio-menu.tsx`, `seanime-web/src/app/(main)/_features/media-core/media-core-overlays.tsx`, `internal/host/route_responses_characterization_test.go`, `internal/testutil/pgsfixture/`, `scripts/fixtures/`, `docs/features/browser-playback.md`, `docs/development/test-videos.md`
 
 ## 2026-12 (playback: watching streams in the browser, #372, first step of #100)
 
@@ -21,12 +21,10 @@ Files: `.dockerignore`, `seanime-web/src/app/(main)/_features/native-player/`, `
   is set); media errors and server errors are shown in plain words, without links or the debrid
   service's name; the console no longer logs the stream's address; the audio menu says when the
   browser plays only one track. Tests in `browser-playback.test.ts`.
-- **The server password from outside the home network** (`security/webapi/remote_playback.go`,
-  `playback/webapi/debrid.go`, `torrentstream.go`, `playback/module.go`, `host/legacy.go`): a stream
-  played through the server (`nativeplayer`) from outside the home network, the tailnet included,
-  is refused with `PASSWORD_REQUIRED` when the server has no password. Tests in
-  `security/webapi/remote_playback_test.go`, `playback/webapi/remote_playback_test.go`,
-  `host/remote_playback_test.go`.
+- **Who can watch** (`internal/host/route_responses_characterization_test.go`): no new access
+  rule; the server's existing checks apply (the tailnet counts as the home network, the internet
+  needs a server password). The route-response golden now locks the torrent and debrid stream
+  starts with a real `nativeplayer` body from the home network, the tailnet and the internet.
 - **Generated test videos** (`scripts/fixtures/make-transcode-fixtures.sh`,
   `internal/testutil/pgsfixture/`, `matroska/fixtures_test.go`, CI's "Media fixtures" job): small
   generated files for every format (H.264, Hi10p, HEVC 10-bit, AC-3, E-AC-3, DTS, TrueHD, FLAC 5.1,

@@ -486,6 +486,9 @@ func TestCharacterizationRouteResponses(t *testing.T) {
 	t.Run("extension routes with a body that parses", func(t *testing.T) {
 		writeExtensionManagement(t, &out)
 	})
+	t.Run("stream starts with a body that parses", func(t *testing.T) {
+		writeStreamStarts(t, &out)
+	})
 
 	checkGolden(t, filepath.Join("testdata", "route_responses.golden"), out.Bytes())
 }
@@ -530,6 +533,25 @@ func writeExtensionManagement(t *testing.T, out *bytes.Buffer) {
 		probeAll(s, "strict+password, lan with the token", clientLan, charTokenHeader())
 		probeAll(s, "strict+password, tailscale with the token", clientTailscale, charTokenHeader())
 	})
+	out.WriteString("\n")
+}
+
+// writeStreamStarts sends the torrent and debrid stream starts a body that parses, asking for the
+// player played through the server ("nativeplayer": the browser's and the desktop app's), from
+// the home network, the tailnet and the internet, on a server without a password (#373): the
+// tailnet answers as the home network (the owner's own way in, #308, #352), and the internet is
+// refused by the media access check. No torrent is given, so the starts fail right after their
+// checks, before anything is downloaded.
+func writeStreamStarts(t *testing.T, out *bytes.Buffer) {
+	fmt.Fprintf(out, "== stream starts with a body that parses (nativeplayer, no password)\n")
+	s := newCharServer(t, nil)
+	body := []byte(`{"mediaId":1,"episodeNumber":1,"aniDBEpisode":"1","autoSelect":false,"playbackType":"nativeplayer","clientId":"char-client"}`)
+	for _, client := range []charClient{clientLan, clientTailscale, clientTailscaleWeb, clientPublic} {
+		for _, r := range []charRoute{{http.MethodPost, "/api/v1/debrid/stream/start"}, {http.MethodPost, "/api/v1/torrentstream/start"}} {
+			a := s.serve(s.probeRequest(client, r, body, nil))
+			fmt.Fprintf(out, "%s: %s %s -> %s\n", client, r.method, r.path, s.describe(a))
+		}
+	}
 	out.WriteString("\n")
 }
 

@@ -73,14 +73,6 @@ func (h *Handler) HandleDebridStartStream(c echo.Context) error {
 		return parking.Respond(c, desktopMediaPlayersFeature)
 	}
 
-	// Playing through the server (the browser's player) from outside the home network needs a
-	// server password (#100): refuse before taking a viewing slot.
-	if b.PlaybackType == playback.PlaybackTypeNativePlayer && h.ports.RemotePlaybackGuard != nil {
-		if err := h.ports.RemotePlaybackGuard(c); err != nil {
-			return err
-		}
-	}
-
 	b.ClientId = h.requestClientID(c, b.ClientId)
 
 	err := h.sessions.Start(c.Request().Context(), &playback.StartStreamOptions{

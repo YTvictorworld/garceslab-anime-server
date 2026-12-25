@@ -165,14 +165,6 @@ func (h *WebHandler) HandleTorrentstreamStartStream(c echo.Context) error {
 		return parking.Respond(c, desktopMediaPlayersFeature)
 	}
 
-	// Playing through the server (the browser's player) from outside the home network needs a
-	// server password (#100).
-	if b.PlaybackType == torrentstream.PlaybackTypeNativePlayer {
-		if err := h.Security.GuardRemoteServerPlayback(c); err != nil {
-			return err
-		}
-	}
-
 	b.ClientId = h.Security.RequestClientIDOr(c, b.ClientId)
 
 	userAgent := c.Request().Header.Get("User-Agent")
