@@ -30,7 +30,8 @@ func DefaultSettings() StoredSettings {
 		AiringQueue:     true,
 		AutoSync:        false,
 		MaxLiveJobs:     3,
-		Slots:           2,
+		Slots:           1, // a 4 GB GPU runs one request at a time (-np 1)
+		ContextTokens:   DefaultContextTokens,
 		AllowScan:       false,
 	}}
 }
@@ -85,6 +86,12 @@ func (s StoredSettings) Normalize() StoredSettings {
 	}
 	if s.Slots > 4 {
 		s.Slots = 4
+	}
+	if s.ContextTokens < 2048 {
+		s.ContextTokens = DefaultContextTokens
+	}
+	if s.ContextTokens > 131072 {
+		s.ContextTokens = 131072
 	}
 	if s.NightFrom < 0 || s.NightFrom > 23 {
 		s.NightFrom = 0
@@ -178,6 +185,9 @@ func (s StoredSettings) Apply(p subtranslate.SettingsPatch) StoredSettings {
 	}
 	if p.Slots != nil {
 		s.Slots = *p.Slots
+	}
+	if p.ContextTokens != nil {
+		s.ContextTokens = *p.ContextTokens
 	}
 	if p.AllowScan != nil {
 		s.AllowScan = *p.AllowScan

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/rs/zerolog"
+	"github.com/stretchr/testify/require"
 
 	"seanime/internal/modules/subtranslate/application"
 	"seanime/internal/modules/subtranslate/domain"
@@ -203,4 +204,43 @@ func TestContextIsSentButNotTranslated(t *testing.T) {
 	if len(req.ContextBefore) != 2 || req.ContextBefore[1].Tgt != "" || len(req.ContextAfter) != 1 || len(req.Lines) != 2 {
 		t.Fatalf("%+v", req)
 	}
+}
+
+// On a 4 GB GPU a request has 8192 tokens of context (-c 8192 -np 1): a batch whose prompt
+// (system rules, glossary, context lines, the lines) and answer wouldn't fit is split in halves.
+func TestBatchesFitInOneContextSlot(t *testing.T) {
+	fake := &llm.Fake{}
+	tr := newTranslator(t, fake)
+	tr.ContextTokens = application.DefaultContextTokens
+	tr.Preset.BatchSize, tr.Preset.MaxBatchChars = 40, 100000
+	long := strings.Repeat("Where were you when the lights went out in the old station by the river? ", 3)
+	var texts []string
+	for i := 0; i < 40; i++ {
+		texts = append(texts, long)
+	}
+	res, _, _, err := tr.TranslateChunk(context.Background(), chunk(texts...))
+	require.NoError(t, err)
+	require.Len(t, res, 40)
+	reqs := fake.Requests()
+	require.Greater(t, len(reqs), 1, "split")
+	for _, r := range reqs {
+		require.LessOrEqual(t, application.EstimateTokens(r)+r.MaxTokens, application.ContextBudget(application.DefaultContextTokens))
+	}
+	seen := map[int]bool{}
+	for _, r := range reqs {
+		for _, l := range r.Lines {
+			require.False(t, seen[l.ID], "a line goes once")
+			seen[l.ID] = true
+		}
+	}
+	require.Len(t, seen, 40)
+	for _, r := range res {
+		require.False(t, r.Fallback)
+	}
+}
+
+func TestDefaultsForA4GBGPU(t *testing.T) {
+	st := application.DefaultSettings().Normalize()
+	require.Equal(t, 1, st.Slots)
+	require.Equal(t, 8192, st.ContextTokens)
 }

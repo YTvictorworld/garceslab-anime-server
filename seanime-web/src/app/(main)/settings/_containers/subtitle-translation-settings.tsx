@@ -179,6 +179,7 @@ const settingsSchema = defineSchema(({ z }) => z.object({
     maxSizeMb: z.number().min(0),
     maxLiveJobs: z.number().min(0),
     slots: z.number().min(0),
+    contextTokens: z.number().min(0),
     allowScan: z.boolean(),
     nightFrom: z.number().min(0).max(23),
     nightTo: z.number().min(0).max(23),
@@ -372,6 +373,12 @@ function SettingsFormCard({ settings }: { settings: SubTranslate_Settings }) {
                                     label="Model slots"
                                     min={0}
                                     help="How many requests the translation server runs at once. 0 uses the server's default."
+                                />
+                                <Field.Number
+                                    name="contextTokens"
+                                    label="Context per request (tokens)"
+                                    min={0}
+                                    help="The model's context for one request: llama-server's -c divided by -np. 8192 on a 4 GB GPU. Batches are split to fit. 0 uses the server's default."
                                 />
                                 <Field.Switch
                                     side="right"

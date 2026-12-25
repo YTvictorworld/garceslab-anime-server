@@ -154,6 +154,7 @@ func newHarness(t *testing.T) *harness {
 		ev: &recorder{}, clock: &fakeClock{now: time.Date(2026, 12, 21, 20, 0, 0, 0, time.UTC)}, prefs: prefs{}, dir: dir}
 	st := application.DefaultSettings()
 	st.Enabled = true
+	st.Slots = 2 // the scheduler's two-slot behaviour (the default is 1, for a 4 GB GPU)
 	require.NoError(t, store.SaveSettings(context.Background(), st))
 	h.start()
 	return h

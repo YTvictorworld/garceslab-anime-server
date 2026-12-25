@@ -111,11 +111,18 @@ Example compose service (pin the image tag or digest):
 # llm/llama-swap.yaml
 models:
   equilibrado:
-    cmd: llama-server --port ${PORT} -m /models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf -ngl 99 -c 16384 -np 2 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --jinja --no-webui
+    cmd: llama-server --port ${PORT} -m /models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf -ngl 99 -c 8192 -np 1 --poll 0 -t 2 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --jinja --no-webui
     ttl: 300
 ```
 
-`-np 2` gives two slots: the first chunk of an episode is split between them.
+**On a 4 GB GPU (the RTX 3050 Laptop) use `-c 8192 -np 1`**, as above: `-c 16384 -np 2` does not
+fit (the compute buffers fail with "cudaMalloc out of memory" and llama-server exits; measured on
+the test server). One request runs at a time, with an 8192-token context. The server's settings
+match it by default: "model slots" 1 and "context per request" 8192; a batch whose prompt (rules,
+glossary, context lines, the lines) and answer wouldn't fit in the context is sent in halves. With
+a bigger GPU, raise `-c`/`-np` and set the same numbers in Settings → Translation (context per
+request = `-c` ÷ `-np`). `--poll 0` and `-t 2` keep llama-server from busy-polling the CPU between
+requests.
 
 Then in the web: **Settings → Translation** → enable, URL `http://garceslab-llm:8080/v1`, **Test
 connection**. The model name per preset must match llama-swap's (`equilibrado` by default).
@@ -131,7 +138,7 @@ model per preset, default variant (`es-419`), honorifics (kept), signs (simple),
 wait before playing (10 s), source language order (English, French, Portuguese, Italian, German,
 Russian, Arabic, Chinese, then any other; Japanese last), prepare the next episode, airing queue,
 timing correction, retention (never) and size cap (none), viewers translating at once (3), model
-slots (2), reading whole files without a subtitle index (off), night window for the airing queue.
+slots (1) and context per request (8192 tokens), reading whole files without a subtitle index (off), night window for the airing queue.
 
 Environment variables override the saved values (and show as read-only in the web):
 `SEANIME_SUBTRANSLATE_ENABLED`, `SEANIME_SUBTRANSLATE_URL`, `SEANIME_SUBTRANSLATE_API_KEY`,

@@ -495,6 +495,7 @@ type settingsFile struct {
 	MaxSizeMB       int               `json:"maxSizeMb,omitempty"`
 	MaxLiveJobs     int               `json:"maxLiveJobs,omitempty"`
 	Slots           int               `json:"slots,omitempty"`
+	ContextTokens   int               `json:"contextTokens,omitempty"`
 	AllowScan       bool              `json:"allowScan"`
 	NightFrom       int               `json:"nightFrom,omitempty"`
 	NightTo         int               `json:"nightTo,omitempty"`
@@ -518,6 +519,7 @@ func (s *Store) LoadSettings(ctx context.Context) (application.StoredSettings, b
 	out.Honorifics, out.Signs, out.MaxWaitSec, out.SourceLanguages, out.GapFallback = f.Honorifics, f.Signs, f.MaxWaitSec, f.SourceLanguages, f.GapFallback
 	out.PrepareNext, out.AiringQueue, out.AutoSync, out.RetentionDays, out.MaxSizeMB = f.PrepareNext, f.AiringQueue, f.AutoSync, f.RetentionDays, f.MaxSizeMB
 	out.MaxLiveJobs, out.Slots, out.AllowScan, out.NightFrom, out.NightTo = f.MaxLiveJobs, f.Slots, f.AllowScan, f.NightFrom, f.NightTo
+	out.ContextTokens = f.ContextTokens
 	out.APIKeyConfigured = f.APIKey != ""
 	return out, true, nil
 }
@@ -527,7 +529,8 @@ func (s *Store) SaveSettings(ctx context.Context, st application.StoredSettings)
 	f := settingsFile{Enabled: st.Enabled, URL: st.URL, APIKey: st.APIKey, Models: st.Models, DefaultPreset: st.DefaultPreset,
 		DefaultTarget: st.DefaultTarget, Honorifics: st.Honorifics, Signs: st.Signs, MaxWaitSec: st.MaxWaitSec, GapFallback: st.GapFallback, SourceLanguages: st.SourceLanguages,
 		PrepareNext: st.PrepareNext, AiringQueue: st.AiringQueue, AutoSync: st.AutoSync, RetentionDays: st.RetentionDays, MaxSizeMB: st.MaxSizeMB,
-		MaxLiveJobs: st.MaxLiveJobs, Slots: st.Slots, AllowScan: st.AllowScan, NightFrom: st.NightFrom, NightTo: st.NightTo}
+		MaxLiveJobs: st.MaxLiveJobs, Slots: st.Slots, AllowScan: st.AllowScan, NightFrom: st.NightFrom, NightTo: st.NightTo,
+		ContextTokens: st.ContextTokens}
 	data, err := json.Marshal(f)
 	if err != nil {
 		return err

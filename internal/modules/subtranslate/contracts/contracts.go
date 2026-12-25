@@ -194,7 +194,10 @@ type Settings struct {
 	MaxSizeMB       int      `json:"maxSizeMb"`     // 0: no cap
 	MaxLiveJobs     int      `json:"maxLiveJobs"`
 	Slots           int      `json:"slots"`
-	AllowScan       bool     `json:"allowScan"`
+	// ContextTokens is the model's context per request (llama-server -c ÷ -np; 8192 on a 4 GB
+	// GPU): batches are split so prompt and answer fit.
+	ContextTokens int  `json:"contextTokens"`
+	AllowScan     bool `json:"allowScan"`
 	// NightFrom/NightTo limit the airing queue's jobs to a window (equal: no window).
 	NightFrom int `json:"nightFrom"`
 	NightTo   int `json:"nightTo"`
@@ -222,6 +225,7 @@ type SettingsPatch struct {
 	MaxSizeMB       *int               `json:"maxSizeMb,omitempty"`
 	MaxLiveJobs     *int               `json:"maxLiveJobs,omitempty"`
 	Slots           *int               `json:"slots,omitempty"`
+	ContextTokens   *int               `json:"contextTokens,omitempty"`
 	AllowScan       *bool              `json:"allowScan,omitempty"`
 	NightFrom       *int               `json:"nightFrom,omitempty"`
 	NightTo         *int               `json:"nightTo,omitempty"`

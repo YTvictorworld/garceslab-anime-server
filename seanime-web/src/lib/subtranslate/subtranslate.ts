@@ -29,6 +29,7 @@ export type SubTranslateSettingsPatch = {
     maxSizeMb?: number
     maxLiveJobs?: number
     slots?: number
+    contextTokens?: number
     allowScan?: boolean
     nightFrom?: number
     nightTo?: number
@@ -169,6 +170,7 @@ export type SubTranslateFormValues = {
     maxSizeMb: number
     maxLiveJobs: number
     slots: number
+    contextTokens: number
     allowScan: boolean
     nightFrom: number
     nightTo: number
@@ -197,6 +199,7 @@ export function settingsToFormValues(s: SubTranslate_Settings): SubTranslateForm
         maxSizeMb: s.maxSizeMb || 0,
         maxLiveJobs: s.maxLiveJobs || 0,
         slots: s.slots || 0,
+        contextTokens: s.contextTokens || 0,
         allowScan: s.allowScan,
         nightFrom: s.nightFrom || 0,
         nightTo: s.nightTo || 0,
@@ -258,6 +261,7 @@ export function buildSettingsPatch(s: SubTranslate_Settings, v: SubTranslateForm
     set("maxSizeMb", v.maxSizeMb, s.maxSizeMb || 0)
     set("maxLiveJobs", v.maxLiveJobs, s.maxLiveJobs || 0)
     set("slots", v.slots, s.slots || 0)
+    set("contextTokens", v.contextTokens, s.contextTokens || 0)
     set("allowScan", v.allowScan, s.allowScan)
     set("nightFrom", v.nightFrom, s.nightFrom || 0)
     set("nightTo", v.nightTo, s.nightTo || 0)

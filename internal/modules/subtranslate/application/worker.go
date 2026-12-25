@@ -240,7 +240,8 @@ func (s *Service) newTranslator(ctx context.Context, st StoredSettings, job Job,
 	preset := presetOrDefault(job.Preset)
 	preset.Honorifics = st.Honorifics
 	model := st.ModelFor(job.Preset)
-	tr := &ChunkTranslator{LLM: llm, Pair: pair, Preset: preset, Model: model, Hint: translate.HintFor(model), Log: s.d.Log, DebugText: s.d.DebugText}
+	tr := &ChunkTranslator{LLM: llm, Pair: pair, Preset: preset, Model: model, Hint: translate.HintFor(model), Log: s.d.Log, DebugText: s.d.DebugText,
+		ContextTokens: st.ContextTokens}
 	glossary, err := s.loadGlossary(ctx, job.MediaID)
 	if err == nil {
 		tr.Glossary = domain.Merge(glossary, extra)

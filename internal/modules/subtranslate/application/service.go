@@ -301,7 +301,7 @@ func (s *Service) TestConnection(ctx context.Context) subtranslate.TestResult {
 		return subtranslate.TestResult{Error: "the translation server does not answer"}
 	}
 	pair, _ := s.langs.NewPair("en", st.DefaultTarget)
-	tr := &ChunkTranslator{LLM: llm, Pair: pair, Preset: presetOrDefault(st.DefaultPreset), Model: st.ModelFor(st.DefaultPreset), Log: s.d.Log}
+	tr := &ChunkTranslator{LLM: llm, Pair: pair, Preset: presetOrDefault(st.DefaultPreset), Model: st.ModelFor(st.DefaultPreset), Log: s.d.Log, ContextTokens: st.ContextTokens}
 	res, stats, _, err := tr.TranslateChunk(ctx, ChunkInput{Lines: []ChunkLine{{ID: 0, End: 2 * time.Second, Masked: maskSample()}}})
 	out := subtranslate.TestResult{Models: models, Millis: s.d.Clock.Now().Sub(start).Milliseconds()}
 	if err != nil {

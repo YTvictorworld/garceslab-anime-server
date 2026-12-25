@@ -84,6 +84,9 @@ type ChunkTranslator struct {
 	// DebugText allows subtitle text in the logs (development only); off, logs never contain
 	// subtitle text.
 	DebugText bool
+	// ContextTokens is the model's context per request (llama-server's -c divided by -np; 8192 on
+	// a 4 GB GPU). A batch whose prompt and answer wouldn't fit is split in halves.
+	ContextTokens int
 
 	seq atomic.Int64
 }
@@ -309,6 +312,23 @@ func (t *ChunkTranslator) batch(ctx context.Context, st *ChunkStats, system stri
 	if proposals {
 		req.MaxTokens += 160
 	}
+	// The prompt and the answer must fit in one context slot (a request that doesn't is cut off
+	// by llama-server): a batch that wouldn't is sent in halves.
+	if budget := ContextBudget(t.ContextTokens); len(idx) > 1 && EstimateTokens(req)+req.MaxTokens > budget {
+		half := len(idx) / 2
+		a, pa, err := t.batch(ctx, st, system, lines, idx[:half], before, after, temp, note, proposals)
+		if err != nil {
+			return a, pa, err
+		}
+		b, pb, err := t.batch(ctx, st, system, lines, idx[half:], before, after, temp, note, proposals)
+		for k, v := range b {
+			if a == nil {
+				a = map[int]string{}
+			}
+			a[k] = v
+		}
+		return a, append(pa, pb...), err
+	}
 	reply, err := t.LLM.TranslateBatch(ctx, req)
 	if err != nil {
 		st.FailedRequests++
@@ -460,4 +480,34 @@ func retryNote(lines []ChunkLine, pending []int, issues [][]string) string {
 		return ""
 	}
 	return "Your previous answer was rejected for these lines; translate all lines again and fix them: " + strings.Join(parts, ". ") + "."
+}
+
+// DefaultContextTokens is the context of one request on a 4 GB GPU (llama-server -c 8192 -np 1):
+// "-c 16384 -np 2" doesn't fit there (the compute buffers run out of memory and it exits).
+const DefaultContextTokens = 8192
+
+// ContextBudget is what a request may use of the context: all of it but a margin for the chat
+// template's own tokens and the estimate's error.
+func ContextBudget(contextTokens int) int {
+	if contextTokens <= 0 {
+		contextTokens = DefaultContextTokens
+	}
+	return contextTokens - 512
+}
+
+// EstimateTokens is a conservative count of a batch request's prompt tokens: about three
+// characters a token (subtitle text, JSON punctuation and the placeholders tokenize short),
+// plus the JSON of each line and context entry.
+func EstimateTokens(req BatchRequest) int {
+	chars := utf8.RuneCountInString(req.System) + utf8.RuneCountInString(req.RetryNote) + 80
+	for _, l := range req.Lines {
+		chars += utf8.RuneCountInString(l.Text) + utf8.RuneCountInString(l.Who) + 30
+	}
+	for _, c := range req.ContextBefore {
+		chars += utf8.RuneCountInString(c.Src) + utf8.RuneCountInString(c.Tgt) + 20
+	}
+	for _, a := range req.ContextAfter {
+		chars += utf8.RuneCountInString(a) + 4
+	}
+	return chars/3 + 1
 }

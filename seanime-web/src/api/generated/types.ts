@@ -5142,6 +5142,7 @@ export type SubTranslate_Settings = {
     maxSizeMb: number
     maxLiveJobs: number
     slots: number
+    contextTokens: number
     allowScan: boolean
     nightFrom: number
     nightTo: number

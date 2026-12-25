@@ -87892,6 +87892,15 @@
         "comments": []
       },
       {
+        "name": "ContextTokens",
+        "jsonName": "ContextTokens",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "seq",
         "jsonName": "seq",
         "goType": "atomic.Int64",
@@ -88991,6 +89000,15 @@
         "comments": []
       },
       {
+        "name": "ContextTokens",
+        "jsonName": "contextTokens",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "AllowScan",
         "jsonName": "allowScan",
         "goType": "bool",
@@ -89201,6 +89219,15 @@
       {
         "name": "Slots",
         "jsonName": "slots",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ContextTokens",
+        "jsonName": "contextTokens",
         "goType": "int",
         "typescriptType": "number",
         "required": false,
