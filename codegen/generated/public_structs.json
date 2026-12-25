@@ -77042,6 +77042,15 @@
         "comments": []
       },
       {
+        "name": "RemotePlaybackGuard",
+        "jsonName": "RemotePlaybackGuard",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "LocalFiles",
         "jsonName": "LocalFiles",
         "goType": "",
@@ -77121,6 +77130,15 @@
       {
         "name": "StrictFilesystemPathGuard",
         "jsonName": "StrictFilesystemPathGuard",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RemotePlaybackGuard",
+        "jsonName": "RemotePlaybackGuard",
         "goType": "",
         "typescriptType": "any",
         "required": true,
@@ -99673,6 +99691,136 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/testutil/pgsfixture/fixtures.go",
+    "filename": "fixtures.go",
+    "name": "Line",
+    "formattedName": "Line",
+    "package": "pgsfixture",
+    "fields": [
+      {
+        "name": "Text",
+        "jsonName": "Text",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Start",
+        "jsonName": "Start",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Line is a known subtitle: its text and when it shows."
+    ]
+  },
+  {
+    "filepath": "../internal/testutil/pgsfixture/pgs.go",
+    "filename": "pgs.go",
+    "name": "Color",
+    "formattedName": "Color",
+    "package": "pgsfixture",
+    "fields": [
+      {
+        "name": "Y",
+        "jsonName": "Y",
+        "goType": "uint8",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Color is a palette entry in the YCbCr colour space PGS uses, with its opacity."
+    ]
+  },
+  {
+    "filepath": "../internal/testutil/pgsfixture/pgs.go",
+    "filename": "pgs.go",
+    "name": "Object",
+    "formattedName": "Object",
+    "package": "pgsfixture",
+    "fields": [
+      {
+        "name": "X",
+        "jsonName": "X",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Bitmap",
+        "jsonName": "Bitmap",
+        "goType": "image.Paletted",
+        "typescriptType": "Paletted",
+        "usedTypescriptType": "Paletted",
+        "usedStructName": "image.Paletted",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Object is one bitmap on screen: its palette indexes and where it goes."
+    ]
+  },
+  {
+    "filepath": "../internal/testutil/pgsfixture/pgs.go",
+    "filename": "pgs.go",
+    "name": "DisplaySet",
+    "formattedName": "DisplaySet",
+    "package": "pgsfixture",
+    "fields": [
+      {
+        "name": "Start",
+        "jsonName": "Start",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Palette",
+        "jsonName": "Palette",
+        "goType": "[]Color",
+        "typescriptType": "Array\u003cColor\u003e",
+        "usedTypescriptType": "Color",
+        "usedStructName": "pgsfixture.Color",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Objects",
+        "jsonName": "Objects",
+        "goType": "[]Object",
+        "typescriptType": "Array\u003cObject\u003e",
+        "usedTypescriptType": "Object",
+        "usedStructName": "pgsfixture.Object",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DisplaySet is one subtitle: the objects shown from Start until End, with one palette."
+    ]
   },
   {
     "filepath": "../internal/torrents/torrent/hook_events.go",

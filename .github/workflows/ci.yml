@@ -97,6 +97,25 @@ jobs:
           skip="^($(grep -v '^#' .github/scripts/known-failing-go-tests.txt | grep . | paste -sd '|')|TestDatabaseCleanupManager)$"
           go test -race -count=1 -skip "$skip" ./...
 
+  media-fixtures:
+    name: Media fixtures (generated test videos)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Placeholder web folder
+        run: mkdir -p web && echo ok > web/placeholder.txt
+      # Ubuntu's ffmpeg has the encoders the script needs (libx264, libx265, libopus, and the
+      # experimental DTS and TrueHD ones). See docs/development/test-videos.md.
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Generate the test videos and check each one
+        env:
+          MEDIA_FIXTURES: "1"
+        run: go test -count=1 -run 'TestGeneratedFixtures' -v ./internal/modules/playback/infrastructure/matroska/
+
   web:
     name: Web (build, audit)
     runs-on: ubuntu-latest
