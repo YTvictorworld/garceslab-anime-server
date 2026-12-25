@@ -89,6 +89,12 @@ guide: whatever the browser answers is what happens.
 3. An error of the video element later (a release that passed the check but still fails) is also
    shown in plain words, and server errors are shown without links or the debrid service's name
    (`sanitizeServerError`). The console logs the stream's id, never its address.
+4. Error toasts never show a raw code: the coded errors a client can get (`STREAM_START_SUPERSEDED`,
+   `STREAM_START_SESSION_ENDED`, `VIEWER_*`, `PLAYBACK_ACTIVE`, `TV_UPDATER_*`,
+   `SEARCH_RATE_LIMITED`, an unknown `CODE: detail`) and the access checks' refusals (a device on
+   the internet without a server password gets "This server only answers devices at home or on your
+   tailnet. To use it from anywhere else, set a server password first.") are mapped to plain
+   sentences (`lib/server/server-error-messages.ts`, used by every request's error toast).
 
 ## Who can watch: the server's existing access rules
 

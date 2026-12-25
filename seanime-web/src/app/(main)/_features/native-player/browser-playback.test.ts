@@ -285,5 +285,8 @@ describe("messages after the check", () => {
         expect(safe).not.toMatch(/FAKETOKEN|https?:|tb-cdn|SERVER_URL|torbox|real-debrid/i)
         expect(safe).toContain("the streaming service")
         expect(sanitizeServerError(null)).toBe("")
+        // Coded errors in plain words, never "CODE: …".
+        expect(sanitizeServerError("STREAM_START_SUPERSEDED: a newer start on this device replaced this one"))
+            .toBe("You started another episode on this device, so this one was stopped.")
     })
 })

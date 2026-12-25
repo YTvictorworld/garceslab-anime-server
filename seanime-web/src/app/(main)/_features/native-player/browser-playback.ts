@@ -10,6 +10,8 @@
 // (browser-playback.test.ts, against the headers of the generated test videos).
 
 import type { MKVParser_TrackInfo, Nullish } from "@/api/generated/types"
+// Relative, so the unit tests (no path aliases) load it.
+import { plainServerErrorMessage } from "../../../../lib/server/server-error-messages"
 
 export type CanPlayTypeAnswer = "" | "maybe" | "probably"
 
@@ -329,6 +331,8 @@ const providerNames = /\b(torbox|real[\s-]?debrid|all[\s-]?debrid|premiumize|deb
  */
 export function sanitizeServerError(text: Nullish<string>): string {
     if (!text) return ""
+    const plain = plainServerErrorMessage(text)
+    if (plain) return plain
     return text
         .replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, "[link]")
         .replace(/\{\{SERVER_URL\}\}\S*/g, "[link]")
