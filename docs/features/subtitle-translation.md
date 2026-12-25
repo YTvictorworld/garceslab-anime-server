@@ -43,9 +43,14 @@ The API key of the language server, if you set one, is never sent to the browser
 The server talks to any server with the OpenAI API (`/v1/chat/completions`, `/v1/models`). The
 chosen setup (the maintainer's decision) is **llama.cpp's `llama-server` behind `llama-swap`**,
 which loads the model on demand and unloads it after a few idle minutes, with
-**Qwen3-4B-Instruct-2507 at Q4_K_M** (~2.5 GB, Apache-2.0) for the default preset `equilibrado`.
+**Qwen3-4B-Instruct-2507 at IQ4_XS** (~2.3 GB, Apache-2.0) for the default preset `equilibrado`.
 It fits entirely on a 4 GB GPU, so the first chunk of an episode is ready in a few seconds. The
 `calidad` preset is optional and not installed.
+
+Why IQ4_XS (measured on the test server against Q4_K_M): the same translation quality, a better
+answer format (0 line-count or tag errors in 120+ answers), about 20 % faster (48 tokens/s) and
+about 200 MB less GPU memory; it needs no importance matrix. **Q4_K_M** (~2.5 GB) stays the
+fallback: quantize to `Q4_K_M` in step 3 and change the file name in `llama-swap.yaml`.
 
 ### Getting the model (once, by hand)
 
@@ -76,15 +81,16 @@ aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4  tokenizer.json
 SUMS
 cd ..
 
-# 3. Convert to GGUF and quantize to Q4_K_M with llama.cpp (pin the same version as the
-#    llama-swap image; the "full" image has the converter and llama-quantize).
+# 3. Convert to GGUF and quantize to IQ4_XS with llama.cpp (pin the same version as the
+#    llama-swap image; the "full" image has the converter and llama-quantize). IQ4_XS needs no
+#    importance matrix. For the Q4_K_M fallback, write Q4_K_M instead of IQ4_XS.
 docker run --rm -v "$PWD:/work" ghcr.io/ggml-org/llama.cpp:full-<pinned-version> \
   --convert /work/qwen3-4b-2507 --outtype f16 --outfile /work/qwen3-4b-2507-f16.gguf
 docker run --rm -v "$PWD:/work" ghcr.io/ggml-org/llama.cpp:full-<pinned-version> \
-  --quantize /work/qwen3-4b-2507-f16.gguf /work/Qwen3-4B-Instruct-2507-Q4_K_M.gguf Q4_K_M
+  --quantize /work/qwen3-4b-2507-f16.gguf /work/Qwen3-4B-Instruct-2507-IQ4_XS.gguf IQ4_XS
 
 # 4. Keep the result's hash next to it, then copy the GGUF into the models volume.
-sha256sum Qwen3-4B-Instruct-2507-Q4_K_M.gguf | tee Qwen3-4B-Instruct-2507-Q4_K_M.gguf.sha256
+sha256sum Qwen3-4B-Instruct-2507-IQ4_XS.gguf | tee Qwen3-4B-Instruct-2507-IQ4_XS.gguf.sha256
 ```
 
 If `sha256sum -c` reports anything but `OK`, delete the files and download them again.
@@ -111,7 +117,7 @@ Example compose service (pin the image tag or digest):
 # llm/llama-swap.yaml (also in the repository: deploy/llm/llama-swap.yaml)
 models:
   equilibrado:
-    cmd: llama-server --port ${PORT} -m /models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf -ngl 99 -c 8192 -np 1 --poll 0 -t 2 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --jinja --no-webui
+    cmd: llama-server --port ${PORT} -m /models/Qwen3-4B-Instruct-2507-IQ4_XS.gguf -ngl 99 -c 8192 -np 1 --poll 0 -t 2 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --jinja --no-webui
     env:
       - "LD_PRELOAD=/config/libblocksync.so"   # REQUIRED on laptop GPUs, see "Heat" below
     ttl: 300

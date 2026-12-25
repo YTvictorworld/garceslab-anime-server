@@ -38,7 +38,7 @@ lists the steps of the single pull request, one commit each.
 | Gaps | the original line in italics, semi-transparent (A3.4) | `domain.GapLine`, profile `translationGapFallback = "source"` |
 | Wait before starting | 5–10 s, only without Spanish | server setting `MaxWaitSeconds` (default 10) returned to the TV; the TV waits (TV PR) |
 | Model | quality without format errors first, then speed; a 4B model fully on the GPU; "calidad" optional | presets `equilibrado` (default) and `calidad`; one model per job |
-| Licences | personal, non-commercial; Apache-2.0 for the documented default | docs recommend Qwen3-4B-Instruct-2507 |
+| Licences | personal, non-commercial; Apache-2.0 for the documented default | docs use Qwen3-4B-Instruct-2507 IQ4_XS (Q4_K_M as fallback) |
 | Prepare ahead | yes, the next episode of what each profile watches | `playback/application/preparenext` (Addendum 6) |
 | Per profile | "translate automatically", on by default (A3.2) | profile player prefs `autoTranslateSubtitles` |
 
