@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { plainServerErrorMessage } from "./server-error-messages"
+import { plainServerErrorMessage, scrubSensitiveText, serverErrorToastText } from "./server-error-messages"
 
 describe("plainServerErrorMessage", () => {
     it("explains the media access refusal (a device on the internet, no server password)", () => {
@@ -40,3 +40,45 @@ describe("plainServerErrorMessage", () => {
         expect(plainServerErrorMessage("AniList error")).toBeNull()
     })
 })
+
+// The reviewer's sample: a coded error whose detail quotes a debrid link with its token.
+const leakySample = "DEBRID_ERROR: Get https://store-031.weur.tb-cdn.st/dl?token=FAKETOKEN failed"
+
+describe("scrubbing coded errors", () => {
+    it("scrubs the detail of an unknown code: no link, token or service name", () => {
+        const m = plainServerErrorMessage(leakySample)
+        expect(m).toBe("Get [link] failed")
+        expect(m).not.toMatch(/FAKETOKEN|https?:|tb-cdn|DEBRID_ERROR/)
+        expect(plainServerErrorMessage("SOMETHING_NEW: torbox said token=FAKETOKEN")).toBe("The streaming service said token=[hidden]")
+    })
+
+    it("scrubs any text", () => {
+        expect(scrubSensitiveText("Real-Debrid failed for {{SERVER_URL}}/api/v1/directstream/stream?id=1&token=x"))
+            .toBe("the streaming service failed for [link]")
+        expect(scrubSensitiveText(null)).toBe("")
+    })
+})
+
+describe("serverErrorToastText (every request's error toast)", () => {
+    const noProfile = () => ""
+
+    it("scrubs the reviewer's sample", () => {
+        const t = serverErrorToastText({ error: leakySample }, noProfile)
+        expect(t).toBe("Get [link] failed")
+        expect(t).not.toMatch(/FAKETOKEN|https?:|tb-cdn|DEBRID_ERROR/)
+    })
+
+    it("scrubs uncoded and plain-text errors too", () => {
+        expect(serverErrorToastText({ error: "torbox: Get https://cdn.example/dl?token=FAKETOKEN: EOF" }, noProfile))
+            .toBe("Error: the streaming service: Get [link] EOF")
+        expect(serverErrorToastText("Get https://cdn.example/dl?token=FAKETOKEN", noProfile)).toBe("Server Error: Get [link]")
+    })
+
+    it("keeps the profile messages and the access refusal messages", () => {
+        expect(serverErrorToastText({ error: "PLAYBACK_BUSY" }, () => "busy")).toBe("busy")
+        expect(serverErrorToastText({ error: "this action requires either a server password or a trusted local origin" }, noProfile))
+            .toMatch(/server password/)
+        expect(serverErrorToastText({}, noProfile)).toBe("Unknown error")
+    })
+})
+

@@ -98,7 +98,9 @@ guide: whatever the browser answers is what happens.
    `SEARCH_RATE_LIMITED`, an unknown `CODE: detail`) and the access checks' refusals (a device on
    the internet without a server password gets "This server only answers devices at home or on your
    tailnet. To use it from anywhere else, set a server password first.") are mapped to plain
-   sentences (`lib/server/server-error-messages.ts`, used by every request's error toast).
+   sentences (`lib/server/server-error-messages.ts`, used by every request's error toast). Whatever the
+   error's shape, a code's detail included, links, token parameters and debrid service names are
+   removed before it is shown (`scrubSensitiveText`).
 
 ## Who can watch: the server's existing access rules
 

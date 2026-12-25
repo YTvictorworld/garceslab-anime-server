@@ -11,7 +11,7 @@
 
 import type { MKVParser_TrackInfo, Nullish } from "@/api/generated/types"
 // Relative, so the unit tests (no path aliases) load it.
-import { plainServerErrorMessage } from "../../../../lib/server/server-error-messages"
+import { plainServerErrorMessage, scrubSensitiveText } from "../../../../lib/server/server-error-messages"
 
 export type CanPlayTypeAnswer = "" | "maybe" | "probably"
 
@@ -353,22 +353,14 @@ export function playbackErrorMessage(code: number | null | undefined): string {
     }
 }
 
-// Names of the debrid services the server can use: never shown in a message.
-const providerNames = /\b(torbox|real[\s-]?debrid|all[\s-]?debrid|premiumize|debrid[\s-]?link)\b/gi
-
 /**
- * A server error made safe to show: no web addresses (a debrid download link carries the
- * account's token) and no debrid service names.
+ * A server error made safe to show: coded errors in plain words, and never a web address (a
+ * debrid download link carries the account's token), a token or a debrid service name, whatever
+ * the error's shape (scrubSensitiveText).
  */
 export function sanitizeServerError(text: Nullish<string>): string {
     if (!text) return ""
-    const plain = plainServerErrorMessage(text)
-    if (plain) return plain
-    return text
-        .replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, "[link]")
-        .replace(/\{\{SERVER_URL\}\}\S*/g, "[link]")
-        .replace(providerNames, "the streaming service")
-        .trim()
+    return scrubSensitiveText(plainServerErrorMessage(text) ?? text)
 }
 
 /** The browser's media capabilities, read once per check. */
