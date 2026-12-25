@@ -261,7 +261,10 @@ func TestProgressResetsTheRetryWait(t *testing.T) {
 	h.ext.partialSeq = []int{20, 20, 20, 20, 20, 20, 30, 30}
 	h.ext.mu.Unlock()
 	h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
-	h.nudgeUntil(func() bool { return h.reads() >= 7 }) // the 7th reading makes progress
+	// Big steps until the 6th reading has started (the wait has grown to 5 minutes), then only
+	// 11 s steps: the 7th reading makes progress and the 8th must come after the short wait. (A
+	// big step after the 7th made the test measure that step instead.)
+	h.nudgeUntil(func() bool { return h.reads() >= 6 })
 	require.Eventually(t, func() bool {
 		h.clock.Add(11 * time.Second)
 		_, _ = h.svc.UpdateSettings(context.Background(), subtranslate.SettingsPatch{})
