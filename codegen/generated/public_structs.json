@@ -91486,7 +91486,8 @@
     "comments": [
       " ThermalGuard decides whether translation pauses because the machine runs hot, from the",
       " median of the last readings of each sensor, with a gap between pausing and resuming. A sensor",
-      " that can't be read doesn't take part."
+      " that can't be read doesn't take part, and its history is dropped: with no valid data nothing",
+      " pauses (and a pause in progress ends)."
     ]
   },
   {
@@ -92884,6 +92885,15 @@
       {
         "name": "Detail",
         "jsonName": "Detail",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Body",
+        "jsonName": "Body",
         "goType": "string",
         "typescriptType": "string",
         "required": true,
