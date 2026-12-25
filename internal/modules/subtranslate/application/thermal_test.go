@@ -132,18 +132,56 @@ func TestJobFinishesWhenTheRestCantBeRead(t *testing.T) {
 	h.ext.partial = 25
 	h.ext.mu.Unlock()
 	st := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
-	for i := 0; i < 12; i++ {
-		s, _ := h.svc.JobStatusFor(context.Background(), st.JobID, "")
-		if s.State == subtranslate.StateReady {
-			break
-		}
+	// A format problem stops each reading at the same place, without new lines: after a few
+	// readings the episode is finished with the lines read.
+	require.Eventually(t, func() bool {
 		h.clock.Add(6 * time.Minute) // past any retry wait
 		_, _ = h.svc.UpdateSettings(context.Background(), subtranslate.SettingsPatch{})
-		require.Eventually(t, func() bool { return h.svc.Info(context.Background()).Running == 0 }, 10*time.Second, time.Millisecond)
-	}
+		s, _ := h.svc.JobStatusFor(context.Background(), st.JobID, "")
+		return s.State == subtranslate.StateReady
+	}, 30*time.Second, 5*time.Millisecond)
 	s := h.waitDone(st.JobID)
 	require.Equal(t, 100, s.Progress)
 	lines, _ := h.svc.Lines(context.Background(), st.JobID, 0, "source")
 	require.Len(t, lines.Lines, 25)
 	require.True(t, lines.Complete)
+}
+
+// Review: link, HTTP and network errors are retried for as long as they last; they never finish
+// an episode with lines missing.
+func TestTransientReadErrorsNeverCompleteTheEpisode(t *testing.T) {
+	h := newHarness(t)
+	f := file(95)
+	h.ext.add(f, english(), 60)
+	h.ext.mu.Lock()
+	h.ext.partial, h.ext.partialErr = 25, errors.New("extract: open link: temporary failure")
+	h.ext.mu.Unlock()
+	st := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
+	for i := 0; i < 10; i++ {
+		// Each poll moves the clock past any wait and wakes the scheduler, until one more reading
+		// has run (whenever the previous one ended).
+		require.Eventually(t, func() bool {
+			h.clock.Add(6 * time.Minute)
+			_, _ = h.svc.UpdateSettings(context.Background(), subtranslate.SettingsPatch{})
+			h.ext.mu.Lock()
+			defer h.ext.mu.Unlock()
+			return h.ext.reads >= i+2
+		}, 10*time.Second, 5*time.Millisecond)
+	}
+	s, _ := h.svc.JobStatusFor(context.Background(), st.JobID, "")
+	require.NotEqual(t, subtranslate.StateReady, s.State, "never finished with lines missing")
+	lines, _ := h.svc.Lines(context.Background(), st.JobID, 0, "source")
+	require.False(t, lines.Complete)
+	// When the link works again, the episode is read in full.
+	h.ext.mu.Lock()
+	h.ext.partial, h.ext.partialErr = 0, nil
+	h.ext.mu.Unlock()
+	require.Eventually(t, func() bool {
+		h.clock.Add(6 * time.Minute)
+		_, _ = h.svc.UpdateSettings(context.Background(), subtranslate.SettingsPatch{})
+		s, _ := h.svc.JobStatusFor(context.Background(), st.JobID, "")
+		return s.State == subtranslate.StateReady
+	}, 30*time.Second, 5*time.Millisecond)
+	lines, _ = h.svc.Lines(context.Background(), st.JobID, 0, "source")
+	require.Len(t, lines.Lines, 60)
 }

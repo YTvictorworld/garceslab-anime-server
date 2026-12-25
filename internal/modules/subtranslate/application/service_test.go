@@ -43,6 +43,8 @@ type fakeExtractor struct {
 	failures int
 	// partial > 0: emit only the first partial lines, then fail (a block that can't be read).
 	partial int
+	// partialErr is the error after the partial lines (nil: a format problem).
+	partialErr error
 }
 
 func (x *fakeExtractor) add(f domain.FileRef, tracks []domain.Track, lines int) {
@@ -97,13 +99,16 @@ func (x *fakeExtractor) Lines(ctx context.Context, f domain.FileRef, track int, 
 		})
 	}
 	x.mu.Lock()
-	partial := x.partial
+	partial, perr := x.partial, x.partialErr
 	x.mu.Unlock()
 	if partial > 0 && partial < len(all) {
 		if err := emit(all[:partial]); err != nil {
 			return err
 		}
-		return fmt.Errorf("a block that can't be read")
+		if perr != nil {
+			return perr
+		}
+		return fmt.Errorf("%w: a block that can't be parsed", application.ErrSourceFormat)
 	}
 	for i := 0; i < len(all); i += 50 {
 		end := min(i+50, len(all))

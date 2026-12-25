@@ -166,6 +166,11 @@ func (s *Source) Lines(ctx context.Context, f domain.FileRef, track int, focus t
 		}
 		return emit(lines)
 	})
+	if err != nil && (errors.Is(err, extract.ErrCorrupt) || errors.Is(err, extract.ErrUnsupportedEncoding)) {
+		// The header was fine; part of the track can't be parsed: a format problem at one
+		// place, not a file that can't be read at all.
+		return fmt.Errorf("%w: %v", application.ErrSourceFormat, err)
+	}
 	return classify(err)
 }
 

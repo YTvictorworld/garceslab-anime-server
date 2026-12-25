@@ -186,6 +186,11 @@ type Extractor interface {
 // server that doesn't answer range requests…): retrying won't help.
 var ErrUnreadable = errors.New("the file's subtitles can't be read")
 
+// ErrSourceFormat means part of a track can't be parsed (a malformed element at some place of
+// the file): after a few readings in a row that end there without progress, the episode is
+// finished with the lines read.
+var ErrSourceFormat = errors.New("part of the subtitles can't be parsed")
+
 // ErrNoSubtitleIndex means the file has no index of its subtitle blocks and reading it whole
 // is not allowed now.
 var ErrNoSubtitleIndex = errors.New("the file has no subtitle index")

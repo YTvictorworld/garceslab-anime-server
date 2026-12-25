@@ -536,6 +536,7 @@ func (s *Service) startExtraction(ctx context.Context, lj *liveJob) {
 	}
 	job := lj.job
 	needHeader := !lj.headerLoaded
+	lj.linesAtExtract = len(lj.lines)
 	ectx, cancel := context.WithCancel(ctx)
 	lj.extractCancel = cancel
 	s.wg.Add(1)
@@ -607,7 +608,7 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 		// A mislabelled signs track: the next candidate is read instead.
 	case err == nil:
 		lj.complete = true
-		lj.extractFails = 0
+		lj.extractFails, lj.netFails = 0, 0
 		src = SourceData{Codec: lj.codec, Header: lj.header, Duration: lj.duration, Complete: true, Chapters: lj.chapters}
 		for _, l := range lj.lines {
 			src.Lines = append(src.Lines, l)
@@ -621,9 +622,11 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 	case errors.Is(err, ErrUnreadable):
 		fail = "this file's subtitles can't be read"
 	case errors.Is(err, context.Canceled):
-	case lj.extractFails+1 >= maxExtractFails && len(lj.lines) > 0:
-		// It keeps failing at the same place: finish the episode with the lines it has (a
-		// started job always finishes, Adenda 2) instead of idling at 99 % forever.
+	case errors.Is(err, ErrSourceFormat) && lj.extractFails+1 >= maxExtractFails && len(lj.lines) > 0:
+		// A format problem keeps stopping the reading at the same place (no new lines for
+		// maxExtractFails readings): finish the episode with the lines it has (a started job
+		// always finishes, Adenda 2) instead of idling at 99 % forever. Link, HTTP and network
+		// errors never get here: they are retried, with a growing wait, until they pass.
 		lj.complete = true
 		lj.extractFails = 0
 		src = SourceData{Codec: lj.codec, Header: lj.header, Duration: lj.duration, Complete: true, Chapters: lj.chapters}
@@ -637,8 +640,14 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 		s.d.Log.Warn().Err(logging.RedactError(err)).Str("job", lj.job.ID).Int("lines", len(lj.lines)).
 			Msg("subtranslate: some subtitle lines can't be read; finishing the episode with the rest")
 	default:
-		lj.extractFails++
-		wait := 10 * time.Second << min(lj.extractFails-1, 5)
+		if len(lj.lines) > lj.linesAtExtract {
+			lj.extractFails = 0 // progress: the failures count again from zero
+		}
+		if errors.Is(err, ErrSourceFormat) {
+			lj.extractFails++
+		}
+		lj.netFails++
+		wait := 10 * time.Second << min(lj.netFails-1, 5)
 		if wait > 5*time.Minute {
 			wait = 5 * time.Minute
 		}

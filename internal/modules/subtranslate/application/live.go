@@ -35,8 +35,11 @@ type liveJob struct {
 	complete bool                // every source line is known
 	// extracting: an extraction runs; extractFails counts failures in a row.
 	extracting   bool
-	extractFails int
-	retryAt      time.Time
+	extractFails int // readings in a row stopped by a format problem without new lines
+	netFails     int // readings in a row that failed (the wait before the next one grows)
+	// linesAtExtract is how many source lines there were when the running reading started.
+	linesAtExtract int
+	retryAt        time.Time
 
 	done     map[int]PartLine // translated lines by read order
 	inflight map[int]bool
