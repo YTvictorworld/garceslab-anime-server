@@ -414,15 +414,20 @@ func (r *run) findFirstCluster(ctx context.Context) (int64, error) {
 	return 0, fmt.Errorf("%w: no cluster found", ErrCorrupt)
 }
 
-// fatalRead reports whether an error at one cue stops the whole reading: the context ended, or
-// the file can't be fetched any more (the link refused, the server ignores ranges, an unexpected
-// HTTP status). Anything else about one block (a malformed or unexpected element, a short or odd
-// block) only loses that line: the reading goes on, so one bad block can't leave the rest of the
-// episode untranslated.
+// fatalRead reports whether an error at one cue stops the whole reading. Only a block that is
+// itself malformed (ErrCorrupt, an encoding this reader doesn't know) is skipped, losing that
+// line; anything else (the link, HTTP, the network, the caller's own stop, the context) stops
+// the reading with the error, so the job tries again later instead of finishing with lines
+// missing.
 func fatalRead(ctx context.Context, err error) bool {
+	if ctx.Err() != nil {
+		return true
+	}
 	var ee emitError
-	return errors.As(err, &ee) || ctx.Err() != nil || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) ||
-		errors.Is(err, ErrLinkRejected) || errors.Is(err, ErrNoRange) || errors.Is(err, ErrHTTPStatus)
+	if errors.As(err, &ee) {
+		return true
+	}
+	return !errors.Is(err, ErrCorrupt) && !errors.Is(err, ErrUnsupportedEncoding)
 }
 
 // emitError is the caller's own error from emit: it always stops the reading.
