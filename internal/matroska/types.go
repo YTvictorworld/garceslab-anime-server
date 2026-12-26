@@ -504,7 +504,7 @@ type Cue struct {
 	Block uint64
 	// Track is the track which this cue covers.
 	// This identifies which track the cue point belongs to.
-	Track uint8
+	Track uint64
 }
 
 // Target contains information about a tag's target.

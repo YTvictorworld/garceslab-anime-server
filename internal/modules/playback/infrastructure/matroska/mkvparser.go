@@ -335,6 +335,7 @@ func (mp *MetadataParser) GetMetadata(ctx context.Context) *Metadata {
 				result.Cues[i] = &CueInfo{
 					Time:     cue.Time,
 					Position: segmentPos + cue.Position,
+					Track:    cue.Track,
 				}
 			}
 		}

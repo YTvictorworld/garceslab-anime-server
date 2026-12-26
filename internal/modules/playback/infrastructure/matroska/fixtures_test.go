@@ -22,9 +22,11 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"seanime/internal/modules/playback/domain"
 	"seanime/internal/util"
 	"sort"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -78,6 +80,13 @@ var generatedFixtures = map[string]expectedFixture{
 		codecID: "V_MPEG4/ISO/AVC", cues: true, minCueGap: 19 * time.Second},
 	"h264-aac-cut.mkv": {videoCodec: "h264", videoProfile: "High", pixFmt: "yuv420p", audio: []string{"aac:2"},
 		subtitles: []string{"ass", "subrip"}, attachments: 1, codecID: "V_MPEG4/ISO/AVC", cut: true},
+}
+
+// ffprobeProfiles maps ffprobe's video profile names to the source description's.
+var ffprobeProfiles = map[string]domain.VideoProfile{
+	"High":    domain.ProfileH264High,
+	"High 10": domain.ProfileH264High10,
+	"Main 10": domain.ProfileHEVCMain10,
 }
 
 // webFixture is one entry of the web's copy: the parts of the "watch" event the browser's check
@@ -181,6 +190,26 @@ func TestGeneratedFixtures(t *testing.T) {
 				} else {
 					require.LessOrEqual(t, gap, 3*time.Second)
 				}
+			}
+
+			// The source description the playback decision reads (plan #100, §3.2): the
+			// profile and bit depth from CodecPrivate agree with ffprobe, and the seek index
+			// is usable for copying the video exactly when the Cues are dense.
+			st, err := f.Stat()
+			require.NoError(t, err)
+			src := domain.DescribeSource(SourceHeader(md, st.Size()))
+			require.NotNil(t, src.Video)
+			require.Equal(t, ffprobeProfiles[want.videoProfile], src.Video.Profile, "ffprobe profile %q", want.videoProfile)
+			wantDepth := 8
+			if strings.Contains(want.pixFmt, "10le") {
+				wantDepth = 10
+			}
+			require.Equal(t, wantDepth, src.Video.BitDepth, "pixel format %s", want.pixFmt)
+			require.Len(t, src.Audio, len(want.audio))
+			require.Len(t, src.Subtitles, len(want.subtitles))
+			if !want.cut {
+				require.Equal(t, want.cues && want.minCueGap == 0, src.Seek.VideoKeyframes,
+					"longest gap between video cues: %s", src.Seek.LongestVideoGap)
 			}
 
 			// The web's copy: the header as the "watch" event encodes it, with the subtitle

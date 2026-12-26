@@ -15831,7 +15831,7 @@
       {
         "name": "Track",
         "jsonName": "Track",
-        "goType": "uint8",
+        "goType": "uint64",
         "typescriptType": "number",
         "required": true,
         "public": true,
@@ -67743,6 +67743,17 @@
         "comments": [
           " Absolute byte position of the cluster"
         ]
+      },
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " The track this cue indexes (CueTrack); 0 when the file doesn't say"
+        ]
       }
     ],
     "comments": []
@@ -69676,6 +69687,176 @@
     "comments": []
   },
   {
+    "filepath": "../internal/modules/playback/domain/codecprivate.go",
+    "filename": "codecprivate.go",
+    "name": "VideoProfile",
+    "formattedName": "Playback_VideoProfile",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"\"",
+        "\"baseline\"",
+        "\"main\"",
+        "\"extended\"",
+        "\"high\"",
+        "\"high10\"",
+        "\"high422\"",
+        "\"high444\"",
+        "\"main\"",
+        "\"main10\"",
+        "\"main-still\"",
+        "\"rext\"",
+        "\"scc\"",
+        "\"main\"",
+        "\"high\"",
+        "\"professional\"",
+        "\"other\""
+      ]
+    },
+    "comments": [
+      " VideoProfile is a codec's profile, compared together with the codec (H.264 and HEVC both",
+      " have a \"main\")."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/codecprivate.go",
+    "filename": "codecprivate.go",
+    "name": "VideoFormat",
+    "formattedName": "Playback_VideoFormat",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Profile",
+        "jsonName": "Profile",
+        "goType": "VideoProfile",
+        "typescriptType": "Playback_VideoProfile",
+        "usedTypescriptType": "Playback_VideoProfile",
+        "usedStructName": "modules/playback/domain.VideoProfile",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfileIDC",
+        "jsonName": "ProfileIDC",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BitDepth",
+        "jsonName": "BitDepth",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " VideoFormat is what the codec's configuration record says about the video."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/codecs.go",
+    "filename": "codecs.go",
+    "name": "Container",
+    "formattedName": "Playback_Container",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"mkv\"",
+        "\"webm\"",
+        "\"mp4\"",
+        "\"hls-ts\""
+      ]
+    },
+    "comments": [
+      " Container is a file or stream format."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/codecs.go",
+    "filename": "codecs.go",
+    "name": "VideoCodec",
+    "formattedName": "Playback_VideoCodec",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"h264\"",
+        "\"hevc\"",
+        "\"av1\"",
+        "\"vp9\"",
+        "\"vp8\"",
+        "\"mpeg2\"",
+        "\"other\""
+      ]
+    },
+    "comments": [
+      " VideoCodec is a video compression format."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/codecs.go",
+    "filename": "codecs.go",
+    "name": "AudioCodec",
+    "formattedName": "Playback_AudioCodec",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"aac\"",
+        "\"ac3\"",
+        "\"eac3\"",
+        "\"dts\"",
+        "\"truehd\"",
+        "\"flac\"",
+        "\"opus\"",
+        "\"mp3\"",
+        "\"vorbis\"",
+        "\"pcm\"",
+        "\"other\""
+      ]
+    },
+    "comments": [
+      " AudioCodec is an audio compression format."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/codecs.go",
+    "filename": "codecs.go",
+    "name": "SubtitleKind",
+    "formattedName": "Playback_SubtitleKind",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"text\"",
+        "\"ass\"",
+        "\"image\"",
+        "\"other\""
+      ]
+    },
+    "comments": [
+      " SubtitleKind is how a subtitle track is drawn."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/domain/preparenext.go",
     "filename": "preparenext.go",
     "name": "PrepareProgress",
@@ -69881,6 +70062,605 @@
     },
     "comments": [
       " NextEpisodeState is whether episode N+1 can be prepared."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "SourceHeader",
+    "formattedName": "Playback_SourceHeader",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Container",
+        "jsonName": "Container",
+        "goType": "Container",
+        "typescriptType": "Playback_Container",
+        "usedTypescriptType": "Playback_Container",
+        "usedStructName": "modules/playback/domain.Container",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Duration",
+        "jsonName": "Duration",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SizeBytes",
+        "jsonName": "SizeBytes",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Tracks",
+        "jsonName": "Tracks",
+        "goType": "[]HeaderTrack",
+        "typescriptType": "Array\u003cPlayback_HeaderTrack\u003e",
+        "usedTypescriptType": "Playback_HeaderTrack",
+        "usedStructName": "modules/playback/domain.HeaderTrack",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Cues",
+        "jsonName": "Cues",
+        "goType": "[]HeaderCue",
+        "typescriptType": "Array\u003cPlayback_HeaderCue\u003e",
+        "usedTypescriptType": "Playback_HeaderCue",
+        "usedStructName": "modules/playback/domain.HeaderCue",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SourceHeader is the raw input: the parts of the file's header the description reads. The",
+      " Matroska parser's adapter fills it (infrastructure/matroska); it is plain data so the",
+      " description stays pure and testable without files."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "HeaderTrackType",
+    "formattedName": "Playback_HeaderTrackType",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"video\"",
+        "\"audio\"",
+        "\"subtitle\"",
+        "\"other\""
+      ]
+    },
+    "comments": [
+      " HeaderTrackType is a track's type in the header."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "HeaderTrack",
+    "formattedName": "Playback_HeaderTrack",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Number",
+        "jsonName": "Number",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Type",
+        "jsonName": "Type",
+        "goType": "HeaderTrackType",
+        "typescriptType": "Playback_HeaderTrackType",
+        "usedTypescriptType": "Playback_HeaderTrackType",
+        "usedStructName": "modules/playback/domain.HeaderTrackType",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CodecID",
+        "jsonName": "CodecID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Matroska CodecID (V_MPEG4/ISO/AVC, A_AAC, S_TEXT/ASS, …)"
+        ]
+      },
+      {
+        "name": "CodecPrivate",
+        "jsonName": "CodecPrivate",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "Name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "Language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Default",
+        "jsonName": "Default",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Forced",
+        "jsonName": "Forced",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Width",
+        "jsonName": "Width",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DefaultDuration",
+        "jsonName": "DefaultDuration",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Channels",
+        "jsonName": "Channels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " HeaderTrack is one track entry of the header."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "HeaderCue",
+    "formattedName": "Playback_HeaderCue",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Time",
+        "jsonName": "Time",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " HeaderCue is one seek index entry: a time and the track it indexes (0: not said; such a cue is",
+      " taken as the video's, which is what muxers index)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "Source",
+    "formattedName": "Playback_Source",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Container",
+        "jsonName": "Container",
+        "goType": "Container",
+        "typescriptType": "Playback_Container",
+        "usedTypescriptType": "Playback_Container",
+        "usedStructName": "modules/playback/domain.Container",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Video",
+        "jsonName": "Video",
+        "goType": "VideoStream",
+        "typescriptType": "Playback_VideoStream",
+        "usedTypescriptType": "Playback_VideoStream",
+        "usedStructName": "modules/playback/domain.VideoStream",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Audio",
+        "jsonName": "Audio",
+        "goType": "[]AudioStream",
+        "typescriptType": "Array\u003cPlayback_AudioStream\u003e",
+        "usedTypescriptType": "Playback_AudioStream",
+        "usedStructName": "modules/playback/domain.AudioStream",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Subtitles",
+        "jsonName": "Subtitles",
+        "goType": "[]SubtitleStream",
+        "typescriptType": "Array\u003cPlayback_SubtitleStream\u003e",
+        "usedTypescriptType": "Playback_SubtitleStream",
+        "usedStructName": "modules/playback/domain.SubtitleStream",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Duration",
+        "jsonName": "Duration",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SizeBytes",
+        "jsonName": "SizeBytes",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BitrateKbps",
+        "jsonName": "BitrateKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Seek",
+        "jsonName": "Seek",
+        "goType": "SeekIndex",
+        "typescriptType": "Playback_SeekIndex",
+        "usedTypescriptType": "Playback_SeekIndex",
+        "usedStructName": "modules/playback/domain.SeekIndex",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Source is the description of a file the playback decision reads."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "VideoStream",
+    "formattedName": "Playback_VideoStream",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Codec",
+        "jsonName": "Codec",
+        "goType": "VideoCodec",
+        "typescriptType": "Playback_VideoCodec",
+        "usedTypescriptType": "Playback_VideoCodec",
+        "usedStructName": "modules/playback/domain.VideoCodec",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profile",
+        "jsonName": "Profile",
+        "goType": "VideoProfile",
+        "typescriptType": "Playback_VideoProfile",
+        "usedTypescriptType": "Playback_VideoProfile",
+        "usedStructName": "modules/playback/domain.VideoProfile",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BitDepth",
+        "jsonName": "BitDepth",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Width",
+        "jsonName": "Width",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FrameRate",
+        "jsonName": "FrameRate",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " VideoStream describes the video track."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "AudioStream",
+    "formattedName": "Playback_AudioStream",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Codec",
+        "jsonName": "Codec",
+        "goType": "AudioCodec",
+        "typescriptType": "Playback_AudioCodec",
+        "usedTypescriptType": "Playback_AudioCodec",
+        "usedStructName": "modules/playback/domain.AudioCodec",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Channels",
+        "jsonName": "Channels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "Language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "Name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Default",
+        "jsonName": "Default",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " AudioStream describes an audio track."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "SubtitleStream",
+    "formattedName": "Playback_SubtitleStream",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Kind",
+        "jsonName": "Kind",
+        "goType": "SubtitleKind",
+        "typescriptType": "Playback_SubtitleKind",
+        "usedTypescriptType": "Playback_SubtitleKind",
+        "usedStructName": "modules/playback/domain.SubtitleKind",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CodecID",
+        "jsonName": "CodecID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "Language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "Name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Default",
+        "jsonName": "Default",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Forced",
+        "jsonName": "Forced",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SubtitleStream describes a subtitle track."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "SeekIndex",
+    "formattedName": "Playback_SeekIndex",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "VideoKeyframes",
+        "jsonName": "VideoKeyframes",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VideoCues",
+        "jsonName": "VideoCues",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LongestVideoGap",
+        "jsonName": "LongestVideoGap",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SubtitleTracks",
+        "jsonName": "SubtitleTracks",
+        "goType": "[]int64",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SeekIndex says what the file's Cues index."
     ]
   },
   {

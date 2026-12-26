@@ -43,6 +43,13 @@ the playlist, the transcoder and the stream routes (#242), (e) the start as a st
   holds its waits (`StartPolicy`: the pause after adding, the file-list poll, stall, ceiling and
   read failures, the language wait's limit and stall) and decides when the language wait and the
   wait for a file list give up (`DownloadSnapshot.Moved`: what counts as download progress).
+  The per-device playback decision of #100 (the plan of PR #371, `transcoder-implementation.md`)
+  starts here: `codecs.go` names the containers, codecs and subtitle kinds (and maps Matroska
+  codec ids to them), `codecprivate.go` reads the video's profile and bit depth from the track's
+  CodecPrivate (avcC, hvcC, av1C), and `source.go` describes a file (`DescribeSource`: video,
+  audio and subtitle tracks, bitrate, whether the Cues index the video densely enough to copy it
+  and which subtitle tracks they index) from its Matroska header, which
+  `infrastructure/matroska/source.go` maps (`SourceHeader`); never ffprobe over the network.
 - `application/debridstream`: the debrid stream start (was `internal/debrid/client`): `start_stream.go`,
   `cancel_stream.go`, `slots.go`, `language_wait.go`, the local download queue, the file previews.
   `start_run.go` records each start's steps in the domain's state machine. `ports.go` declares

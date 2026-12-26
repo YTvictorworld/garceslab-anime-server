@@ -3896,6 +3896,10 @@ export type MKVParser_CueInfo = {
      * Absolute byte position of the cluster
      */
     Position: number
+    /**
+     * The track this cue indexes (CueTrack); 0 when the file doesn't say
+     */
+    Track: number
 }
 
 /**

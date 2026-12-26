@@ -1176,7 +1176,7 @@ func (mp *MatroskaParser) parseCueTrackPositions(data []byte) (*Cue, error) {
 
 		switch element.ID {
 		case IDCueTrack:
-			cue.Track = uint8(element.ReadUInt())
+			cue.Track = element.ReadUInt()
 		case IDCueClusterPos:
 			cue.Position = element.ReadUInt()
 		case IDCueRelativePos:
