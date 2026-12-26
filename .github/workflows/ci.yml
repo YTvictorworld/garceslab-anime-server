@@ -119,6 +119,10 @@ jobs:
         env:
           MEDIA_FIXTURES: "1"
         run: go test -count=1 -run 'TestCopyPaths' -v ./internal/modules/playback/infrastructure/transcoder/cassette/
+      - name: Subtitles of a repackaged stream (side channel of #100)
+        env:
+          MEDIA_FIXTURES: "1"
+        run: go test -count=1 -run 'TestFixture' -v ./internal/modules/playback/infrastructure/transcoder/sidechannel/
 
   web:
     name: Web (build, audit)

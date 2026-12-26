@@ -76455,6 +76455,194 @@
     "comments": []
   },
   {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/sidechannel/sidechannel.go",
+    "filename": "sidechannel.go",
+    "name": "Options",
+    "formattedName": "Mediastream_Options",
+    "package": "modules/playback/infrastructure/transcoder/sidechannel",
+    "fields": [
+      {
+        "name": "ClientID",
+        "jsonName": "ClientID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PlaybackID",
+        "jsonName": "PlaybackID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Parser",
+        "jsonName": "Parser",
+        "goType": "matroska.Parser",
+        "typescriptType": "MKVParser_Parser",
+        "usedTypescriptType": "MKVParser_Parser",
+        "usedStructName": "modules/playback/contracts/matroska.Parser",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Open",
+        "jsonName": "Open",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Sink",
+        "jsonName": "Sink",
+        "goType": "Sink",
+        "typescriptType": "Mediastream_Sink",
+        "usedTypescriptType": "Mediastream_Sink",
+        "usedStructName": "modules/playback/infrastructure/transcoder/sidechannel.Sink",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileSize",
+        "jsonName": "FileSize",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FlushInterval",
+        "jsonName": "FlushInterval",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxBatch",
+        "jsonName": "MaxBatch",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Options configure a side channel."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/sidechannel/sidechannel.go",
+    "filename": "sidechannel.go",
+    "name": "Channel",
+    "formattedName": "Mediastream_Channel",
+    "package": "modules/playback/infrastructure/transcoder/sidechannel",
+    "fields": [
+      {
+        "name": "opts",
+        "jsonName": "opts",
+        "goType": "Options",
+        "typescriptType": "Mediastream_Options",
+        "usedTypescriptType": "Mediastream_Options",
+        "usedStructName": "modules/playback/infrastructure/transcoder/sidechannel.Options",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "generation",
+        "jsonName": "generation",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cancel",
+        "jsonName": "cancel",
+        "goType": "context.CancelFunc",
+        "typescriptType": "CancelFunc",
+        "usedTypescriptType": "CancelFunc",
+        "usedStructName": "context.CancelFunc",
+        "required": false,
+        "public": false,
+        "comments": [
+          " the current generation's reader"
+        ]
+      },
+      {
+        "name": "done",
+        "jsonName": "done",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": [
+          " closed when the current generation's reader stopped"
+        ]
+      },
+      {
+        "name": "closed",
+        "jsonName": "closed",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "sent",
+        "jsonName": "sent",
+        "goType": "map[string]__STRUCT__",
+        "inlineStructType": "map[string]struct{\n}",
+        "typescriptType": "Record\u003cArray\u003cstring\u003e, { }\u003e",
+        "usedTypescriptType": "{ }",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Channel sends a session's subtitle events from the position the player is at."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/infrastructure/transcoder/videofile/info.go",
     "filename": "info.go",
     "name": "MediaInfoExtractor",

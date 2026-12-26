@@ -1,7 +1,7 @@
 # Playing any stream on any device: the playback decision (#375)
 
 Date: 2026-12
-Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/modules/playback/README.md`, `internal/modules/playback/contracts/matroska/metadata.go`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/playback/infrastructure/matroska/source.go`, `internal/modules/playback/domain/`, `internal/modules/playback/infrastructure/transcoder/cassette/`, `internal/modules/playback/infrastructure/loopback/`, `internal/util/http/filestream.go`, `internal/shared/logging/redact_error.go`, `internal/pgs/pgs.go`
+Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/modules/playback/README.md`, `internal/modules/playback/contracts/matroska/metadata.go`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/playback/infrastructure/matroska/source.go`, `internal/modules/playback/domain/`, `internal/modules/playback/infrastructure/transcoder/cassette/`, `internal/modules/playback/infrastructure/loopback/`, `internal/util/http/filestream.go`, `internal/shared/logging/redact_error.go`, `internal/pgs/pgs.go`, `internal/modules/playback/infrastructure/transcoder/sidechannel/`
 
 ## 2026-12 (playback: describing a file and choosing how it plays on each device, #375)
 
@@ -81,3 +81,11 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   stream reaches the new subtitle side channel). Tests in `internal/pgs/pgs_test.go` (the
   generated test videos' known bitmaps, split objects, the limits, two fuzz targets) and
   `infrastructure/matroska/subtitle_limits_test.go`.
+- **Subtitles keep working while the server repackages or converts the video** (new
+  `infrastructure/transcoder/sidechannel/`; the module's `README.md`, `.github/workflows/ci.yml`,
+  `docs/development/test-videos.md`): HLS segments carry no subtitles, so a side channel reads
+  the session's file with Seanime's Matroska parser (unchanged) and sends the native player's
+  `subtitle-event` messages, a generation per seek, each event once per generation (step 9 of
+  the plan). Not wired into a stream yet. Tests in `sidechannel/sidechannel_test.go` and, on a
+  generated file read through the loopback source, `sidechannel/fixtures_test.go` (CI's Media
+  fixtures job).

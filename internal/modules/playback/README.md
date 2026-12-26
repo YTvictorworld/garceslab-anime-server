@@ -111,6 +111,13 @@ the playlist, the transcoder and the stream routes (#242), (e) the start as a st
   Cues index (`Source.Keyframes`, from `domain.SeekIndex.VideoCueTimes`), so no ffprobe reads a
   debrid file; `MediaInfoFromSource` gives the transcoder the file's description from its
   Matroska header.
+- `infrastructure/transcoder/sidechannel` (#100, step 9): subtitles while the server repackages
+  or converts the video. HLS segments carry no subtitles, so a `Channel` reads the session's own
+  file (a reader on its loopback source) with the Matroska parser and sends the same
+  `subtitle-event` messages a direct stream sends (`Sink`: the native player's
+  `SubtitleEventsWithGen`). Each `Seek` is a new generation read from the cue `Preroll` seconds
+  earlier (`StartOffset`), sending every event still on screen from there; within a generation an
+  event is sent once (`GetSubtitleEventKey`), and a newer generation stops the older reader.
 - `infrastructure/matroska` (package `mkvparser`, imported as `mkvparser`): the Matroska parser
   (was `internal/mkvparser`); `contracts.go` gives the contract's types their old names.
 - `webapi/playback_manager.go`: `POST /api/v1/playback-manager/sync-current-progress` and

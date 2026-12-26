@@ -77,7 +77,17 @@ for the last segment doesn't download the whole file:
 MEDIA_FIXTURES=1 go test ./internal/modules/playback/infrastructure/transcoder/cassette -run TestCopyPaths -v
 ```
 
-CI's **Media fixtures** job installs ffmpeg and runs both on every pull request.
+`internal/modules/playback/infrastructure/transcoder/sidechannel/fixtures_test.go` makes its own
+60-second file (SRT, ASS and PGS tracks, a cue every 2 s), serves it the same way and checks that
+the subtitle side channel of a repackaged stream sends exactly the events the Matroska parser reads
+from the file, from the start and after a seek to 50 s (read from a cue's cluster, not from the
+start):
+
+```sh
+MEDIA_FIXTURES=1 go test ./internal/modules/playback/infrastructure/transcoder/sidechannel -run TestFixture -v
+```
+
+CI's **Media fixtures** job installs ffmpeg and runs all three on every pull request.
 
 ## The web's copy of their headers
 
