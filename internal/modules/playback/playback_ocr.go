@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"path/filepath"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -37,7 +38,7 @@ type playbackOCR struct {
 
 	startsMu sync.Mutex
 	starts   map[string]playback.StreamEvent // file key → the last start that asked (the ready event's)
-	noOCR    map[string]bool                 // file keys whose header showed no OCR is needed (bounded)
+	noOCR    map[string]bool                 // file + subtitle preference keys whose header showed no OCR is needed (bounded)
 	publish  func(playback.OCRTrackReadyEvent)
 }
 
@@ -139,7 +140,7 @@ func (o *playbackOCR) announceReady(f domain.OCRFile, track int64) {
 func (o *playbackOCR) trigger(_ context.Context, start playback.StreamEvent, file domain.OCRFile, link string, preferred []string) {
 	// A file already recognised, or whose OCR failed lately (it waits before another try), or whose
 	// header showed no OCR is needed, isn't read again.
-	if o.svc.Settled(file) || o.knownNoOCR(file) {
+	if o.svc.Settled(file) || o.knownNoOCR(file, preferred) {
 		return
 	}
 	go func() {
@@ -158,12 +159,12 @@ func (o *playbackOCR) trigger(_ context.Context, start playback.StreamEvent, fil
 		src := domain.DescribeSource(mkvparser.SourceHeader(md, 0))
 		sub, ok := domain.NeedsOCR(src.Subtitles, preferred, domain.DefaultOCRTranslatable())
 		if !ok {
-			o.markNoOCR(file)
+			o.markNoOCR(file, preferred)
 			return
 		}
 		lang, _ := domain.OCRLanguage(sub.Language)
 		if !o.ready(lang) {
-			o.markNoOCR(file)
+			o.markNoOCR(file, preferred)
 			return
 		}
 		// Only files sent to the OCR are remembered (until their track is announced).
@@ -182,19 +183,33 @@ func (o *playbackOCR) trigger(_ context.Context, start playback.StreamEvent, fil
 // noOCRMax bounds the files remembered as not needing OCR (the memory is cleared past it).
 const noOCRMax = 4096
 
-func (o *playbackOCR) knownNoOCR(file domain.OCRFile) bool {
-	o.startsMu.Lock()
-	defer o.startsMu.Unlock()
-	return o.noOCR[file.Key()]
+// noOCRKey is a file with the subtitle languages a profile prefers: whether a file needs OCR
+// depends on both (domain.NeedsOCR), so another profile's start reads the header again.
+func noOCRKey(file domain.OCRFile, preferred []string) string {
+	langs := make([]string, 0, len(preferred))
+	for _, p := range preferred {
+		if l, ok := domain.OCRLanguage(p); ok {
+			langs = append(langs, l)
+		} else {
+			langs = append(langs, strings.ToLower(strings.TrimSpace(p)))
+		}
+	}
+	return file.Key() + "|" + strings.Join(langs, ",")
 }
 
-func (o *playbackOCR) markNoOCR(file domain.OCRFile) {
+func (o *playbackOCR) knownNoOCR(file domain.OCRFile, preferred []string) bool {
+	o.startsMu.Lock()
+	defer o.startsMu.Unlock()
+	return o.noOCR[noOCRKey(file, preferred)]
+}
+
+func (o *playbackOCR) markNoOCR(file domain.OCRFile, preferred []string) {
 	o.startsMu.Lock()
 	defer o.startsMu.Unlock()
 	if o.noOCR == nil || len(o.noOCR) >= noOCRMax {
 		o.noOCR = map[string]bool{}
 	}
-	o.noOCR[file.Key()] = true
+	o.noOCR[noOCRKey(file, preferred)] = true
 }
 
 func (o *playbackOCR) enqueue(file domain.OCRFile, track int64, lang string, open func() (io.ReadSeekCloser, error), owner string) (domain.OCRState, error) {

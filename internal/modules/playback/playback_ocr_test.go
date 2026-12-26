@@ -150,15 +150,21 @@ func TestOCRTriggerSkipsSettledFiles(t *testing.T) {
 	o.trigger(context.Background(), playback.StreamEvent{}, failed, debrid.URL+"/a.mkv", nil)
 
 	noNeed := domain.OCRFile{Provider: "torbox", InfoHash: "text-only", FileID: "1"}
-	o.markNoOCR(noNeed)
-	o.trigger(context.Background(), playback.StreamEvent{}, noNeed, debrid.URL+"/b.mkv", nil)
+	o.markNoOCR(noNeed, []string{"en"})
+	o.trigger(context.Background(), playback.StreamEvent{}, noNeed, debrid.URL+"/b.mkv", []string{"eng"})
 
 	time.Sleep(300 * time.Millisecond)
 	mu.Lock()
-	defer mu.Unlock()
-	require.Zero(t, requests, "no header read for a settled file")
+	require.Zero(t, requests, "no header read for a settled file (\"en\" and \"eng\" are the same preference)")
+	mu.Unlock()
 
-	o.markNoOCR(domain.OCRFile{Provider: "x", InfoHash: "y", FileID: "z"})
+	// Review: whether a file needs OCR depends on the profile's languages, so another profile's
+	// preference reads the header again.
+	require.False(t, o.knownNoOCR(noNeed, []string{"fr"}))
+	o.trigger(context.Background(), playback.StreamEvent{}, noNeed, debrid.URL+"/b.mkv", []string{"fr"})
+	require.Eventually(t, func() bool { mu.Lock(); defer mu.Unlock(); return requests > 0 }, 5*time.Second, 10*time.Millisecond)
+
+	o.markNoOCR(domain.OCRFile{Provider: "x", InfoHash: "y", FileID: "z"}, nil)
 	require.LessOrEqual(t, len(o.noOCR), noOCRMax)
 }
 
