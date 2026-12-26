@@ -6305,3 +6305,13 @@ strict+password, tailscale with the token: POST /api/v1/extensions/plugin-permis
 strict+password, tailscale with the token: POST /api/v1/extensions/plugin-settings/pinned-trays -> 200 application/json {data:bool}
 strict+password, tailscale with the token: POST /api/v1/extensions/user-config -> 200 application/json {data:bool}
 
+== stream starts with a body that parses (nativeplayer, no password)
+lan: POST /api/v1/debrid/stream/start -> 500 application/json {error="debridstream: Failed to start stream: debrid: Provider not set"}
+lan: POST /api/v1/torrentstream/start -> 500 application/json {error="torrentstream: No torrent provided"}
+tailscale: POST /api/v1/debrid/stream/start -> 500 application/json {error="debridstream: Failed to start stream: debrid: Provider not set"}
+tailscale: POST /api/v1/torrentstream/start -> 500 application/json {error="torrentstream: No torrent provided"}
+tailscale web page: POST /api/v1/debrid/stream/start -> 500 application/json {error="debridstream: Failed to start stream: debrid: Provider not set"}
+tailscale web page: POST /api/v1/torrentstream/start -> 500 application/json {error="torrentstream: No torrent provided"}
+public: POST /api/v1/debrid/stream/start -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+public: POST /api/v1/torrentstream/start -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+

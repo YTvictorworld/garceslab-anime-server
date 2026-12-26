@@ -35,6 +35,12 @@ export function VideoCoreAudioMenu() {
     // Determine which audio tracks to use
     const audioTracks = mkvAudioTracks || (hlsAudioTracks.length > 0 ? hlsAudioTracks : null)
     const isHls = !mkvAudioTracks && hlsAudioTracks.length > 0
+    // Garceslab Anime (#100): in a browser, the tracks it can't decode, and whether it can switch
+    // audio tracks at all (Chrome and Edge can't without a flag: they play one track).
+    const browserPlayback = !isHls && state.playbackInfo ? state.browserPlayback : null
+    const browserMainTrack = browserPlayback && !browserPlayback.canSwitchAudioTracks
+        ? mkvAudioTracks?.find(t => t.number === browserPlayback.mainAudioTrack)
+        : undefined
 
     function onAudioChange() {
         setSelectedTrack(audioManager?.getSelectedTrackNumberOrNull?.() ?? null)
@@ -78,7 +84,13 @@ export function VideoCoreAudioMenu() {
         >
             <VideoCoreMenuTitle>Audio</VideoCoreMenuTitle>
             <VideoCoreMenuBody>
-                <VideoCoreSettingSelect
+                {browserPlayback && !browserPlayback.canSwitchAudioTracks ? (
+                    <p className="text-sm text-[--muted] max-w-72 p-2" data-vc-element="audio-menu-browser-note">
+                        This browser plays one audio track
+                        {browserMainTrack ? <>: <span className="text-white">{audioTrackName(browserMainTrack)}</span></> : null}.
+                        To switch the audio, watch on the TV or in an external player.
+                    </p>
+                ) : <VideoCoreSettingSelect
                     isFullscreen={isFullscreen}
                     containerElement={containerElement}
                     options={audioTracks.map(track => {
@@ -93,8 +105,9 @@ export function VideoCoreAudioMenu() {
                         } else {
                             // Event track format
                             const eventTrack = track as MKVParser_TrackInfo
+                            const unplayable = !!browserPlayback?.unplayableAudioTracks.includes(eventTrack.number)
                             return {
-                                label: `${eventTrack.name || eventTrack.language?.toUpperCase() || eventTrack.languageIETF?.toUpperCase()}`,
+                                label: `${audioTrackName(eventTrack)}${unplayable ? " (can't play here)" : ""}`,
                                 value: eventTrack.number,
                                 moreInfo: eventTrack.language?.toUpperCase(),
                             }
@@ -105,8 +118,12 @@ export function VideoCoreAudioMenu() {
                         action({ type: "seek", payload: { time: -1 } })
                     }}
                     value={selectedTrack || 0}
-                />
+                />}
             </VideoCoreMenuBody>
         </VideoCoreMenu>
     )
+}
+
+function audioTrackName(track: MKVParser_TrackInfo): string {
+    return `${track.name || track.language?.toUpperCase() || track.languageIETF?.toUpperCase()}`
 }

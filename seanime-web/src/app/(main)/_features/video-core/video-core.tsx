@@ -310,6 +310,7 @@ interface PlayerContentProps {
     onVideoSourceChange: ((source: VideoCore_VideoSource) => void) | undefined
     onHlsQualityChange: ((quality: string) => void) | undefined
     onSubtitlePreferenceChange: ((selection: VideoCoreSubtitleSelection) => void) | undefined
+    playbackErrorActions?: React.ReactNode
 }
 
 const PlayerContent = React.memo<PlayerContentProps>(({
@@ -342,6 +343,7 @@ const PlayerContent = React.memo<PlayerContentProps>(({
     onVideoSourceChange,
     onHlsQualityChange,
     onSubtitlePreferenceChange,
+    playbackErrorActions,
 }) => {
     const isMobile = useAtomValue(vc_isMobile)
     const isMiniPlayer = useAtomValue(vc_miniPlayer)
@@ -367,7 +369,12 @@ const PlayerContent = React.memo<PlayerContentProps>(({
         <>
 
 
-            <MediaCoreErrorOverlay playbackError={state.playbackError} isMiniPlayer={isMiniPlayer} onClose={onTerminateStream} />
+            <MediaCoreErrorOverlay
+                playbackError={state.playbackError}
+                isMiniPlayer={isMiniPlayer}
+                onClose={onTerminateStream}
+                actions={playbackErrorActions}
+            />
 
             <div
                 data-vc-element="container"
@@ -624,6 +631,8 @@ export interface VideoCoreProps {
     onHlsFatalError?: (error: ErrorData) => void
     onSubtitlePreferenceChange?: (selection: VideoCoreSubtitleSelection) => void
     onChangePlaybackType?: (type: VideoCore_VideoPlaybackInfo["streamType"]) => void
+    // Extra buttons under the playback error (the browser player's "Open in external player").
+    playbackErrorActions?: React.ReactNode
     inline?: boolean
     mRef?: React.MutableRefObject<HTMLVideoElement | null>
 }
@@ -658,6 +667,7 @@ export function VideoCore(props: VideoCoreProps) {
         onSubtitlePreferenceChange,
         onPlayEpisode,
         onChangePlaybackType,
+        playbackErrorActions,
         mRef,
     } = props
     const serverStatus = useServerStatus()
@@ -1747,6 +1757,7 @@ export function VideoCore(props: VideoCoreProps) {
                         onVideoSourceChange={onVideoSourceChange}
                         onHlsQualityChange={onHlsQualityChange}
                         onSubtitlePreferenceChange={onSubtitlePreferenceChange}
+                        playbackErrorActions={playbackErrorActions}
                     />
                 </div>
             </ScopeProvider>
@@ -1843,6 +1854,7 @@ export function VideoCore(props: VideoCoreProps) {
                         onVideoSourceChange={onVideoSourceChange}
                         onHlsQualityChange={onHlsQualityChange}
                         onSubtitlePreferenceChange={onSubtitlePreferenceChange}
+                        playbackErrorActions={playbackErrorActions}
                     />
                 </VideoCoreDrawer>
 

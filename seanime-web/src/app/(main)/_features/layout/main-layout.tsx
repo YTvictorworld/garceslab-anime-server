@@ -66,13 +66,19 @@ export const MainLayout = ({ children }: { children: React.ReactNode }) => {
             <SeaCommand />
 
             <PluginManager />
-            {(__isElectronDesktop__) && (
+            {(__isElectronDesktop__) ? (
                 <React.Suspense fallback={null}>
                     {serverStatus?.settings?.mediaPlayer?.mpvPrismEnabled ? (
                         <MpvCoreLazyWrapper />
                     ) : (
                         <NativePlayerLazyWrapper />
                     )}
+                </React.Suspense>
+            ) : (
+                // Garceslab Anime (#100): the same player plays torrent and debrid streams in a
+                // browser ("Play in the browser"), when the browser can play the release as it is.
+                <React.Suspense fallback={null}>
+                    <NativePlayerLazyWrapper />
                 </React.Suspense>
             )}
             {/* Garceslab Anime: Nakama is parked (S-16c), so its manager and watch party chat aren't

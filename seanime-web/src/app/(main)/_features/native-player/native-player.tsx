@@ -11,16 +11,20 @@ import { vc_miniPlayer } from "@/app/(main)/_features/video-core/video-core-atom
 import { vc_videoElement } from "@/app/(main)/_features/video-core/video-core-atoms"
 import { VideoCoreLifecycleState } from "@/app/(main)/_features/video-core/video-core.atoms"
 import { clientIdAtom } from "@/app/websocket-provider"
+import { Button } from "@/components/ui/button"
 import { logger } from "@/lib/helpers/debug"
 import { WSEvents } from "@/lib/server/ws-events"
+import { isChromiumBased } from "@/lib/utils/browser-detection"
+import { __isElectronDesktop__ } from "@/types/constants"
 import { useQueryClient } from "@tanstack/react-query"
 import { useAtom, useAtomValue } from "jotai"
 import React from "react"
 import { toast } from "sonner"
 import { useWebsocketMessageListener, useWebsocketSender } from "../../_hooks/handle-websockets"
 import { useSkipData } from "../video-core/_lib/aniskip"
+import { checkBrowserPlayback, currentBrowserMediaEnv, playbackErrorMessage, sanitizeServerError } from "./browser-playback"
 import { getSubtitleEvents, isSubtitleBatchCurrent } from "./native-player-subtitles"
-import { nativePlayer_stateAtom } from "./native-player.atoms"
+import { NativePlayerBrowserPlayback, nativePlayer_openExternallyAtom, nativePlayer_stateAtom } from "./native-player.atoms"
 
 const log = logger("NATIVE PLAYER")
 
@@ -37,6 +41,10 @@ export function NativePlayer() {
     const [miniPlayer, setMiniPlayer] = useAtom(vc_miniPlayer)
     const subtitleManager = useAtomValue(vc_subtitleManager)
     const _preserveMiniPlayerRef = React.useRef(false)
+    const openExternally = useAtomValue(nativePlayer_openExternallyAtom)
+    // The playback whose "can this browser play it?" check is running (#100); a newer event
+    // drops the result of an older check.
+    const pendingCheckRef = React.useRef<string | null>(null)
 
     // AniSkip
     const { data: aniSkipData } = useSkipData(state?.playbackInfo?.media?.idMal, state?.playbackInfo?.episode?.progressNumber ?? -1)
@@ -159,6 +167,7 @@ export function NativePlayer() {
                 // The server is loading the stream
                 case "open-and-await":
                     log.info("Open and await event received", { payload })
+                    pendingCheckRef.current = null
                     resetSubtitleState("")
                     _preserveMiniPlayerRef.current = state.active && miniPlayer
                     setState(draft => {
@@ -173,8 +182,9 @@ export function NativePlayer() {
                     }
 
                     break
-                case "abort-open":
-                    log.info("Abort open event received", { payload })
+                case "abort-open": {
+                    log.info("Abort open event received")
+                    pendingCheckRef.current = null
                     resetSubtitleState("")
                     _preserveMiniPlayerRef.current = false
                     if (!(payload as string)) {
@@ -188,9 +198,11 @@ export function NativePlayer() {
                         })
                         break
                     }
+                    // The server's error is shown without links or the debrid service's name.
+                    const reason = sanitizeServerError(payload as string) || "Unknown error"
                     setState(draft => {
-                        draft.loadingState = "An error occurred while loading the stream: " + ((payload as string) || "Unknown error")
-                        draft.playbackError = payload as string
+                        draft.loadingState = "An error occurred while loading the stream: " + reason
+                        draft.playbackError = reason
                         draft.playbackInfo = null
                         return
                     })
@@ -199,23 +211,48 @@ export function NativePlayer() {
                     }, 3000)
 
                     break
+                }
                 // 2. Watch
                 // We received the playback info
-                case "watch":
-                    log.info("Watch event received", { payload })
+                case "watch": {
                     const playbackInfo = payload as NativePlayer_PlaybackInfo
-                    resetSubtitleState(playbackInfo.id)
+                    // Not the whole payload: the stream's address carries the server's token.
+                    log.info("Watch event received", { id: playbackInfo.id, streamType: playbackInfo.streamType, mimeType: playbackInfo.mimeType })
+                    if (__isElectronDesktop__) {
+                        applyWatch(playbackInfo, null)
+                        break
+                    }
+                    // In a browser, first check that it can play the release as it is (#100).
+                    pendingCheckRef.current = playbackInfo.id
                     setState(draft => {
-                        draft.playbackInfo = playbackInfo
-                        draft.loadingState = null
+                        draft.loadingState = "Checking that this browser can play the episode..."
                         draft.playbackError = null
                         return
                     })
-                    if (!_preserveMiniPlayerRef.current) {
-                        setMiniPlayer(false)
-                    }
-                    _preserveMiniPlayerRef.current = false
+                    checkBrowserPlayback(playbackInfo, currentBrowserMediaEnv(isChromiumBased()))
+                        .then(verdict => {
+                            if (pendingCheckRef.current !== playbackInfo.id) return
+                            pendingCheckRef.current = null
+                            if (verdict.playable) {
+                                if (verdict.audioNotice) toast.info(verdict.audioNotice, { duration: 8000 })
+                                applyWatch(playbackInfo, {
+                                    unplayableAudioTracks: verdict.unplayableAudioTracks,
+                                    mainAudioTrack: verdict.mainAudioTrack,
+                                    canSwitchAudioTracks: verdict.canSwitchAudioTracks,
+                                })
+                            } else {
+                                refuseWatch(playbackInfo, verdict.message)
+                            }
+                        })
+                        .catch(err => {
+                            // The check itself failed: let the player try; its own error is shown.
+                            log.warning("Browser playback check failed", err)
+                            if (pendingCheckRef.current !== playbackInfo.id) return
+                            pendingCheckRef.current = null
+                            applyWatch(playbackInfo, null)
+                        })
                     break
+                }
                 // 3. Subtitle event (MKV)
                 // We receive the subtitle events after the server received the loaded-metadata event.
                 // Buffer the events and process them off the main thread
@@ -257,14 +294,16 @@ export function NativePlayer() {
                     scheduleSubtitleFlush()
                 }
                     break
-                case "error":
-                    log.error("Error event received", payload)
-                    toast.error("An error occurred while playing the stream. " + ((payload as { error: string }).error))
+                case "error": {
+                    const reason = sanitizeServerError((payload as { error: string })?.error)
+                    log.error("Error event received", reason)
+                    toast.error("An error occurred while playing the stream. " + reason)
                     setState(draft => {
-                        draft.playbackError = (payload as { error: string }).error
+                        draft.playbackError = reason
                         return
                     })
                     break
+                }
             }
         },
     })
@@ -273,10 +312,71 @@ export function NativePlayer() {
     // Handlers
     //
 
+    function applyWatch(playbackInfo: NativePlayer_PlaybackInfo, browserPlayback: NativePlayerBrowserPlayback | null) {
+        resetSubtitleState(playbackInfo.id)
+        setState(draft => {
+            draft.playbackInfo = playbackInfo
+            draft.loadingState = null
+            draft.playbackError = null
+            draft.browserPlayback = browserPlayback
+            return
+        })
+        if (!_preserveMiniPlayerRef.current) {
+            setMiniPlayer(false)
+        }
+        _preserveMiniPlayerRef.current = false
+    }
+
+    // The browser can't play this release: show why, and end the stream on the server (its viewing
+    // slot is freed) while the message stays until the person closes it.
+    function refuseWatch(playbackInfo: NativePlayer_PlaybackInfo, message: string) {
+        log.warning("This browser can't play the release", message)
+        resetSubtitleState("")
+        setState(draft => {
+            draft.playbackInfo = null
+            draft.loadingState = null
+            draft.playbackError = message
+            draft.browserPlayback = null
+            return
+        })
+        setMiniPlayer(false)
+        _preserveMiniPlayerRef.current = false
+        sendMessage({
+            type: WSEvents.VIDEOCORE,
+            payload: {
+                clientId: clientId,
+                type: "video-terminated",
+                payload: {
+                    id: playbackInfo.id,
+                    clientId: clientId,
+                    playerType: "native",
+                    playbackType: playbackInfo.streamType,
+                },
+            },
+        })
+    }
+
+    // A media element error in a browser, in plain words (the browser's own text is technical).
+    function handleVideoError(error: string) {
+        if (__isElectronDesktop__) return
+        const code = videoElement?.error?.code
+        setState(draft => {
+            draft.playbackError = code ? playbackErrorMessage(code) : (sanitizeServerError(error) || playbackErrorMessage(undefined))
+            return
+        })
+    }
+
+    function handleOpenExternally() {
+        const run = openExternally?.run
+        handleTerminateStream()
+        if (run) setTimeout(run, 300)
+    }
+
     function handleTerminateStream() {
         const playbackId = state.playbackInfo?.id || ""
         const playbackType = state.playbackInfo?.streamType || ""
 
+        pendingCheckRef.current = null
         resetSubtitleState("")
 
         // Clean up player first
@@ -292,6 +392,7 @@ export function NativePlayer() {
             draft.playbackInfo = null
             draft.playbackError = null
             draft.loadingState = "Ending stream..."
+            draft.browserPlayback = null
             return
         })
 
@@ -344,6 +445,12 @@ export function NativePlayer() {
                 state={ps}
                 aniSkipData={aniSkipData}
                 onTerminateStream={handleTerminateStream}
+                onError={!__isElectronDesktop__ ? handleVideoError : undefined}
+                playbackErrorActions={(!__isElectronDesktop__ && !!openExternally && !!state.playbackError) ? (
+                    <Button intent="white-subtle" size="md" onClick={handleOpenExternally}>
+                        Open in external player
+                    </Button>
+                ) : undefined}
             />
         </>
     )
