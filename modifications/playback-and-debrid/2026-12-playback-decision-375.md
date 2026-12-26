@@ -221,3 +221,10 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   expect it to go, and the second checks reused segments inside the new pipeline's window). Test
   `TestCapsAreCheckedAgainWhenAnFfmpegExits` in `disk_test.go` (it fails without the fix;
   `TestSharedDiskBudget` hit this on CI).
+- **A custom hardware profile can't encode on the CPU either** (Seanime's cassette `session.go`):
+  the check for a CPU encoder was a list of software encoders, so a custom profile naming `h264`
+  (libx264), libopenh264, mpeg4, libkvazaar or librav1e passed. It is now a list of hardware
+  encoders (`*_nvenc`, `*_qsv`, `*_vaapi`, `*_videotoolbox`) plus `copy`; anything else, or no
+  encoder named (ffmpeg's default is libx264), is refused unless `GARCESLAB_VIDEO_ENCODER=x264`.
+  Tests `TestCPUEncodersAreRecognisedByAnAllowList` and the custom-profile cases of
+  `TestLocalTranscoderNeverEncodesOnTheCPU` (both fail on the previous check).

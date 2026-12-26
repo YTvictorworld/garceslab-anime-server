@@ -372,14 +372,44 @@ func (s *Session) getVideoPipeline(q Quality) (*Pipeline, error) {
 	return p, nil
 }
 
-// cpuEncodes reports whether a hardware profile encodes on the CPU: the "disabled" profile
-// (libx264), or a custom one whose encoder is a software one.
+// cpuEncodes reports whether a hardware profile encodes on the CPU. Only known hardware encoders
+// (and "copy") count as not on the CPU: an allow-list, since a custom profile may name any
+// encoder ("h264" alone is libx264; libopenh264, mpeg4, libkvazaar, librav1e... all run on the
+// CPU), and a profile that names none gets ffmpeg's default, libx264.
 func cpuEncodes(hw HwAccelProfile) bool {
 	if hw.Name == "disabled" {
 		return true
 	}
-	for _, f := range hw.EncodeFlags {
-		if strings.HasPrefix(f, "libx26") || strings.HasPrefix(f, "libsvtav1") || strings.HasPrefix(f, "libaom") || strings.HasPrefix(f, "libvpx") {
+	named := false
+	for i, f := range hw.EncodeFlags {
+		if !isVideoCodecFlag(f) || i+1 >= len(hw.EncodeFlags) {
+			continue
+		}
+		named = true
+		if !hardwareVideoEncoder(hw.EncodeFlags[i+1]) {
+			return true
+		}
+	}
+	return !named
+}
+
+// isVideoCodecFlag reports whether f chooses the video encoder.
+func isVideoCodecFlag(f string) bool {
+	switch f {
+	case "-c:v", "-codec:v", "-vcodec":
+		return true
+	}
+	return strings.HasPrefix(f, "-c:v:") || strings.HasPrefix(f, "-codec:v:")
+}
+
+// hardwareVideoEncoder reports whether ffmpeg's encoder e runs on a GPU or media engine (or
+// copies the video).
+func hardwareVideoEncoder(e string) bool {
+	if e == "copy" {
+		return true
+	}
+	for _, suffix := range []string{"_nvenc", "_qsv", "_vaapi", "_videotoolbox"} {
+		if strings.HasSuffix(e, suffix) && len(e) > len(suffix) {
 			return true
 		}
 	}

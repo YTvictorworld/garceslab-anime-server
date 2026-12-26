@@ -116,23 +116,67 @@ read -r _ || true`)
 // original copied as it is, and a lower quality is refused (plan #100 §4.5).
 func TestLocalTranscoderNeverEncodesOnTheCPU(t *testing.T) {
 	t.Setenv(EnvVideoEncoder, "") // a GARCESLAB_VIDEO_ENCODER=x264 in the shell would allow it
-	logger := zerolog.Nop()
-	c, err := New(&NewCassetteOptions{Logger: &logger, HwAccelKind: "cpu", TempOutDir: t.TempDir(),
-		FfmpegPath: wholeFileFfmpeg(t), FfprobePath: writeScript(t, "ffprobe", sixKeyframes)})
-	require.NoError(t, err)
-	t.Cleanup(c.Destroy)
-	src := FileSource("/media/local.mkv", "local-nocpu", charMediaInfos()[0].info)
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	master, err := c.SessionMaster(ctx, src, "client", "")
-	require.NoError(t, err)
-	require.Contains(t, master, "./original/index.m3u8")
-	require.NotContains(t, master, "480p")
-	_, err = c.SessionVideoSegment(ctx, src, P480, 0, "client")
-	require.ErrorIs(t, err, ErrCPUEncodingDisabled)
-	_, err = c.SessionVideoSegment(ctx, src, Original, 0, "client")
-	require.NoError(t, err, "the original is copied")
+	cases := []struct{ name, kind, custom string }{
+		{"no hardware encoder", "cpu", ""},
+		// "h264" is libx264: a custom profile naming it is refused like the CPU profile.
+		{"custom profile with a software encoder", "custom", `{"encodeFlags":["-c:v","h264"],"scaleFilter":"scale=%d:%d","noScaleFilter":"format=yuv420p"}`},
+		{"custom profile with libopenh264", "custom", `{"encodeFlags":["-c:v","libopenh264"],"scaleFilter":"scale=%d:%d","noScaleFilter":"format=yuv420p"}`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			logger := zerolog.Nop()
+			c, err := New(&NewCassetteOptions{Logger: &logger, HwAccelKind: tc.kind, HwAccelCustomSettings: tc.custom, TempOutDir: t.TempDir(),
+				FfmpegPath: wholeFileFfmpeg(t), FfprobePath: writeScript(t, "ffprobe", sixKeyframes)})
+			require.NoError(t, err)
+			t.Cleanup(c.Destroy)
+			if tc.kind == "custom" {
+				require.Equal(t, "custom", c.settings.HwAccel.Name, "the custom profile was accepted")
+			}
+			src := FileSource("/media/local.mkv", "local-nocpu", charMediaInfos()[0].info)
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+			master, err := c.SessionMaster(ctx, src, "client", "")
+			require.NoError(t, err)
+			require.Contains(t, master, "./original/index.m3u8")
+			require.NotContains(t, master, "480p")
+			_, err = c.SessionVideoSegment(ctx, src, P480, 0, "client")
+			require.ErrorIs(t, err, ErrCPUEncodingDisabled)
+			_, err = c.SessionVideoSegment(ctx, src, Original, 0, "client")
+			require.NoError(t, err, "the original is copied")
+		})
+	}
+}
 
-	require.True(t, cpuEncodes(HwAccelProfile{Name: "custom", EncodeFlags: []string{"-c:v", "libx264"}}))
-	require.False(t, cpuEncodes(HwAccelProfile{Name: "nvidia", EncodeFlags: []string{"-c:v", "h264_nvenc"}}))
+// Only hardware encoders count as not on the CPU: a custom profile may name any encoder, and a
+// deny-list of software ones missed "h264" (libx264), libopenh264, mpeg4, libkvazaar, librav1e.
+func TestCPUEncodersAreRecognisedByAnAllowList(t *testing.T) {
+	cpu := []HwAccelProfile{
+		{Name: "disabled", EncodeFlags: []string{"-c:v", "h264_nvenc"}},
+		{Name: "custom"}, // no encoder named: ffmpeg's default, libx264
+		{Name: "custom", EncodeFlags: []string{"-preset", "p4"}},
+	}
+	for _, enc := range []string{"libx264", "libx265", "h264", "hevc", "libopenh264", "mpeg4", "libkvazaar", "librav1e",
+		"libsvtav1", "libaom-av1", "libvpx-vp9", "mjpeg", "_nvenc", "nvenc"} {
+		cpu = append(cpu, HwAccelProfile{Name: "custom", EncodeFlags: []string{"-c:v", enc}})
+	}
+	cpu = append(cpu,
+		HwAccelProfile{Name: "custom", EncodeFlags: []string{"-vcodec", "libx264"}},
+		HwAccelProfile{Name: "custom", EncodeFlags: []string{"-c:v:0", "mpeg4"}},
+		// A hardware encoder named first doesn't excuse a software one after it.
+		HwAccelProfile{Name: "custom", EncodeFlags: []string{"-c:v", "h264_nvenc", "-c:v", "libx264"}},
+	)
+	for _, hw := range cpu {
+		require.True(t, cpuEncodes(hw), "%s %v", hw.Name, hw.EncodeFlags)
+	}
+	for _, enc := range []string{"h264_nvenc", "hevc_nvenc", "av1_nvenc", "h264_qsv", "h264_vaapi", "h264_videotoolbox", "copy"} {
+		hw := HwAccelProfile{Name: "custom", EncodeFlags: []string{"-c:v", enc}}
+		require.False(t, cpuEncodes(hw), "%v", hw.EncodeFlags)
+	}
+	// The built-in hardware profiles pass; the CPU one doesn't.
+	logger := zerolog.Nop()
+	for _, kind := range []string{"nvidia", "vaapi", "qsv", "videotoolbox"} {
+		hw := BuildHwAccelProfile(HwAccelOptions{Kind: kind}, "", &logger)
+		require.False(t, cpuEncodes(hw), kind)
+	}
+	require.True(t, cpuEncodes(BuildHwAccelProfile(HwAccelOptions{Kind: "cpu"}, "", &logger)))
 }
