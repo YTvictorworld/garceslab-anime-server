@@ -27,6 +27,15 @@ ARG JELLYFIN_FFMPEG_VERSION=8.1.3-2
 ARG JELLYFIN_FFMPEG_SHA256_AMD64=82bd7422530740af738891c54b548eadf9bb572ff875976eddbe231e6f02482b
 ARG JELLYFIN_FFMPEG_SHA256_ARM64=21e7f67d3fe70b4c757f8c5064f1317e2580a08b3b84460b7a79af0a99c1095f
 
+# Tesseract OCR (#100 step 15: image subtitles become text), Debian's packages, pinned to the
+# versions in the release above. The language data are the three OCR languages of the plan:
+# English, French and Spanish. A Debian point release that replaces a version needs the pin
+# moved (the build fails clearly when the pinned one is gone). Most of the size is libicu (37 MB), which libtesseract
+# needs; the orientation/script data (osd, 10 MB, pulled in by tesseract-ocr) is removed after the
+# install: the OCR never asks for page orientation (--psm 6).
+ARG TESSERACT_VERSION=5.5.0-1+b1
+ARG TESSDATA_VERSION=1:4.1.0-2
+
 ###############################################################################
 # 1. Web interface (seanime-web -> out/)
 ###############################################################################
@@ -81,6 +90,8 @@ RUN set -eu; \
 FROM debian:${DEBIAN_RELEASE}-slim
 
 ARG VERSION=dev
+ARG TESSERACT_VERSION
+ARG TESSDATA_VERSION
 ARG REVISION=unknown
 ARG SOURCE=https://github.com/YTvictorworld/garceslab-anime-server
 
@@ -98,7 +109,10 @@ LABEL org.opencontainers.image.title="Garceslab Anime" \
 RUN --mount=type=bind,from=ffmpeg,source=/jellyfin-ffmpeg.deb,target=/tmp/jellyfin-ffmpeg.deb \
     apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates tzdata curl /tmp/jellyfin-ffmpeg.deb \
+      "tesseract-ocr=${TESSERACT_VERSION}" \
+      "tesseract-ocr-eng=${TESSDATA_VERSION}" "tesseract-ocr-fra=${TESSDATA_VERSION}" "tesseract-ocr-spa=${TESSDATA_VERSION}" \
  && rm -rf /var/lib/apt/lists/* \
+ && rm -f /usr/share/tesseract-ocr/5/tessdata/osd.traineddata \
  && ln -s /usr/lib/jellyfin-ffmpeg/ffmpeg /usr/bin/ffmpeg \
  && ln -s /usr/lib/jellyfin-ffmpeg/ffprobe /usr/bin/ffprobe \
  && groupadd --gid 1000 seanime \

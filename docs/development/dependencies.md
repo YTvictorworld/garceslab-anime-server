@@ -1,5 +1,5 @@
 # Dependencies and updates
-<!-- summary: Dependabot updates, the chromedp v0.24 migration of the extensions' `ChromeDP` API with its tests, and the image's pinned jellyfin-ffmpeg (NVIDIA driver needs) -->
+<!-- summary: Dependabot updates, the chromedp v0.24 migration of the extensions' `ChromeDP` API with its tests, the image's pinned jellyfin-ffmpeg (NVIDIA driver needs) and Tesseract OCR packages -->
 
 Go modules (`go.mod`), the web interface's npm packages (`seanime-web/package.json`), GitHub
 Actions and the Docker base images are kept up to date by Dependabot
@@ -142,7 +142,25 @@ didn't get the GPU).
   smoke test skips those checks there.
 - The image is larger than the Alpine one: 447 MB instead of 230 MB (measured with
   `docker image inspect`, 2026-12), most of it jellyfin-ffmpeg (224 MB installed) and its
-  libraries.
+  libraries; 519 MB with Tesseract (below).
 - `NVIDIA_DRIVER_CAPABILITIES=compute,video,utility` is set in the image: what the toolkit
   mounts when the container is given the GPU (`video` for NVENC/NVDEC, `compute` for
   `scale_cuda`, `utility` for `nvidia-smi`). The image gets no GPU by default.
+
+## Tesseract (the image's OCR)
+
+Since #100 step 15 the image has **Tesseract 5** for the OCR of image subtitles
+([Watching any stream: the plan](../features/transcoder-implementation.md#5-ocr-of-image-subtitles)):
+Debian's `tesseract-ocr` and the language data `tesseract-ocr-eng`, `-fra` and `-spa`, the
+plan's three OCR languages.
+
+- **Pinned** in the Dockerfile: `TESSERACT_VERSION=5.5.0-1+b1` and `TESSDATA_VERSION=1:4.1.0-2`
+  (trixie's versions). When a Debian point release replaces one, the build fails on the pin:
+  move it to the new version.
+- **Size:** +72 MB (447 → 519 MB, `docker image inspect`, 2026-12). Most of it is `libicu76`
+  (37 MB installed), which `libtesseract5` needs; the language data are small (eng 4 MB, fra
+  1.1 MB, spa 2.2 MB). The orientation/script data (`osd.traineddata`, 10 MB, a dependency of
+  `tesseract-ocr`) is removed after the install: the OCR never asks for page orientation.
+- **Checked** by `scripts/image-smoke.sh`: `tesseract --version`, the three languages in
+  `--list-langs`, and a real recognition (the image's ffmpeg draws "OCR 42", Tesseract must read
+  it back).
