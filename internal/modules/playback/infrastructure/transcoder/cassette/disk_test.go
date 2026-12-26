@@ -156,12 +156,13 @@ func TestReusedSegmentsAreProtectedByTheirNewPipeline(t *testing.T) {
 	<-s.Kill()                         // the tracker stopped the pipelines; the finished segments stay for reuse
 	keyedSegment(t, c, src, 5, "alex") // the new pipeline serves 5 from the old file
 	keyedSegment(t, c, src, 4, "alex") // and makes 4 again: past the cap, the oldest go
+	// The accounting drops a segment before its file is removed (outside the budget's lock), so
+	// both are waited for.
+	want := []bool{false, false, false, true, true, true}
 	require.Eventually(t, func() bool {
 		used, _ := c.settings.disk.usage(s)
-		return used == 3000
-	}, 5*time.Second, 5*time.Millisecond)
-	require.Equal(t, []bool{false, false, false, true, true, true}, onDisk(t, c, src.Key),
-		"segment 5, in the new pipeline's window, stayed")
+		return used == 3000 && equalBools(onDisk(t, c, src.Key), want)
+	}, 5*time.Second, 5*time.Millisecond, "segment 5, in the new pipeline's window, stays: %v", onDisk(t, c, src.Key))
 }
 
 // A segment an ffmpeg lists after its session was destroyed (a Destroy that gave up waiting for
