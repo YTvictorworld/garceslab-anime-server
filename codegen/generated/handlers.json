@@ -5533,6 +5533,128 @@
     }
   },
   {
+    "name": "HandleGetOCRTracks",
+    "trimmedName": "GetOCRTracks",
+    "comments": [
+      "HandleGetOCRTracks",
+      "",
+      "\t@summary returns the OCR tracks of the caller's playback.",
+      "\t@desc The file of its playback session (session query parameter), else of its direct play. Each track's state is working, ready or failed; with content=1 each track carries its SRT so far.",
+      "\t@returns []webapi.OCRTrack",
+      "\t@route /api/v1/playback/ocr [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_ocr.go",
+    "filename": "playback_ocr.go",
+    "api": {
+      "summary": "returns the OCR tracks of the caller's playback.",
+      "descriptions": [
+        "The file of its playback session (session query parameter), else of its direct play. Each track's state is working, ready or failed; with content=1 each track carries its SRT so far."
+      ],
+      "endpoint": "/api/v1/playback/ocr",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "[]modules/playback/webapi.OCRTrack",
+      "returnGoType": "modules/playback/webapi.OCRTrack",
+      "returnTypescriptType": "Array\u003cPlayback_OCRTrack\u003e"
+    }
+  },
+  {
+    "name": "HandleGetOCRTrack",
+    "trimmedName": "GetOCRTrack",
+    "comments": [
+      "HandleGetOCRTrack",
+      "",
+      "\t@summary returns an OCR track's text (SRT).",
+      "\t@desc What is recognised so far while the track is being worked on (the X-OCR-State header says working, ready or failed). The id (\"ocr-3\" or \"ocr-3.srt\") is resolved through the caller's own playback, so another file's track is not found.",
+      "\t@returns string",
+      "\t@param trackId - string - true - \"The OCR track's id\"",
+      "\t@route /api/v1/playback/ocr/{trackId} [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_ocr.go",
+    "filename": "playback_ocr.go",
+    "api": {
+      "summary": "returns an OCR track's text (SRT).",
+      "descriptions": [
+        "What is recognised so far while the track is being worked on (the X-OCR-State header says working, ready or failed). The id (\"ocr-3\" or \"ocr-3.srt\") is resolved through the caller's own playback, so another file's track is not found."
+      ],
+      "endpoint": "/api/v1/playback/ocr/{trackId}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "trackId",
+          "jsonName": "trackId",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "The OCR track's id"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "string",
+      "returnGoType": "string",
+      "returnTypescriptType": "string"
+    }
+  },
+  {
+    "name": "HandleRequestOCR",
+    "trimmedName": "RequestOCR",
+    "comments": [
+      "HandleRequestOCR",
+      "",
+      "\t@summary asks for the OCR of an image subtitle track of the caller's playback session.",
+      "\t@desc One running OCR per session and at most 5 requests a minute per client (429 with retryable). The track must be an image track of the session's own file.",
+      "\t@returns webapi.OCRTrack",
+      "\t@route /api/v1/playback/ocr [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_ocr.go",
+    "filename": "playback_ocr.go",
+    "api": {
+      "summary": "asks for the OCR of an image subtitle track of the caller's playback session.",
+      "descriptions": [
+        "One running OCR per session and at most 5 requests a minute per client (429 with retryable). The track must be an image track of the session's own file."
+      ],
+      "endpoint": "/api/v1/playback/ocr",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "SessionID",
+          "jsonName": "sessionId",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Track",
+          "jsonName": "track",
+          "goType": "int64",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/playback/webapi.OCRTrack",
+      "returnGoType": "modules/playback/webapi.OCRTrack",
+      "returnTypescriptType": "Playback_OCRTrack"
+    }
+  },
+  {
     "name": "HandleGetConversionStatus",
     "trimmedName": "GetConversionStatus",
     "comments": [

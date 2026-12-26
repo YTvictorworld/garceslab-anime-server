@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"reflect"
 	"slices"
 	"strconv"
@@ -61,6 +62,7 @@ type session struct {
 	network         domain.Network
 	profile         domain.ClientProfile
 	request         domain.Request
+	file            domain.OCRFile
 	source          Source
 	desc            domain.Source
 	decision        domain.Decision
@@ -106,6 +108,9 @@ type ChooseRequest struct {
 	// OnQueue hears how many starts are ahead while this one waits for a conversion slot (nil:
 	// nobody).
 	OnQueue func(ahead int)
+	// File is the release's file (provider, info hash, file id): its OCR tracks (#100 §5) are
+	// listed with the session's tracks.
+	File domain.OCRFile
 }
 
 // Choice is how the stream plays: directly (Session nil) or through a session.
@@ -125,6 +130,8 @@ type View struct {
 	PlayURL   string
 	Network   domain.Network
 	Source    domain.Source
+	// File is the release's file (its OCR tracks).
+	File domain.OCRFile
 }
 
 // Choose decides how the stream plays on the device and opens a session when it needs one.
@@ -169,7 +176,7 @@ func (s *Service) Choose(ctx context.Context, req ChooseRequest) (Choice, error)
 
 	sess := &session{
 		id: id, clientID: req.ClientID, viewerSessionID: req.ViewerSessionID, network: req.Network,
-		profile: profile, request: request, source: src, desc: desc, decision: d, notice: notice,
+		profile: profile, request: request, file: req.File, source: src, desc: desc, decision: d, notice: notice,
 		generations: new(atomic.Int64), lastUsed: s.opts.Now(), release: release,
 	}
 	sess.key = sessionKey(id, 0)
@@ -660,6 +667,7 @@ func (s *Service) viewLocked(sess *session) View {
 		PlayURL:   fmt.Sprintf("%smaster.m3u8?token=%s&r=%d", prefix, token, sess.rev),
 		Network:   sess.network,
 		Source:    sess.desc,
+		File:      sess.file,
 	}
 }
 
@@ -715,4 +723,36 @@ func newID() (string, error) {
 		return "", err
 	}
 	return hex.EncodeToString(b), nil
+}
+
+// OCRSource is what the OCR of a session's image track needs (#100 §5, the subtitle menu's "ask
+// for OCR now"): the file's identity, a reader of the file (through the session's source), the
+// image track (checked against the session's own list) and where the viewer is in it.
+func (s *Service) OCRSource(id, clientID string, track int64) (domain.OCRFile, func() (io.ReadSeekCloser, error), domain.SubtitleStream, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	sess := s.sessions[id]
+	if sess == nil || sess.clientID != clientID {
+		return domain.OCRFile{}, nil, domain.SubtitleStream{}, sessionEnded()
+	}
+	sub, ok := sess.desc.SubtitleTrack(track)
+	if !ok || sub.Kind != domain.SubtitleImage {
+		return domain.OCRFile{}, nil, domain.SubtitleStream{}, ErrNotFound
+	}
+	if !sess.file.Valid() {
+		return domain.OCRFile{}, nil, domain.SubtitleStream{}, ErrNotFound
+	}
+	sess.lastUsed = s.opts.Now()
+	return sess.file, sess.source.OpenReader, sub, nil
+}
+
+// SessionFile returns the client's session's file (its OCR tracks).
+func (s *Service) SessionFile(id, clientID string) (domain.OCRFile, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	sess := s.sessions[id]
+	if sess == nil || sess.clientID != clientID {
+		return domain.OCRFile{}, false
+	}
+	return sess.file, sess.file.Valid()
 }

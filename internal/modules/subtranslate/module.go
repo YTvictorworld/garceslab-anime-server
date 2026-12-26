@@ -23,6 +23,7 @@ import (
 	"seanime/internal/modules/subtranslate/infrastructure/extract"
 	"seanime/internal/modules/subtranslate/infrastructure/files"
 	"seanime/internal/modules/subtranslate/infrastructure/llm"
+	"seanime/internal/modules/subtranslate/infrastructure/ocrsource"
 	"seanime/internal/modules/subtranslate/infrastructure/source"
 	"seanime/internal/modules/subtranslate/infrastructure/sqlite"
 	"seanime/internal/modules/subtranslate/webapi"
@@ -53,6 +54,9 @@ type Deps struct {
 	// Thermometer is the server's shared temperature reader (internal/shared/thermal; nil: the
 	// module reads the sensors itself, from the SEANIME_SUBTRANSLATE_* variables).
 	Thermometer application.Thermometer
+	// OCR is the playback module's OCR text tracks of image subtitles (#100 §5.4; nil: none): a
+	// ready one is a source like any English or French text track.
+	OCR playback.OCRTracks
 }
 
 // Module is the subtitle translation module.
@@ -98,7 +102,7 @@ func (m *Module) ensure() {
 	}
 	m.store = store
 	x := extract.New(extract.Options{Logger: &m.log, AllowScan: false})
-	src := source.New(m.d.Provider, x, m.d.TrackCache)
+	src := ocrsource.New(source.New(m.d.Provider, x, m.d.TrackCache), m.d.OCR)
 	events := m.d.Events
 	if events == nil {
 		events = noEvents{}
@@ -162,13 +166,14 @@ func (m *Module) Start(ctx context.Context) error {
 	stopped, err3 := eventbus.Subscribe(m.d.Bus, eventbus.NewTopic[playback.StreamStoppedEvent](playback.StreamStoppedTopic), eventbus.Options{Name: "subtranslate.stream-stopped", Buffer: 32})
 	next, err4 := eventbus.Subscribe(m.d.Bus, eventbus.NewTopic[playback.NextEpisodeEvent](playback.NextEpisodePreparedTopic), eventbus.Options{Name: "subtranslate.next-episode", Buffer: 16})
 	progress, err5 := eventbus.Subscribe(m.d.Bus, eventbus.NewTopic[library.EpisodeProgressEvent](library.EpisodeProgressTopic), eventbus.Options{Name: "subtranslate.progress", Buffer: 64})
-	for _, err := range []error{err1, err2, err3, err4, err5} {
+	ocrReady, err6 := eventbus.Subscribe(m.d.Bus, eventbus.NewTopic[playback.OCRTrackReadyEvent](playback.OCRTrackReadyTopic), eventbus.Options{Name: "subtranslate.ocr-ready", Buffer: 16})
+	for _, err := range []error{err1, err2, err3, err4, err5, err6} {
 		if err != nil {
 			cancel()
 			return err
 		}
 	}
-	m.subs = []func(){ready.Unsubscribe, resolving.Unsubscribe, stopped.Unsubscribe, next.Unsubscribe, progress.Unsubscribe}
+	m.subs = []func(){ready.Unsubscribe, resolving.Unsubscribe, stopped.Unsubscribe, next.Unsubscribe, progress.Unsubscribe, ocrReady.Unsubscribe}
 	// Slow work (reading a file's header, loading the model) runs in its own goroutine with a
 	// time limit, so the quick events (a device leaving, positions) are never stuck behind it.
 	var workers sync.WaitGroup
@@ -193,6 +198,9 @@ func (m *Module) Start(ctx context.Context) error {
 				// The playback start asks StreamStatus itself (the payload of the link); this
 				// covers the players that don't (the web player): the job starts all the same.
 				slow(2*time.Minute, func(ctx context.Context) { m.service.StreamStatus(ctx, fileRequest(ev)) })
+			case ev := <-ocrReady.C():
+				// An image track of a playing file became text: the file has a source now.
+				slow(2*time.Minute, func(ctx context.Context) { m.service.StreamStatus(ctx, fileRequest(ev.Stream)) })
 			case ev := <-resolving.C():
 				if warming.CompareAndSwap(false, true) {
 					slow(time.Minute, func(ctx context.Context) {

@@ -55,6 +55,8 @@ func subtranslateDeps(app *core.App, thermometer *thermal.Shared) subtranslate.D
 		if cache := m.TrackProbeCache(); cache != nil {
 			d.TrackCache = cache
 		}
+		// #100 §5.4: a ready OCR track of image subtitles is a translation source.
+		d.OCR = m.OCRTracks()
 	}
 	return d
 }

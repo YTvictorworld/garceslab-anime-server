@@ -25,7 +25,7 @@ type browserStartContext struct {
 //
 // When it plays directly, releaseRelay frees the relay's lane the start took (call it if the
 // relay then fails to load the file); it is a no-op otherwise.
-func (s *StreamManager) playInBrowser(ctx context.Context, bs browserStartContext, run *startRun, opts *StartStreamOptions, link string, media *anilist.BaseAnime) (direct bool, releaseRelay func(), err error) {
+func (s *StreamManager) playInBrowser(ctx context.Context, bs browserStartContext, run *startRun, opts *StartStreamOptions, link string, media *anilist.BaseAnime, file domain.OCRFile) (direct bool, releaseRelay func(), err error) {
 	releaseRelay = func() {}
 	sessions := s.repository.browserSessions
 	player, ok := s.repository.directStreamManager.(BrowserPlayer)
@@ -56,6 +56,7 @@ func (s *StreamManager) playInBrowser(ctx context.Context, bs browserStartContex
 			Network:          opts.Network,
 			AudioTrack:       opts.AudioTrack,
 			QualityByNetwork: opts.QualityByNetwork,
+			File:             file,
 			AllowDirect:      allowDirect,
 			OnQueue: func(ahead int) {
 				player.ShowOpening(opts.ClientId, fmt.Sprintf("Waiting for the server to free a conversion slot (%d ahead)", ahead))

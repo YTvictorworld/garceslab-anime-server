@@ -264,3 +264,16 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   plays here; "require language" and "require codec" rank instead of dropping. Tests in
   `releases/domain/device_rank_test.go`, `track_device_rank_test.go`, the trackprobe cache and
   probe tests, `debridstream/device_rank_test.go`, `autoselect_test.go`.
+- **Image subtitles become text (OCR)** (step 15; new `domain/ocr.go`, `application/ocrtracks/`,
+  `infrastructure/ocr/`, `infrastructure/sqlite/ocr_tracks.go`, `webapi/playback_ocr.go`,
+  `playback_ocr.go`; the playback version 3 migration (`ocr_tracks`) in `database.go`; the debrid
+  start (`start_stream.go`, `browser_start.go`, `started_release.go`, `stream_events.go`), the
+  playback sessions (`playbacksession/service.go`, `webapi/playback_sessions.go`), `module.go`,
+  `internal/events/events.go`; Seanime's web player `native-player.tsx`, `ws-events.ts`; CI's media
+  job installs Tesseract): a start whose wanted subtitles are only images gets the image track
+  recognised by Tesseract once per file (signs skipped, low-confidence lines dropped, one thread,
+  heat wait at 90/85 °C), stored in seanime.db and the data folder, listed in sessions, served by
+  the OCR routes and added to the browser player; the translation reads ready OCR tracks as text
+  sources (`playback/contracts/ocr.go`, `subtranslate/infrastructure/ocrsource/`, its `module.go`,
+  `internal/host/subtranslate.go`). Tests listed in
+  `docs/features/image-subtitle-ocr.md`.

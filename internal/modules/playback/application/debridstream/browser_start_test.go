@@ -219,7 +219,8 @@ func TestBrowserStartClaimsTheRelay(t *testing.T) {
 	})
 }
 
-// A browser start records the release and file it plays; "start again" of the same episode
+// A browser start records the release and file it plays, asks for the OCR of its image subtitles
+// and tells its session the file; "start again" of the same episode
 // (reuseRelease: another audio track, a codec the browser failed on) takes them instead of running
 // auto-select, which could pick another release whose tracks differ (step 13 review, MEDIUM 2).
 func TestBrowserStartAgainReusesThePlayingRelease(t *testing.T) {
@@ -233,6 +234,15 @@ func TestBrowserStartAgainReusesThePlayingRelease(t *testing.T) {
 	s.repo.browserSessions = sessions
 	rec := &runRecorder{}
 	s.repo.streamManager.onStartRun = rec.add
+	// #100 §5: the start asks for the OCR of the file it plays (its identity and link).
+	var ocrMu sync.Mutex
+	var ocrFiles []domain.OCRFile
+	var ocrLinks []string
+	s.repo.SetOCRTrigger(func(_ context.Context, _ playback.StreamEvent, file domain.OCRFile, link string, _ []string) {
+		ocrMu.Lock()
+		defer ocrMu.Unlock()
+		ocrFiles, ocrLinks = append(ocrFiles, file), append(ocrLinks, link)
+	})
 	profile := domain.ClientProfile{Preset: domain.PresetBrowser, HLS: domain.HLSMSE}
 	ctx := playback.WithViewerSession(context.Background(), "vs-1", func() error { return nil })
 	s.startCtx(ctx, &StartStreamOptions{MediaId: 1, EpisodeNumber: 1, AniDBEpisode: "1", Torrent: charTorrent("br"), FileId: "1",
@@ -243,6 +253,20 @@ func TestBrowserStartAgainReusesThePlayingRelease(t *testing.T) {
 		run := rec.last()
 		return run != nil && (run.state() == domain.StartReady || run.state().Ended())
 	})
+
+	ocrMu.Lock()
+	require.Len(t, ocrFiles, 1)
+	require.Equal(t, charTorrent("br").InfoHash, ocrFiles[0].InfoHash)
+	require.Equal(t, "1", ocrFiles[0].FileID)
+	require.NotEmpty(t, ocrFiles[0].Provider)
+	require.Contains(t, ocrLinks[0], "episode.mkv")
+	ocrMu.Unlock()
+	sessions.mu.Lock()
+	require.Equal(t, charTorrent("br").InfoHash, sessions.choices[0].File.InfoHash, "the session knows its file (its OCR tracks)")
+	sessions.mu.Unlock()
+	playing, ok := s.repo.PlayingFile("laptop")
+	require.True(t, ok)
+	require.Equal(t, "1", playing.FileID)
 
 	sm := s.repo.streamManager
 	again := &StartStreamOptions{MediaId: 1, EpisodeNumber: 1, ClientId: "laptop", AutoSelect: true, ReuseRelease: true, AudioTrack: 3}

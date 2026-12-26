@@ -13,15 +13,17 @@ import (
 // server always migrated them, with the owners' versioned migrations (refactor step S-20;
 // registered here since S-19 (c)): the torrent streaming tables, whose owner stays
 // "parked/torrentstream" (torrentstream_settings, torrentstream_histories), then the transcoding
-// settings (owner "playback", mediastream_settings). The owners' names and their versions never
+// settings and the OCR tracks (owner "playback", mediastream_settings, ocr_tracks). The owners' names and their versions never
 // change.
 func SeanimeDBTables() []sqlitex.OwnedModels {
 	return []sqlitex.OwnedModels{
 		{Owner: "parked/torrentstream", Models: []any{&models.TorrentstreamSettings{}, &playbacksqlite.TorrentstreamHistory{}}},
-		{Owner: "playback", Models: []any{&models.MediastreamSettings{}}, Later: []sqlitex.Migration{
+		{Owner: "playback", Models: []any{&models.MediastreamSettings{}, &playbacksqlite.OcrTrack{}}, Later: []sqlitex.Migration{
 			// #100: the video conversion settings (nullable columns: an existing row keeps the
 			// defaults).
 			{Version: 2, Name: "video conversion settings (#100)", Apply: sqlitex.AutoMigrate(&models.MediastreamSettings{})},
+			// #100: the OCR tracks of image subtitles (a new table).
+			{Version: 3, Name: "OCR tracks (#100)", Apply: sqlitex.AutoMigrate(&playbacksqlite.OcrTrack{})},
 		}},
 	}
 }

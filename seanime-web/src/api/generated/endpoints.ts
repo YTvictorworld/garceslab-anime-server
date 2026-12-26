@@ -1970,6 +1970,38 @@ export const API_ENDPOINTS = {
             endpoint: "/api/v1/playback-manager/playlist-next",
         },
     },
+    PLAYBACK_OCR: {
+        /**
+         *  @description
+         *  Route returns the OCR tracks of the caller's playback.
+         *  The file of its playback session (session query parameter), else of its direct play. Each track's state is working, ready or failed; with content=1 each track carries its SRT so far.
+         */
+        GetOCRTracks: {
+            key: "PLAYBACK-OCR-get-o-c-r-tracks",
+            methods: ["GET"],
+            endpoint: "/api/v1/playback/ocr",
+        },
+        /**
+         *  @description
+         *  Route returns an OCR track's text (SRT).
+         *  What is recognised so far while the track is being worked on (the X-OCR-State header says working, ready or failed). The id ("ocr-3" or "ocr-3.srt") is resolved through the caller's own playback, so another file's track is not found.
+         */
+        GetOCRTrack: {
+            key: "PLAYBACK-OCR-get-o-c-r-track",
+            methods: ["GET"],
+            endpoint: "/api/v1/playback/ocr/{trackId}",
+        },
+        /**
+         *  @description
+         *  Route asks for the OCR of an image subtitle track of the caller's playback session.
+         *  One running OCR per session and at most 5 requests a minute per client (429 with retryable). The track must be an image track of the session's own file.
+         */
+        RequestOCR: {
+            key: "PLAYBACK-OCR-request-o-c-r",
+            methods: ["POST"],
+            endpoint: "/api/v1/playback/ocr",
+        },
+    },
     PLAYBACK_SESSIONS: {
         /**
          *  @description

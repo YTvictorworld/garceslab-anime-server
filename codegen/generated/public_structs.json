@@ -65395,6 +65395,17 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "File",
+        "jsonName": "File",
+        "goType": "domain.OCRFile",
+        "typescriptType": "Playback_OCRFile",
+        "usedTypescriptType": "Playback_OCRFile",
+        "usedStructName": "modules/playback/domain.OCRFile",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -65976,6 +65987,15 @@
         "comments": []
       },
       {
+        "name": "ocrTrigger",
+        "jsonName": "ocrTrigger",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "tune",
         "jsonName": "tune",
         "goType": "tunables",
@@ -66403,6 +66423,402 @@
     ],
     "comments": [
       " Tracking is the per-device manual tracking."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/ocrtracks/service.go",
+    "filename": "service.go",
+    "name": "Job",
+    "formattedName": "Playback_Job",
+    "package": "modules/playback/application/ocrtracks",
+    "fields": [
+      {
+        "name": "File",
+        "jsonName": "File",
+        "goType": "domain.OCRFile",
+        "typescriptType": "Playback_OCRFile",
+        "usedTypescriptType": "Playback_OCRFile",
+        "usedStructName": "modules/playback/domain.OCRFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Lang",
+        "jsonName": "Lang",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Input",
+        "jsonName": "Input",
+        "goType": "any",
+        "typescriptType": "Playback_any",
+        "usedTypescriptType": "Playback_any",
+        "usedStructName": "modules/playback/application/ocrtracks.any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "From",
+        "jsonName": "From",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Job is one track to recognise."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/ocrtracks/service.go",
+    "filename": "service.go",
+    "name": "Stats",
+    "formattedName": "Playback_Stats",
+    "package": "modules/playback/application/ocrtracks",
+    "fields": [
+      {
+        "name": "Kept",
+        "jsonName": "Kept",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Stats count a track's lines."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/ocrtracks/service.go",
+    "filename": "service.go",
+    "name": "Record",
+    "formattedName": "Playback_Record",
+    "package": "modules/playback/application/ocrtracks",
+    "fields": [
+      {
+        "name": "File",
+        "jsonName": "File",
+        "goType": "domain.OCRFile",
+        "typescriptType": "Playback_OCRFile",
+        "usedTypescriptType": "Playback_OCRFile",
+        "usedStructName": "modules/playback/domain.OCRFile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Lang",
+        "jsonName": "Lang",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "State",
+        "jsonName": "State",
+        "goType": "domain.OCRState",
+        "typescriptType": "Playback_OCRState",
+        "usedTypescriptType": "Playback_OCRState",
+        "usedStructName": "modules/playback/domain.OCRState",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Stats",
+        "jsonName": "Stats",
+        "goType": "Stats",
+        "typescriptType": "Playback_Stats",
+        "usedTypescriptType": "Playback_Stats",
+        "usedStructName": "modules/playback/application/ocrtracks.Stats",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Bytes",
+        "jsonName": "Bytes",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Error",
+        "jsonName": "Error",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Update",
+        "jsonName": "Update",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Record is a track's stored state."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/ocrtracks/service.go",
+    "filename": "service.go",
+    "name": "Options",
+    "formattedName": "Playback_Options",
+    "package": "modules/playback/application/ocrtracks",
+    "fields": [
+      {
+        "name": "Store",
+        "jsonName": "Store",
+        "goType": "Store",
+        "typescriptType": "Playback_Store",
+        "usedTypescriptType": "Playback_Store",
+        "usedStructName": "modules/playback/application/ocrtracks.Store",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Recognizer",
+        "jsonName": "Recognizer",
+        "goType": "Recognizer",
+        "typescriptType": "Playback_Recognizer",
+        "usedTypescriptType": "Playback_Recognizer",
+        "usedStructName": "modules/playback/application/ocrtracks.Recognizer",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Thermometer",
+        "jsonName": "Thermometer",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Changed",
+        "jsonName": "Changed",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "Logger",
+        "typescriptType": "Playback_Logger",
+        "usedTypescriptType": "Playback_Logger",
+        "usedStructName": "modules/playback/application/ocrtracks.Logger",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Now",
+        "jsonName": "Now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "After",
+        "jsonName": "After",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Options are the service's ports."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/ocrtracks/service.go",
+    "filename": "service.go",
+    "name": "Service",
+    "formattedName": "Playback_Service",
+    "package": "modules/playback/application/ocrtracks",
+    "fields": [
+      {
+        "name": "opts",
+        "jsonName": "opts",
+        "goType": "Options",
+        "typescriptType": "Playback_Options",
+        "usedTypescriptType": "Playback_Options",
+        "usedStructName": "modules/playback/application/ocrtracks.Options",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "queue",
+        "jsonName": "queue",
+        "goType": "[]Job",
+        "typescriptType": "Array\u003cPlayback_Job\u003e",
+        "usedTypescriptType": "Playback_Job",
+        "usedStructName": "modules/playback/application/ocrtracks.Job",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "running",
+        "jsonName": "running",
+        "goType": "map[string]bool",
+        "typescriptType": "Record\u003cstring, boolean\u003e",
+        "required": false,
+        "public": false,
+        "comments": [
+          " file key + track: queued or running"
+        ]
+      },
+      {
+        "name": "owner",
+        "jsonName": "owner",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "busy",
+        "jsonName": "busy",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": false,
+        "comments": [
+          " owner (a session) → its job's key"
+        ]
+      },
+      {
+        "name": "recent",
+        "jsonName": "recent",
+        "goType": "map[string][]time.Time",
+        "typescriptType": "Record\u003cstring, Array\u003cstring\u003e\u003e",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "wake",
+        "jsonName": "wake",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stop",
+        "jsonName": "stop",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "done",
+        "jsonName": "done",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "guard",
+        "jsonName": "guard",
+        "goType": "thermal.Guard",
+        "typescriptType": "Guard",
+        "usedTypescriptType": "Guard",
+        "usedStructName": "thermal.Guard",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "seq",
+        "jsonName": "seq",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "started",
+        "jsonName": "started",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Service is the OCR worker."
     ]
   },
   {
@@ -66871,6 +67287,17 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "File",
+        "jsonName": "File",
+        "goType": "domain.OCRFile",
+        "typescriptType": "Playback_OCRFile",
+        "usedTypescriptType": "Playback_OCRFile",
+        "usedStructName": "modules/playback/domain.OCRFile",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -66994,6 +67421,17 @@
         "typescriptType": "Playback_Source",
         "usedTypescriptType": "Playback_Source",
         "usedStructName": "modules/playback/domain.Source",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "File",
+        "jsonName": "File",
+        "goType": "domain.OCRFile",
+        "typescriptType": "Playback_OCRFile",
+        "usedTypescriptType": "Playback_OCRFile",
+        "usedStructName": "modules/playback/domain.OCRFile",
         "required": false,
         "public": true,
         "comments": []
@@ -68492,6 +68930,39 @@
     "comments": [
       " NextEpisodeEvent is \"prepare the next episode\" (#76) for a profile: the release chosen for",
       " episode Episode (File set), or the episode hasn't aired yet (NotAired)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/events.go",
+    "filename": "events.go",
+    "name": "OCRTrackReadyEvent",
+    "formattedName": "DebridClient_OCRTrackReadyEvent",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "Stream",
+        "jsonName": "Stream",
+        "goType": "StreamEvent",
+        "typescriptType": "DebridClient_StreamEvent",
+        "usedTypescriptType": "DebridClient_StreamEvent",
+        "usedStructName": "modules/playback/contracts.StreamEvent",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " OCRTrackReadyEvent: an OCR track of image subtitles is ready (#100 §5.4): Stream is the start",
+      " that asked for it (its profile, device and file), Track the image track it reads."
     ]
   },
   {
@@ -70021,6 +70492,84 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/ocr.go",
+    "filename": "ocr.go",
+    "name": "OCRFileRef",
+    "formattedName": "DebridClient_OCRFileRef",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "Provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "InfoHash",
+        "jsonName": "InfoHash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileID",
+        "jsonName": "FileID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " OCRFileRef is a release's file: the same identity as the translation's file reference."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/ocr.go",
+    "filename": "ocr.go",
+    "name": "OCRTrackInfo",
+    "formattedName": "DebridClient_OCRTrackInfo",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "Language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "Name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " OCRTrackInfo is a ready OCR track of a file."
+    ]
   },
   {
     "filepath": "../internal/modules/playback/contracts/streams.go",
@@ -71751,6 +72300,196 @@
       " Network is where the device connects from (plan #100, §4.2): the security module classifies",
       " the request's address; playback only uses it for the default quality. It changes no access",
       " rule (the tailnet still counts as home for access)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/ocr.go",
+    "filename": "ocr.go",
+    "name": "OCRFile",
+    "formattedName": "Playback_OCRFile",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Provider",
+        "jsonName": "Provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "InfoHash",
+        "jsonName": "InfoHash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileID",
+        "jsonName": "FileID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " OCRFile is the identity of a release's file: OCR runs once per file and track, whoever plays",
+      " it. The same fields as the subtitle translation's file reference, so translation can find it."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/ocr.go",
+    "filename": "ocr.go",
+    "name": "ImageSubtitleEvent",
+    "formattedName": "Playback_ImageSubtitleEvent",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Start",
+        "jsonName": "Start",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Objects",
+        "jsonName": "Objects",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "X",
+        "jsonName": "X",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CanvasWidth",
+        "jsonName": "CanvasWidth",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UnusualColour",
+        "jsonName": "UnusualColour",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ImageSubtitleEvent is one display set of an image subtitle track, as decoded (plan §5.3 step 3)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/ocr.go",
+    "filename": "ocr.go",
+    "name": "OCRLine",
+    "formattedName": "Playback_OCRLine",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Text",
+        "jsonName": "Text",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Confidence",
+        "jsonName": "Confidence",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " OCRLine is one recognised line with its words' mean confidence."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/ocr.go",
+    "filename": "ocr.go",
+    "name": "OCRCue",
+    "formattedName": "Playback_OCRCue",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Start",
+        "jsonName": "Start",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Text",
+        "jsonName": "Text",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Top",
+        "jsonName": "Top",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " OCRCue is one subtitle of an OCR track."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/ocr.go",
+    "filename": "ocr.go",
+    "name": "OCRState",
+    "formattedName": "Playback_OCRState",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"working\"",
+        "\"ready\"",
+        "\"failed\""
+      ]
+    },
+    "comments": [
+      " OCRState is an OCR track's state in the players' track lists (plan §8.3)."
     ]
   },
   {
@@ -75998,6 +76737,191 @@
     "comments": []
   },
   {
+    "filepath": "../internal/modules/playback/infrastructure/ocr/pgsread.go",
+    "filename": "pgsread.go",
+    "name": "ImageEvent",
+    "formattedName": "Playback_ImageEvent",
+    "package": "modules/playback/infrastructure/ocr",
+    "fields": [
+      {
+        "name": "Image",
+        "jsonName": "Image",
+        "goType": "image.Image",
+        "typescriptType": "Image",
+        "usedTypescriptType": "Image",
+        "usedStructName": "image.Image",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ImageEvent is a decoded display set of the track and its bitmap (nil for a display set whose",
+      " image couldn't be decoded)."
+    ],
+    "embeddedStructNames": [
+      "modules/playback/domain.ImageSubtitleEvent"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/ocr/prep.go",
+    "filename": "prep.go",
+    "name": "Prepared",
+    "formattedName": "Playback_Prepared",
+    "package": "modules/playback/infrastructure/ocr",
+    "fields": [
+      {
+        "name": "PNG",
+        "jsonName": "PNG",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Hash",
+        "jsonName": "Hash",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UnusualColour",
+        "jsonName": "UnusualColour",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Empty",
+        "jsonName": "Empty",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Prepared is a bitmap ready for Tesseract."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/ocr/recognizer.go",
+    "filename": "recognizer.go",
+    "name": "Input",
+    "formattedName": "Playback_Input",
+    "package": "modules/playback/infrastructure/ocr",
+    "fields": [
+      {
+        "name": "Open",
+        "jsonName": "Open",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "uint8",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Input is how a job reads its file: a fresh reader of the file, and the PGS track's number."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/ocr/recognizer.go",
+    "filename": "recognizer.go",
+    "name": "Recognizer",
+    "formattedName": "Playback_Recognizer",
+    "package": "modules/playback/infrastructure/ocr",
+    "fields": [
+      {
+        "name": "Engine",
+        "jsonName": "Engine",
+        "goType": "Engine",
+        "typescriptType": "Playback_Engine",
+        "usedTypescriptType": "Playback_Engine",
+        "usedStructName": "modules/playback/infrastructure/ocr.Engine",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BytesPerSecond",
+        "jsonName": "BytesPerSecond",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Recognizer is the OCR pipeline (plan §5.3 steps 2–5): read the track, skip signs, prepare each",
+      " bitmap, recognise it once per identical bitmap, keep the confident lines."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/ocr/tesseract.go",
+    "filename": "tesseract.go",
+    "name": "Tesseract",
+    "formattedName": "Playback_Tesseract",
+    "package": "modules/playback/infrastructure/ocr",
+    "fields": [
+      {
+        "name": "Path",
+        "jsonName": "Path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Timeout",
+        "jsonName": "Timeout",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": [
+          " one process at a time"
+        ]
+      }
+    ],
+    "comments": [
+      " Tesseract runs the tesseract command (plan §5.3 step 5): `tesseract stdin stdout -l \u003clang\u003e",
+      " --psm 6 tsv`, one process at a time, on one thread (OMP_THREAD_LIMIT=1), at low priority",
+      " (nice 10), with a time limit per image. Its output is capped; its stderr is never logged whole."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/infrastructure/playbacksessions/sources.go",
     "filename": "sources.go",
     "name": "Sources",
@@ -76177,6 +77101,219 @@
     ],
     "comments": [
       " Signer signs and checks playback tokens with the server's per-start secret."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/sqlite/ocr_tracks.go",
+    "filename": "ocr_tracks.go",
+    "name": "OcrTrack",
+    "formattedName": "Playback_OcrTrack",
+    "package": "modules/playback/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "ID",
+        "goType": "uint",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileKey",
+        "jsonName": "FileKey",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Provider",
+        "jsonName": "Provider",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "InfoHash",
+        "jsonName": "InfoHash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileID",
+        "jsonName": "FileID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Lang",
+        "jsonName": "Lang",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "State",
+        "jsonName": "State",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Kept",
+        "jsonName": "Kept",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Dropped",
+        "jsonName": "Dropped",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Skipped",
+        "jsonName": "Skipped",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Bytes",
+        "jsonName": "Bytes",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Error",
+        "jsonName": "Error",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "UpdatedAt",
+        "jsonName": "UpdatedAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LastAccess",
+        "jsonName": "LastAccess",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " OcrTrack (ocr_tracks) is one OCR track (plan #100, §5.3 step 6): the file's identity, the image",
+      " track, the language, its state and counts. Its text is an SRT file in the OCR folder."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/sqlite/ocr_tracks.go",
+    "filename": "ocr_tracks.go",
+    "name": "OCRStore",
+    "formattedName": "Playback_OCRStore",
+    "package": "modules/playback/infrastructure/sqlite",
+    "fields": [
+      {
+        "name": "db",
+        "jsonName": "db",
+        "goType": "gorm.DB",
+        "typescriptType": "DB",
+        "usedTypescriptType": "DB",
+        "usedStructName": "gorm.DB",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "dir",
+        "jsonName": "dir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "maxBytes",
+        "jsonName": "maxBytes",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": [
+          " the files and the size cap"
+        ]
+      }
+    ],
+    "comments": [
+      " OCRStore keeps the OCR tracks: rows in seanime.db, texts in dir."
     ]
   },
   {
@@ -82379,6 +83516,17 @@
         "comments": []
       },
       {
+        "name": "ocr",
+        "jsonName": "ocr",
+        "goType": "playbackOCR",
+        "typescriptType": "Playback_playbackOCR",
+        "usedTypescriptType": "Playback_playbackOCR",
+        "usedStructName": "modules/playback.playbackOCR",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "clientID",
         "jsonName": "clientID",
         "goType": "",
@@ -82765,10 +83913,171 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "ocr",
+        "jsonName": "ocr",
+        "goType": "OCRPort",
+        "typescriptType": "Playback_OCRPort",
+        "usedTypescriptType": "Playback_OCRPort",
+        "usedStructName": "modules/playback/webapi.OCRPort",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
       " Handler serves the playback module's routes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/webapi/playback_ocr.go",
+    "filename": "playback_ocr.go",
+    "name": "OCRPort",
+    "formattedName": "Playback_OCRPort",
+    "package": "modules/playback/webapi",
+    "fields": [
+      {
+        "name": "Tracks",
+        "jsonName": "Tracks",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SRT",
+        "jsonName": "SRT",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Allow",
+        "jsonName": "Allow",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Request",
+        "jsonName": "Request",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SessionFile",
+        "jsonName": "SessionFile",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PlayingFile",
+        "jsonName": "PlayingFile",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " OCRPort is what the OCR routes use (the module builds it)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/webapi/playback_ocr.go",
+    "filename": "playback_ocr.go",
+    "name": "OCRTrack",
+    "formattedName": "Playback_OCRTrack",
+    "package": "modules/playback/webapi",
+    "fields": [
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Track",
+        "jsonName": "track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Kind",
+        "jsonName": "kind",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Automatic",
+        "jsonName": "automatic",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "State",
+        "jsonName": "state",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Content",
+        "jsonName": "content",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " OCRTrack is an OCR track in the players' track lists (plan §8.3)."
     ]
   },
   {
@@ -83101,6 +84410,33 @@
         "jsonName": "forced",
         "goType": "bool",
         "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ID",
+        "jsonName": "id",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Automatic",
+        "jsonName": "automatic",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "State",
+        "jsonName": "state",
+        "goType": "string",
+        "typescriptType": "string",
         "required": false,
         "public": true,
         "comments": []
@@ -98181,6 +99517,40 @@
     ]
   },
   {
+    "filepath": "../internal/modules/subtranslate/infrastructure/ocrsource/ocrsource.go",
+    "filename": "ocrsource.go",
+    "name": "Source",
+    "formattedName": "SubTranslate_Source",
+    "package": "modules/subtranslate/infrastructure/ocrsource",
+    "fields": [
+      {
+        "name": "inner",
+        "jsonName": "inner",
+        "goType": "Inner",
+        "typescriptType": "SubTranslate_Inner",
+        "usedTypescriptType": "SubTranslate_Inner",
+        "usedStructName": "modules/subtranslate/infrastructure/ocrsource.Inner",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ocr",
+        "jsonName": "ocr",
+        "goType": "playback.OCRTracks",
+        "typescriptType": "DebridClient_OCRTracks",
+        "usedTypescriptType": "DebridClient_OCRTracks",
+        "usedStructName": "modules/playback/contracts.OCRTracks",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Source is Inner with the file's ready OCR tracks."
+    ]
+  },
+  {
     "filepath": "../internal/modules/subtranslate/infrastructure/source/source.go",
     "filename": "source.go",
     "name": "Source",
@@ -98430,6 +99800,17 @@
         "typescriptType": "SubTranslate_Thermometer",
         "usedTypescriptType": "SubTranslate_Thermometer",
         "usedStructName": "modules/subtranslate/application.Thermometer",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OCR",
+        "jsonName": "OCR",
+        "goType": "playback.OCRTracks",
+        "typescriptType": "DebridClient_OCRTracks",
+        "usedTypescriptType": "DebridClient_OCRTracks",
+        "usedStructName": "modules/playback/contracts.OCRTracks",
         "required": false,
         "public": true,
         "comments": []

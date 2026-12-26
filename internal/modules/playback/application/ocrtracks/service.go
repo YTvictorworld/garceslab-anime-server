@@ -1,0 +1,379 @@
+// Package ocrtracks schedules the OCR of image subtitle tracks (plan #100, §5): once per file and
+// track, one track at a time in the background, waiting while the server is too hot, keeping
+// each track's state (working, ready, failed) and its text where players and translation read it.
+package ocrtracks
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"sync"
+	"time"
+
+	"seanime/internal/modules/playback/domain"
+	"seanime/internal/shared/thermal"
+)
+
+const (
+	// RequestsPerMinute is how many OCR requests one client may make a minute (plan §8.4).
+	RequestsPerMinute = 5
+	// HeatEvery is how often the CPU temperature is read while the worker waits.
+	HeatEvery = 5 * time.Second
+	// partialEvery is how many new lines make the worker save the track while it works (the first
+	// lines are there within seconds).
+	partialEvery = 10
+)
+
+// HeatLimits: OCR waits at a CPU median of 90 °C and resumes at 85 (plan §5.6). The GPU isn't
+// used by OCR, so its limits are out of reach.
+func HeatLimits() thermal.Limits {
+	return thermal.Limits{CPUPause: 90, CPUResume: 85, GPUPause: 1000, GPUResume: 999}
+}
+
+// Job is one track to recognise.
+type Job struct {
+	File  domain.OCRFile
+	Track int64
+	// Lang is Tesseract's language ("eng", "fra", "spa").
+	Lang string
+	// Input is how the recognizer reads the file (opaque here).
+	Input any
+	// From is where the viewer is, in bytes: those lines come first.
+	From int64
+}
+
+// Stats count a track's lines.
+type Stats struct {
+	Kept, Dropped, Skipped int
+}
+
+// Recognizer reads a track and recognises its images. It calls wait before each image (the heat
+// wait) and progress with every cue so far.
+type Recognizer interface {
+	Run(ctx context.Context, job Job, wait func(context.Context) error, progress func([]domain.OCRCue, Stats)) error
+}
+
+// Record is a track's stored state.
+type Record struct {
+	File   domain.OCRFile
+	Track  int64
+	Lang   string
+	State  domain.OCRState
+	Stats  Stats
+	Bytes  int64
+	Error  string
+	Update time.Time
+}
+
+// Store keeps the tracks' states and texts.
+type Store interface {
+	Get(file domain.OCRFile, track int64) (Record, bool)
+	List(file domain.OCRFile) []Record
+	Save(r Record, srt []byte) error
+	SetState(r Record) error
+	ReadSRT(file domain.OCRFile, track int64) ([]byte, error)
+	Touch(file domain.OCRFile, track int64)
+}
+
+// Thermometer is the server's shared temperature reader.
+type Thermometer interface {
+	Read() (cpu, gpu thermal.Reading, seq uint64)
+}
+
+// Logger records what the worker did, per file.
+type Logger interface {
+	OCRDone(job Job, stats Stats, took time.Duration, err error)
+}
+
+// Options are the service's ports.
+type Options struct {
+	Store      Store
+	Recognizer Recognizer
+	// Thermometer returns the shared reader (nil: no heat wait).
+	Thermometer func() Thermometer
+	// Changed hears a track's new state (the players are told, plan §8.3).
+	Changed func(file domain.OCRFile, track int64, state domain.OCRState)
+	Logger  Logger
+	Now     func() time.Time
+	// After is the clock's timer (nil: time.After).
+	After func(time.Duration) <-chan time.Time
+}
+
+// Service is the OCR worker.
+type Service struct {
+	opts Options
+
+	mu      sync.Mutex
+	queue   []Job
+	running map[string]bool // file key + track: queued or running
+	owner   map[string]string
+	busy    map[string]string // owner (a session) → its job's key
+	recent  map[string][]time.Time
+	wake    chan struct{}
+	stop    chan struct{}
+	done    chan struct{}
+	guard   thermal.Guard
+	seq     uint64
+	started bool
+}
+
+// New makes the service; Start runs its worker.
+func New(opts Options) *Service {
+	if opts.Now == nil {
+		opts.Now = time.Now
+	}
+	if opts.After == nil {
+		opts.After = time.After
+	}
+	return &Service{opts: opts, running: map[string]bool{}, owner: map[string]string{}, busy: map[string]string{},
+		recent: map[string][]time.Time{}, wake: make(chan struct{}, 1), stop: make(chan struct{}), done: make(chan struct{})}
+}
+
+func jobKey(f domain.OCRFile, track int64) string { return fmt.Sprintf("%s/%d", f.Key(), track) }
+
+var (
+	// ErrRateLimited: the client asked too often (5 a minute, plan §8.4).
+	ErrRateLimited = errors.New("too many OCR requests")
+	// ErrBusy: this session already has an OCR running (one at a time per session).
+	ErrBusy = errors.New("an OCR of this playback is already running")
+)
+
+// Enqueue asks for a track's OCR. It does nothing when the track is done or already queued
+// (once per file); a failed track is tried again. owner (a session id, "" for none) may have one
+// queued or running OCR at a time.
+func (s *Service) Enqueue(job Job, owner string) (domain.OCRState, error) {
+	if !job.File.Valid() || job.Track <= 0 {
+		return "", errors.New("no file to recognise")
+	}
+	if _, ok := domain.OCRLanguage(job.Lang); !ok {
+		return "", fmt.Errorf("no OCR for language %q", job.Lang)
+	}
+	key := jobKey(job.File, job.Track)
+	if rec, ok := s.opts.Store.Get(job.File, job.Track); ok && rec.State == domain.OCRReady {
+		return domain.OCRReady, nil
+	}
+	s.mu.Lock()
+	if s.running[key] {
+		s.mu.Unlock()
+		return domain.OCRWorking, nil
+	}
+	if owner != "" {
+		if other, ok := s.busy[owner]; ok && s.running[other] {
+			s.mu.Unlock()
+			return "", ErrBusy
+		}
+		s.busy[owner] = key
+		s.owner[key] = owner
+	}
+	s.running[key] = true
+	s.queue = append(s.queue, job)
+	s.mu.Unlock()
+	_ = s.opts.Store.SetState(Record{File: job.File, Track: job.Track, Lang: job.Lang, State: domain.OCRWorking, Update: s.opts.Now()})
+	s.changed(job.File, job.Track, domain.OCRWorking)
+	select {
+	case s.wake <- struct{}{}:
+	default:
+	}
+	return domain.OCRWorking, nil
+}
+
+// Allow counts a client's request: false past RequestsPerMinute in the last minute.
+func (s *Service) Allow(clientID string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	now := s.opts.Now()
+	kept := s.recent[clientID][:0]
+	for _, t := range s.recent[clientID] {
+		if now.Sub(t) < time.Minute {
+			kept = append(kept, t)
+		}
+	}
+	if len(kept) >= RequestsPerMinute {
+		s.recent[clientID] = kept
+		return false
+	}
+	s.recent[clientID] = append(kept, now)
+	return true
+}
+
+// Tracks lists a file's OCR tracks and their states.
+func (s *Service) Tracks(file domain.OCRFile) []Record {
+	if !file.Valid() {
+		return nil
+	}
+	return s.opts.Store.List(file)
+}
+
+// SRT returns a track's text (what is recognised so far while it works).
+func (s *Service) SRT(file domain.OCRFile, track int64) ([]byte, domain.OCRState, error) {
+	rec, ok := s.opts.Store.Get(file, track)
+	if !ok {
+		return nil, "", ErrNotFound
+	}
+	b, err := s.opts.Store.ReadSRT(file, track)
+	if err != nil {
+		return nil, rec.State, err
+	}
+	s.opts.Store.Touch(file, track)
+	return b, rec.State, nil
+}
+
+// ErrNotFound: no OCR track for this file and track.
+var ErrNotFound = errors.New("no such OCR track")
+
+func (s *Service) changed(f domain.OCRFile, track int64, st domain.OCRState) {
+	if s.opts.Changed != nil {
+		s.opts.Changed(f, track, st)
+	}
+}
+
+// Start runs the worker until Close.
+func (s *Service) Start() {
+	s.mu.Lock()
+	if s.started {
+		s.mu.Unlock()
+		return
+	}
+	s.started = true
+	s.mu.Unlock()
+	go s.loop()
+}
+
+// Close stops the worker (the running job is cancelled; its track stays "working" until it is
+// asked for again).
+func (s *Service) Close() {
+	s.mu.Lock()
+	started := s.started
+	select {
+	case <-s.stop:
+	default:
+		close(s.stop)
+	}
+	s.mu.Unlock()
+	if started {
+		<-s.done
+	}
+}
+
+func (s *Service) next() (Job, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.queue) == 0 {
+		return Job{}, false
+	}
+	j := s.queue[0]
+	s.queue = s.queue[1:]
+	return j, true
+}
+
+func (s *Service) loop() {
+	defer close(s.done)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go func() {
+		<-s.stop
+		cancel()
+	}()
+	for {
+		job, ok := s.next()
+		if !ok {
+			select {
+			case <-s.stop:
+				return
+			case <-s.wake:
+				continue
+			}
+		}
+		s.run(ctx, job)
+		if ctx.Err() != nil {
+			return
+		}
+	}
+}
+
+// run recognises one track, saving it as it goes.
+func (s *Service) run(ctx context.Context, job Job) {
+	key := jobKey(job.File, job.Track)
+	defer func() {
+		s.mu.Lock()
+		delete(s.running, key)
+		if o, ok := s.owner[key]; ok {
+			delete(s.owner, key)
+			if s.busy[o] == key {
+				delete(s.busy, o)
+			}
+		}
+		s.mu.Unlock()
+	}()
+	start := s.opts.Now()
+	rec := Record{File: job.File, Track: job.Track, Lang: job.Lang, State: domain.OCRWorking}
+	saved := 0
+	var last []domain.OCRCue
+	var lastStats Stats
+	save := func(cues []domain.OCRCue, st Stats, state domain.OCRState) {
+		rec.Stats, rec.State, rec.Update = st, state, s.opts.Now()
+		_ = s.opts.Store.Save(rec, []byte(domain.FormatSRT(sortedCues(cues))))
+	}
+	err := s.opts.Recognizer.Run(ctx, job, s.waitCool, func(cues []domain.OCRCue, st Stats) {
+		last, lastStats = cues, st
+		if len(cues)-saved >= partialEvery {
+			saved = len(cues)
+			save(cues, st, domain.OCRWorking)
+		}
+	})
+	if ctx.Err() != nil {
+		return // the server stops
+	}
+	if err != nil {
+		rec.Error = err.Error()
+		save(last, lastStats, domain.OCRFailed)
+		s.changed(job.File, job.Track, domain.OCRFailed)
+	} else {
+		save(last, lastStats, domain.OCRReady)
+		s.changed(job.File, job.Track, domain.OCRReady)
+	}
+	if s.opts.Logger != nil {
+		s.opts.Logger.OCRDone(job, lastStats, s.opts.Now().Sub(start), err)
+	}
+}
+
+// waitCool waits while the CPU's median is at or over 90 °C, until it is at or under 85 (plan
+// §5.6). A sensor that can't be read doesn't hold OCR back.
+func (s *Service) waitCool(ctx context.Context) error {
+	for s.hot() {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-s.opts.After(HeatEvery):
+		}
+	}
+	return ctx.Err()
+}
+
+func (s *Service) hot() bool {
+	if s.opts.Thermometer == nil {
+		return false
+	}
+	th := s.opts.Thermometer()
+	if th == nil {
+		return false
+	}
+	cpu, gpu, seq := th.Read()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if seq == s.seq {
+		return s.guard.Paused()
+	}
+	s.seq = seq
+	return s.guard.Add(cpu, gpu, HeatLimits())
+}
+
+func sortedCues(cues []domain.OCRCue) []domain.OCRCue {
+	out := append([]domain.OCRCue(nil), cues...)
+	for i := 1; i < len(out); i++ {
+		for j := i; j > 0 && out[j].Start < out[j-1].Start; j-- {
+			out[j], out[j-1] = out[j-1], out[j]
+		}
+	}
+	return out
+}

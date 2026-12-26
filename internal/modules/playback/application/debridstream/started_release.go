@@ -2,6 +2,7 @@ package debridstream
 
 import (
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/modules/playback/domain"
 )
 
 // Garceslab Anime (#100, plan §9.3 and §8.5): the release each client's last browser start played.
@@ -11,14 +12,15 @@ import (
 // differ) for an auto-selected episode.
 
 type startedRelease struct {
-	mediaID int
-	episode int
-	torrent *hibiketorrent.AnimeTorrent
-	fileID  string
+	mediaID  int
+	episode  int
+	torrent  *hibiketorrent.AnimeTorrent
+	fileID   string
+	provider string
 }
 
 // rememberRelease records the release and file a client's start plays.
-func (s *StreamManager) rememberRelease(clientID string, mediaID, episode int, t *hibiketorrent.AnimeTorrent, fileID string) {
+func (s *StreamManager) rememberRelease(clientID string, mediaID, episode int, t *hibiketorrent.AnimeTorrent, fileID, provider string) {
 	if clientID == "" || t == nil || fileID == "" {
 		return
 	}
@@ -27,7 +29,20 @@ func (s *StreamManager) rememberRelease(clientID string, mediaID, episode int, t
 	if s.started == nil {
 		s.started = map[string]startedRelease{}
 	}
-	s.started[clientID] = startedRelease{mediaID: mediaID, episode: episode, torrent: t, fileID: fileID}
+	s.started[clientID] = startedRelease{mediaID: mediaID, episode: episode, torrent: t, fileID: fileID, provider: provider}
+}
+
+// PlayingFile is the file the client's last browser start plays (its OCR tracks during direct
+// play, #100 §5).
+func (s *StreamManager) PlayingFile(clientID string) (domain.OCRFile, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	r, ok := s.started[clientID]
+	if !ok || r.torrent == nil {
+		return domain.OCRFile{}, false
+	}
+	f := domain.OCRFile{Provider: r.provider, InfoHash: r.torrent.InfoHash, FileID: r.fileID}
+	return f, f.Valid()
 }
 
 // reuseRelease turns a "start again" into a start of the release the client is playing: the
@@ -48,4 +63,9 @@ func (s *StreamManager) reuseRelease(opts *StartStreamOptions) bool {
 	opts.FileId = r.fileID
 	opts.FileIndex = nil
 	return true
+}
+
+// PlayingFile is the file the client's last browser start plays (the stream start's record).
+func (r *Repository) PlayingFile(clientID string) (domain.OCRFile, bool) {
+	return r.streamManager.PlayingFile(clientID)
 }

@@ -64,6 +64,8 @@ type BrowserChoice struct {
 	AllowDirect      bool
 	// OnQueue hears how many are ahead while the start waits for a conversion slot.
 	OnQueue func(ahead int)
+	// File is the release's file (its OCR tracks, #100 §5).
+	File domain.OCRFile
 }
 
 // BrowserChosen is how it plays: directly, or through the session at PlayURL.

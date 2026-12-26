@@ -1,0 +1,121 @@
+package playback
+
+// The OCR end to end on a generated file (#100 §5): a start's trigger reads the file's header
+// behind a link, picks the image track, the worker recognises it with Tesseract and stores its
+// SRT once. Runs with MEDIA_FIXTURES=1, ffmpeg and tesseract (English) installed:
+//
+//	MEDIA_FIXTURES=1 go test ./internal/modules/playback -run TestFixture_OCR -v
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"seanime/internal/modules/playback/application/ocrtracks"
+	playback "seanime/internal/modules/playback/contracts"
+	"seanime/internal/modules/playback/domain"
+	"seanime/internal/modules/playback/infrastructure/ocr"
+	playbacksqlite "seanime/internal/modules/playback/infrastructure/sqlite"
+	"seanime/internal/shared/sqlitex"
+	"seanime/internal/testutil/pgsfixture"
+
+	"github.com/rs/zerolog"
+	"github.com/stretchr/testify/require"
+)
+
+func TestFixture_OCRFromAStartsLink(t *testing.T) {
+	if os.Getenv("MEDIA_FIXTURES") != "1" {
+		t.Skip("set MEDIA_FIXTURES=1 to run the OCR on a generated file")
+	}
+	if _, err := exec.LookPath("ffmpeg"); err != nil {
+		t.Skip("ffmpeg is not installed")
+	}
+	if err := (&ocr.Tesseract{}).Available(context.Background(), "eng"); err != nil {
+		t.Skip("tesseract with English is not installed")
+	}
+	dir := t.TempDir()
+	sets, err := pgsfixture.DialogueSets()
+	require.NoError(t, err)
+	sup := filepath.Join(dir, "dialogue.sup")
+	f, err := os.Create(sup)
+	require.NoError(t, err)
+	require.NoError(t, pgsfixture.Write(f, pgsfixture.VideoWidth, pgsfixture.VideoHeight, sets))
+	require.NoError(t, f.Close())
+	mkv := filepath.Join(dir, "pgs.mkv")
+	out, err := exec.Command("ffmpeg", "-y", "-v", "error", "-copyts",
+		"-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=24:duration=6", "-i", sup,
+		"-map", "0:v", "-map", "1:s", "-c:v", "libx264", "-preset", "ultrafast", "-c:s", "copy",
+		"-metadata:s:s:0", "language=eng", mkv).CombinedOutput()
+	require.NoError(t, err, "ffmpeg: %s", out)
+
+	debrid := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("token") != "FAKE-DEBRID-TOKEN" {
+			http.Error(w, "no", http.StatusForbidden)
+			return
+		}
+		http.ServeFile(w, r, mkv)
+	}))
+	defer debrid.Close()
+
+	handle, err := sqlitex.Open(filepath.Join(dir, "seanime.db"), sqlitex.Options{})
+	require.NoError(t, err)
+	defer handle.Close()
+	require.NoError(t, handle.Gorm().AutoMigrate(&playbacksqlite.OcrTrack{}))
+	logger := zerolog.Nop()
+	o := &playbackOCR{engine: &ocr.Tesseract{}, logger: &logger, available: map[string]error{}, starts: map[string]playback.StreamEvent{}}
+	var published []playback.OCRTrackReadyEvent
+	o.publish = func(ev playback.OCRTrackReadyEvent) { published = append(published, ev) }
+	changed := make(chan domain.OCRState, 8)
+	o.svc = ocrtracks.New(ocrtracks.Options{
+		Store:      playbacksqlite.NewOCRStore(handle.Gorm(), filepath.Join(dir, "playback-ocr"), 0),
+		Recognizer: &ocr.Recognizer{Engine: o.engine},
+		Changed: func(f domain.OCRFile, track int64, st domain.OCRState) {
+			if st == domain.OCRReady {
+				o.announceReady(f, track)
+			}
+			changed <- st
+		},
+	})
+	o.svc.Start()
+	defer o.svc.Close()
+
+	file := domain.OCRFile{Provider: "torbox", InfoHash: "fixture", FileID: "1"}
+	link := debrid.URL + "/pgs.mkv?token=FAKE-DEBRID-TOKEN"
+	start := playback.StreamEvent{ClientID: "tv", ProfileID: 7, Provider: "torbox", InfoHash: "fixture", FileID: "1"}
+	o.trigger(context.Background(), start, file, link, []string{"es"})
+	require.Equal(t, domain.OCRWorking, <-changed)
+	select {
+	case st := <-changed:
+		require.Equal(t, domain.OCRReady, st)
+	case <-time.After(60 * time.Second):
+		t.Fatal("the OCR didn't finish")
+	}
+	srt, state, err := o.svc.SRT(file, 2)
+	require.NoError(t, err)
+	require.Equal(t, domain.OCRReady, state)
+	for _, line := range pgsfixture.DialogueLines {
+		require.Contains(t, string(srt), line.Text)
+	}
+	t.Logf("OCR track:\n%s", srt)
+	// The translation hears it, with the start that asked, and reads it through the contract.
+	require.Equal(t, []playback.OCRTrackReadyEvent{{Stream: start, Track: 2}}, published)
+	require.Empty(t, o.starts, "a start is forgotten once its track is announced")
+	ready := o.ReadyTracks(playback.OCRFileRef(file))
+	require.Equal(t, []playback.OCRTrackInfo{{Track: 2, Language: "eng", Name: "English (OCR, automatic)"}}, ready)
+	text, ok := o.ReadySRT(playback.OCRFileRef(file), 2)
+	require.True(t, ok)
+	require.Equal(t, srt, text)
+
+	// Once per file: a second start of the same file recognises nothing again.
+	o.trigger(context.Background(), start, file, link, []string{"es"})
+	select {
+	case st := <-changed:
+		t.Fatalf("recognised again (%s)", st)
+	case <-time.After(2 * time.Second):
+	}
+}

@@ -126,6 +126,8 @@ GET /api/v1/nakama/ws
 GET /api/v1/playback-manager/next-episode
 GET /api/v1/playback/conversion
 GET /api/v1/playback/hls/:id/*
+GET /api/v1/playback/ocr
+GET /api/v1/playback/ocr/:trackId
 GET /api/v1/playback/sessions/:id
 GET /api/v1/playlist/episodes/:id
 GET /api/v1/playlists
@@ -326,6 +328,7 @@ POST /api/v1/playback-manager/play-random
 POST /api/v1/playback-manager/playlist-next
 POST /api/v1/playback-manager/start-playlist
 POST /api/v1/playback-manager/sync-current-progress
+POST /api/v1/playback/ocr
 POST /api/v1/playlist
 POST /api/v1/profiles
 POST /api/v1/profiles/:id/import/anilist

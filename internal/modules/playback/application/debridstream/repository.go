@@ -71,6 +71,8 @@ type (
 		// trackPreferenceFunc reads the requesting profile's TV player languages (profiles-hook,
 		// SetTrackPreference); nil: none.
 		trackPreferenceFunc atomic.Pointer[TrackPreferenceFunc]
+		// ocrTrigger asks for the OCR of a starting file's image subtitles (#100 §5; nil: none).
+		ocrTrigger atomic.Pointer[OCRTrigger]
 		// tune are the waits, retries and system calls tests shorten or fake (zero: defaults).
 		tune tunables
 

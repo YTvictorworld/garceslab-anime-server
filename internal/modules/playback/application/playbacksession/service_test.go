@@ -340,6 +340,43 @@ func TestQualityPickedAtHomeIsntUsedAway(t *testing.T) {
 	require.Equal(t, domain.Quality480p, start(domain.NetworkTailnet, map[string]string{"home": "original", "away": "480p"}))
 }
 
+// The OCR of a session's image track (#100 §5, "recognise now"): only its own viewer, only an
+// image track of its own file, with the file's identity and a reader of it.
+func TestOCRSourceOfASession(t *testing.T) {
+	desc := h264(domain.AudioStream{Codec: domain.AudioEAC3, Channels: 6, Default: true})
+	desc.Subtitles = []domain.SubtitleStream{
+		{Track: 5, Kind: domain.SubtitleImage, Language: "eng"},
+		{Track: 6, Kind: domain.SubtitleText, Language: "eng"},
+	}
+	h := newHarness(t, desc)
+	file := domain.OCRFile{Provider: "torbox", InfoHash: "abc", FileID: "1"}
+	c, err := h.svc.Choose(context.Background(), ChooseRequest{ClientID: "laptop", Link: "x", Profile: chrome(),
+		Network: domain.NetworkLAN, AllowDirect: true, File: file})
+	require.NoError(t, err)
+	id := c.Session.SessionID
+
+	f, open, sub, err := h.svc.OCRSource(id, "laptop", 5)
+	require.NoError(t, err)
+	require.Equal(t, file, f)
+	require.NotNil(t, open)
+	require.EqualValues(t, 5, sub.Track)
+	got, ok := h.svc.SessionFile(id, "laptop")
+	require.True(t, ok)
+	require.Equal(t, file, got)
+
+	_, _, _, err = h.svc.OCRSource(id, "tv", 5)
+	require.ErrorIs(t, err, ErrSessionEnded, "another viewer")
+	_, _, _, err = h.svc.OCRSource(id, "laptop", 6)
+	require.ErrorIs(t, err, ErrNotFound, "a text track")
+	_, _, _, err = h.svc.OCRSource(id, "laptop", 9)
+	require.ErrorIs(t, err, ErrNotFound, "not in the file")
+	_, ok = h.svc.SessionFile(id, "tv")
+	require.False(t, ok)
+	v, err := h.svc.Get(id, "laptop")
+	require.NoError(t, err)
+	require.Equal(t, file, v.File, "the view carries the file (its OCR tracks)")
+}
+
 // The links of a session work only for the viewer that opened it, with its token, on its own
 // paths; unknown qualities, tracks and segment names are not found, and nothing from the path
 // reaches the converter.

@@ -4635,6 +4635,24 @@ export type Playback_ConversionStatus = {
 }
 
 /**
+ * - Filepath: internal/modules/playback/webapi/playback_ocr.go
+ * - Filename: playback_ocr.go
+ * - Package: modules/playback/webapi
+ * @description
+ *  OCRTrack is an OCR track in the players' track lists (plan §8.3).
+ */
+export type Playback_OCRTrack = {
+    id: string
+    track: number
+    language: string
+    name: string
+    kind: string
+    automatic: boolean
+    state: string
+    content?: string
+}
+
+/**
  * - Filepath: internal/modules/playback/webapi/playback_sessions.go
  * - Filename: playback_sessions.go
  * - Package: modules/playback/webapi
@@ -4713,6 +4731,9 @@ export type Playback_PlaybackSubtitleTrack = {
     name?: string
     kind: string
     forced?: boolean
+    id?: string
+    automatic?: boolean
+    state?: string
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

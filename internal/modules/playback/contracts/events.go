@@ -49,3 +49,13 @@ type NextEpisodeEvent struct {
 
 // NextEpisodePreparedTopic carries NextEpisodeEvent.
 const NextEpisodePreparedTopic = "playback.next-episode-prepared"
+
+// OCRTrackReadyEvent: an OCR track of image subtitles is ready (#100 §5.4): Stream is the start
+// that asked for it (its profile, device and file), Track the image track it reads.
+type OCRTrackReadyEvent struct {
+	Stream StreamEvent
+	Track  int64
+}
+
+// OCRTrackReadyTopic: an OCR track became ready (the translation can use it now).
+const OCRTrackReadyTopic = "playback.ocr-track-ready"

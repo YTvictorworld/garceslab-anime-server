@@ -1,0 +1,281 @@
+package ocrtracks
+
+import (
+	"context"
+	"errors"
+	"sync"
+	"testing"
+	"time"
+
+	"seanime/internal/modules/playback/domain"
+	"seanime/internal/shared/thermal"
+
+	"github.com/stretchr/testify/require"
+)
+
+type memStore struct {
+	mu   sync.Mutex
+	recs map[string]Record
+	srt  map[string][]byte
+	sets int
+}
+
+func newMemStore() *memStore { return &memStore{recs: map[string]Record{}, srt: map[string][]byte{}} }
+
+func (m *memStore) Get(f domain.OCRFile, track int64) (Record, bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	r, ok := m.recs[jobKey(f, track)]
+	return r, ok
+}
+func (m *memStore) List(f domain.OCRFile) []Record {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []Record
+	for _, r := range m.recs {
+		if r.File.Key() == f.Key() {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+func (m *memStore) Save(r Record, srt []byte) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.recs[jobKey(r.File, r.Track)] = r
+	m.srt[jobKey(r.File, r.Track)] = srt
+	return nil
+}
+func (m *memStore) SetState(r Record) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.sets++
+	m.recs[jobKey(r.File, r.Track)] = r
+	return nil
+}
+func (m *memStore) ReadSRT(f domain.OCRFile, track int64) ([]byte, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.srt[jobKey(f, track)], nil
+}
+func (m *memStore) Touch(domain.OCRFile, int64) {}
+
+// fakeRecognizer makes n cues, calling wait before each, optionally failing or blocking.
+type fakeRecognizer struct {
+	mu    sync.Mutex
+	runs  int
+	n     int
+	fail  error
+	gate  chan struct{}
+	waits int
+}
+
+func (f *fakeRecognizer) Run(ctx context.Context, job Job, wait func(context.Context) error, progress func([]domain.OCRCue, Stats)) error {
+	f.mu.Lock()
+	f.runs++
+	gate := f.gate
+	f.mu.Unlock()
+	if gate != nil {
+		select {
+		case <-gate:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	var cues []domain.OCRCue
+	for i := 0; i < f.n; i++ {
+		if err := wait(ctx); err != nil {
+			return err
+		}
+		f.mu.Lock()
+		f.waits++
+		f.mu.Unlock()
+		cues = append(cues, domain.OCRCue{Start: time.Duration(f.n-i) * time.Second, End: time.Duration(f.n-i)*time.Second + time.Second, Text: "line"})
+		progress(cues, Stats{Kept: len(cues), Skipped: 1})
+	}
+	return f.fail
+}
+
+func (f *fakeRecognizer) count() int { f.mu.Lock(); defer f.mu.Unlock(); return f.runs }
+
+var file = domain.OCRFile{Provider: "torbox", InfoHash: "abc", FileID: "3"}
+
+func newTestService(t *testing.T, rec Recognizer, opts ...func(*Options)) (*Service, *memStore, func() []domain.OCRState) {
+	t.Helper()
+	store := newMemStore()
+	var mu sync.Mutex
+	var states []domain.OCRState
+	o := Options{Store: store, Recognizer: rec, Changed: func(_ domain.OCRFile, _ int64, st domain.OCRState) {
+		mu.Lock()
+		states = append(states, st)
+		mu.Unlock()
+	}}
+	for _, f := range opts {
+		f(&o)
+	}
+	s := New(o)
+	s.Start()
+	t.Cleanup(s.Close)
+	return s, store, func() []domain.OCRState {
+		mu.Lock()
+		defer mu.Unlock()
+		return append([]domain.OCRState(nil), states...)
+	}
+}
+
+func waitState(t *testing.T, store *memStore, want domain.OCRState) Record {
+	t.Helper()
+	var rec Record
+	require.Eventually(t, func() bool {
+		r, ok := store.Get(file, 4)
+		rec = r
+		return ok && r.State == want
+	}, 5*time.Second, time.Millisecond)
+	return rec
+}
+
+// A track is recognised once per file: asking again while it works, or once it is ready, runs
+// nothing more (plan §5.1 "once per file").
+func TestOCROncePerFile(t *testing.T) {
+	rec := &fakeRecognizer{n: 3, gate: make(chan struct{})}
+	s, store, states := newTestService(t, rec)
+	st, err := s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	require.NoError(t, err)
+	require.Equal(t, domain.OCRWorking, st)
+	st, err = s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	require.NoError(t, err)
+	require.Equal(t, domain.OCRWorking, st, "already queued")
+	close(rec.gate)
+	r := waitState(t, store, domain.OCRReady)
+	require.Equal(t, Stats{Kept: 3, Skipped: 1}, r.Stats)
+	st, err = s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	require.NoError(t, err)
+	require.Equal(t, domain.OCRReady, st)
+	require.Equal(t, 1, rec.count(), "recognised once")
+	srt, state, err := s.SRT(file, 4)
+	require.NoError(t, err)
+	require.Equal(t, domain.OCRReady, state)
+	require.Contains(t, string(srt), "1\n00:00:01,000 --> 00:00:02,000\nline", "the cues sorted by time")
+	require.Eventually(t, func() bool { return len(states()) == 2 }, time.Second, time.Millisecond)
+	require.Equal(t, []domain.OCRState{domain.OCRWorking, domain.OCRReady}, states())
+	require.Len(t, s.Tracks(file), 1)
+}
+
+// A failed track keeps what it recognised, says so, and is tried again when asked.
+func TestOCRFailureIsRetried(t *testing.T) {
+	rec := &fakeRecognizer{n: 2, fail: errors.New("the link expired")}
+	s, store, _ := newTestService(t, rec)
+	_, err := s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	require.NoError(t, err)
+	r := waitState(t, store, domain.OCRFailed)
+	require.Equal(t, "the link expired", r.Error)
+	require.Equal(t, 2, r.Stats.Kept)
+	rec.mu.Lock()
+	rec.fail = nil
+	rec.mu.Unlock()
+	_, err = s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	require.NoError(t, err)
+	waitState(t, store, domain.OCRReady)
+	require.Equal(t, 2, rec.count())
+}
+
+// One OCR at a time per session; 5 requests a minute per client (plan §8.4).
+func TestOCRLimits(t *testing.T) {
+	now := time.Unix(0, 0)
+	var mu sync.Mutex
+	clock := func() time.Time { mu.Lock(); defer mu.Unlock(); return now }
+	rec := &fakeRecognizer{n: 1, gate: make(chan struct{})}
+	s, store, _ := newTestService(t, rec, func(o *Options) { o.Now = clock })
+	_, err := s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "session-1")
+	require.NoError(t, err)
+	_, err = s.Enqueue(Job{File: file, Track: 5, Lang: "eng"}, "session-1")
+	require.ErrorIs(t, err, ErrBusy, "one running OCR per session")
+	_, err = s.Enqueue(Job{File: file, Track: 5, Lang: "eng"}, "session-2")
+	require.NoError(t, err, "another session may")
+	close(rec.gate)
+	waitState(t, store, domain.OCRReady)
+	require.Eventually(t, func() bool {
+		_, err := s.Enqueue(Job{File: file, Track: 6, Lang: "eng"}, "session-1")
+		return err == nil
+	},
+		5*time.Second, time.Millisecond, "free again once its OCR ended")
+
+	for range RequestsPerMinute {
+		require.True(t, s.Allow("laptop"))
+	}
+	require.False(t, s.Allow("laptop"), "the sixth in a minute")
+	require.True(t, s.Allow("tv"), "per client")
+	mu.Lock()
+	now = now.Add(time.Minute)
+	mu.Unlock()
+	require.True(t, s.Allow("laptop"), "a minute later")
+
+	_, err = s.Enqueue(Job{File: file, Track: 4, Lang: "jpn"}, "")
+	require.Error(t, err, "no OCR language data for Japanese")
+	_, err = s.Enqueue(Job{File: domain.OCRFile{}, Track: 4, Lang: "eng"}, "")
+	require.Error(t, err, "no file")
+}
+
+type fakeThermo struct {
+	mu  sync.Mutex
+	cpu float64
+	seq uint64
+}
+
+func (f *fakeThermo) set(c float64) { f.mu.Lock(); f.cpu = c; f.seq++; f.mu.Unlock() }
+func (f *fakeThermo) Read() (thermal.Reading, thermal.Reading, uint64) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return thermal.Reading{C: f.cpu, OK: true}, thermal.Reading{}, f.seq
+}
+
+// OCR waits while the CPU's median is at 90 °C or more and resumes at 85 (plan §5.6).
+func TestOCRWaitsWhileHot(t *testing.T) {
+	th := &fakeThermo{}
+	tick := make(chan time.Time)
+	rec := &fakeRecognizer{n: 2}
+	s, store, _ := newTestService(t, rec, func(o *Options) {
+		o.Thermometer = func() Thermometer { return th }
+		o.After = func(time.Duration) <-chan time.Time { return tick }
+	})
+	for range 3 { // the guard's median of three readings
+		th.set(92)
+		s.hot()
+	}
+	_, err := s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	require.NoError(t, err)
+	time.Sleep(20 * time.Millisecond)
+	rec.mu.Lock()
+	waited := rec.waits
+	rec.mu.Unlock()
+	require.Zero(t, waited, "no image is recognised while hot")
+	th.set(88) // under 90 but not 85: still waiting
+	tick <- time.Time{}
+	th.set(84)
+	tick <- time.Time{}
+	th.set(84)
+	tick <- time.Time{}
+	th.set(84)
+	go func() {
+		for {
+			select {
+			case tick <- time.Time{}:
+			case <-time.After(2 * time.Second):
+				return
+			}
+		}
+	}()
+	waitState(t, store, domain.OCRReady)
+	require.Equal(t, 90.0, HeatLimits().CPUPause)
+	require.Equal(t, 85.0, HeatLimits().CPUResume)
+}
+
+// The worker saves the track while it works: the first lines are there before the end.
+func TestOCRSavesWhileItWorks(t *testing.T) {
+	rec := &fakeRecognizer{n: partialEvery + 2}
+	s, store, _ := newTestService(t, rec)
+	_, err := s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	require.NoError(t, err)
+	r := waitState(t, store, domain.OCRReady)
+	require.Equal(t, partialEvery+2, r.Stats.Kept)
+}

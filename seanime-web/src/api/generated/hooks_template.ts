@@ -2412,6 +2412,39 @@
 // }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// playback_ocr
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// export function useGetOCRTracks() {
+//     return useServerQuery<Array<Playback_OCRTrack>>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_OCR.GetOCRTracks.endpoint,
+//         method: API_ENDPOINTS.PLAYBACK_OCR.GetOCRTracks.methods[0],
+//         queryKey: [API_ENDPOINTS.PLAYBACK_OCR.GetOCRTracks.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useGetOCRTrack(trackId: string) {
+//     return useServerQuery<string>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_OCR.GetOCRTrack.endpoint.replace("{trackId}", String(trackId)),
+//         method: API_ENDPOINTS.PLAYBACK_OCR.GetOCRTrack.methods[0],
+//         queryKey: [API_ENDPOINTS.PLAYBACK_OCR.GetOCRTrack.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useRequestOCR() {
+//     return useServerMutation<Playback_OCRTrack, RequestOCR_Variables>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_OCR.RequestOCR.endpoint,
+//         method: API_ENDPOINTS.PLAYBACK_OCR.RequestOCR.methods[0],
+//         mutationKey: [API_ENDPOINTS.PLAYBACK_OCR.RequestOCR.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // playback_sessions
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

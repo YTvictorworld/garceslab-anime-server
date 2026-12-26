@@ -57,6 +57,8 @@ type Handler struct {
 	playback *playbacksession.Service
 	// conversionStatus is the video converter's status for the admin settings (nil: none).
 	conversionStatus func() ConversionStatus
+	// ocr is the OCR of image subtitles (#100 §5; nil: its routes answer 404).
+	ocr *OCRPort
 }
 
 // NewHandler builds the handlers: the per-device manual tracking and the debrid stream start and

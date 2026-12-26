@@ -1,7 +1,7 @@
 import { useSeaQuery } from "@/api/client/requests"
 import { PatchPlaybackSession_Variables } from "@/api/generated/endpoint.types"
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
-import { Playback_ConversionStatus, Playback_PlaybackSession } from "@/api/generated/types"
+import { Playback_ConversionStatus, Playback_OCRTrack, Playback_PlaybackSession } from "@/api/generated/types"
 import axios from "axios"
 import React from "react"
 
@@ -20,6 +20,9 @@ export function usePlaybackSessionRequests() {
             seaFetch<Playback_PlaybackSession, PatchPlaybackSession_Variables>(E.PatchPlaybackSession.endpoint.replace("{id}", encodeURIComponent(id)),
                 "PATCH", body),
         conversionStatus: () => seaFetch<Playback_ConversionStatus>(E.GetConversionStatus.endpoint, "GET"),
+        // The OCR tracks of the caller's playback (its session's file, else its direct play's), with their text.
+        ocrTracks: (sessionId?: string) => seaFetch<Playback_OCRTrack[]>(API_ENDPOINTS.PLAYBACK_OCR.GetOCRTracks.endpoint, "GET",
+            undefined, sessionId ? { session: sessionId, content: "1" } : { content: "1" }),
     }), [seaFetch])
 }
 

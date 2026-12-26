@@ -64,6 +64,7 @@ func (h *Handler) playbackSessionRoutes(v1 *echo.Group) {
 	v1.PATCH("/playback/sessions/:id", h.HandlePatchPlaybackSession)
 	v1.DELETE("/playback/sessions/:id", h.HandleDeletePlaybackSession)
 	v1.GET("/playback/hls/:id/*", h.HandlePlaybackHLS)
+	h.playbackOCRRoutes(v1)
 }
 
 // PlaybackDecisionVideo is the video's plan in a playback session's answer.
@@ -98,6 +99,11 @@ type PlaybackSubtitleTrack struct {
 	Name     string `json:"name,omitempty"`
 	Kind     string `json:"kind"`
 	Forced   bool   `json:"forced,omitempty"`
+	// An OCR track (#100 §5): its id ("ocr-3", Track is the image track it reads), automatic,
+	// and its state (working, ready, failed).
+	ID        string `json:"id,omitempty"`
+	Automatic bool   `json:"automatic,omitempty"`
+	State     string `json:"state,omitempty"`
 }
 
 // PlaybackSession is a playback session as its viewer sees it (plan §8.3).
@@ -178,7 +184,7 @@ func (h *Handler) HandleGetPlaybackSession(c echo.Context) error {
 	if err != nil {
 		return httpx.Error(c, err)
 	}
-	return httpx.Data(c, playbackSessionAnswer(v))
+	return httpx.Data(c, h.withOCRTracks(playbackSessionAnswer(v), v.File))
 }
 
 // HandlePatchPlaybackSession
@@ -205,7 +211,7 @@ func (h *Handler) HandlePatchPlaybackSession(c echo.Context) error {
 	if err != nil {
 		return httpx.Error(c, err)
 	}
-	return httpx.Data(c, playbackSessionAnswer(v))
+	return httpx.Data(c, h.withOCRTracks(playbackSessionAnswer(v), v.File))
 }
 
 // HandleDeletePlaybackSession
@@ -286,4 +292,16 @@ func clientProfileToDomain(b *playback.ClientProfileBody) *domain.ClientProfile 
 		p.Audio = append(p.Audio, domain.AudioSupport{Codec: domain.AudioCodec(a.Codec), MaxChannels: a.MaxChannels})
 	}
 	return p
+}
+
+// withOCRTracks adds the session's file's OCR tracks to its track list (#100 §5).
+func (h *Handler) withOCRTracks(out PlaybackSession, file domain.OCRFile) PlaybackSession {
+	if h.ocr == nil || h.ocr.Tracks == nil || !file.Valid() {
+		return out
+	}
+	for _, t := range ocrTracksOf(h.ocr.Tracks(file)) {
+		out.SubtitleTracks = append(out.SubtitleTracks, PlaybackSubtitleTrack{Track: t.Track, Language: t.Language,
+			Name: t.Name, Kind: t.Kind, ID: t.ID, Automatic: true, State: t.State})
+	}
+	return out
 }

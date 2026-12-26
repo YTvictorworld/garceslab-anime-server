@@ -631,6 +631,9 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			MediaID: opts.MediaId, Episode: opts.EpisodeNumber,
 		}
 		s.repository.publishStream(playback.StreamReadyTopic, fileEvent)
+		// #100 §5: image subtitles become text when the wanted subtitles are only images.
+		ocrFile := domain.OCRFile{Provider: fileEvent.Provider, InfoHash: fileEvent.InfoHash, FileID: fileId}
+		s.repository.requestOCR(ctx, fileEvent, ocrFile, streamUrl)
 
 		switch playbackType {
 		case PlaybackTypeNone:
@@ -693,8 +696,8 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				TorrentName: selectedTorrent.Name,
 				Message:     "",
 			})
-			s.rememberRelease(opts.ClientId, opts.MediaId, opts.EpisodeNumber, selectedTorrent, fileId)
-			direct, releaseRelay, err := s.playInBrowser(ctx, browserStart, run, opts, streamUrl, media)
+			s.rememberRelease(opts.ClientId, opts.MediaId, opts.EpisodeNumber, selectedTorrent, fileId, ocrFile.Provider)
+			direct, releaseRelay, err := s.playInBrowser(ctx, browserStart, run, opts, streamUrl, media, ocrFile)
 			if err != nil {
 				failedLate()
 				return

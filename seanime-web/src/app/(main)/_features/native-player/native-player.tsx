@@ -27,6 +27,7 @@ import { useSkipData } from "../video-core/_lib/aniskip"
 import { checkBrowserPlayback, currentBrowserMediaEnv, playbackErrorMessage, sanitizeServerError } from "./browser-playback"
 import { CodecFailures, decodeFailureEvidence, failingCodec, markCodecUnsupported, saveBandwidthKbps } from "./client-profile"
 import { getSubtitleEvents, isSubtitleBatchCurrent } from "./native-player-subtitles"
+import { ocrTracksToAdd, readyOcrTrackIds } from "./ocr-tracks"
 import { backoffDelay, singleFlight } from "./single-flight"
 import { episodeKey, restartApplies, runRestart } from "./stream-restart"
 import {
@@ -567,6 +568,39 @@ export function NativePlayer() {
         }, SESSION_CHECK_INTERVAL_MS)
         return () => window.clearInterval(timer)
     }, [sessionId])
+
+    // The server's OCR tracks of image subtitles (#100 §5.4): a ready one is added as a text track,
+    // once per playback; the server says when one changes (playback-ocr). Only for debrid
+    // streams (direct play) and playback sessions: the server knows their file.
+    const ocrAddedRef = React.useRef<{ playback: string, ids: Set<string> }>({ playback: "", ids: new Set() })
+    const ocrPlaybackId = state.playbackInfo && (state.session || state.playbackInfo.streamType === "debrid") ? state.playbackInfo.id : ""
+    const loadOcrTracks = React.useCallback(async () => {
+        const info = stateRef.current.playbackInfo
+        const manager = subtitleManagerRef.current
+        if (!info || !manager || __isElectronDesktop__) return
+        const playback = info.id
+        if (ocrAddedRef.current.playback !== playback) ocrAddedRef.current = { playback, ids: new Set() }
+        try {
+            const tracks = await sessionRequestsRef.current.ocrTracks(stateRef.current.session ? playback : undefined)
+            if (stateRef.current.playbackInfo?.id !== playback) return
+            const added = ocrAddedRef.current.ids
+            const toAdd = ocrTracksToAdd(tracks, added)
+            for (const id of readyOcrTrackIds(tracks, added)) added.add(id)
+            for (const t of toAdd) await manager.addFileTrack(t)
+        }
+        catch (err) {
+            log.warning("Couldn't read the OCR tracks", sanitizeServerError(playbackRequestErrorText(err)))
+        }
+    }, [])
+    React.useEffect(() => {
+        if (ocrPlaybackId && subtitleManager) void loadOcrTracks()
+    }, [ocrPlaybackId, subtitleManager, state.session ? "session" : "", loadOcrTracks])
+    useWebsocketMessageListener({
+        type: WSEvents.PLAYBACK_OCR,
+        onMessage: (payload: { state?: string }) => {
+            if (payload?.state === "ready" && ocrPlaybackId) void loadOcrTracks()
+        },
+    })
 
     // hls.js's estimate of the speed to this server: the next start's bandwidth hint.
     React.useEffect(() => {

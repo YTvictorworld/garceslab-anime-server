@@ -25,10 +25,13 @@ import (
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/modules/playback/application/debridstream"
 	"seanime/internal/modules/playback/application/manualtracking"
+	"seanime/internal/modules/playback/application/ocrtracks"
+	"seanime/internal/modules/playback/application/playbacksession"
 	"seanime/internal/modules/playback/application/playlist"
 	"seanime/internal/modules/playback/application/preparenext"
 	"seanime/internal/modules/playback/application/viewersessions"
 	playback "seanime/internal/modules/playback/contracts"
+	"seanime/internal/modules/playback/domain"
 	"seanime/internal/modules/playback/infrastructure/budget"
 	"seanime/internal/modules/playback/infrastructure/directstream"
 	"seanime/internal/modules/playback/infrastructure/mediacore"
@@ -128,6 +131,8 @@ type Module struct {
 	nativePlayer *nativeplayer.NativePlayer
 	// playback are the browsers' playback sessions (#100; nil if they couldn't be set up).
 	playback *playbackSessions
+	// ocr recognises image subtitle tracks (#100 §5; nil without seanime.db).
+	ocr *playbackOCR
 	// clientID reads the request's client id (SetPorts).
 	clientID func(c echo.Context) string
 }
@@ -215,6 +220,13 @@ func (m *Module) SetPorts(ports Ports) {
 			ps.thermometer.Store(&th)
 		}
 	}
+	if m.ocr != nil {
+		if ports.Thermometer != nil {
+			var th ocrtracks.Thermometer = ports.Thermometer
+			m.ocr.thermometer.Store(&th)
+		}
+		m.handler.SetOCR(m.ocrRoutes())
+	}
 }
 
 // Name is the module's folder name.
@@ -247,6 +259,9 @@ func (m *Module) Routes(v1 *echo.Group) {
 func (m *Module) Start(context.Context) error {
 	if m.playback != nil {
 		m.playback.start() // the video converter's self-check and the conversion budget (#100)
+	}
+	if m.ocr != nil {
+		m.ocr.svc.Start() // the OCR worker (#100 §5)
 	}
 	return m.startPrepareNext()
 }
@@ -357,6 +372,10 @@ func New(deps Deps) *Module {
 		}),
 	}
 	m.prepareNext = newPrepareNext(m, deps)
+	if o := newPlaybackOCR(deps); o != nil {
+		m.ocr = o
+		debridClient.SetOCRTrigger(o.trigger)
+	}
 	if ps, err := newPlaybackSessions(m, deps); err != nil {
 		if deps.Logger != nil {
 			deps.Logger.Error().Err(err).Msg("playback: Browsers' playback sessions are unavailable")
@@ -417,6 +436,9 @@ func (m *Module) Close() error {
 	if m.playback != nil {
 		m.playback.close(m.coordinator)
 	}
+	if m.ocr != nil {
+		m.ocr.svc.Close()
+	}
 	if m.transcoder != nil {
 		m.transcoder.ClosePlaybackCassette()
 	}
@@ -433,3 +455,36 @@ func (m *Module) InitializeDebridProvider(settings *models.DebridSettings) error
 
 // DebridSettings returns the debrid settings the provider was set from.
 func (m *Module) DebridSettings() *models.DebridSettings { return m.debridClient.GetSettings() }
+
+// ocrRoutes is what the OCR routes use: the OCR service, the sessions' and the direct plays'
+// files, and the on-demand request for a session's image track.
+func (m *Module) ocrRoutes() *webapi.OCRPort {
+	o := m.ocr
+	p := &webapi.OCRPort{
+		Tracks:      o.svc.Tracks,
+		SRT:         o.svc.SRT,
+		Allow:       o.svc.Allow,
+		PlayingFile: m.debridClient.PlayingFile,
+	}
+	if m.playback != nil {
+		svc := m.playback.svc
+		p.SessionFile = svc.SessionFile
+		p.Request = func(sessionID, clientID string, track int64) (domain.OCRState, error) {
+			file, open, sub, err := svc.OCRSource(sessionID, clientID, track)
+			if err != nil {
+				return "", err
+			}
+			lang, ok := domain.OCRLanguage(sub.Language)
+			if !ok {
+				return "", &playbacksession.Error{Code: "OCR_LANGUAGE", Status: http.StatusBadRequest,
+					Message: "Text can only be read from English, French or Spanish image subtitles.", Err: ocrtracks.ErrNotFound}
+			}
+			if !o.ready(lang) {
+				return "", &playbacksession.Error{Code: "OCR_UNAVAILABLE", Status: http.StatusServiceUnavailable,
+					Message: "This server can't read text from image subtitles right now.", Err: ocrtracks.ErrNotFound}
+			}
+			return o.enqueue(file, track, lang, open, sessionID)
+		}
+	}
+	return p
+}

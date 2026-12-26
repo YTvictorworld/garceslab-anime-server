@@ -52,6 +52,8 @@ export const enum WSEvents {
     CONSOLE_LOG = "console-log",
     CONSOLE_WARN = "console-warn",
     NATIVE_PLAYER = "native-player",
+    // Garceslab Anime (#100): an OCR track's new state ({fileKey, track, id, state}).
+    PLAYBACK_OCR = "playback-ocr",
     VIDEOCORE = "videocore",
     MPVCORE = "mpvcore",
     NAKAMA_HOST_STARTED = "nakama-host-started",
