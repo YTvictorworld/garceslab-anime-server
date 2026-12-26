@@ -15,7 +15,7 @@
 >
 > **Blocked on #368:** the base `015c47a20` has no `subtranslate` module yet. Step 12 (the
 > conversion budget reuses translation's thermometer) and step 15 (OCR feeds translation) need
-> PR #368 merged first; steps 3–11 and 13–14 don't.
+> PR #368 merged first; steps 3–11 and 13–14 don't (step 13's menu only offers lower qualities once step 12 is in, so trying it on the test server also waits for #368).
 >
 > **Network names used in this plan:** **LAN** (the home network), **tailnet** (Tailscale, the
 > owner's way in from outside) and **internet** (anything else, including a future VPS). For
@@ -496,7 +496,7 @@ clients without a profile are ranked with the TV preset, which is today's behavi
 | `NativePlayer` websocket protocol | `cassette`: sessions by id, loopback input, Cues keyframes, NVENC encoder with fixed 4 s segments | `application/playbacksession`, routes `/api/v1/playback/sessions`, `/api/v1/playback/hls/*` |
 | `mkvparser` (tracks, Cues, `ExtractSubtitles`) | `startstream.go`: `choosing_path`, waiting for a slot | loopback source route |
 | direct stream reader (cache, backoff, Range) | debrid start: playback type `browser`, the profile, the quality | conversion budget, NVENC self-check, `maxSimultaneousConversions` setting |
-| HMAC prefix tokens, server access checks | track probe + auto-select: ranking per device | OCR worker, `ocr_tracks` table |
+| server access checks | track probe + auto-select: ranking per device | OCR worker, `ocr_tracks` table; playback token signer (per-start secret, bound to session and client, section 12.2) |
 | `DecideAudioTranscode`, PR 1's test videos | `internal/pgs`: caps and fuzzing; thermometer moved to `internal/shared/thermal` | browser capability profile |
 | | Docker image: Debian + jellyfin-ffmpeg + Tesseract | admin settings: "Video conversion" |
 
@@ -844,7 +844,7 @@ heat guard, so a conversion never runs unguarded.
 | 16 | `docs(playback): how browser playback, qualities, video conversion and subtitle recognition work` (feature pages, admin setting, this plan marked done) | docs index and links checks |
 
 The owner asked for #100 in one piece, so PR 2 is **not split**. The test server can run the
-branch from step 13 on, so the away-from-home path is tried before steps 14–16 are finished.
+branch from step 13 on (which, through step 12, needs #368 merged), so the away-from-home path is tried before steps 14–16 are finished.
 
 **PR 3 (TV, after PR 2):** profile, HLS for `audio` and `full` decisions, relay asks for a
 decision, OCR tracks, notices and messages. About 3 commits.
