@@ -3,6 +3,7 @@ package sqlite
 import (
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
@@ -84,4 +85,51 @@ func TestOCRStoreSizeCap(t *testing.T) {
 	}
 	_, err := s.ReadSRT(ocrFile, 3)
 	require.ErrorIs(t, err, ocrtracks.ErrNoText, "its file too")
+}
+
+// Review LOW 3: what a crash leaves is cleared at start: tracks stuck "working" become failed
+// (tried again, and removable under the cap), half-written texts go, finished texts stay.
+func TestOCRStoreRecoversAfterACrash(t *testing.T) {
+	s, dir := newOCRStore(t, 130)
+	require.NoError(t, s.Save(ocrtracks.Record{File: ocrFile, Track: 1, Lang: "eng", State: domain.OCRReady}, []byte("done")))
+	require.NoError(t, s.Save(ocrtracks.Record{File: ocrFile, Track: 2, Lang: "eng", State: domain.OCRWorking}, make([]byte, 100)))
+	stray := filepath.Join(dir, ocrFile.Key()+"-3.srt.tmp")
+	require.NoError(t, os.WriteFile(stray, []byte("half"), 0o600))
+
+	require.NoError(t, s.Recover())
+	r, ok := s.Get(ocrFile, 2)
+	require.True(t, ok)
+	require.Equal(t, domain.OCRFailed, r.State)
+	require.Equal(t, Interrupted, r.Error)
+	_, err := os.Stat(stray)
+	require.True(t, os.IsNotExist(err), "the half-written text is removed")
+	srt, err := s.ReadSRT(ocrFile, 1)
+	require.NoError(t, err)
+	require.Equal(t, "done", string(srt))
+
+	// No longer "working", the interrupted track is removed under the cap like any other.
+	s.Touch(ocrFile, 1)
+	require.NoError(t, s.Save(ocrtracks.Record{File: ocrFile, Track: 4, Lang: "eng", State: domain.OCRReady}, make([]byte, 60)))
+	_, ok = s.Get(ocrFile, 2)
+	require.False(t, ok, "the interrupted track went first")
+}
+
+// Review LOW 3: writers of the same new track at once don't trip over the unique index.
+func TestOCRStoreConcurrentStates(t *testing.T) {
+	s, _ := newOCRStore(t, 0)
+	var wg sync.WaitGroup
+	errs := make(chan error, 16)
+	for i := 0; i < 16; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			errs <- s.SetState(ocrtracks.Record{File: ocrFile, Track: 7, Lang: "eng", State: domain.OCRWorking})
+		}()
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		require.NoError(t, err)
+	}
+	require.Len(t, s.List(ocrFile), 1)
 }

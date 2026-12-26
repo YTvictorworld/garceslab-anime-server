@@ -63,8 +63,12 @@ func newPlaybackOCR(deps Deps) *playbackOCR {
 		o.publish = func(ev playback.OCRTrackReadyEvent) { eventbus.Publish(deps.Bus, topic, ev) }
 	}
 	ws := deps.PlayerWSEventManager
+	store := playbacksqlite.NewOCRStore(deps.Database.Handle().Gorm(), dir, 0)
+	if err := store.Recover(); err != nil {
+		logger.Warn().Err(err).Msg("playback: Couldn't clear the OCR tracks left by the last stop")
+	}
 	o.svc = ocrtracks.New(ocrtracks.Options{
-		Store:      playbacksqlite.NewOCRStore(deps.Database.Handle().Gorm(), dir, 0),
+		Store:      store,
 		Recognizer: &ocr.Recognizer{Engine: o.engine},
 		Thermometer: func() ocrtracks.Thermometer {
 			if t := o.thermometer.Load(); t != nil {

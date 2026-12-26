@@ -117,8 +117,32 @@ func (s *OCRStore) upsert(r ocrtracks.Record, bytes int64, withBytes bool) error
 	return s.db.Model(&OcrTrack{}).Where("id = ?", existing.ID).Updates(updates).Error
 }
 
-// SetState implements ocrtracks.Store.
-func (s *OCRStore) SetState(r ocrtracks.Record) error { return s.upsert(r, 0, false) }
+// SetState implements ocrtracks.Store. Under the store's lock like Save: two writers of the same
+// track would both find no row and both insert, and the second would hit the unique index.
+func (s *OCRStore) SetState(r ocrtracks.Record) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.upsert(r, 0, false)
+}
+
+// Interrupted is the error of a track whose recognition the server's stop cut short.
+const Interrupted = "the server stopped while recognising this track"
+
+// Recover clears what a stop or a crash left (call it before the worker starts): tracks left
+// "working" become failed (so they are tried again, and count for the cap like any finished
+// track), and half-written texts are removed.
+func (s *OCRStore) Recover() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	err := s.db.Model(&OcrTrack{}).Where("state = ?", string(domain.OCRWorking)).
+		Updates(map[string]any{"state": string(domain.OCRFailed), "error": Interrupted}).Error
+	if tmps, gerr := filepath.Glob(filepath.Join(s.dir, "*.srt.tmp")); gerr == nil {
+		for _, p := range tmps {
+			_ = os.Remove(p)
+		}
+	}
+	return err
+}
 
 // Save implements ocrtracks.Store: the text (written atomically) and the row; then the folder is
 // kept under its cap.
