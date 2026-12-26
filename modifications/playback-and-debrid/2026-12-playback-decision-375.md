@@ -156,3 +156,9 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   the start's viewer session id and relay claim reach the choice (the link step runs on its own
   context). Tests in `playbacksession/service_test.go`, `debridstream/browser_start_test.go`,
   `viewersessions/browser_slot_test.go`, `sessions/sessions_test.go`.
+- **Image subtitles cost time in proportion to their data** (`internal/pgs/pgs.go`): an object
+  whose run-length data is shorter than 3 bytes per line is refused before its bitmap is
+  allocated (a 15-byte object declaring 1920 × 1080 made a full bitmap), and a packet decodes at
+  most two full-size bitmaps. Decoding now costs a few milliseconds per full-size bitmap made of
+  at least 3 KiB of data (about a third of a second of CPU per MiB of crafted data, measured,
+  against about 26 s before). Tests in `pgs_test.go`.

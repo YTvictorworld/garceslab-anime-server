@@ -44,6 +44,14 @@ const (
 	// MaxObjectSegmentsPerPacket is the most object segments one packet may hold: a full-size
 	// object takes about 64 of them (64 KiB each), and a display set has at most two objects.
 	MaxObjectSegmentsPerPacket = 256
+	// MaxPixelsPerPacket is the most bitmap pixels one packet may decode: two full-size objects
+	// (a display set shows at most two).
+	MaxPixelsPerPacket = 2 * MaxObjectWidth * MaxObjectHeight
+	// minRLEBytesPerLine is the least run-length data a line of a real object takes: its pixels
+	// (one byte at the least) and the two-byte end of line. An object whose data is shorter than
+	// this per line is refused before its bitmap is allocated: a few bytes declaring a full-size
+	// object no longer cost a full-size bitmap.
+	minRLEBytesPerLine = 3
 )
 
 // ErrTooLarge is returned for an object or composition over the limits above.
@@ -61,7 +69,10 @@ const (
 
 // PgsDecoder decodes PGS packets into images
 type PgsDecoder struct {
-	Palette            color.Palette
+	Palette color.Palette
+	// packetPixels counts the bitmap pixels the packet being decoded allocated
+	// (MaxPixelsPerPacket).
+	packetPixels       int
 	currentObject      *PgsObject
 	currentComposition *PgsComposition
 	objects            map[uint16]*PgsObject // Store completed objects by ID
@@ -134,6 +145,7 @@ func (d *PgsDecoder) DecodePacket(packet []byte) (image.Image, error) {
 	segmentCount := 0
 	decoded := 0
 	objectSegments := 0
+	d.packetPixels = 0
 
 	// Process all segments in the packet
 	for offset < len(packet) {
@@ -435,7 +447,20 @@ func checkObjectSize(width, height uint16) error {
 // decodeObject turns an object's run-length data into an image. The image gets its own copy of
 // the palette: a later palette segment must not change the colours of an image already handed
 // out.
+//
+// It is refused, before anything is allocated, when its data is too short for its height (each
+// line takes at least minRLEBytesPerLine bytes), or when the packet would decode more than
+// MaxPixelsPerPacket pixels: decoding then costs time and memory in proportion to the data read,
+// a few milliseconds per full-size bitmap made of at least 3 KiB of data.
 func (d *PgsDecoder) decodeObject(width, height uint16, rle []byte) (*image.Paletted, error) {
+	if len(rle) < int(height)*minRLEBytesPerLine {
+		return nil, fmt.Errorf("%w: %d bytes of object data for %d lines", ErrMalformed, len(rle), height)
+	}
+	pixels := int(width) * int(height)
+	if d.packetPixels+pixels > MaxPixelsPerPacket {
+		return nil, fmt.Errorf("%w: over %d bitmap pixels in one packet", ErrTooLarge, MaxPixelsPerPacket)
+	}
+	d.packetPixels += pixels
 	palette := make(color.Palette, len(d.Palette))
 	copy(palette, d.Palette)
 	img := image.NewPaletted(image.Rect(0, 0, int(width), int(height)), palette)

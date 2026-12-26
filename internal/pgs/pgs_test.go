@@ -516,3 +516,41 @@ func FuzzDecodeRLE(f *testing.F) {
 		}
 	})
 }
+
+// A 15-byte object declaring 1920×1080 with one byte of data allocated and decoded a full bitmap
+// (about 26 s of CPU per MiB of such objects). Data too short for the object's lines is now
+// refused before anything is allocated: a MiB of them costs almost nothing.
+func TestCraftedFullSizeObjectsCostLittle(t *testing.T) {
+	tiny := odsFirst(1, true, 0, MaxObjectWidth, MaxObjectHeight, []byte{1})
+	var packets [][]byte
+	for total := 0; total < 1<<20; total += len(tiny) {
+		packets = append(packets, tiny)
+	}
+	d := NewPgsDecoder()
+	start := time.Now()
+	n := bytesAllocated(func() {
+		for _, p := range packets {
+			_, err := d.DecodePacket(p)
+			require.ErrorIs(t, err, ErrMalformed)
+		}
+	})
+	require.Less(t, time.Since(start), 2*time.Second, "a MiB of crafted objects")
+	require.Less(t, n, uint64(64<<20), "allocated %d bytes for %d objects", n, len(packets))
+}
+
+// One packet decodes at most two full-size bitmaps (MaxPixelsPerPacket): the third is refused
+// before its bitmap is allocated.
+func TestPixelsPerPacketAreCapped(t *testing.T) {
+	full := odsFirst(1, true, 0, MaxObjectWidth, MaxObjectHeight, rleLines(MaxObjectWidth, MaxObjectHeight))
+	d := NewPgsDecoder()
+	img, err := d.DecodePacket(append(append([]byte{}, full...), full...))
+	require.NoError(t, err)
+	require.NotNil(t, img)
+	var decErr error
+	n := bytesAllocated(func() { _, decErr = d.DecodePacket(append(append(append([]byte{}, full...), full...), full...)) })
+	require.ErrorIs(t, decErr, ErrTooLarge)
+	require.Less(t, n, uint64(3*MaxObjectWidth*MaxObjectHeight), "the third bitmap was never allocated")
+	// The next packet starts its own count.
+	_, err = d.DecodePacket(full)
+	require.NoError(t, err)
+}
