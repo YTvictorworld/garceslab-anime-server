@@ -166,6 +166,7 @@ func TestParseBatchReplyAmbiguousRunOnIsDropped(t *testing.T) {
 		"last item":     `{"id":"b1","t":[[86,"Sí."],[84,"¡Buenos días!],[91,"]]}`,
 		"empty head":    `{"id":"b1","t":[[84,"],[85,"],[85,"Sí."]]}`,
 		"only a quote":  `{"id":"b1","t":[[84,"\"],[85,"],[85,"Sí."]]}`,
+		"only brackets": `{"id":"b1","t":[[84,"]],[85,"],[85,"Sí."]]}`,
 	}
 	for name, reply := range cases {
 		_, texts, _, err := ParseBatchReply(reply)
@@ -228,5 +229,37 @@ func TestFormatLeftoversThroughParserAndCheckLine(t *testing.T) {
 		if got := slices.Contains(issues, translate.IssueFormat); got != c.debris {
 			t.Errorf("%q (source %q): format issue %v, want %v (%v)", out, c.src, got, c.debris, issues)
 		}
+	}
+}
+
+// rawEpisodeReply is a real reply of Qwen3-4B (IQ4_XS, llama-server with the batch schema) to the
+// chunk of lines 80-95 of a real episode, captured with the production prompt: after a forgotten
+// closing quote the next item's start lands in the text and the grammar repeats the item, and some
+// items hold nothing but leftovers (`]],[87,`).
+const rawEpisodeReply = `{"id":"b1","t":[[80,"Sí."],[81,"Eres exactamente el niño que buscamos."],[82,"¿Qué haces aquí⟦N⟧tan temprano en la mañana?],[83,"],[83,"Limpie el salón de práctica."],[84,"¿Qué?],[85,"],[85,"¿Lo hiciste solo?],[86,"],[86,"Claro. Es el trabajo de un principiante."],[87,"]],[87,"],[88,"]],[88,"],[89,"]],[89,"],[90,"¡Buenos días!],[91,"],[91,"¡Buenos días!],[92,"],[92,"¡Buenos días!],[93,"],[93,"Listo cuando quieras."],[94,"]],[94,"],[95,"]],[95,"]],"g":[ {"es":"trabajo de un principiante","src":"It's a newbie's job.","type":"phrase","why":"Explica la responsabilidad esperada de un novato en el entorno."},{"es":"difusión de magivision","src":"the proliferation of magivision","type":"phrase","why":"Término clave que se repite en el contexto de expansión tecnológica."},{"es":"Señorita Sharro","src":"Miss Sharro","type":"term","why":"Nombre formal usado en el contexto profesional."} ]}`
+
+func TestParseBatchReplyRealEpisodeReply(t *testing.T) {
+	id, texts, props, err := ParseBatchReply(rawEpisodeReply)
+	if err != nil || id != "b1" || len(props) != 3 {
+		t.Fatalf("%s %v %v", id, props, err)
+	}
+	want := map[int]string{
+		80: "Sí.", 81: "Eres exactamente el niño que buscamos.", 82: "¿Qué haces aquí⟦N⟧tan temprano en la mañana?",
+		83: "Limpie el salón de práctica.", 84: "¿Qué?", 85: "¿Lo hiciste solo?", 86: "Claro. Es el trabajo de un principiante.",
+		90: "¡Buenos días!", 91: "¡Buenos días!", 92: "¡Buenos días!", 93: "Listo cuando quieras.",
+	}
+	for k, v := range want {
+		if texts[k] != v {
+			t.Errorf("id %d: %q, want %q", k, texts[k], v)
+		}
+	}
+	// 87, 88, 89, 94 and 95 hold only leftovers: missing, so the retry translates them.
+	for _, k := range []int{87, 88, 89, 94, 95} {
+		if got, ok := texts[k]; ok {
+			t.Errorf("id %d accepted as %q", k, got)
+		}
+	}
+	if len(texts) != len(want) {
+		t.Errorf("%d texts, want %d: %v", len(texts), len(want), texts)
 	}
 }

@@ -151,7 +151,8 @@ func cutRunOnTail(text string, next int, hasNext bool) (string, bool, bool) {
 		head = text[:m[3]]
 	}
 	head = strings.TrimRightFunc(head, unicode.IsSpace)
-	if !hasNext || id != next || strings.Trim(head, ` "`) == "" {
+	// Nothing but quotes and brackets before the tail (`]],[87,`): no translation at all.
+	if !hasNext || id != next || strings.Trim(head, ` "[]`) == "" {
 		return text, true, false
 	}
 	return head, true, true

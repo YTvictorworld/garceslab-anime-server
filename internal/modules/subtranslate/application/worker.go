@@ -305,7 +305,9 @@ func (s *Service) runChunk(ctx context.Context, lj *liveJob, id int64, tr *Chunk
 	job := lj.job
 	s.mu.Unlock()
 
-	// Lines already in the translation memory don't go to the model (A3.12).
+	// Lines already in the translation memory don't go to the model (A3.12). A remembered
+	// translation with leftovers of the reply format (saved before the reply parser and the line
+	// checks caught them) is not reused: the line is translated again and the memory overwritten.
 	memory := map[string]string{}
 	var keys []string
 	for _, l := range in.Lines {
@@ -318,7 +320,7 @@ func (s *Service) runChunk(ctx context.Context, lj *liveJob, id int64, tr *Chunk
 	send.Before, send.After = in.Before, in.After
 	results := map[int]LineResult{}
 	for _, l := range in.Lines {
-		if t, ok := memory[memoryKey(l.Masked.Text)]; ok && l.Masked.Check(t).OK() {
+		if t, ok := memory[memoryKey(l.Masked.Text)]; ok && l.Masked.Check(t).OK() && memoryClean(l, t) {
 			results[l.ID] = LineResult{ID: l.ID, Text: t, Final: finalText(l, t)}
 			continue
 		}
@@ -341,6 +343,12 @@ func (s *Service) runChunk(ctx context.Context, lj *liveJob, id int64, tr *Chunk
 		}
 	}
 	s.finishChunk(ctx, lj, id, in, readOrders, results, stats, props, err, s.d.Clock.Now().Sub(start))
+}
+
+// memoryClean: a remembered translation has no leftovers of the reply format, unless the source
+// line has the same pattern.
+func memoryClean(l ChunkLine, t string) bool {
+	return !translate.HasFormatDebris(markers.Plain(t)) || translate.HasFormatDebris(markers.Plain(l.Masked.Text))
 }
 
 func memoryKey(masked string) string { return strings.Join(strings.Fields(masked), " ") }

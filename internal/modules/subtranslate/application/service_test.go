@@ -480,3 +480,30 @@ func TestCancelAndDelete(t *testing.T) {
 	_, err := h.svc.JobStatusFor(context.Background(), st.JobID, "")
 	require.ErrorIs(t, err, application.ErrNotFound)
 }
+
+// The real retest of a fixed build gave the same `],[83,` lines: they came from the translation
+// memory, saved by the run before the fix. A remembered translation with leftovers of the reply
+// format is translated again (and the memory overwritten); a clean one is still reused.
+func TestMemoryWithFormatLeftoversIsTranslatedAgain(t *testing.T) {
+	h := newHarness(t)
+	ctx := context.Background()
+	line0 := "Line number 0: where were you yesterday, my friend?"
+	line1 := "Line number 1: where were you yesterday, my friend?"
+	require.NoError(t, h.store.MemoryPut(ctx, 100, "es-419", "equilibrado", map[string]string{
+		line0: "¿Dónde estabas ayer, amigo? Línea 0.],[1,",
+		line1: "Línea 1 guardada en la memoria, amigo.",
+	}))
+	f := file(1)
+	h.ext.add(f, english(), 12)
+	st := h.svc.StreamStatus(ctx, req(f, 1, "tv1"))
+	require.NotEmpty(t, st.JobID, "%+v", st)
+	h.waitDone(st.JobID)
+	data, _, err := h.svc.ResultFile(ctx, st.JobID)
+	require.NoError(t, err)
+	require.NotContains(t, string(data), "],[")
+	require.Contains(t, string(data), "Línea 1 guardada en la memoria, amigo.")
+	m, err := h.store.MemoryLookup(ctx, 100, "es-419", []string{line0})
+	require.NoError(t, err)
+	require.NotEmpty(t, m[line0])
+	require.NotContains(t, m[line0], "],[", "the memory is overwritten with the new translation")
+}
