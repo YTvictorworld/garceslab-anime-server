@@ -1,5 +1,5 @@
 # Dependencies and updates
-<!-- summary: Dependabot updates, and the chromedp v0.24 migration of the extensions' `ChromeDP` API with its tests -->
+<!-- summary: Dependabot updates, the chromedp v0.24 migration of the extensions' `ChromeDP` API with its tests, and the image's pinned jellyfin-ffmpeg (NVIDIA driver needs) -->
 
 Go modules (`go.mod`), the web interface's npm packages (`seanime-web/package.json`), GitHub
 Actions and the Docker base images are kept up to date by Dependabot
@@ -11,6 +11,8 @@ Actions and the Docker base images are kept up to date by Dependabot
   [CONTRIBUTING.md](../../CONTRIBUTING.md)). When an update needs code changes, it gets an issue
   and a pull request of its own that carries the update and the changes, and the Dependabot
   pull request is closed as superseded.
+- Dependabot doesn't see the image's ffmpeg package: it is pinned by hand, see
+  [jellyfin-ffmpeg](#jellyfin-ffmpeg-the-images-ffmpeg) below.
 - Dependabot's titles (`chore(deps): bump …`) are already Conventional Commits, which the
   *PR ready* check requires because the title becomes the squash commit on `main`
   ([Merging](../../CONTRIBUTING.md#merging-squash-only)).
@@ -72,3 +74,75 @@ nothing) if they can't reach the browser. Error messages that come from chromedp
   In a container, Chromium needs `--no-sandbox`: put a small `chromium` wrapper that runs
   `/usr/bin/chromium --no-sandbox "$@"` first in `PATH`, and give the container
   `--shm-size=1g`.
+
+## jellyfin-ffmpeg (the image's ffmpeg)
+
+The server image runs on `debian:trixie-slim` with
+[jellyfin-ffmpeg](https://github.com/jellyfin/jellyfin-ffmpeg) instead of Alpine's ffmpeg, so
+that the video converter can use an NVIDIA GPU (NVENC to encode, NVDEC to decode, `scale_cuda`
+to resize; plan of #100, step 11). NVIDIA's driver libraries are glibc libraries: the NVIDIA
+Container Toolkit mounts them into the container when it is given the GPU, and they don't load
+in Alpine. Installed in `/usr/lib/jellyfin-ffmpeg/`; `/usr/bin/ffmpeg` and `/usr/bin/ffprobe`
+link to it, the paths the Alpine image had, so the server's default (`ffmpeg`/`ffprobe` from
+`PATH`) and a path saved in the settings keep working.
+
+**Pinned version: 8.1.3-2** (`jellyfin-ffmpeg8_8.1.3-2-trixie_<arch>.deb`), by version and
+sha256 per architecture in the `Dockerfile` (`JELLYFIN_FFMPEG_*` build arguments).
+
+**Why this version: the NVENC API it asks the driver for.** An ffmpeg build asks the driver for
+the NVENC API version of the `nv-codec-headers` it was compiled with, and refuses to encode if
+the driver offers less: the mini PC's NVIDIA driver 595.71.05 offers NVENC API 13.0, and builds
+against 13.1 headers fail there with "Driver does not support the required nvenc API version.
+Required: 13.1 Found: 13.0". jellyfin-ffmpeg 8.1.3-2's Debian packages are built against
+**nv-codec-headers n12.0.16.1** (`git clone -b n12.0.16.1` in the release's `docker-build.sh`,
+the script that builds the `.deb` files): NVENC API **12.0**, minimum driver **520.56.06** on
+Linux (the headers' `README`). The binary agrees: `ffmpeg -h encoder=h264_nvenc` has none of the
+options ffmpeg only compiles with newer headers (`split_encode_mode` needs 12.1; `unidir_b`,
+`tf_level`, `lookahead_level` need 12.2). So it opens NVENC on driver 595, and on any driver
+from 520.56.06 on.
+
+**Updating the pin:**
+
+1. In the new release's `docker-build.sh` (the `FFNVCODEC` part), read the `nv-codec-headers`
+   tag. Its `include/ffnvcodec/nvEncodeAPI.h` gives `NVENCAPI_MAJOR_VERSION`/`MINOR_VERSION`;
+   it must not be above what the GPU machine's driver offers (13.0 for driver 595; 13.1 needs
+   driver 610 or newer). The portable builds (`builder/scripts.d/50-ffnvcodec.sh`) are not the
+   `.deb` files.
+2. Change the version and both sha256 in the `Dockerfile` (the release page lists each
+   asset's sha256). The package must be the build for the image's Debian release (`trixie`).
+3. `docker build` and `scripts/image-smoke.sh <image>`, which CI's Docker job also runs.
+4. On the GPU machine, open NVENC with the image (below).
+
+**Checking it on the GPU machine.** CI and development machines have no GPU, so `h264_nvenc`
+is only *listed* there. On the machine with the NVIDIA GPU and the NVIDIA Container Toolkit
+(CDI), this encodes 1080p to 720p on the GPU, then decodes a 10-bit HEVC file with NVDEC and
+encodes it again, the same steps as the converter:
+
+```sh
+docker run --rm --device nvidia.com/gpu=all -e NVIDIA_DRIVER_CAPABILITIES=compute,video,utility \
+  --entrypoint sh garceslab-anime-server:<tag> -c '
+  nvidia-smi --query-gpu=name,driver_version,memory.free --format=csv,noheader || true
+  ffmpeg -hide_banner -loglevel error -init_hw_device cuda=gpu -filter_hw_device gpu \
+    -f lavfi -i testsrc2=s=1920x1080:r=24:d=5 -vf format=nv12,hwupload,scale_cuda=1280:720 \
+    -c:v h264_nvenc -preset p4 -rc vbr -b:v 3M -f null - &&
+  ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=s=1920x1080:r=24:d=3 \
+    -c:v hevc_nvenc -profile:v main10 -pix_fmt p010le /tmp/hevc10.mkv &&
+  ffmpeg -hide_banner -loglevel error -hwaccel cuda -hwaccel_output_format cuda -i /tmp/hevc10.mkv \
+    -vf scale_cuda=1280:720:format=nv12 -c:v h264_nvenc -preset p4 -b:v 3M -f null - &&
+  echo "NVENC and NVDEC work"'
+```
+
+It prints `NVENC and NVDEC work`, or ffmpeg's error ("Required: x.y Found: x.y" means the
+driver is older than the build's headers; "Cannot load libcuda.so.1" means the container
+didn't get the GPU).
+
+**Other details:**
+
+- On arm64 the package has no NVIDIA support (jellyfin-ffmpeg builds it for amd64 only); the
+  smoke test skips those checks there.
+- The image is larger than the Alpine one: 447 MB instead of 230 MB (measured with
+  `docker image inspect`, 2026-12), most of it jellyfin-ffmpeg (224 MB installed) and its
+  libraries.
+- `NVIDIA_DRIVER_CAPABILITIES=compute,video,utility` is set in the image: what the toolkit
+  mounts when the container is given the GPU (`video` for NVENC/NVDEC, `compute` for
+  `scale_cuda`, `utility` for `nvidia-smi`). The image gets no GPU by default.

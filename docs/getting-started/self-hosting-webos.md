@@ -85,6 +85,22 @@ that volume to keep your profiles and lists.
 To update later: `git pull && docker compose up -d --build` (or `docker compose pull && docker
 compose up -d` once you use the published image). The server never updates itself.
 
+### Optional: an NVIDIA graphics card
+
+The image's video converter can use an NVIDIA graphics card (NVIDIA driver 520.56.06 or newer
+on the host, and the NVIDIA Container Toolkit with CDI). Without one the server works the same.
+To give it the card, add to the service in `compose.yaml`:
+
+```yaml
+    devices:
+      - nvidia.com/gpu=all
+    environment:
+      NVIDIA_DRIVER_CAPABILITIES: "compute,video,utility"
+```
+
+(merge the `environment` line with the existing ones). To check that the container can use the
+card, see [jellyfin-ffmpeg](../development/dependencies.md#jellyfin-ffmpeg-the-images-ffmpeg).
+
 ### Set a server password
 
 Open `http://<server-address>:43211` in a browser on your network, go to **Settings → Server**

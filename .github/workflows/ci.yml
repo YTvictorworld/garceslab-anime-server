@@ -170,9 +170,13 @@ jobs:
         with:
           context: .
           push: false
+          load: true
           tags: garceslab-anime-server:ci
           build-args: |
             VERSION=ci
             REVISION=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # ffmpeg has what playback needs (NVENC listed; it can't be opened without a GPU).
+      - name: Image smoke test
+        run: scripts/image-smoke.sh garceslab-anime-server:ci

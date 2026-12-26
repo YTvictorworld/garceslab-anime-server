@@ -666,10 +666,14 @@ The TV gets no quality menu: it is at home on the LAN and plays the original.
     `82bd7422530740af738891c54b548eadf9bb572ff875976eddbe231e6f02482b`). **It must open
     `h264_nvenc` on NVENC API 13.0 / driver 595** (section 4.6); if it needs 13.1, the step pins a
     **jellyfin-ffmpeg 7.1.x** build instead (ffmpeg 7.1.1 was measured working). Updating the
-    host driver to 610+ is the other way out, the owner's choice, not required by this plan;
+    host driver to 610+ is the other way out, the owner's choice, not required by this plan.
+    **Checked in step 11: 8.1.3-2 is pinned.** Its Debian packages are built against
+    nv-codec-headers n12.0.16.1, so it asks for NVENC API 12.0 (driver 520.56.06 or newer),
+    below the 13.0 driver 595 offers (evidence and the GPU-machine check:
+    [jellyfin-ffmpeg](../development/dependencies.md#jellyfin-ffmpeg-the-images-ffmpeg));
   - Tesseract with `eng`, `fra`, `spa` from Debian (step 15);
   - **size:** Debian slim plus jellyfin-ffmpeg is larger than Alpine with its ffmpeg, about
-    +150–250 MB; the step measures it and writes it in the PR;
+    +150–250 MB; the step measures it and writes it in the PR (measured: 230 MB → 447 MB);
   - the **smoke test** (CI) checks ffmpeg has the Matroska demuxer, the HLS/MPEG-TS muxer, AAC,
     libx264, `h264_nvenc` and `scale_cuda` listed, and `tesseract --version`/`--list-langs`. It
     can't open NVENC without a GPU: that is the test-server check (section 13.3).
