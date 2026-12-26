@@ -21,6 +21,34 @@ const (
 	SegEND = 0x80 // End of Display Set
 )
 
+// Limits for subtitles read from files nobody checked (plan #100, §12.2): a crafted packet must
+// not make the server allocate gigabytes or keep growing state. A Blu-ray's image subtitles are
+// drawn for a 1920×1080 video, so no real object is larger; the spec allows two objects per
+// composition and 64 per epoch.
+const (
+	// MaxObjectWidth and MaxObjectHeight are the largest object (bitmap) the decoder accepts.
+	MaxObjectWidth  = 1920
+	MaxObjectHeight = 1080
+	// MaxObjectDataBytes is the most run-length data one object may carry: the worst case of a
+	// full-size object (two bytes per pixel, plus an end of line per row), so no valid object is
+	// refused.
+	MaxObjectDataBytes = 2*MaxObjectWidth*MaxObjectHeight + 2*MaxObjectHeight
+	// MaxCompositionObjects is the most objects one presentation composition may list.
+	MaxCompositionObjects = 64
+	// MaxStoredObjects is the most completed objects the decoder remembers by id.
+	MaxStoredObjects = 64
+	// MaxObjectsPerPacket is the most bitmaps one packet (a display set) may decode: a few bytes
+	// of run-length data make a full-size bitmap, so a packet of thousands of tiny objects would
+	// otherwise allocate gigabytes.
+	MaxObjectsPerPacket = 16
+)
+
+// ErrTooLarge is returned for an object or composition over the limits above.
+var ErrTooLarge = errors.New("pgs: object or composition over the size limits")
+
+// ErrMalformed is returned for a segment whose fields contradict each other.
+var ErrMalformed = errors.New("pgs: malformed segment")
+
 const (
 	CompStateNormal           = 0x00 // Normal: New display
 	CompStateAcquisitionPoint = 0x40 // Acquisition Point: New epoch start
@@ -98,6 +126,7 @@ func (d *PgsDecoder) DecodePacket(packet []byte) (image.Image, error) {
 	var resultImg image.Image
 	offset := 0
 	segmentCount := 0
+	decoded := 0
 
 	// Process all segments in the packet
 	for offset < len(packet) {
@@ -125,6 +154,10 @@ func (d *PgsDecoder) DecodePacket(packet []byte) (image.Image, error) {
 			img, err = d.parseODS(payload)
 			if img != nil {
 				resultImg = img
+				decoded++
+				if decoded > MaxObjectsPerPacket {
+					return nil, fmt.Errorf("%w: over %d objects in one packet", ErrTooLarge, MaxObjectsPerPacket)
+				}
 			}
 		case SegPCS:
 			err = d.parsePCS(payload)
@@ -191,6 +224,9 @@ func (d *PgsDecoder) parsePCS(data []byte) error {
 	}
 
 	numObjects := int(data[10])
+	if numObjects > MaxCompositionObjects {
+		return fmt.Errorf("%w: %d composition objects", ErrTooLarge, numObjects)
+	}
 	offset := 11
 
 	// Parse composition objects
@@ -230,6 +266,10 @@ func (d *PgsDecoder) parsePCS(data []byte) error {
 		comp.Objects = append(comp.Objects, obj)
 	}
 
+	if comp.CompositionState == CompStateEpochStart {
+		// A new epoch starts from nothing: objects of the last one are never shown again.
+		clear(d.objects)
+	}
 	d.currentComposition = comp
 	return nil
 }
@@ -272,73 +312,130 @@ func (d *PgsDecoder) parseWDS(data []byte) error {
 
 // parseODS parses the RLE bitmap data
 func (d *PgsDecoder) parseODS(data []byte) (image.Image, error) {
-	// Header: ID(2) + Version(1) + Sequence(1) + DataLength(3) + Width(2) + Height(2)
-	if len(data) < 11 {
+	// Header: ID(2) + Version(1) + Sequence(1), then in the first segment of an object only:
+	// DataLength(3) + Width(2) + Height(2).
+	if len(data) < 4 {
 		return nil, errors.New("ODS too short")
 	}
 
 	objectID := binary.BigEndian.Uint16(data[0:2])
 	version := data[2]
 	sequenceFlag := data[3]
-	dataLength := binary.BigEndian.Uint32([]byte{0, data[4], data[5], data[6]})
-	width := binary.BigEndian.Uint16(data[7:9])
-	height := binary.BigEndian.Uint16(data[9:11])
 
-	// RLE data starts after header
-	rleData := data[11:]
-
-	// Handle multi-segment objects
+	var dataLength uint32
+	var width, height uint16
+	var rleData []byte
 	if sequenceFlag&0x80 != 0 {
+		if len(data) < 11 {
+			return nil, errors.New("ODS too short")
+		}
+		dataLength = binary.BigEndian.Uint32([]byte{0, data[4], data[5], data[6]})
+		width = binary.BigEndian.Uint16(data[7:9])
+		height = binary.BigEndian.Uint16(data[9:11])
+		// RLE data starts after header
+		rleData = data[11:]
+	}
+
+	switch {
+	case sequenceFlag&0xC0 == 0xC0:
+		// Single segment object: the whole bitmap is here. An object being assembled is dropped
+		// (it can't be completed any more).
+		d.currentObject = nil
+		if err := checkObjectSize(width, height); err != nil {
+			return nil, err
+		}
+		if len(rleData) > MaxObjectDataBytes {
+			return nil, fmt.Errorf("%w: %d bytes of object data", ErrTooLarge, len(rleData))
+		}
+		img, err := d.decodeObject(width, height, rleData)
+		if err != nil {
+			return nil, err
+		}
+		return img, nil
+
+	case sequenceFlag&0x80 != 0:
 		// First segment, initialize object
+		d.currentObject = nil
+		if err := checkObjectSize(width, height); err != nil {
+			return nil, err
+		}
+		if len(rleData) > MaxObjectDataBytes {
+			return nil, fmt.Errorf("%w: %d bytes of object data", ErrTooLarge, len(rleData))
+		}
+		// The declared length (which counts the 4 bytes of width and height) only sizes the
+		// buffer, and never past the limit: a crafted length must not allocate 16 MiB.
+		capacity := min(max(int(dataLength)-4, len(rleData)), MaxObjectDataBytes)
 		d.currentObject = &PgsObject{
 			ID:       objectID,
 			Version:  version,
 			Width:    width,
 			Height:   height,
-			Data:     make([]byte, 0, dataLength),
+			Data:     make([]byte, 0, capacity),
 			Complete: false,
 		}
 		d.currentObject.Data = append(d.currentObject.Data, rleData...)
-	} else if sequenceFlag&0x40 != 0 {
-		// Last segment, complete object
-		if d.currentObject != nil && d.currentObject.ID == objectID {
-			d.currentObject.Data = append(d.currentObject.Data, rleData...)
-			d.currentObject.Complete = true
+		return nil, nil
 
-			// Decode complete object
-			img := image.NewPaletted(
-				image.Rect(0, 0, int(d.currentObject.Width), int(d.currentObject.Height)),
-				d.Palette,
-			)
-
-			err := decodeRLE(d.currentObject.Data, img.Pix, int(d.currentObject.Width), int(d.currentObject.Height))
-			if err != nil {
-				return nil, fmt.Errorf("failed to decode RLE: %w", err)
-			}
-
-			// Store completed object for potential composition use
-			d.objects[d.currentObject.ID] = d.currentObject
+	default:
+		// Middle (0x00) or last (0x40) segment: only continues the object being assembled, with
+		// the same id; anything else (a lost first segment) is ignored. The fields after the
+		// sequence flag are object data here: a continuation segment has no length, width or
+		// height, so its data starts right after the flag.
+		obj := d.currentObject
+		if obj == nil || obj.ID != objectID {
+			return nil, nil
+		}
+		more := data[4:]
+		if len(obj.Data)+len(more) > MaxObjectDataBytes {
 			d.currentObject = nil
-			return img, nil
+			return nil, fmt.Errorf("%w: over %d bytes of object data", ErrTooLarge, MaxObjectDataBytes)
 		}
-	} else {
-		// Middle segment - append data
-		if d.currentObject != nil && d.currentObject.ID == objectID {
-			d.currentObject.Data = append(d.currentObject.Data, rleData...)
+		obj.Data = append(obj.Data, more...)
+		if sequenceFlag&0x40 == 0 {
+			return nil, nil
 		}
-	}
-
-	// Single segment object (0xC0)
-	if sequenceFlag == 0xC0 {
-		img := image.NewPaletted(image.Rect(0, 0, int(width), int(height)), d.Palette)
-		err := decodeRLE(rleData, img.Pix, int(width), int(height))
+		d.currentObject = nil
+		obj.Complete = true
+		img, err := d.decodeObject(obj.Width, obj.Height, obj.Data)
 		if err != nil {
-			return nil, fmt.Errorf("failed to decode RLE: %w", err)
+			return nil, err
 		}
+		d.storeObject(obj)
 		return img, nil
 	}
+}
 
-	return nil, nil
+// checkObjectSize refuses an empty object or one over the size limits.
+func checkObjectSize(width, height uint16) error {
+	if width == 0 || height == 0 {
+		return fmt.Errorf("%w: empty %dx%d object", ErrMalformed, width, height)
+	}
+	if width > MaxObjectWidth || height > MaxObjectHeight {
+		return fmt.Errorf("%w: %dx%d object", ErrTooLarge, width, height)
+	}
+	return nil
+}
+
+// decodeObject turns an object's run-length data into an image. The image gets its own copy of
+// the palette: a later palette segment must not change the colours of an image already handed
+// out.
+func (d *PgsDecoder) decodeObject(width, height uint16, rle []byte) (*image.Paletted, error) {
+	palette := make(color.Palette, len(d.Palette))
+	copy(palette, d.Palette)
+	img := image.NewPaletted(image.Rect(0, 0, int(width), int(height)), palette)
+	if err := decodeRLE(rle, img.Pix, int(width), int(height)); err != nil {
+		return nil, fmt.Errorf("failed to decode RLE: %w", err)
+	}
+	return img, nil
+}
+
+// storeObject remembers a completed object by id, up to MaxStoredObjects of them (a new id past
+// the limit is not remembered; replacing a known id always is).
+func (d *PgsDecoder) storeObject(obj *PgsObject) {
+	if _, known := d.objects[obj.ID]; !known && len(d.objects) >= MaxStoredObjects {
+		return
+	}
+	d.objects[obj.ID] = obj
 }
 
 // decodeRLE implements the specific Run-Length Encoding used in PGS

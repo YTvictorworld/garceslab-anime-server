@@ -1,7 +1,7 @@
 # Playing any stream on any device: the playback decision (#375)
 
 Date: 2026-12
-Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/modules/playback/README.md`, `internal/modules/playback/contracts/matroska/metadata.go`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/playback/infrastructure/matroska/source.go`, `internal/modules/playback/domain/`, `internal/modules/playback/infrastructure/transcoder/cassette/`, `internal/modules/playback/infrastructure/loopback/`, `internal/util/http/filestream.go`, `internal/shared/logging/redact_error.go`
+Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/modules/playback/README.md`, `internal/modules/playback/contracts/matroska/metadata.go`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/playback/infrastructure/matroska/source.go`, `internal/modules/playback/domain/`, `internal/modules/playback/infrastructure/transcoder/cassette/`, `internal/modules/playback/infrastructure/loopback/`, `internal/util/http/filestream.go`, `internal/shared/logging/redact_error.go`, `internal/pgs/pgs.go`
 
 ## 2026-12 (playback: describing a file and choosing how it plays on each device, #375)
 
@@ -65,3 +65,19 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   answers a connection from another machine with the same 404 as an unknown session, without a
   log line. Tests in `cassette/remote_input_test.go`, `cassette/multi_session_test.go`,
   `loopback/server_test.go`.
+- **Image subtitles from untrusted files can't crash or exhaust the server** (Seanime's PGS
+  decoder `internal/pgs/pgs.go`; `infrastructure/matroska/mkvparser.go`): the decoder allocated
+  a bitmap of whatever size an object segment said (up to 65535 × 65535, 4 GiB from 11 bytes),
+  kept growing an object's data and the objects it remembered without limit, and shared one
+  palette between every image it returned. It now refuses objects over 1920 × 1080 or empty
+  ones, caps an object's data at the worst case of a full-size bitmap (and never sizes a buffer
+  from the declared length past it), compositions at 64 objects, the bitmaps one packet may
+  decode at 16 and the objects it remembers at 64 (forgotten at each new epoch), and gives each
+  image its own palette. It also read an object's continuation segments as if they repeated the
+  first one's length, width and height, dropping 7 bytes of bitmap from each: an object over one
+  segment (a large sign) came out garbled; continuation data now starts right after the
+  sequence flag. The Matroska parser inflates a compressed subtitle packet up to 16 MiB (a zlib
+  bomb is skipped) and samples its PGS warnings (step 8 of the plan, before PGS read from a
+  stream reaches the new subtitle side channel). Tests in `internal/pgs/pgs_test.go` (the
+  generated test videos' known bitmaps, split objects, the limits, two fuzz targets) and
+  `infrastructure/matroska/subtitle_limits_test.go`.

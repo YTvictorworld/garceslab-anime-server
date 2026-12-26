@@ -612,11 +612,11 @@ func (mp *MetadataParser) ExtractSubtitles(ctx context.Context, newReader io.Rea
 
 			// Decompress if needed
 			if track.ParserContentEncodings != nil {
-				if zr, err := zlib.NewReader(bytes.NewReader(subtitleData)); err == nil {
-					if buf, err := io.ReadAll(zr); err == nil {
-						subtitleData = buf
-					}
-					_ = zr.Close()
+				var ok bool
+				if subtitleData, ok = decompressSubtitle(subtitleData); !ok {
+					sampler.Warn().Uint8("track", packet.Track).
+						Msg("mkvparser: Skipping a subtitle packet larger than the limit once decompressed")
+					continue
 				}
 			}
 
@@ -716,7 +716,8 @@ func (mp *MetadataParser) processSubtitleData(
 		// Decode PGS packet
 		img, err := decoder.DecodePacket(subtitleData)
 		if err != nil {
-			mp.logger.Warn().Err(err).Uint8("track", trackNum).Msg("mkvparser: Failed to decode PGS packet")
+			// Sampled: a broken or crafted file can have thousands of bad packets.
+			sampler.Warn().Err(err).Uint8("track", trackNum).Msg("mkvparser: Failed to decode PGS packet")
 			return nil
 		}
 
@@ -865,6 +866,30 @@ func (mp *MetadataParser) processSubtitleData(
 	}
 
 	return subtitleEvent
+}
+
+// maxSubtitlePacketBytes is the most bytes a subtitle packet may take once decompressed: far
+// more than any real one (a full-screen PGS display set is a few MiB), and small enough that a
+// crafted packet (a few KiB of zlib data can expand to gigabytes) can't exhaust the memory.
+const maxSubtitlePacketBytes = 16 << 20
+
+// decompressSubtitle inflates a zlib-compressed subtitle packet. It reports false when the
+// packet is larger than maxSubtitlePacketBytes once decompressed; data that isn't zlib is
+// returned as it is (Seanime's behaviour: the track's encoding may be header stripping).
+func decompressSubtitle(data []byte) ([]byte, bool) {
+	zr, err := zlib.NewReader(bytes.NewReader(data))
+	if err != nil {
+		return data, true
+	}
+	defer zr.Close()
+	buf, err := io.ReadAll(io.LimitReader(zr, maxSubtitlePacketBytes+1))
+	if len(buf) > maxSubtitlePacketBytes {
+		return nil, false
+	}
+	if err != nil {
+		return data, true
+	}
+	return buf, true
 }
 
 func sendSubtitleEvent(ctx context.Context, subtitleCh chan<- *SubtitleEvent, event *SubtitleEvent, seekTargetTimeMs float64) bool {
