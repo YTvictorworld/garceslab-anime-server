@@ -1,6 +1,7 @@
 import { NativePlayer_PlaybackInfo, Playback_PlaybackSession } from "@/api/generated/types"
 import { atom } from "jotai"
 import { atomWithImmer } from "jotai-immer"
+import type { ProfileCodec } from "./client-profile"
 import type { PlaybackQuality } from "./playback-quality"
 
 /** What the browser's "can it play this release?" check found (#100), for the audio menu. */
@@ -70,7 +71,8 @@ export type NativePlayerRestart = {
     /** Which episode it starts (the player checks it is the one playing). */
     mediaId: number
     episodeNumber: number
-    run: (changes: { audioTrack?: number }) => void
+    /** withoutCodecs: codecs taken out of the capability profile for this start (in memory). */
+    run: (changes: { audioTrack?: number, withoutCodecs?: ProfileCodec[] }) => void
 }
 export const nativePlayer_restartStreamAtom = atom<NativePlayerRestart | null>(null)
 

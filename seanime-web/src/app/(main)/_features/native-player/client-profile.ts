@@ -329,3 +329,36 @@ export function markCodecUnsupported(storage: KeyValueStorage | null, failed: Pr
         return null
     }
 }
+
+/**
+ * Whether a media error is evidence that the browser can't decode the release (step 13 review):
+ * only once its metadata loaded or frames were decoded. Before that, an error 4 is as likely an
+ * HTTP error of the stream (a relay restart, a debrid hiccup, a 5xx), which says nothing about the
+ * codecs: such an error starts again as it was, without touching the profile.
+ */
+export function decodeFailureEvidence(readyState: number | undefined, decodedFrames: number | undefined): boolean {
+    return (readyState ?? 0) >= 1 || (decodedFrames ?? 0) > 0
+}
+
+/** A codec's key, to tell failures of the same codec apart from others. */
+export function codecKey(c: ProfileCodec): string {
+    return c.kind === "video" ? `video:${c.codec}:${c.profile}:${c.bitDepth}` : `audio:${c.codec}`
+}
+
+/**
+ * The codecs the browser failed on during this page's life, by the episodes they failed on. A
+ * failure only takes the codec out for the restart (in memory); it is stored in the profile (for
+ * the rest of its day) when the same codec fails again on another episode.
+ */
+export class CodecFailures {
+    private episodes = new Map<string, Set<string>>()
+
+    /** Records a failure; true when the codec has now failed on two different episodes. */
+    record(c: ProfileCodec, episode: string): boolean {
+        const key = codecKey(c)
+        const seen = this.episodes.get(key) ?? new Set<string>()
+        seen.add(episode)
+        this.episodes.set(key, seen)
+        return seen.size >= 2
+    }
+}

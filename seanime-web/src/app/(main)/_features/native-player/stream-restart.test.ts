@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 import headers from "./__fixtures__/release-headers.json"
 import {
     CLIENT_PROFILE_STORAGE_KEY,
+    CodecFailures,
+    decodeFailureEvidence,
     failingCodec,
     loadStoredProfile,
     markCodecUnsupported,
@@ -117,5 +119,29 @@ describe("the restart's request", () => {
             playbackType: "browser", clientId: "laptop", audioTrack: 3, reuseRelease: true,
         })
         expect(restartRequest(first, {}).reuseRelease).toBe(true)
+    })
+})
+
+describe("a codec is blamed only on evidence, and stored only after two episodes (step 13 review)", () => {
+    it("an error before the metadata (an HTTP error of the stream) blames nothing", () => {
+        expect(decodeFailureEvidence(0, 0)).toBe(false)
+        expect(decodeFailureEvidence(undefined, undefined)).toBe(false)
+        expect(decodeFailureEvidence(1, 0)).toBe(true) // HAVE_METADATA
+        expect(decodeFailureEvidence(0, 12)).toBe(true) // frames were decoded
+    })
+
+    it("a failure counts once per episode; the second episode stores it", () => {
+        const f = new CodecFailures()
+        const high10 = { kind: "video" as const, codec: "h264", profile: "high10", bitDepth: 10 }
+        expect(f.record(high10, "21:3")).toBe(false)
+        expect(f.record(high10, "21:3")).toBe(false) // the same episode again
+        expect(f.record({ kind: "audio", codec: "flac" }, "21:4")).toBe(false) // another codec
+        expect(f.record(high10, "21:4")).toBe(true) // another episode
+    })
+
+    it("a later restart keeps the codecs taken out for this episode", () => {
+        const flac = { kind: "audio", codec: "flac" }
+        const first = { mediaId: 21, episodeNumber: 3, withoutCodecs: [flac], playbackType: "browser" }
+        expect(restartRequest(first, { audioTrack: 4 })).toMatchObject({ withoutCodecs: [flac], audioTrack: 4, reuseRelease: true })
     })
 })

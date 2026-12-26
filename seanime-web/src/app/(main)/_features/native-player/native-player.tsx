@@ -25,7 +25,7 @@ import { toast } from "sonner"
 import { useWebsocketMessageListener, useWebsocketSender } from "../../_hooks/handle-websockets"
 import { useSkipData } from "../video-core/_lib/aniskip"
 import { checkBrowserPlayback, currentBrowserMediaEnv, playbackErrorMessage, sanitizeServerError } from "./browser-playback"
-import { failingCodec, markCodecUnsupported, saveBandwidthKbps } from "./client-profile"
+import { CodecFailures, decodeFailureEvidence, failingCodec, markCodecUnsupported, saveBandwidthKbps } from "./client-profile"
 import { getSubtitleEvents, isSubtitleBatchCurrent } from "./native-player-subtitles"
 import { backoffDelay, singleFlight } from "./single-flight"
 import { episodeKey, restartApplies } from "./stream-restart"
@@ -106,6 +106,8 @@ export function NativePlayer() {
     const pendingResumeRef = React.useRef<{ key: string, currentTime: number, paused: boolean } | null>(null)
     // The episode the automatic retry after a media error was made for (one retry per episode).
     const retriedRef = React.useRef<string | null>(null)
+    // The codecs the browser failed on in this page, by episode (stored only after two episodes).
+    const codecFailuresRef = React.useRef(new CodecFailures())
 
     // AniSkip
     const { data: aniSkipData } = useSkipData(state?.playbackInfo?.media?.idMal, state?.playbackInfo?.episode?.progressNumber ?? -1)
@@ -607,9 +609,12 @@ export function NativePlayer() {
         setSwitchAudioTrack(offersAudioSwitch ? () => switchAudioTrack : null)
     }, [offersAudioSwitch, switchAudioTrack])
 
-    // §8.5: the browser said it plays the release but fails on it (MediaError 3 or 4): the codec
-    // that failed is taken out of the stored profile and the episode starts again through the
-    // server's ladder (repackaged or converted), once per episode.
+    // §8.5: the browser said it plays the release but fails on it (MediaError 3 or 4): the episode
+    // starts again through the server's ladder (repackaged or converted), once per episode. Only
+    // with evidence of a decode failure (metadata loaded, or frames decoded) is a codec blamed:
+    // the video's when no picture was decoded, else the audio track playing; it is taken out for
+    // this restart only, and stored in the profile when it fails again on another episode. An
+    // error before the metadata (an HTTP error of the stream) starts again as it was.
     function retryWithoutFailingCodec(code: number | undefined): boolean {
         if (code !== 3 && code !== 4) return false
         const r = restartForPlaying()
@@ -618,18 +623,23 @@ export function NativePlayer() {
         const key = episodeKey(info)
         if (retriedRef.current === key) return false
         const video = videoElementRef.current
-        const failed = failingCodec(info.mkvMetadata, !!video && video.videoWidth > 0, stateRef.current.browserPlayback?.mainAudioTrack)
-        if (!failed) return false
+        const decoded = video?.getVideoPlaybackQuality?.().totalVideoFrames ?? 0
+        let failed = null
+        if (decodeFailureEvidence(video?.readyState, decoded)) {
+            failed = failingCodec(info.mkvMetadata, !!video && (video.videoWidth > 0 || decoded > 0), stateRef.current.browserPlayback?.mainAudioTrack)
+        }
         retriedRef.current = key
-        markCodecUnsupported(browserStorage(), failed, Date.now())
-        log.warning("The browser failed on a codec it said it plays; starting again without it", failed)
+        if (failed && codecFailuresRef.current.record(failed, key)) {
+            markCodecUnsupported(browserStorage(), failed, Date.now())
+        }
+        log.warning("The browser failed to play the release; starting it again through the server", failed ?? "no decode evidence")
         rememberPosition()
         setState(draft => {
             draft.playbackError = null
             draft.loadingState = "This browser couldn't play the file as it is. Asking the server for another way..."
             return
         })
-        r.run({})
+        r.run(failed ? { withoutCodecs: [failed] } : {})
         return true
     }
 

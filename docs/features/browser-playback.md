@@ -89,10 +89,13 @@ the browser now lets the server decide how it plays on this browser, and the pla
   picking another one starts the episode again through the server, repackaged (or with that
   track's audio converted), at the same moment.
 - **A release the browser said it plays but can't** (the player's error "can't decode" or "not
-  supported" during direct play): the browser marks the codec that failed as unsupported in its
-  stored capabilities and starts the episode again through the server, which then repackages or
-  converts it, at the same moment. This happens once per episode; a second failure shows the
-  message as before.
+  supported" during direct play): the episode starts again through the server, same release and
+  file, at the same moment. When the error came after the file's metadata loaded (real evidence
+  of a decode failure), the codec that failed is left out of the capabilities for that restart,
+  so the server repackages or converts it; it is stored in the browser's capabilities (for the
+  rest of their day) only when the same codec fails again on another episode. An error before
+  the metadata (often an HTTP error of the stream) just starts again as it was. Once per episode;
+  a second failure shows the message as before.
 - **The TV** has no quality menu: it is at home and plays the original.
 
 ![Settings with the Quality entry, on Auto](../images/browser-quality-settings-menu.webp)

@@ -10,6 +10,7 @@ import { __debridstream_stateAtom } from "@/app/(main)/entry/_containers/torrent
 import { ForcePlaybackMethod, useForcePlaybackMethod } from "@/app/(main)/entry/_lib/handle-play-media"
 import { chooseDebridStreamPlaybackType, streamsUseBuiltInPlayer } from "@/app/(main)/entry/_lib/stream-playback-type"
 import { browserStartOptions } from "@/app/(main)/_features/native-player/client-profile-env"
+import { type ProfileCodec, withoutCodec } from "@/app/(main)/_features/native-player/client-profile"
 import { singleFlight } from "@/app/(main)/_features/native-player/single-flight"
 import { restartRequest } from "@/app/(main)/_features/native-player/stream-restart"
 import { nativePlayer_openExternallyAtom, nativePlayer_restartStreamAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
@@ -95,10 +96,14 @@ export function useHandleStartDebridStream() {
         } else if (!(variables as { preload?: boolean }).preload) {
             setRestart(null)
         }
-        let sent = variables
+        // Codecs the browser failed on, taken out of the profile for this start only (#100, §8.5).
+        const { withoutCodecs, ...asked } = variables as typeof variables & { withoutCodecs?: ProfileCodec[] }
+        let sent = asked as typeof variables
         if (variables.playbackType === "browser") {
             try {
-                sent = { ...variables, ...(await browserStartOptions()) }
+                const options = await browserStartOptions()
+                for (const c of withoutCodecs ?? []) options.clientProfile = withoutCodec(options.clientProfile, c)
+                sent = { ...asked, ...options } as typeof variables
             }
             catch (err) {
                 logger("DEBRID STREAM SELECTION").warning("Couldn't read this browser's capabilities", err)
