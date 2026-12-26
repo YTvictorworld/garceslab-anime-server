@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"image"
 	"image/color"
 	"image/png"
@@ -182,15 +183,13 @@ func TestClusterFalseMatches(t *testing.T) {
 
 	copy(data[40_000:], clusterID+"\x88\xE7\x81")
 	var reads [][2]int64
-	events := 0
 	err = readTrackFrom(bytes.NewReader(data), 1, func(start, stop int64) error {
 		reads = append(reads, [2]int64{start, stop})
 		if start == 30_000 {
-			return errNotACluster // a false match the demuxer refuses
+			return errNotACluster // a false match that doesn't parse
 		}
-		events++
 		return nil
-	}, func() int { return events })
+	})
 	require.NoError(t, err)
 	require.Equal(t, [][2]int64{{30_000, -1}, {40_000, -1}, {0, 40_000}}, reads, "the next match, then the part before it")
 
@@ -198,10 +197,58 @@ func TestClusterFalseMatches(t *testing.T) {
 	err = readTrackFrom(bytes.NewReader(data), 1, func(start, stop int64) error {
 		reads = append(reads, [2]int64{start, stop})
 		if start > 0 {
-			return errors.New("ocr: read the track: corrupt") // fails before any display set
+			return errNotACluster
 		}
 		return nil
-	}, func() int { return 0 })
+	})
 	require.NoError(t, err)
-	require.Equal(t, [][2]int64{{30_000, -1}, {40_000, -1}, {0, -1}}, reads, "every match failed: the whole file from its start")
+	require.Equal(t, [][2]int64{{30_000, -1}, {40_000, -1}, {0, -1}}, reads, "no match parsed: the whole file from its start")
+
+	// Final review: a transport error isn't a false match: the read fails (the job is retried
+	// later), nothing else is read.
+	reads = nil
+	reset := errors.New("connection reset by peer")
+	err = readTrackFrom(bytes.NewReader(data), 1, func(start, stop int64) error {
+		reads = append(reads, [2]int64{start, stop})
+		return fmt.Errorf("ocr: read the file: %w", reset)
+	})
+	require.ErrorIs(t, err, reset)
+	require.Equal(t, [][2]int64{{30_000, -1}}, reads)
+}
+
+// failingReader fails with err once it has given n bytes.
+type failingReader struct {
+	r   *bytes.Reader
+	n   int64
+	err error
+}
+
+func (f *failingReader) Read(b []byte) (int, error) {
+	pos, _ := f.r.Seek(0, io.SeekCurrent)
+	if pos >= f.n {
+		return 0, f.err
+	}
+	if rest := f.n - pos; int64(len(b)) > rest {
+		b = b[:rest]
+	}
+	return f.r.Read(b)
+}
+
+func (f *failingReader) Seek(o int64, w int) (int64, error) { return f.r.Seek(o, w) }
+
+// Final review: what a failure reading from a match means: data that doesn't parse is
+// errNotACluster (the next match is tried); the link failing is its own error.
+func TestReadFailureAtAMatch(t *testing.T) {
+	data := make([]byte, 100_000)
+	copy(data[30_000:], clusterID+"\x88\xE7\x81")
+	events := 0
+	emit := func(ImageEvent) error { return nil }
+
+	err := readTrackRange(context.Background(), bytes.NewReader(data), 3, 30_000, -1, &events, emit)
+	require.ErrorIs(t, err, errNotACluster, "garbage after the ID")
+
+	reset := errors.New("connection reset by peer")
+	err = readTrackRange(context.Background(), &failingReader{r: bytes.NewReader(data), n: 30_002, err: reset}, 3, 30_000, -1, &events, emit)
+	require.ErrorIs(t, err, reset)
+	require.NotErrorIs(t, err, errNotACluster)
 }

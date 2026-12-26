@@ -39,18 +39,18 @@ func ReadTrack(ctx context.Context, r io.ReadSeeker, track uint8, from int64, em
 	events := 0
 	return readTrackFrom(r, from, func(start, stop int64) error {
 		return readTrackRange(ctx, r, track, start, stop, &events, emit)
-	}, func() int { return events })
+	})
 }
 
 // clusterTries is how many Cluster IDs found after the viewer's position are tried before the
 // track is read from the file's start: the 4 bytes can appear inside other data.
 const clusterTries = 8
 
-// readTrackFrom reads from the first real cluster at or after from, then the part before; a
-// match that isn't a cluster (the demuxer can't start there, or reading fails before any
+// readTrackFrom reads from the first real cluster at or after from, then the part before. A
+// match that isn't a cluster (errNotACluster: the data there doesn't parse as one, before any
 // display set) is skipped for the next one, and after clusterTries, or none, the whole file is
-// read from its start.
-func readTrackFrom(r io.ReadSeeker, from int64, read func(start, stop int64) error, events func() int) error {
+// read from its start. Any other error (the link failing, the context ending) fails the read.
+func readTrackFrom(r io.ReadSeeker, from int64, read func(start, stop int64) error) error {
 	pos := from
 	for try := 0; from > 0 && try < clusterTries; try++ {
 		cluster, err := findCluster(r, pos)
@@ -60,10 +60,8 @@ func readTrackFrom(r io.ReadSeeker, from int64, read func(start, stop int64) err
 		if err != nil {
 			return err
 		}
-		before := events()
 		err = read(cluster, -1)
-		if err != nil && (errors.Is(err, errNotACluster) || events() == before) && !errors.Is(err, context.Canceled) &&
-			!errors.Is(err, context.DeadlineExceeded) {
+		if errors.Is(err, errNotACluster) {
 			pos = cluster + 1 // not a cluster after all
 			continue
 		}
@@ -75,21 +73,58 @@ func readTrackFrom(r io.ReadSeeker, from int64, read func(start, stop int64) err
 	return read(0, -1)
 }
 
-// errNotACluster: the demuxer couldn't start at a position.
+// errNotACluster: the data at a position doesn't parse as a cluster (only ever for a position
+// other than the file's start, before any display set was read from it).
 var errNotACluster = errors.New("ocr: the file can't be read from this position")
+
+// watchReader remembers the reader's own failures (the link, the context), so a parse error
+// caused by one isn't taken for data that isn't a cluster.
+type watchReader struct {
+	r   io.ReadSeeker
+	err error
+}
+
+func (w *watchReader) Read(b []byte) (int, error) {
+	n, err := w.r.Read(b)
+	if err != nil && !errors.Is(err, io.EOF) {
+		w.err = err
+	}
+	return n, err
+}
+
+func (w *watchReader) Seek(offset int64, whence int) (int64, error) {
+	n, err := w.r.Seek(offset, whence)
+	if err != nil {
+		w.err = err
+	}
+	return n, err
+}
+
+// parseError is what a failure at byte start means: the reader's own failure as it is; else, from
+// a position other than the file's start with nothing read from it yet, data that isn't a
+// cluster; else the file's error.
+func parseError(w *watchReader, start int64, emitted bool, err error) error {
+	if w.err != nil {
+		return fmt.Errorf("ocr: read the file: %w", w.err)
+	}
+	if start > 0 && !emitted {
+		return fmt.Errorf("%w: %v", errNotACluster, err)
+	}
+	return err
+}
 
 // readTrackRange reads the track's display sets from byte start (0: the file's start, else a
 // cluster) up to byte stop (-1: the end).
-func readTrackRange(ctx context.Context, r io.ReadSeeker, track uint8, start, stop int64, events *int, emit func(ImageEvent) error) error {
-	if _, err := r.Seek(start, io.SeekStart); err != nil {
+func readTrackRange(ctx context.Context, rs io.ReadSeeker, track uint8, start, stop int64, events *int, emit func(ImageEvent) error) error {
+	if _, err := rs.Seek(start, io.SeekStart); err != nil {
 		return err
 	}
+	r := &watchReader{r: rs}
+	emitted := false
+	packets := 0
 	demuxer, err := matroska.NewDemuxer(r, matroska.IDSegmentInfo)
 	if err != nil {
-		if start > 0 {
-			return fmt.Errorf("%w: %v", errNotACluster, err)
-		}
-		return fmt.Errorf("ocr: open the file: %w", err)
+		return parseError(r, start, false, fmt.Errorf("ocr: open the file: %w", err))
 	}
 	defer demuxer.Close()
 	demuxer.SetTrackMask(^(uint64(1) << (track - 1)))
@@ -116,11 +151,23 @@ func readTrackRange(ctx context.Context, r io.ReadSeeker, track uint8, start, st
 		}
 		packet, err := demuxer.ReadPacket()
 		if errors.Is(err, io.EOF) {
+			if start > 0 && packets == 0 {
+				// Not one block of any track from here to the end: what matched wasn't a cluster
+				// (a real one holds the video's blocks).
+				if r.err != nil {
+					return fmt.Errorf("ocr: read the file: %w", r.err)
+				}
+				return errNotACluster
+			}
 			return flush(0)
 		}
 		if err != nil {
-			return fmt.Errorf("ocr: read the track: %w", err)
+			if cerr := ctx.Err(); cerr != nil {
+				return cerr
+			}
+			return parseError(r, start, emitted, fmt.Errorf("ocr: read the track: %w", err))
 		}
+		packets++
 		if packet.Track != track {
 			continue
 		}
@@ -155,6 +202,7 @@ func readTrackRange(ctx context.Context, r io.ReadSeeker, track uint8, start, st
 		ev.X, ev.Y, ev.Width, ev.Height = int(obj.X), int(obj.Y), b.Dx(), b.Dy()
 		ev.CanvasWidth, ev.CanvasHeight = int(comp.Width), int(comp.Height)
 		pending = &ev
+		emitted = true
 	}
 }
 
