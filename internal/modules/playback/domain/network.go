@@ -39,3 +39,23 @@ func ParseQuality(s string, n Network) (Quality, bool) {
 	q := Quality(s)
 	return q, knownQuality(q)
 }
+
+// NetworkClass is where a device is for a remembered quality: "home" on the LAN, "away" on the
+// tailnet and the internet (the same split as the default quality).
+func NetworkClass(n Network) string {
+	if n == NetworkLAN {
+		return "home"
+	}
+	return "away"
+}
+
+// PickQuality is the quality a start asks for: one it names outright (old clients, the TV),
+// else the person's pick remembered for where the device is now (byNetwork, keyed by
+// NetworkClass), else "" (the network's default). A pick made at home never applies away: the
+// original that plays at home would stall on a slower connection.
+func PickQuality(explicit string, byNetwork map[string]string, n Network) string {
+	if explicit != "" {
+		return explicit
+	}
+	return byNetwork[NetworkClass(n)]
+}

@@ -58,8 +58,10 @@ type BrowserChoice struct {
 	Quality         string
 	Network         string
 	// AudioTrack is the audio track asked for (0: the file's default).
-	AudioTrack  int64
-	AllowDirect bool
+	AudioTrack int64
+	// QualityByNetwork is the person's pick per place ("home", "away").
+	QualityByNetwork map[string]string
+	AllowDirect      bool
 	// OnQueue hears how many are ahead while the start waits for a conversion slot.
 	OnQueue func(ahead int)
 }

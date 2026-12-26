@@ -65370,6 +65370,15 @@
         "comments": []
       },
       {
+        "name": "QualityByNetwork",
+        "jsonName": "QualityByNetwork",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "AllowDirect",
         "jsonName": "AllowDirect",
         "goType": "bool",
@@ -66793,6 +66802,15 @@
         "goType": "string",
         "typescriptType": "string",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "QualityByNetwork",
+        "jsonName": "QualityByNetwork",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
         "public": true,
         "comments": []
       },
@@ -70311,6 +70329,15 @@
         "goType": "int64",
         "typescriptType": "number",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "QualityByNetwork",
+        "jsonName": "QualityByNetwork",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
         "public": true,
         "comments": []
       }

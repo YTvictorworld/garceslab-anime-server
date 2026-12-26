@@ -123,6 +123,9 @@ type (
 		// browser's player starts the same episode again with it when the person picks another
 		// track during direct play in a browser that plays only one (#100, plan §9.3).
 		AudioTrack int64
+		// QualityByNetwork is the person's quality pick remembered per place, keyed "home" and
+		// "away" (domain.NetworkClass): the server uses the one for where the device is now.
+		QualityByNetwork map[string]string
 	}
 
 	CancelStreamOptions struct {

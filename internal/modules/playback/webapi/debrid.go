@@ -60,9 +60,10 @@ func (h *Handler) HandleDebridStartStream(c echo.Context) error {
 		PlaybackType      playback.StreamPlaybackType      `json:"playbackType"` // "default", "externalPlayerLink", "nativeplayer" or "browser"
 		ClientId          string                           `json:"clientId"`
 		BatchEpisodeFiles *hibiketorrent.BatchEpisodeFiles `json:"batchEpisodeFiles"`
-		ClientProfile     *playback.ClientProfileBody      `json:"clientProfile,omitempty"` // #100: a "browser" start's capabilities (old clients send none)
-		Quality           string                           `json:"quality,omitempty"`       // #100: the quality it asks for ("": the default for its network)
-		AudioTrack        int64                            `json:"audioTrack,omitempty"`    // #100: the audio track it asks for (0: the file's default)
+		ClientProfile     *playback.ClientProfileBody      `json:"clientProfile,omitempty"`    // #100: a "browser" start's capabilities (old clients send none)
+		Quality           string                           `json:"quality,omitempty"`          // #100: the quality it asks for ("": the default for its network)
+		AudioTrack        int64                            `json:"audioTrack,omitempty"`       // #100: the audio track it asks for (0: the file's default)
+		QualityByNetwork  map[string]string                `json:"qualityByNetwork,omitempty"` // #100: the person's pick per place ("home", "away")
 	}
 
 	var b body
@@ -93,6 +94,7 @@ func (h *Handler) HandleDebridStartStream(c echo.Context) error {
 		ClientProfile:     clientProfileToDomain(b.ClientProfile),
 		Quality:           b.Quality,
 		AudioTrack:        b.AudioTrack,
+		QualityByNetwork:  b.QualityByNetwork,
 		Network:           h.requestNetwork(c),
 	}, h.device(c))
 	if slotErr, ok := errors.AsType[*viewersessions.SlotError](err); ok {

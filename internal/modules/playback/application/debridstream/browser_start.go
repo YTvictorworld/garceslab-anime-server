@@ -48,14 +48,15 @@ func (s *StreamManager) playInBrowser(ctx context.Context, bs browserStartContex
 	active, busy := player.ActiveClient()
 	choose := func(allowDirect bool) (BrowserChosen, error) {
 		return sessions.Choose(ctx, BrowserChoice{
-			ClientID:        opts.ClientId,
-			ViewerSessionID: bs.viewerSessionID,
-			Link:            link,
-			Profile:         profile,
-			Quality:         opts.Quality,
-			Network:         opts.Network,
-			AudioTrack:      opts.AudioTrack,
-			AllowDirect:     allowDirect,
+			ClientID:         opts.ClientId,
+			ViewerSessionID:  bs.viewerSessionID,
+			Link:             link,
+			Profile:          profile,
+			Quality:          opts.Quality,
+			Network:          opts.Network,
+			AudioTrack:       opts.AudioTrack,
+			QualityByNetwork: opts.QualityByNetwork,
+			AllowDirect:      allowDirect,
 			OnQueue: func(ahead int) {
 				player.ShowOpening(opts.ClientId, fmt.Sprintf("Waiting for the server to free a conversion slot (%d ahead)", ahead))
 			},

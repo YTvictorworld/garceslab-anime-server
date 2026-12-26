@@ -17,6 +17,7 @@ func TestChooseRequestOfAStart(t *testing.T) {
 	r := chooseRequestOf(debridstream.BrowserChoice{
 		ClientID: "laptop", ViewerSessionID: "vs-1", Link: "https://x.invalid/f", Profile: profile,
 		Quality: "720p", Network: "tailnet", AudioTrack: 3, AllowDirect: true, OnQueue: func(int) { queued++ },
+		QualityByNetwork: map[string]string{"away": "480p"},
 	})
 	require.Equal(t, "laptop", r.ClientID)
 	require.Equal(t, "vs-1", r.ViewerSessionID)
@@ -25,6 +26,7 @@ func TestChooseRequestOfAStart(t *testing.T) {
 	require.Equal(t, "720p", r.Quality)
 	require.Equal(t, domain.NetworkTailnet, r.Network)
 	require.EqualValues(t, 3, r.AudioTrack)
+	require.Equal(t, map[string]string{"away": "480p"}, r.QualityByNetwork)
 	require.True(t, r.AllowDirect)
 	r.OnQueue(1)
 	require.Equal(t, 1, queued)

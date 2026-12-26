@@ -242,7 +242,8 @@ func chooseRequestOf(c debridstream.BrowserChoice) playbacksession.ChooseRequest
 	return playbacksession.ChooseRequest{
 		ClientID: c.ClientID, ViewerSessionID: c.ViewerSessionID, Link: c.Link, Profile: c.Profile,
 		Quality: c.Quality, Network: domain.ParseNetwork(c.Network), AllowDirect: c.AllowDirect, AudioTrack: c.AudioTrack,
-		OnQueue: c.OnQueue,
+		QualityByNetwork: c.QualityByNetwork,
+		OnQueue:          c.OnQueue,
 	}
 }
 

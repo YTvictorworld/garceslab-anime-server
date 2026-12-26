@@ -104,7 +104,8 @@ func runBrowserStartWith(t *testing.T, sessions *fakeBrowserSessions, active str
 		ctx = playback.WithRelayClaim(ctx, claim.claim)
 	}
 	s.startCtx(ctx, &StartStreamOptions{MediaId: 1, EpisodeNumber: 1, AniDBEpisode: "1", Torrent: charTorrent("br"), FileId: "1",
-		ClientId: "laptop", PlaybackType: PlaybackTypeBrowser, ClientProfile: &profile, Quality: "720p", Network: "tailnet", AudioTrack: 3})
+		ClientId: "laptop", PlaybackType: PlaybackTypeBrowser, ClientProfile: &profile, Quality: "720p", Network: "tailnet", AudioTrack: 3,
+		QualityByNetwork: map[string]string{"home": "original"}})
 	s.settle("item-br")
 	close(s.provider.gate("item-br"))
 	waitFor(t, "the start's end", func() bool {
@@ -139,6 +140,7 @@ func TestBrowserStartPlaysTheSession(t *testing.T) {
 	require.Equal(t, "720p", choice.Quality)
 	require.Equal(t, "tailnet", choice.Network)
 	require.EqualValues(t, 3, choice.AudioTrack, "the audio track asked for reaches the choice (plan §9.3)")
+	require.Equal(t, map[string]string{"home": "original"}, choice.QualityByNetwork)
 	require.True(t, choice.AllowDirect)
 	require.Contains(t, choice.Link, "episode.mkv")
 	joined := strings.Join(calls, "\n")

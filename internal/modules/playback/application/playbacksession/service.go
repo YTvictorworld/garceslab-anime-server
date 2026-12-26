@@ -93,10 +93,12 @@ type ChooseRequest struct {
 	Link            string
 	Profile         domain.ClientProfile
 	// Quality is what the client asked for ("": the network's default).
-	Quality       string
-	Network       domain.Network
-	AudioTrack    int64
-	SubtitleTrack int64
+	Quality string
+	// QualityByNetwork is the person's pick per place ("home", "away"), used when Quality is "".
+	QualityByNetwork map[string]string
+	Network          domain.Network
+	AudioTrack       int64
+	SubtitleTrack    int64
 	// AllowDirect is false when the device can't play the file directly right now (the server's
 	// direct stream relay serves another device): the session then repackages it.
 	AllowDirect bool
@@ -129,9 +131,10 @@ func (s *Service) Choose(ctx context.Context, req ChooseRequest) (Choice, error)
 	if req.ClientID == "" {
 		return Choice{}, badRequest("This device has no client id; reload the page.", errors.New("no client id"))
 	}
-	quality, ok := domain.ParseQuality(req.Quality, req.Network)
+	asked := domain.PickQuality(req.Quality, req.QualityByNetwork, req.Network)
+	quality, ok := domain.ParseQuality(asked, req.Network)
 	if !ok {
-		return Choice{}, badRequest(fmt.Sprintf("Unknown quality %q.", req.Quality), domain.ErrUnknownQuality)
+		return Choice{}, badRequest(fmt.Sprintf("Unknown quality %q.", asked), domain.ErrUnknownQuality)
 	}
 	profile, err := domain.ResolveClientProfile(req.Profile)
 	if err != nil {

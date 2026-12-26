@@ -72,7 +72,7 @@ export function useHandleStartDebridStream() {
             setOpenExternally(null)
             return
         }
-        const { preload: _preload, clientProfile: _profile, quality: _quality, ...rest } = variables as typeof variables & { preload?: boolean }
+        const { preload: _preload, clientProfile: _profile, quality: _quality, qualityByNetwork: _picks, ...rest } = variables as typeof variables & { preload?: boolean }
         setOpenExternally({ run: () => mutate({ ...rest, playbackType: "externalPlayerLink" } as typeof variables) })
     }
 
@@ -82,7 +82,7 @@ export function useHandleStartDebridStream() {
     const startStream = async (variables: Parameters<typeof mutate>[0], options: Parameters<typeof mutate>[1]) => {
         // The browser's player can start this episode again with another audio track or a profile
         // without a codec it failed on (#100, §9.3 and §8.5). The profile is read again then.
-        const { clientProfile: _p, quality: _q, ...request } = variables
+        const { clientProfile: _p, quality: _q, qualityByNetwork: _qn, ...request } = variables
         if (variables.playbackType === "browser" && !(variables as { preload?: boolean }).preload) {
             setRestart({
                 mediaId: variables.mediaId,

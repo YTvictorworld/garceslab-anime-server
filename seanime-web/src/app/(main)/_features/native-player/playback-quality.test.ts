@@ -6,7 +6,9 @@ import {
     defaultQualityFor,
     isPlaybackSessionWatch,
     loadChosenQuality,
-    QUALITY_STORAGE_KEY,
+    chosenQualities,
+    networkClass,
+    QUALITY_STORAGE_KEYS,
     qualityLabel,
     qualityMenuOptions,
     requestedQuality,
@@ -20,6 +22,12 @@ import {
 // The server's notices (plan §4.4, application/playbacksession/errors.go).
 const NOTICE_BUSY = "The server is converting other videos right now, so this plays at the original quality."
 const NOTICE_HOT = "The server is too hot to convert video right now, so this plays at the original quality."
+
+class MemoryStorage {
+    data = new Map<string, string>()
+    getItem(k: string) { return this.data.get(k) ?? null }
+    setItem(k: string, v: string) { this.data.set(k, v) }
+}
 
 function session(over: Partial<Playback_PlaybackSession> = {}): Playback_PlaybackSession {
     return {
@@ -46,11 +54,18 @@ describe("default quality: Original at home, Auto away", () => {
         expect(defaultQualityFor("")).toBe("auto")
     })
 
-    it("a choice the person made wins, wherever they are", () => {
-        expect(requestedQuality(null, "lan")).toBe("original")
-        expect(requestedQuality(null, "tailnet")).toBe("auto")
-        expect(requestedQuality("720p", "lan")).toBe("720p")
-        expect(requestedQuality("original", "tailnet")).toBe("original")
+    it("a pick the person made applies where it was made: home or away", () => {
+        const storage = new MemoryStorage()
+        expect(requestedQuality(storage, "lan")).toBe("original")
+        expect(requestedQuality(storage, "tailnet")).toBe("auto")
+        saveChosenQuality(storage, "home", "720p")
+        expect(requestedQuality(storage, "lan")).toBe("720p")
+        expect(requestedQuality(storage, "tailnet")).toBe("auto", "a pick made at home doesn't follow the device away")
+        saveChosenQuality(storage, "away", "480p")
+        expect(requestedQuality(storage, "internet")).toBe("480p")
+        expect(networkClass("lan")).toBe("home")
+        expect(networkClass("tailnet")).toBe("away")
+        expect(networkClass(undefined)).toBe("away")
     })
 })
 
@@ -159,26 +174,30 @@ describe("addresses", () => {
     })
 })
 
-describe("the person's choice is remembered by this browser", () => {
-    class MemoryStorage {
-        data = new Map<string, string>()
-        getItem(k: string) { return this.data.get(k) ?? null }
-        setItem(k: string, v: string) { this.data.set(k, v) }
-    }
-
+describe("the person's choice is remembered by this browser, per place", () => {
     it("saves and reads back a known quality only", () => {
         const storage = new MemoryStorage()
-        expect(loadChosenQuality(storage)).toBeNull()
-        saveChosenQuality(storage, "720p")
-        expect(loadChosenQuality(storage)).toBe("720p")
-        storage.setItem(QUALITY_STORAGE_KEY, "4k")
-        expect(loadChosenQuality(storage)).toBeNull()
-        expect(loadChosenQuality(null)).toBeNull()
+        expect(loadChosenQuality(storage, "home")).toBeNull()
+        saveChosenQuality(storage, "home", "720p")
+        expect(loadChosenQuality(storage, "home")).toBe("720p")
+        expect(loadChosenQuality(storage, "away")).toBeNull()
+        storage.setItem(QUALITY_STORAGE_KEYS.home, "4k")
+        expect(loadChosenQuality(storage, "home")).toBeNull()
+        expect(loadChosenQuality(null, "home")).toBeNull()
+    })
+
+    it("a start sends the picks of both places (the server uses the one for where the device is)", () => {
+        const storage = new MemoryStorage()
+        expect(chosenQualities(storage)).toEqual({})
+        saveChosenQuality(storage, "home", "original")
+        expect(chosenQualities(storage)).toEqual({ home: "original" })
+        saveChosenQuality(storage, "away", "480p")
+        expect(chosenQualities(storage)).toEqual({ home: "original", away: "480p" })
     })
 
     it("a storage that throws (private window) is ignored", () => {
         const throwing = { getItem: () => { throw new Error("denied") }, setItem: () => { throw new Error("denied") } }
-        expect(loadChosenQuality(throwing)).toBeNull()
-        expect(() => saveChosenQuality(throwing, "auto")).not.toThrow()
+        expect(loadChosenQuality(throwing, "away")).toBeNull()
+        expect(() => saveChosenQuality(throwing, "away", "auto")).not.toThrow()
     })
 })

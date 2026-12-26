@@ -4961,6 +4961,15 @@
           "typescriptType": "number",
           "required": false,
           "descriptions": []
+        },
+        {
+          "name": "QualityByNetwork",
+          "jsonName": "qualityByNetwork",
+          "goType": "map[string]string",
+          "usedStructType": "",
+          "typescriptType": "Record\u003cstring, string\u003e",
+          "required": false,
+          "descriptions": []
         }
       ],
       "returns": "bool",

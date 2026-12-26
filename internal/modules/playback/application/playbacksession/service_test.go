@@ -313,6 +313,23 @@ func TestChooseAnotherAudioTrackRepackages(t *testing.T) {
 	require.Error(t, err, "a track the file doesn't have")
 }
 
+// A quality picked at home isn't used away (step 13 review, MEDIUM 1): the original picked on the
+// LAN would stall on the tailnet, so away the server's default (Auto) applies unless the person
+// picked a quality away too.
+func TestQualityPickedAtHomeIsntUsedAway(t *testing.T) {
+	h := withBudget(t, h264(domain.AudioStream{Codec: domain.AudioAAC, Channels: 2, Default: true}), &fakeBudget{})
+	start := func(n domain.Network, picks map[string]string) domain.Quality {
+		c, err := h.svc.Choose(context.Background(), ChooseRequest{ClientID: "laptop", Link: "x", Profile: chrome(),
+			Network: n, AllowDirect: true, QualityByNetwork: picks})
+		require.NoError(t, err)
+		return c.Decision.Quality
+	}
+	home := map[string]string{"home": "original"}
+	require.Equal(t, domain.QualityOriginal, start(domain.NetworkLAN, home))
+	require.Equal(t, domain.QualityAuto, start(domain.NetworkTailnet, home))
+	require.Equal(t, domain.Quality480p, start(domain.NetworkTailnet, map[string]string{"home": "original", "away": "480p"}))
+}
+
 // The links of a session work only for the viewer that opened it, with its token, on its own
 // paths; unknown qualities, tracks and segment names are not found, and nothing from the path
 // reaches the converter.

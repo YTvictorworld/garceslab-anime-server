@@ -646,6 +646,7 @@ export type DebridStartStream_Variables = {
     clientProfile?: DebridClient_ClientProfileBody
     quality?: string
     audioTrack?: number
+    qualityByNetwork?: Record<string, string>
 }
 
 /**

@@ -6,7 +6,7 @@ import { isChromiumBased } from "@/lib/utils/browser-detection"
 import Hls from "hls.js"
 import { currentBrowserMediaEnv } from "./browser-playback"
 import { clientProfileFor, loadBandwidthKbps, type ProfileMediaEnv } from "./client-profile"
-import { loadChosenQuality, type PlaybackQuality } from "./playback-quality"
+import { chosenQualities, type NetworkClass, type PlaybackQuality } from "./playback-quality"
 
 function storage(): Storage | null {
     try {
@@ -37,9 +37,15 @@ function currentProfileEnv(): ProfileMediaEnv {
     }
 }
 
-/** What a "browser" start sends: the capability profile, and the quality the person chose last (if any). */
-export async function browserStartOptions(): Promise<{ clientProfile: DebridClient_ClientProfileBody, quality?: PlaybackQuality }> {
+/**
+ * What a "browser" start sends: the capability profile, and the qualities the person picked at
+ * home and away, if any (the server uses the one for where the device is now).
+ */
+export async function browserStartOptions(): Promise<{
+    clientProfile: DebridClient_ClientProfileBody,
+    qualityByNetwork?: Partial<Record<NetworkClass, PlaybackQuality>>
+}> {
     const clientProfile = await clientProfileFor(currentProfileEnv(), storage(), Date.now())
-    const quality = loadChosenQuality(storage())
-    return quality ? { clientProfile, quality } : { clientProfile }
+    const picks = chosenQualities(storage())
+    return Object.keys(picks).length ? { clientProfile, qualityByNetwork: picks } : { clientProfile }
 }

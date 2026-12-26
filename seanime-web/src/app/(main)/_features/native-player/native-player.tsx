@@ -39,7 +39,7 @@ import {
 import {
     chosenQuality,
     isPlaybackSessionWatch,
-    loadChosenQuality,
+    networkClass,
     type PlaybackQuality,
     requestedQuality,
     saveChosenQuality,
@@ -443,7 +443,7 @@ export function NativePlayer() {
     function loadSessionDecision(sessionId: string, attempt = 0) {
         sessionRequestsRef.current.get(sessionId).then(decision => {
             if (!decision || stateRef.current.playbackInfo?.id !== sessionId) return
-            const requested = requestedQuality(loadChosenQuality(browserStorage()), decision.network)
+            const requested = requestedQuality(browserStorage(), decision.network)
             setState(draft => {
                 if (draft.playbackInfo?.id !== sessionId) return
                 draft.session = { decision, requested, switching: false }
@@ -513,7 +513,7 @@ export function NativePlayer() {
     const selectQuality = React.useCallback((quality: PlaybackQuality) => {
         const session = stateRef.current.session
         if (!session || session.switching) return
-        saveChosenQuality(browserStorage(), quality)
+        saveChosenQuality(browserStorage(), networkClass(session.decision.network), quality)
         if (quality === chosenQuality(session.decision, session.requested) && !steppedDown(session.decision, session.requested)) {
             return
         }

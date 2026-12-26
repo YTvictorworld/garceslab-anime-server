@@ -106,17 +106,30 @@ export function tierFromPlaylistUrl(url: string | null | undefined): string | nu
 }
 
 //
-// The person's choice, remembered by this browser
+// The person's choice, remembered by this browser per place: at home (the LAN) and away (the
+// tailnet, the internet). A pick made at home never applies away: the original that plays at home
+// would stall on the slower connection (step 13 review). The server picks the one for where the
+// device is now (the start sends both).
 //
 
-export const QUALITY_STORAGE_KEY = "garceslab-playback-quality"
+export type NetworkClass = "home" | "away"
+
+/** Where the device is for a remembered pick: "home" on the LAN, "away" elsewhere (the server's split). */
+export function networkClass(network: string | null | undefined): NetworkClass {
+    return network === "lan" ? "home" : "away"
+}
+
+export const QUALITY_STORAGE_KEYS: Record<NetworkClass, string> = {
+    home: "garceslab-playback-quality-home",
+    away: "garceslab-playback-quality-away",
+}
 
 export type KeyValueStorage = Pick<Storage, "getItem" | "setItem">
 
-/** The quality the person picked last in this browser (null: never, the server's default). */
-export function loadChosenQuality(storage: KeyValueStorage | null): PlaybackQuality | null {
+/** The quality the person picked last at home or away in this browser (null: never, the server's default). */
+export function loadChosenQuality(storage: KeyValueStorage | null, where: NetworkClass): PlaybackQuality | null {
     try {
-        const v = storage?.getItem(QUALITY_STORAGE_KEY)
+        const v = storage?.getItem(QUALITY_STORAGE_KEYS[where])
         return isPlaybackQuality(v) ? v : null
     }
     catch {
@@ -124,18 +137,28 @@ export function loadChosenQuality(storage: KeyValueStorage | null): PlaybackQual
     }
 }
 
-export function saveChosenQuality(storage: KeyValueStorage | null, quality: PlaybackQuality) {
+export function saveChosenQuality(storage: KeyValueStorage | null, where: NetworkClass, quality: PlaybackQuality) {
     try {
-        storage?.setItem(QUALITY_STORAGE_KEY, quality)
+        storage?.setItem(QUALITY_STORAGE_KEYS[where], quality)
     }
     catch {
         // private window or full storage: not remembered
     }
 }
 
-/** The quality this browser's player asked for: its remembered choice, else the network's default. */
-export function requestedQuality(stored: PlaybackQuality | null, network: string | null | undefined): PlaybackQuality {
-    return stored ?? defaultQualityFor(network)
+/** Both remembered picks, for a start (the server uses the one for where the device is). */
+export function chosenQualities(storage: KeyValueStorage | null): Partial<Record<NetworkClass, PlaybackQuality>> {
+    const out: Partial<Record<NetworkClass, PlaybackQuality>> = {}
+    for (const where of ["home", "away"] as NetworkClass[]) {
+        const q = loadChosenQuality(storage, where)
+        if (q) out[where] = q
+    }
+    return out
+}
+
+/** The quality this player asked for on this network: the pick remembered there, else the network's default. */
+export function requestedQuality(storage: KeyValueStorage | null, network: string | null | undefined): PlaybackQuality {
+    return loadChosenQuality(storage, networkClass(network)) ?? defaultQualityFor(network)
 }
 
 /** A session's address made absolute for the player ("{{SERVER_URL}}" is replaced by VideoCore). */

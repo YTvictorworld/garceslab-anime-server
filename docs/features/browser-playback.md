@@ -69,8 +69,10 @@ the browser now lets the server decide how it plays on this browser, and the pla
 - **Auto** lets the player switch between the converted qualities by the measured speed of the
   connection; the menu shows the one playing now, "Auto (720p)".
 - **Where it starts:** on **Original at home** (the LAN) and on **Auto away from home** (the
-  tailnet and the internet). A quality the person picks is remembered by the browser and asked for
-  on the next episode.
+  tailnet and the internet). A quality the person picks is remembered by the browser **for where
+  it was picked**, at home or away, and asked for on the next episode there: Original picked at
+  home doesn't follow the laptop to the tailnet, where it would stall (the start sends both picks,
+  `qualityByNetwork`, and the server uses the one for the network it sees the device on).
 - **When the server can't convert right now** it plays the original if this browser can, and says
   why in a short message over the player that also stays in the menu and in **Settings → Playback
   info**: "The server is converting other videos right now, so this plays at the original
