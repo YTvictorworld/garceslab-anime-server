@@ -48,6 +48,9 @@ type Settings struct {
 	// the library's binary path is set once (nil: set on every call).
 	FFprobe *videofile.FFprobe
 
+	// disk keeps the segments within the disk caps (nil: no caps).
+	disk *diskBudget
+
 	// ffmpegWaitDelay is defaultFfmpegWaitDelay when zero (tests make it longer).
 	ffmpegWaitDelay time.Duration
 	// previousStopLimit is defaultPreviousStopLimit when zero (tests change it). It is read when a

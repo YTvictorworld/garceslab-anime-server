@@ -114,3 +114,15 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   at 1080p; a fan-made 4K .sup muxed into a release would show no image subtitles. Tests in
   `pgs_test.go` (a crafted packet's allocations and time), `loopback/server_test.go`,
   `sidechannel/sidechannel_test.go`, `videofile/loopback_env_test.go`.
+- **Repackaged streams keep within their disk space and never start again once closed**
+  (Seanime's cassette: `cassette.go`, `session.go`, `pipeline.go`, `segment.go`, `playlist.go`,
+  `settings.go`, `source.go`, new `disk.go`): segments are kept within 1.5 GiB per session and
+  4 GiB for all (the oldest go first, never the one playing, the next three or the one an ffmpeg
+  just listed; a removed segment is made again on request); a session closed with `CloseSession`
+  is refused for 10 minutes instead of being started again by a late request; a remote source
+  without its keyframes fails instead of running ffprobe on the loopback URL; and the variant
+  playlist's `EXT-X-TARGETDURATION`, always 4 in Seanime, is the longest segment rounded up
+  (segments copied from a file can last up to 15 s; at least 4, so short segments are listed as
+  before). Second part of step 10 of the plan. Tests in `cassette/disk_test.go`,
+  `cassette/multi_session_test.go`, `cassette/remote_input_test.go`,
+  `cassette/playlist_target_test.go`.

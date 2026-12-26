@@ -245,3 +245,29 @@ func TestCloseSessionForgetsTheSessionInTheTracker(t *testing.T) {
 	u, q, _, cl := trackerState(t, c, keep.Key)
 	require.True(t, u && q && cl, "a session still open is still followed")
 }
+
+// A late request for a closed session (a player still asking for a segment, a request already on
+// its way) doesn't start it again with an input that no longer works: it gets ErrSessionClosed.
+// A local file's session can be opened again.
+func TestClosedSessionIsNotStartedAgain(t *testing.T) {
+	c := newTestCassette(t, wholeFileFfmpeg(t), writeScript(t, "ffprobe", sixKeyframes))
+	src := remoteSource("session-late", "/media/episode.mkv")
+	keyedSegment(t, c, src, 0, "alex")
+	waitKeyframesSaved(t, c, src.Hash)
+	require.True(t, c.CloseSession(src.Key))
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	_, err := c.SessionVideoSegment(ctx, src, P480, 1, "alex")
+	require.ErrorIs(t, err, ErrSessionClosed)
+	_, err = c.SessionMaster(ctx, src, "alex", "")
+	require.ErrorIs(t, err, ErrSessionClosed)
+	require.False(t, c.HasSession(src.Key))
+
+	local := FileSource("/media/local.mkv", "localhash-late", charMediaInfos()[0].info)
+	_, err = c.SessionVideoSegment(ctx, local, P480, 0, "sam")
+	require.NoError(t, err)
+	require.True(t, c.CloseSession(local.Key))
+	_, err = c.SessionVideoSegment(ctx, local, P480, 0, "sam")
+	require.NoError(t, err, "a local file plays again")
+}

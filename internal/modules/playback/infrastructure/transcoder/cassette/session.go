@@ -99,6 +99,14 @@ func NewSession(
 		logger:        logger,
 	}
 
+	if src.Remote && len(src.Keyframes) == 0 {
+		// A remote file's keyframes come from its Cues (or, for a converted stream, from fixed
+		// segment times): reading them with ffprobe would download the whole file, through a URL
+		// without the input whitelists.
+		s.err = ErrRemoteNeedsKeyframes
+		close(s.ready)
+		return s
+	}
 	if len(src.Keyframes) > 0 {
 		// The keyframes are known (the file's Cues): nothing to extract.
 		s.Keyframes = completeKeyframeIndex(src.Hash, src.Keyframes)
@@ -445,6 +453,67 @@ func (s *Session) recordFinishedSegment(key string, seg int32, path string) {
 	s.finished[key][seg] = path
 }
 
+// segmentBusy reports whether a running ffmpeg of the quality or track is at seg (the segment it
+// listed last): a request for seg counts on that head, so its file must stay.
+func (s *Session) segmentBusy(reuseKey string, seg int32) bool {
+	var pipelines []*Pipeline
+	s.videosMu.Lock()
+	for _, p := range s.videos {
+		pipelines = append(pipelines, p)
+	}
+	s.videosMu.Unlock()
+	s.audiosMu.Lock()
+	for _, p := range s.audios {
+		pipelines = append(pipelines, p)
+	}
+	s.audiosMu.Unlock()
+	for _, p := range pipelines {
+		if p.reuseKey != reuseKey {
+			continue
+		}
+		p.headsMu.RLock()
+		for _, h := range p.heads {
+			if h.segment == seg {
+				p.headsMu.RUnlock()
+				return true
+			}
+		}
+		p.headsMu.RUnlock()
+	}
+	return false
+}
+
+// evictSegment removes a finished segment's file to stay within the disk caps: it is no longer
+// reused by later pipelines, every pipeline of its quality or track that serves it from that
+// file makes it again when asked, and the file is deleted.
+func (s *Session) evictSegment(reuseKey string, seg int32, path string) {
+	s.completedMu.Lock()
+	if s.finished[reuseKey][seg] == path {
+		delete(s.finished[reuseKey], seg)
+	}
+	s.completedMu.Unlock()
+
+	var pipelines []*Pipeline
+	s.videosMu.Lock()
+	for _, p := range s.videos {
+		pipelines = append(pipelines, p)
+	}
+	s.videosMu.Unlock()
+	s.audiosMu.Lock()
+	for _, p := range s.audios {
+		pipelines = append(pipelines, p)
+	}
+	s.audiosMu.Unlock()
+	for _, p := range pipelines {
+		if p.reuseKey == reuseKey {
+			p.segments.Unmark(seg, path)
+		}
+	}
+	_ = os.Remove(path)
+	s.logger.Trace().Str("session", string(s.Key)).Int32("segment", seg).Str("pipeline", reuseKey).
+		Msg("cassette: removed an old segment to stay within the disk caps")
+}
+
 // finishedSegments returns a copy of the finished segments of the quality or track key.
 func (s *Session) finishedSegments(key string) map[int32]string {
 	s.completedMu.Lock()
@@ -513,6 +582,9 @@ func (s *Session) Destroy() {
 		s.logger.Warn().Str("session", string(s.Key)).Msg("cassette: an ffmpeg didn't exit, removing the session's files anyway")
 	}
 	_ = os.RemoveAll(s.Out)
+	if s.settings.disk != nil {
+		s.settings.disk.forgetSession(s)
+	}
 }
 
 // shutdown marks the session destroyed (it creates no pipeline any more) and stops its

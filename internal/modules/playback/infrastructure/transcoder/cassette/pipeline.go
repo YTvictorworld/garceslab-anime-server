@@ -14,6 +14,7 @@ import (
 	"seanime/internal/util"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/rs/zerolog"
@@ -64,6 +65,10 @@ type Pipeline struct {
 	// segment request makes a new one (killSignal). Guarded by headsMu: segment requests of the
 	// same pipeline run at the same time.
 	killCh chan struct{}
+
+	// lastRequested is the segment the player asked for last: it and the next three are never
+	// removed to stay within the disk caps.
+	lastRequested atomic.Int32
 
 	// reuseKey names the pipeline's quality or audio track in the session's record of finished
 	// segments (Session.completed), shared by every pipeline of that quality or track.
@@ -236,6 +241,7 @@ func (p *Pipeline) GetSegment(ctx context.Context, seg int32) (string, error) {
 
 	// Record for velocity tracking
 	p.velocity.Record(seg)
+	p.lastRequested.Store(seg)
 
 	// if the user jumped far, kill all distant heads
 	// immediately so we don't waste resources. The kill closes the channel this request took
@@ -752,6 +758,9 @@ func (p *Pipeline) readSegments(
 		path := fmt.Sprintf(p.outPathFmt(encoderID), seg)
 		if p.segments.MarkReady(seg, encoderID, path) {
 			p.session.recordFinishedSegment(p.reuseKey, seg, path)
+			if disk := p.settings.disk; disk != nil {
+				disk.add(p, seg, path)
+			}
 		}
 
 		if seg == end-1 {

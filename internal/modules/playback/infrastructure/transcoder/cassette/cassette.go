@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"seanime/internal/util"
+	"strings"
 	"sync"
 	"time"
 
@@ -28,6 +29,10 @@ type NewCassetteOptions struct {
 	MaxConcurrency int
 	// FFprobe is the transcoder's ffprobe runner (the media information extractor's).
 	FFprobe *videofile.FFprobe
+	// SessionDiskCap and TotalDiskCap bound the bytes of segments one session and all sessions
+	// keep (0: DefaultSessionDiskCap and DefaultTotalDiskCap).
+	SessionDiskCap int64
+	TotalDiskCap   int64
 }
 
 // ErrDestroyed is returned by a transcoder (or one of its sessions) after Destroy: a request that
@@ -41,6 +46,9 @@ type Cassette struct {
 	sessionsMu sync.Mutex
 	// destroyed is set by Destroy (guarded by sessionsMu): no session is created after it.
 	destroyed bool
+	// closedKeys remembers, for closedKeyMemory, the sessions CloseSession ended (guarded by
+	// sessionsMu): a late request for one gets ErrSessionClosed instead of starting it again.
+	closedKeys map[SessionKey]time.Time
 
 	clientChan chan ClientInfo
 	tracker    *ClientTracker
@@ -90,6 +98,7 @@ func New(opts *NewCassetteOptions) (*Cassette, error) {
 			FfmpegPath:  opts.FfmpegPath,
 			FfprobePath: opts.FfprobePath,
 			FFprobe:     opts.FFprobe,
+			disk:        newDiskBudget(opts.SessionDiskCap, opts.TotalDiskCap),
 		},
 		keyframes: newKeyframeCache(ctx),
 	}
@@ -174,6 +183,10 @@ func (c *Cassette) sessionFor(ctx context.Context, src Source) (*Session, error)
 		c.sessionsMu.Unlock()
 		return nil, ErrDestroyed
 	}
+	if _, closed := c.closedKeys[src.Key]; closed {
+		c.sessionsMu.Unlock()
+		return nil, ErrSessionClosed
+	}
 	var s *Session
 	if v, ok := c.sessions.Load(src.Key); ok {
 		s = v.(*Session)
@@ -222,10 +235,30 @@ func (c *Cassette) destroySession(key SessionKey) {
 	c.tracker.sessionClosed(key)
 }
 
+// closedKeyMemory is how long a closed session's key is refused: longer than any player keeps
+// asking for a stream it was told ended.
+const closedKeyMemory = 10 * time.Minute
+
 // CloseSession ends one session: its ffmpeg processes stop and its segments are removed. The
 // other sessions go on. It reports whether there was such a session.
 func (c *Cassette) CloseSession(key SessionKey) bool {
+	c.sessionsMu.Lock()
+	now := time.Now()
+	if c.closedKeys == nil {
+		c.closedKeys = map[SessionKey]time.Time{}
+	}
+	for k, at := range c.closedKeys {
+		if now.Sub(at) > closedKeyMemory {
+			delete(c.closedKeys, k)
+		}
+	}
+	if !strings.HasPrefix(string(key), "file:") {
+		// A local file's session may be opened again by the next play of the file; a playback
+		// session's key (random per playback) never legitimately comes back.
+		c.closedKeys[key] = now
+	}
 	v, ok := c.sessions.LoadAndDelete(key)
+	c.sessionsMu.Unlock()
 	if !ok {
 		return false
 	}

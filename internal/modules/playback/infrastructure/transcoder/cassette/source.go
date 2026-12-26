@@ -1,8 +1,18 @@
 package cassette
 
 import (
+	"errors"
+
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 )
+
+// ErrRemoteNeedsKeyframes is a remote source without Keyframes: its session never runs ffprobe
+// over the network to find them.
+var ErrRemoteNeedsKeyframes = errors.New("cassette: a remote source needs its keyframes")
+
+// ErrSessionClosed is a request for a session CloseSession ended: a late request (a player still
+// asking for a segment) must not start the session again with an input that no longer works.
+var ErrSessionClosed = errors.New("cassette: this session was closed")
 
 // SessionKey names a transcode session. Several people can each have their own session at once
 // (plan #100, step 5): a session is found by its key, not by the one file being played, and

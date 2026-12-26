@@ -111,6 +111,12 @@ the playlist, the transcoder and the stream routes (#242), (e) the start as a st
   Cues index (`Source.Keyframes`, from `domain.SeekIndex.VideoCueTimes`), so no ffprobe reads a
   debrid file; `MediaInfoFromSource` gives the transcoder the file's description from its
   Matroska header.
+- cassette's limits for playback sessions (#100, step 10): segments within a disk cap per session
+  (1.5 GiB) and for all sessions (4 GiB), the oldest removed first, never the playing segment, the
+  next three or the one an ffmpeg just listed (`disk.go`); a closed session's key is refused for
+  10 minutes (`ErrSessionClosed`), so a late request can't start it again; a remote source
+  without its keyframes fails (`ErrRemoteNeedsKeyframes`) instead of running ffprobe over the
+  loopback URL; the variant playlists' target duration is the longest segment rounded up.
 - `infrastructure/playtoken` (#100, step 10): the playback sessions' link signer. A random
   secret made at each start (never the password or a constant, unlike the direct stream links'
   signer), tokens bound to the session id, the viewer's client id and the URL prefix, valid at

@@ -33,7 +33,9 @@ read -r _ || true`)
 		defer cancel()
 		_, err := c.SessionVideoSegment(ctx, src, P480, 0, "client")
 		require.NoError(t, err)
-		waitKeyframesSaved(t, c, src.Hash)
+		if !src.Remote {
+			waitKeyframesSaved(t, c, src.Hash) // a remote source's keyframes are given
+		}
 		b, err := os.ReadFile(argsFile)
 		require.NoError(t, err)
 		return strings.Split(strings.TrimSpace(string(b)), "\n")
@@ -41,6 +43,7 @@ read -r _ || true`)
 
 	remote := remoteSource("session-remote", "http://127.0.0.1:43999/source/session-remote?k=FAKEsecret")
 	remote.Remote = true
+	remote.Keyframes = []float64{0, 2, 4, 6, 8, 10}
 	args := read(remote)
 	i := indexOf(args, "-i")
 	require.Greater(t, i, 0)
@@ -92,7 +95,9 @@ read -r _ || true`)
 		defer cancel()
 		_, err := c.SessionVideoSegment(ctx, src, P480, 0, "client")
 		require.NoError(t, err)
-		waitKeyframesSaved(t, c, src.Hash)
+		if !src.Remote {
+			waitKeyframesSaved(t, c, src.Hash) // a remote source's keyframes are given
+		}
 		b, err := os.ReadFile(envFile)
 		require.NoError(t, err)
 		return string(b)
@@ -100,6 +105,7 @@ read -r _ || true`)
 
 	remote := remoteSource("session-proxy", "http://127.0.0.1:43999/source/session-proxy?k=FAKEsecret")
 	remote.Remote = true
+	remote.Keyframes = []float64{0, 2, 4, 6, 8, 10}
 	// Booleans, so a failure never prints the environment.
 	got := env(remote)
 	require.False(t, strings.Contains(got, "192.0.2.10"), "a proxy setting reached ffmpeg")
@@ -117,4 +123,19 @@ func TestLoopbackEnv(t *testing.T) {
 	env := strings.Join(loopbackEnv("http://127.0.0.1:1234/source/x?k=s"), "\n")
 	require.False(t, strings.Contains(env, "192.0.2.10"))
 	require.True(t, strings.Contains(env, "no_proxy=127.0.0.1,localhost"))
+}
+
+// A remote source without its keyframes fails at once: its session never runs ffprobe over the
+// loopback URL (a whole download, without the input whitelists) to find them.
+func TestRemoteSourceWithoutKeyframesNeverRunsFfprobe(t *testing.T) {
+	probed := filepath.Join(t.TempDir(), "probed")
+	c := newTestCassette(t, writeScript(t, "ffmpeg", "exit 1"), writeScript(t, "ffprobe", ": > '"+probed+"'; "+sixKeyframes))
+	remote := remoteSource("session-nokf", "http://127.0.0.1:43999/source/session-nokf?k=FAKEsecret")
+	remote.Remote = true
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	_, err := c.SessionMaster(ctx, remote, "client", "")
+	require.ErrorIs(t, err, ErrRemoteNeedsKeyframes)
+	_, statErr := os.Stat(probed)
+	require.True(t, os.IsNotExist(statErr), "ffprobe ran")
 }

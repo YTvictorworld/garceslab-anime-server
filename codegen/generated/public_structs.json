@@ -74477,6 +74477,24 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "SessionDiskCap",
+        "jsonName": "SessionDiskCap",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TotalDiskCap",
+        "jsonName": "TotalDiskCap",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -74520,6 +74538,16 @@
         "goType": "bool",
         "typescriptType": "boolean",
         "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closedKeys",
+        "jsonName": "closedKeys",
+        "goType": "map[SessionKey]time.Time",
+        "typescriptType": "Record\u003cSessionKey, string\u003e",
+        "usedStructName": "time.Time",
+        "required": false,
         "public": false,
         "comments": []
       },
@@ -75027,6 +75055,17 @@
         "goType": "",
         "typescriptType": "any",
         "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "lastRequested",
+        "jsonName": "lastRequested",
+        "goType": "atomic.Int32",
+        "typescriptType": "Int32",
+        "usedTypescriptType": "Int32",
+        "usedStructName": "atomic.Int32",
+        "required": false,
         "public": false,
         "comments": []
       },
@@ -75811,6 +75850,17 @@
         "usedStructName": "modules/playback/infrastructure/transcoder/videofile.FFprobe",
         "required": false,
         "public": true,
+        "comments": []
+      },
+      {
+        "name": "disk",
+        "jsonName": "disk",
+        "goType": "diskBudget",
+        "typescriptType": "diskBudget",
+        "usedTypescriptType": "diskBudget",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.diskBudget",
+        "required": false,
+        "public": false,
         "comments": []
       },
       {
