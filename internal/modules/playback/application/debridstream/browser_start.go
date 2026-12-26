@@ -54,6 +54,7 @@ func (s *StreamManager) playInBrowser(ctx context.Context, bs browserStartContex
 			Profile:         profile,
 			Quality:         opts.Quality,
 			Network:         opts.Network,
+			AudioTrack:      opts.AudioTrack,
 			AllowDirect:     allowDirect,
 			OnQueue: func(ahead int) {
 				player.ShowOpening(opts.ClientId, fmt.Sprintf("Waiting for the server to free a conversion slot (%d ahead)", ahead))

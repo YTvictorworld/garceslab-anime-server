@@ -82,7 +82,15 @@ the browser now lets the server decide how it plays on this browser, and the pla
 - **Settings → Playback info** shows the quality, the notice and why the server plays it this way
   (for example "Auto quality chosen; the server converts the video").
 - **Audio tracks:** a repackaged or converted episode lists every audio track of the file, so the
-  audio menu switches tracks in Chrome and Firefox too.
+  audio menu switches tracks in Chrome and Firefox too. When a debrid episode plays **directly** in
+  a browser that plays only one track (Chrome, Firefox), the audio menu lists the tracks anyway:
+  picking another one starts the episode again through the server, repackaged (or with that
+  track's audio converted), at the same moment.
+- **A release the browser said it plays but can't** (the player's error "can't decode" or "not
+  supported" during direct play): the browser marks the codec that failed as unsupported in its
+  stored capabilities and starts the episode again through the server, which then repackages or
+  converts it, at the same moment. This happens once per episode; a second failure shows the
+  message as before.
 - **The TV** has no quality menu: it is at home and plays the original.
 
 ![Settings with the Quality entry, on Auto](../images/browser-quality-settings-menu.webp)
@@ -115,7 +123,15 @@ were simulated, since the development machine has no GPU.)
    for the session again: it keeps a paused session alive (the server ends one nobody asked
    anything of for 60 s) and, on Auto stepped down to the original, it asks for Auto again once
    `GET /api/v1/playback/conversion` says a slot is free and the server isn't too hot.
-4. The quality menu is an entry of the player's settings menu
+4. **Starting again** (§9.3 and §8.5): a debrid start in a browser leaves the player an action
+   that starts the same episode again (`nativePlayer_restartStreamAtom`, set in
+   `handle-debrid-stream.ts`; `stream-restart.ts`). For another audio track it sends the start's
+   new `audioTrack` (the server's decision then repackages, since the browser doesn't pick tracks
+   itself); after a media error 3 or 4 it first takes the failing codec out of the stored profile
+   (`failingCodec`, `withoutCodec`, `markCodecUnsupported` in `client-profile.ts`: the video's when
+   no picture was decoded, else the audio track playing). The new playback continues at the
+   position the old one had.
+5. The quality menu is an entry of the player's settings menu
    (`video-core/video-core-playback-quality.tsx`); the player's own HLS quality button is hidden
    for a session, since the quality is chosen on the server.
 
@@ -217,7 +233,8 @@ password is set); the debrid link stays on the server, as for the desktop app
 
 - Web (vitest), the quality menu (#100 PR 2): `client-profile.test.ts` (the profile from fake
   Chrome, Firefox, an older Chromium, Edge and Safari; "supported and smooth"; kept for a day),
-  `playback-quality.test.ts` (the menu's entries and labels, Original at home and Auto away, the
+  `stream-restart.test.ts` (the failing codec from the generated test videos' headers, taken out of
+  the stored profile; when a restart applies), `playback-quality.test.ts` (the menu's entries and labels, Original at home and Auto away, the
   remembered choice, the notices, when Auto asks again), `stream-playback-type.test.ts` (debrid
   starts ask for `browser`), `server-error-messages.test.ts` (the playback error codes).
 - Web (vitest): `browser-playback.test.ts` runs the check against the real headers of the generated

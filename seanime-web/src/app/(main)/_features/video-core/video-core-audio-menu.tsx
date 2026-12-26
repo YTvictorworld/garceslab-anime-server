@@ -1,5 +1,5 @@
 import { MKVParser_TrackInfo } from "@/api/generated/types"
-import { nativePlayer_stateAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
+import { nativePlayer_stateAtom, nativePlayer_switchAudioTrackAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
 import { vc_audioManager } from "@/app/(main)/_features/video-core/video-core"
 
 import { vc_isFullscreen } from "@/app/(main)/_features/video-core/video-core-atoms"
@@ -40,6 +40,9 @@ export function VideoCoreAudioMenu() {
     // Garceslab Anime (#100): in a browser, the tracks it can't decode, and whether it can switch
     // audio tracks at all (Chrome and Edge can't without a flag: they play one track).
     const browserPlayback = !isHls && state.playbackInfo ? state.browserPlayback : null
+    // Garceslab Anime (#100, §9.3): a debrid stream played directly can start again repackaged
+    // with another track, so such a browser still gets the track list.
+    const switchByRestart = useAtomValue(nativePlayer_switchAudioTrackAtom)
     const browserMainTrack = browserPlayback && !browserPlayback.canSwitchAudioTracks
         ? mkvAudioTracks?.find(t => t.number === browserPlayback.mainAudioTrack)
         : undefined
@@ -86,7 +89,7 @@ export function VideoCoreAudioMenu() {
         >
             <VideoCoreMenuTitle>Audio</VideoCoreMenuTitle>
             <VideoCoreMenuBody>
-                {browserPlayback && !browserPlayback.canSwitchAudioTracks ? (
+                {browserPlayback && !browserPlayback.canSwitchAudioTracks && !switchByRestart ? (
                     <p className="text-sm text-[--muted] max-w-72 p-2" data-vc-element="audio-menu-browser-note">
                         This browser plays one audio track
                         {browserMainTrack ? <>: <span className="text-white">{audioTrackName(browserMainTrack)}</span></> : null}.
@@ -107,7 +110,8 @@ export function VideoCoreAudioMenu() {
                         } else {
                             // Event track format
                             const eventTrack = track as MKVParser_TrackInfo
-                            const unplayable = !!browserPlayback?.unplayableAudioTracks.includes(eventTrack.number)
+                            // With a restart the server converts a track the browser can't play (#100).
+                            const unplayable = !switchByRestart && !!browserPlayback?.unplayableAudioTracks.includes(eventTrack.number)
                             return {
                                 label: `${audioTrackName(eventTrack)}${unplayable ? " (can't play here)" : ""}`,
                                 value: eventTrack.number,
@@ -116,10 +120,17 @@ export function VideoCoreAudioMenu() {
                         }
                     })}
                     onValueChange={(value: number) => {
+                        if (switchByRestart && !isHls && browserPlayback && !browserPlayback.canSwitchAudioTracks) {
+                            // The browser plays one track: the server repackages it with this one.
+                            if (value !== browserPlayback.mainAudioTrack) switchByRestart(value)
+                            return
+                        }
                         audioManager?.selectTrack(value)
                         action({ type: "seek", payload: { time: -1 } })
                     }}
-                    value={selectedTrack || 0}
+                    value={switchByRestart && !isHls && browserPlayback && !browserPlayback.canSwitchAudioTracks
+                        ? (browserPlayback.mainAudioTrack ?? 0)
+                        : (selectedTrack || 0)}
                 />}
             </VideoCoreMenuBody>
         </VideoCoreMenu>

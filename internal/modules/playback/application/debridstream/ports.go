@@ -57,7 +57,9 @@ type BrowserChoice struct {
 	Profile         domain.ClientProfile
 	Quality         string
 	Network         string
-	AllowDirect     bool
+	// AudioTrack is the audio track asked for (0: the file's default).
+	AudioTrack  int64
+	AllowDirect bool
 	// OnQueue hears how many are ahead while the start waits for a conversion slot.
 	OnQueue func(ahead int)
 }

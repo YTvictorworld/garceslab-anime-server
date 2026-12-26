@@ -645,6 +645,7 @@ export type DebridStartStream_Variables = {
     batchEpisodeFiles?: HibikeTorrent_BatchEpisodeFiles
     clientProfile?: DebridClient_ClientProfileBody
     quality?: string
+    audioTrack?: number
 }
 
 /**

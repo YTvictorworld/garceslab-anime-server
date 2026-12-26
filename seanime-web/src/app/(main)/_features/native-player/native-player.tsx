@@ -25,13 +25,16 @@ import { toast } from "sonner"
 import { useWebsocketMessageListener, useWebsocketSender } from "../../_hooks/handle-websockets"
 import { useSkipData } from "../video-core/_lib/aniskip"
 import { checkBrowserPlayback, currentBrowserMediaEnv, playbackErrorMessage, sanitizeServerError } from "./browser-playback"
-import { saveBandwidthKbps } from "./client-profile"
+import { failingCodec, markCodecUnsupported, saveBandwidthKbps } from "./client-profile"
 import { getSubtitleEvents, isSubtitleBatchCurrent } from "./native-player-subtitles"
+import { episodeKey, restartApplies } from "./stream-restart"
 import {
     NativePlayerBrowserPlayback,
     nativePlayer_openExternallyAtom,
+    nativePlayer_restartStreamAtom,
     nativePlayer_selectQualityAtom,
     nativePlayer_stateAtom,
+    nativePlayer_switchAudioTrackAtom,
 } from "./native-player.atoms"
 import {
     chosenQuality,
@@ -89,6 +92,16 @@ export function NativePlayer() {
     videoElementRef.current = videoElement
     const setSelectQuality = useSetAtom(nativePlayer_selectQualityAtom)
     const bandwidthKbps = useAtomValue(vc_hlsBandwidthKbps)
+
+    // Starting the same debrid episode again (#100, §9.3 and §8.5), at the same position.
+    const restart = useAtomValue(nativePlayer_restartStreamAtom)
+    const restartRef = React.useRef(restart)
+    restartRef.current = restart
+    const setSwitchAudioTrack = useSetAtom(nativePlayer_switchAudioTrackAtom)
+    // Where the restarted episode continues (applied to its "watch" event).
+    const pendingResumeRef = React.useRef<{ key: string, currentTime: number, paused: boolean } | null>(null)
+    // The episode the automatic retry after a media error was made for (one retry per episode).
+    const retriedRef = React.useRef<string | null>(null)
 
     // AniSkip
     const { data: aniSkipData } = useSkipData(state?.playbackInfo?.media?.idMal, state?.playbackInfo?.episode?.progressNumber ?? -1)
@@ -372,13 +385,16 @@ export function NativePlayer() {
 
     function applyWatch(playbackInfo: NativePlayer_PlaybackInfo, browserPlayback: NativePlayerBrowserPlayback | null) {
         resetSubtitleState(playbackInfo.id)
+        const pending = pendingResumeRef.current
+        pendingResumeRef.current = null
+        const resume = pending && pending.key === episodeKey(playbackInfo) ? { currentTime: pending.currentTime, paused: pending.paused } : null
         setState(draft => {
             draft.playbackInfo = playbackInfo
             draft.loadingState = null
             draft.playbackError = null
             draft.browserPlayback = browserPlayback
             draft.session = null
-            draft.initialState = null
+            draft.initialState = resume
             return
         })
         if (!_preserveMiniPlayerRef.current) {
@@ -545,10 +561,73 @@ export function NativePlayer() {
         if (bandwidthKbps > 0) saveBandwidthKbps(browserStorage(), bandwidthKbps)
     }, [bandwidthKbps])
 
+    //
+    // Starting the same episode again (#100)
+    //
+
+    // The restart action, when it starts the episode playing now (a debrid stream played directly).
+    function restartForPlaying() {
+        const r = restartRef.current
+        return restartApplies(r, stateRef.current.playbackInfo, !!stateRef.current.session) ? r : null
+    }
+
+    function rememberPosition() {
+        const info = stateRef.current.playbackInfo
+        const video = videoElementRef.current
+        if (!info) return
+        pendingResumeRef.current = { key: episodeKey(info), currentTime: video?.currentTime ?? 0, paused: video?.paused ?? false }
+    }
+
+    // §9.3: another audio track during direct play in a browser that plays only one: the server
+    // repackages the file with that track, and the episode continues where it was.
+    const switchAudioTrack = React.useCallback((track: number) => {
+        const r = restartForPlaying()
+        if (!r) return
+        rememberPosition()
+        setState(draft => {
+            draft.loadingState = "Switching the audio track..."
+            return
+        })
+        r.run({ audioTrack: track })
+    }, [])
+
+    const offersAudioSwitch = !__isElectronDesktop__ && restartApplies(restart, state.playbackInfo, !!state.session)
+        && !!state.browserPlayback && !state.browserPlayback.canSwitchAudioTracks
+    React.useEffect(() => {
+        setSwitchAudioTrack(offersAudioSwitch ? () => switchAudioTrack : null)
+    }, [offersAudioSwitch, switchAudioTrack])
+
+    // §8.5: the browser said it plays the release but fails on it (MediaError 3 or 4): the codec
+    // that failed is taken out of the stored profile and the episode starts again through the
+    // server's ladder (repackaged or converted), once per episode.
+    function retryWithoutFailingCodec(code: number | undefined): boolean {
+        if (code !== 3 && code !== 4) return false
+        const r = restartForPlaying()
+        const info = stateRef.current.playbackInfo
+        if (!r || !info) return false
+        const key = episodeKey(info)
+        if (retriedRef.current === key) return false
+        const video = videoElementRef.current
+        const failed = failingCodec(info.mkvMetadata, !!video && video.videoWidth > 0, stateRef.current.browserPlayback?.mainAudioTrack)
+        if (!failed) return false
+        retriedRef.current = key
+        markCodecUnsupported(browserStorage(), failed, Date.now())
+        log.warning("The browser failed on a codec it said it plays; starting again without it", failed)
+        rememberPosition()
+        setState(draft => {
+            draft.playbackError = null
+            draft.loadingState = "This browser couldn't play the file as it is. Asking the server for another way..."
+            return
+        })
+        r.run({})
+        return true
+    }
+
     // A media element error in a browser, in plain words (the browser's own text is technical).
     function handleVideoError(error: string) {
         if (__isElectronDesktop__) return
         const code = videoElement?.error?.code
+        if (retryWithoutFailingCodec(code)) return
         setState(draft => {
             draft.playbackError = code ? playbackErrorMessage(code) : (sanitizeServerError(error) || playbackErrorMessage(undefined))
             return

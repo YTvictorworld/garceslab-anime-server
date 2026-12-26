@@ -65361,6 +65361,15 @@
         "comments": []
       },
       {
+        "name": "AudioTrack",
+        "jsonName": "AudioTrack",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "AllowDirect",
         "jsonName": "AllowDirect",
         "goType": "bool",
@@ -70292,6 +70301,15 @@
         "jsonName": "Network",
         "goType": "string",
         "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AudioTrack",
+        "jsonName": "AudioTrack",
+        "goType": "int64",
+        "typescriptType": "number",
         "required": true,
         "public": true,
         "comments": []

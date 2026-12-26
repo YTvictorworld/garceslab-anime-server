@@ -59,3 +59,20 @@ export const nativePlayer_openExternallyAtom = atom<{ run: () => void } | null>(
 
 /** The quality menu's action (set by the browser's player while it plays a playback session). */
 export const nativePlayer_selectQualityAtom = atom<((quality: PlaybackQuality) => void) | null>(null)
+
+/**
+ * Starts the debrid stream the browser's player is showing again with changes (#100): another
+ * audio track (§9.3), or the same request after the browser failed on a codec it said it plays
+ * (§8.5; the codec is taken out of the stored capability profile first). Set by the debrid start
+ * in a browser ("browser" playback type); null otherwise.
+ */
+export type NativePlayerRestart = {
+    /** Which episode it starts (the player checks it is the one playing). */
+    mediaId: number
+    episodeNumber: number
+    run: (changes: { audioTrack?: number }) => void
+}
+export const nativePlayer_restartStreamAtom = atom<NativePlayerRestart | null>(null)
+
+/** The audio menu's action during direct play in a browser that plays one track (§9.3). */
+export const nativePlayer_switchAudioTrackAtom = atom<((track: number) => void) | null>(null)

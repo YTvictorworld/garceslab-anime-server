@@ -62,6 +62,7 @@ func (h *Handler) HandleDebridStartStream(c echo.Context) error {
 		BatchEpisodeFiles *hibiketorrent.BatchEpisodeFiles `json:"batchEpisodeFiles"`
 		ClientProfile     *playback.ClientProfileBody      `json:"clientProfile,omitempty"` // #100: a "browser" start's capabilities (old clients send none)
 		Quality           string                           `json:"quality,omitempty"`       // #100: the quality it asks for ("": the default for its network)
+		AudioTrack        int64                            `json:"audioTrack,omitempty"`    // #100: the audio track it asks for (0: the file's default)
 	}
 
 	var b body
@@ -91,6 +92,7 @@ func (h *Handler) HandleDebridStartStream(c echo.Context) error {
 		BatchEpisodeFiles: b.BatchEpisodeFiles,
 		ClientProfile:     clientProfileToDomain(b.ClientProfile),
 		Quality:           b.Quality,
+		AudioTrack:        b.AudioTrack,
 		Network:           h.requestNetwork(c),
 	}, h.device(c))
 	if slotErr, ok := errors.AsType[*viewersessions.SlotError](err); ok {

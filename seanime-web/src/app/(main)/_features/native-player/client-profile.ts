@@ -217,3 +217,115 @@ export async function clientProfileFor(env: ProfileMediaEnv, storage: KeyValueSt
     const { bandwidthKbps: _old, ...rest } = profile
     return bandwidth > 0 ? { ...rest, bandwidthKbps: bandwidth } : rest
 }
+
+//
+// A codec the browser said it plays but failed on (#100, plan §8.5)
+//
+
+/** A codec as the profile names it: "h264" with its profile and bit depth, or an audio codec. */
+export type ProfileCodec =
+    | { kind: "video", codec: string, profile: string, bitDepth: number }
+    | { kind: "audio", codec: string }
+
+type TrackLike = { codecID?: string | null, codecPrivate?: string | null }
+
+const avcProfiles: Record<number, string> = { 66: "baseline", 77: "main", 88: "extended", 100: "high", 110: "high10", 122: "high422", 244: "high444" }
+
+// Code units of the codec data as the server's JSON sends it (bytes above 0x7F arrive as U+FFFD).
+function privateByte(track: TrackLike, index: number): number | null {
+    const p = track.codecPrivate
+    if (!p || p.length <= index) return null
+    const c = p.charCodeAt(index)
+    return c < 0x80 ? c : null
+}
+
+/** The profile's name for a video track of the release's Matroska header (null: a codec it never lists). */
+export function profileCodecOfVideoTrack(track: TrackLike): ProfileCodec | null {
+    switch (track.codecID) {
+        case "V_MPEG4/ISO/AVC": {
+            const idc = privateByte(track, 1)
+            const profile = idc !== null && privateByte(track, 0) === 1 ? (avcProfiles[idc] ?? "") : ""
+            return { kind: "video", codec: "h264", profile, bitDepth: profile === "high10" ? 10 : 8 }
+        }
+        case "V_MPEGH/ISO/HEVC": {
+            const b1 = privateByte(track, 1)
+            const idc = b1 === null ? 0 : b1 & 0x1f
+            const profile = idc === 1 ? "main" : idc === 2 ? "main10" : ""
+            return { kind: "video", codec: "hevc", profile, bitDepth: idc === 2 ? 10 : 8 }
+        }
+        case "V_AV1":
+            return { kind: "video", codec: "av1", profile: "", bitDepth: 8 }
+    }
+    return null
+}
+
+/** The profile's name for an audio track (null: a codec it never lists). */
+export function profileCodecOfAudioTrack(track: TrackLike): ProfileCodec | null {
+    const id = track.codecID ?? ""
+    const codec = id.startsWith("A_AAC") ? "aac" : id === "A_AC3" ? "ac3" : id === "A_EAC3" ? "eac3" : id === "A_OPUS" ? "opus"
+        : id === "A_FLAC" ? "flac" : id === "A_MPEG/L3" ? "mp3" : ""
+    return codec ? { kind: "audio", codec } : null
+}
+
+/**
+ * Which codec failed when the browser couldn't play a release it said it plays (MediaError 3 or
+ * 4): the video's when no picture was decoded, else the audio track it was playing.
+ */
+export function failingCodec(
+    header: { videoTracks?: TrackLike[] | null, audioTracks?: (TrackLike & { number?: number })[] | null } | null | undefined,
+    pictureDecoded: boolean,
+    playingAudioTrack: number | null | undefined,
+): ProfileCodec | null {
+    const video = header?.videoTracks?.[0]
+    if (!pictureDecoded && video) {
+        const c = profileCodecOfVideoTrack(video)
+        if (c) return c
+    }
+    const audioTracks = header?.audioTracks ?? []
+    const audio = audioTracks.find(t => t.number === playingAudioTrack) ?? audioTracks[0]
+    if (audio) {
+        const c = profileCodecOfAudioTrack(audio)
+        if (c) return c
+    }
+    return video ? profileCodecOfVideoTrack(video) : null
+}
+
+/**
+ * The profile without the codec that failed: a video profile is taken out of its codec's list (the
+ * whole codec when its profile is unknown or it was the last one), an audio codec is taken out.
+ */
+export function withoutCodec(profile: DebridClient_ClientProfileBody, failed: ProfileCodec): DebridClient_ClientProfileBody {
+    if (failed.kind === "audio") {
+        return { ...profile, audio: (profile.audio ?? []).filter(a => a.codec !== failed.codec) }
+    }
+    const video = (profile.video ?? []).flatMap(v => {
+        if (v.codec !== failed.codec) return [v]
+        if (!failed.profile || !v.profiles?.length) {
+            // No profile list (AV1) or an unknown profile: the bit depth is what can be lowered.
+            if (failed.bitDepth > 8 && v.maxBitDepth > 8) return [{ ...v, maxBitDepth: 8 }]
+            return []
+        }
+        const profiles = v.profiles.filter(p => p !== failed.profile)
+        if (profiles.length === 0) return []
+        const maxBitDepth = profiles.some(p => p.endsWith("10")) ? v.maxBitDepth : 8
+        return [{ ...v, profiles, maxBitDepth }]
+    })
+    return { ...profile, video }
+}
+
+/** Marks the codec unsupported in this browser's stored profile (kept for the rest of its day). */
+export function markCodecUnsupported(storage: KeyValueStorage | null, failed: ProfileCodec, now: number): DebridClient_ClientProfileBody | null {
+    try {
+        const raw = storage?.getItem(CLIENT_PROFILE_STORAGE_KEY)
+        if (!raw) return null
+        const stored = JSON.parse(raw) as StoredProfile
+        const current = loadStoredProfile(storage, now)
+        if (!current) return null
+        const updated = withoutCodec(current, failed)
+        storage?.setItem(CLIENT_PROFILE_STORAGE_KEY, JSON.stringify({ ...stored, profile: updated }))
+        return updated
+    }
+    catch {
+        return null
+    }
+}

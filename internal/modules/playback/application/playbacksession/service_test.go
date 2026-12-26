@@ -291,6 +291,28 @@ func TestChooseOpensASessionForAudioTheBrowserCantPlay(t *testing.T) {
 	require.Equal(t, "/tmp/"+id+"-0/a0-3.ts", ans.File)
 }
 
+// Another audio track picked during direct play in a browser that plays only the first one it
+// decodes (plan §9.3): the player starts again with that track, and the server repackages the
+// file so the browser plays it, instead of playing the first track directly.
+func TestChooseAnotherAudioTrackRepackages(t *testing.T) {
+	h := newHarness(t, h264(domain.AudioStream{Codec: domain.AudioAAC, Channels: 2, Default: true, Language: "jpn"},
+		domain.AudioStream{Codec: domain.AudioAAC, Channels: 2, Language: "eng"}))
+	c, err := choose(t, h, "", domain.NetworkLAN, true)
+	require.NoError(t, err)
+	require.Equal(t, domain.PathDirect, c.Decision.Path, "the first track plays directly")
+
+	c, err = h.svc.Choose(context.Background(), ChooseRequest{ClientID: "laptop", ViewerSessionID: "vs-1",
+		Link: "https://debrid.example.invalid/dl", Profile: chrome(), Network: domain.NetworkLAN, AllowDirect: true, AudioTrack: 3})
+	require.NoError(t, err)
+	require.Equal(t, domain.PathRemux, c.Decision.Path)
+	require.EqualValues(t, 3, c.Decision.Audio.Track)
+	require.NotNil(t, c.Session)
+
+	_, err = h.svc.Choose(context.Background(), ChooseRequest{ClientID: "laptop", Link: "x", Profile: chrome(),
+		Network: domain.NetworkLAN, AllowDirect: true, AudioTrack: 9})
+	require.Error(t, err, "a track the file doesn't have")
+}
+
 // The links of a session work only for the viewer that opened it, with its token, on its own
 // paths; unknown qualities, tracks and segment names are not found, and nothing from the path
 // reaches the converter.

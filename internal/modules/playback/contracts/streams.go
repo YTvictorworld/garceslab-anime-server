@@ -119,6 +119,10 @@ type (
 		ClientProfile *domain.ClientProfile
 		Quality       string
 		Network       string
+		// AudioTrack is the audio track a "browser" start asks for (0: the file's default). The
+		// browser's player starts the same episode again with it when the person picks another
+		// track during direct play in a browser that plays only one (#100, plan §9.3).
+		AudioTrack int64
 	}
 
 	CancelStreamOptions struct {

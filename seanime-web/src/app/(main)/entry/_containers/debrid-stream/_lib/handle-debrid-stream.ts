@@ -10,7 +10,7 @@ import { __debridstream_stateAtom } from "@/app/(main)/entry/_containers/torrent
 import { ForcePlaybackMethod, useForcePlaybackMethod } from "@/app/(main)/entry/_lib/handle-play-media"
 import { chooseDebridStreamPlaybackType, streamsUseBuiltInPlayer } from "@/app/(main)/entry/_lib/stream-playback-type"
 import { browserStartOptions } from "@/app/(main)/_features/native-player/client-profile-env"
-import { nativePlayer_openExternallyAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
+import { nativePlayer_openExternallyAtom, nativePlayer_restartStreamAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
 import { clientIdAtom } from "@/app/websocket-provider"
 import { logger } from "@/lib/helpers/debug"
 import { __isElectronDesktop__ } from "@/types/constants"
@@ -78,7 +78,20 @@ export function useHandleStartDebridStream() {
 
     // A "browser" start carries what this browser plays and the quality chosen last (#100). Reading
     // the browser's capabilities can't fail the start: without them the server assumes little.
+    const setRestart = useSetAtom(nativePlayer_restartStreamAtom)
     const startStream = async (variables: Parameters<typeof mutate>[0], options: Parameters<typeof mutate>[1]) => {
+        // The browser's player can start this episode again with another audio track or a profile
+        // without a codec it failed on (#100, §9.3 and §8.5). The profile is read again then.
+        const { clientProfile: _p, quality: _q, ...request } = variables
+        if (variables.playbackType === "browser" && !(variables as { preload?: boolean }).preload) {
+            setRestart({
+                mediaId: variables.mediaId,
+                episodeNumber: variables.episodeNumber,
+                run: changes => void startStream({ ...request, ...changes } as typeof variables, {}),
+            })
+        } else if (!(variables as { preload?: boolean }).preload) {
+            setRestart(null)
+        }
         let sent = variables
         if (variables.playbackType === "browser") {
             try {

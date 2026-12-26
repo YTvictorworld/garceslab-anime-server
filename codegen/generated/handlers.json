@@ -4952,6 +4952,15 @@
           "typescriptType": "string",
           "required": false,
           "descriptions": []
+        },
+        {
+          "name": "AudioTrack",
+          "jsonName": "audioTrack",
+          "goType": "int64",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
         }
       ],
       "returns": "bool",

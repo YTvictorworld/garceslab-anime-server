@@ -223,11 +223,7 @@ func (ps *playbackSessions) close(coordinator interface{ Unsubscribe(string) }) 
 type browserSessions struct{ svc *playbacksession.Service }
 
 func (b browserSessions) Choose(ctx context.Context, c debridstream.BrowserChoice) (debridstream.BrowserChosen, error) {
-	choice, err := b.svc.Choose(ctx, playbacksession.ChooseRequest{
-		ClientID: c.ClientID, ViewerSessionID: c.ViewerSessionID, Link: c.Link, Profile: c.Profile,
-		Quality: c.Quality, Network: domain.ParseNetwork(c.Network), AllowDirect: c.AllowDirect,
-		OnQueue: c.OnQueue,
-	})
+	choice, err := b.svc.Choose(ctx, chooseRequestOf(c))
 	if err != nil {
 		return debridstream.BrowserChosen{}, err
 	}
@@ -239,6 +235,15 @@ func (b browserSessions) Choose(ctx context.Context, c debridstream.BrowserChoic
 		out.SessionID, out.PlayURL = choice.Session.SessionID, choice.Session.PlayURL
 	}
 	return out, nil
+}
+
+// chooseRequestOf is the use case's request for a stream start's choice.
+func chooseRequestOf(c debridstream.BrowserChoice) playbacksession.ChooseRequest {
+	return playbacksession.ChooseRequest{
+		ClientID: c.ClientID, ViewerSessionID: c.ViewerSessionID, Link: c.Link, Profile: c.Profile,
+		Quality: c.Quality, Network: domain.ParseNetwork(c.Network), AllowDirect: c.AllowDirect, AudioTrack: c.AudioTrack,
+		OnQueue: c.OnQueue,
+	}
 }
 
 func (b browserSessions) End(sessionID, clientID string) { _ = b.svc.Delete(sessionID, clientID) }

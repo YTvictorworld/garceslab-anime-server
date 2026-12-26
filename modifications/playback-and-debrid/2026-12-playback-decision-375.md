@@ -243,3 +243,12 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   menu, and the player's own HLS quality button hidden for a session. Tests in
   `client-profile.test.ts`, `playback-quality.test.ts`, `stream-playback-type.test.ts`,
   `server-error-messages.test.ts`.
+- **Another audio track, or a codec the browser failed on, during direct play** (plan §9.3 and
+  §8.5; the debrid start's `audioTrack` in `contracts/streams.go`, `webapi/debrid.go`,
+  `application/debridstream/`, `playback_sessions.go`; Seanime's web player
+  `video-core-audio-menu.tsx`, `native-player/native-player.tsx`, `native-player.atoms.ts`, the
+  torrent and debrid starts; new `native-player/stream-restart.ts`): the player starts the same
+  debrid episode again with the chosen track (repackaged by the server) or without the codec that
+  failed (taken out of the stored capability profile; once per episode), at the same position.
+  Tests `TestChooseAnotherAudioTrackRepackages`, `TestChooseRequestOfAStart`, the browser start
+  test, `stream-restart.test.ts`.
