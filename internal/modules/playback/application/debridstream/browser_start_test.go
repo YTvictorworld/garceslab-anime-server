@@ -218,3 +218,44 @@ func TestBrowserStartClaimsTheRelay(t *testing.T) {
 		waitFor(t, "the release", func() bool { _, r := claim.counts(); return r == 1 })
 	})
 }
+
+// A browser start records the release and file it plays; "start again" of the same episode
+// (reuseRelease: another audio track, a codec the browser failed on) takes them instead of running
+// auto-select, which could pick another release whose tracks differ (step 13 review, MEDIUM 2).
+func TestBrowserStartAgainReusesThePlayingRelease(t *testing.T) {
+	sessions := &fakeBrowserSessions{answer: BrowserChosen{SessionID: "s1", PlayURL: "/api/v1/playback/hls/s1/master.m3u8?token=T"}}
+	var out strings.Builder
+	s := newFlowScenario(t, &out, "browser", nil)
+	s.repo.provider = mo.Some[debrid.Provider](s.flow)
+	player := &browserPlayer{fakePlayer: &fakePlayer{open: true}}
+	s.player = player.fakePlayer
+	s.repo.directStreamManager = player
+	s.repo.browserSessions = sessions
+	rec := &runRecorder{}
+	s.repo.streamManager.onStartRun = rec.add
+	profile := domain.ClientProfile{Preset: domain.PresetBrowser, HLS: domain.HLSMSE}
+	ctx := playback.WithViewerSession(context.Background(), "vs-1", func() error { return nil })
+	s.startCtx(ctx, &StartStreamOptions{MediaId: 1, EpisodeNumber: 1, AniDBEpisode: "1", Torrent: charTorrent("br"), FileId: "1",
+		ClientId: "laptop", PlaybackType: PlaybackTypeBrowser, ClientProfile: &profile})
+	s.settle("item-br")
+	close(s.provider.gate("item-br"))
+	waitFor(t, "the start's end", func() bool {
+		run := rec.last()
+		return run != nil && (run.state() == domain.StartReady || run.state().Ended())
+	})
+
+	sm := s.repo.streamManager
+	again := &StartStreamOptions{MediaId: 1, EpisodeNumber: 1, ClientId: "laptop", AutoSelect: true, ReuseRelease: true, AudioTrack: 3}
+	require.True(t, sm.reuseRelease(again))
+	require.False(t, again.AutoSelect, "no auto-select")
+	require.Equal(t, charTorrent("br").InfoHash, again.Torrent.InfoHash)
+	require.Equal(t, "1", again.FileId)
+
+	other := &StartStreamOptions{MediaId: 1, EpisodeNumber: 2, ClientId: "laptop", AutoSelect: true, ReuseRelease: true}
+	require.False(t, sm.reuseRelease(other), "another episode runs as asked")
+	require.True(t, other.AutoSelect)
+	tv := &StartStreamOptions{MediaId: 1, EpisodeNumber: 1, ClientId: "tv", AutoSelect: true, ReuseRelease: true}
+	require.False(t, sm.reuseRelease(tv), "another client's release isn't reused")
+	plain := &StartStreamOptions{MediaId: 1, EpisodeNumber: 1, ClientId: "laptop", AutoSelect: true}
+	require.False(t, sm.reuseRelease(plain), "only when asked")
+}

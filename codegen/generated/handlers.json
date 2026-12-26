@@ -4970,6 +4970,15 @@
           "typescriptType": "Record\u003cstring, string\u003e",
           "required": false,
           "descriptions": []
+        },
+        {
+          "name": "ReuseRelease",
+          "jsonName": "reuseRelease",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": false,
+          "descriptions": []
         }
       ],
       "returns": "bool",

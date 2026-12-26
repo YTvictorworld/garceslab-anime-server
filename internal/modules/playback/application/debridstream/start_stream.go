@@ -156,6 +156,10 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 
 	episodeNumber := opts.EpisodeNumber
 	aniDbEpisode := strconv.Itoa(episodeNumber)
+	// #100: a "start again" of the episode the browser plays keeps its release and file.
+	if s.reuseRelease(opts) {
+		s.repository.logger.Debug().Str("client", opts.ClientId).Msg("debridstream: Starting the playing release again")
+	}
 
 	selectedTorrent := opts.Torrent
 	fileId := opts.FileId
@@ -689,6 +693,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				TorrentName: selectedTorrent.Name,
 				Message:     "",
 			})
+			s.rememberRelease(opts.ClientId, opts.MediaId, opts.EpisodeNumber, selectedTorrent, fileId)
 			direct, releaseRelay, err := s.playInBrowser(ctx, browserStart, run, opts, streamUrl, media)
 			if err != nil {
 				failedLate()

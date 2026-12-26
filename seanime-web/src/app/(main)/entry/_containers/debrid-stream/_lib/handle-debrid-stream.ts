@@ -11,6 +11,7 @@ import { ForcePlaybackMethod, useForcePlaybackMethod } from "@/app/(main)/entry/
 import { chooseDebridStreamPlaybackType, streamsUseBuiltInPlayer } from "@/app/(main)/entry/_lib/stream-playback-type"
 import { browserStartOptions } from "@/app/(main)/_features/native-player/client-profile-env"
 import { singleFlight } from "@/app/(main)/_features/native-player/single-flight"
+import { restartRequest } from "@/app/(main)/_features/native-player/stream-restart"
 import { nativePlayer_openExternallyAtom, nativePlayer_restartStreamAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
 import { clientIdAtom } from "@/app/websocket-provider"
 import { logger } from "@/lib/helpers/debug"
@@ -73,7 +74,7 @@ export function useHandleStartDebridStream() {
             setOpenExternally(null)
             return
         }
-        const { preload: _preload, clientProfile: _profile, quality: _quality, qualityByNetwork: _picks, ...rest } = variables as typeof variables & { preload?: boolean }
+        const { preload: _preload, clientProfile: _profile, quality: _quality, qualityByNetwork: _picks, reuseRelease: _reuse, ...rest } = variables as typeof variables & { preload?: boolean }
         setOpenExternally({ run: () => mutate({ ...rest, playbackType: "externalPlayerLink" } as typeof variables) })
     }
 
@@ -83,12 +84,13 @@ export function useHandleStartDebridStream() {
     const sendStart = async (variables: Parameters<typeof mutate>[0], options: Parameters<typeof mutate>[1]) => {
         // The browser's player can start this episode again with another audio track or a profile
         // without a codec it failed on (#100, §9.3 and §8.5). The profile is read again then.
-        const { clientProfile: _p, quality: _q, qualityByNetwork: _qn, ...request } = variables
         if (variables.playbackType === "browser" && !(variables as { preload?: boolean }).preload) {
             setRestart({
                 mediaId: variables.mediaId,
                 episodeNumber: variables.episodeNumber,
-                run: changes => void startStream({ ...request, ...changes } as typeof variables, {}),
+                // The same release and file (reuseRelease): an auto-selected episode isn't searched
+                // again, which could pick another release whose tracks differ.
+                run: changes => void startStream(restartRequest(variables, changes) as typeof variables, {}),
             })
         } else if (!(variables as { preload?: boolean }).preload) {
             setRestart(null)

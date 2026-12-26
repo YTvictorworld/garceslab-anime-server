@@ -22,3 +22,13 @@ export function restartApplies(restart: RestartTarget | null | undefined, info: 
     if (!restart || !info || inSession || info.streamType !== "debrid") return false
     return info.media?.id === restart.mediaId && info.episode?.episodeNumber === restart.episodeNumber
 }
+
+/**
+ * The request that starts the playing episode again: the first start's request with the changes,
+ * asking the server to reuse the release and file it plays (no auto-select: another release could
+ * have other audio tracks), without the capability profile and qualities (read again then).
+ */
+export function restartRequest<T extends Record<string, unknown>>(first: T, changes: Record<string, unknown>): Record<string, unknown> {
+    const { clientProfile: _p, quality: _q, qualityByNetwork: _qn, reuseRelease: _r, preload: _pre, ...request } = first as Record<string, unknown>
+    return { ...request, ...changes, reuseRelease: true }
+}

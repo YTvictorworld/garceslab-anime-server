@@ -10,7 +10,7 @@ import {
     saveStoredProfile,
     withoutCodec,
 } from "./client-profile"
-import { episodeKey, restartApplies } from "./stream-restart"
+import { episodeKey, restartApplies, restartRequest } from "./stream-restart"
 import type { DebridClient_ClientProfileBody } from "@/api/generated/types"
 
 type Header = { mkvMetadata: { videoTracks: any[], audioTracks: any[] } }
@@ -103,5 +103,19 @@ describe("starting the same episode again", () => {
         expect(restartApplies({ mediaId: 21, episodeNumber: 4 }, info, false)).toBe(false)
         expect(restartApplies(null, info, false)).toBe(false)
         expect(restartApplies({ mediaId: 21, episodeNumber: 3 }, null, false)).toBe(false)
+    })
+})
+
+describe("the restart's request", () => {
+    it("reuses the playing release, even for an auto-selected episode, and reads the profile again", () => {
+        const first = {
+            mediaId: 21, episodeNumber: 3, aniDBEpisode: "3", autoSelect: true, torrent: undefined, fileId: "",
+            playbackType: "browser", clientId: "laptop", clientProfile: { preset: "browser" }, qualityByNetwork: { home: "original" },
+        }
+        expect(restartRequest(first, { audioTrack: 3 })).toEqual({
+            mediaId: 21, episodeNumber: 3, aniDBEpisode: "3", autoSelect: true, torrent: undefined, fileId: "",
+            playbackType: "browser", clientId: "laptop", audioTrack: 3, reuseRelease: true,
+        })
+        expect(restartRequest(first, {}).reuseRelease).toBe(true)
     })
 })

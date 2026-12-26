@@ -126,6 +126,10 @@ type (
 		// QualityByNetwork is the person's quality pick remembered per place, keyed "home" and
 		// "away" (domain.NetworkClass): the server uses the one for where the device is now.
 		QualityByNetwork map[string]string
+		// ReuseRelease starts the release and file this client's last browser start of the same
+		// episode played, without auto-select (the browser's "start again": another audio track,
+		// a codec it failed on). Without such a record the start runs as asked.
+		ReuseRelease bool
 	}
 
 	CancelStreamOptions struct {

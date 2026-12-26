@@ -66217,6 +66217,17 @@
         "comments": []
       },
       {
+        "name": "started",
+        "jsonName": "started",
+        "goType": "map[string]startedRelease",
+        "typescriptType": "Record\u003cstring, DebridClient_startedRelease\u003e",
+        "usedTypescriptType": "DebridClient_startedRelease",
+        "usedStructName": "modules/playback/application/debridstream.startedRelease",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "findBest",
         "jsonName": "findBest",
         "goType": "",
@@ -70338,6 +70349,15 @@
         "goType": "map[string]string",
         "typescriptType": "Record\u003cstring, string\u003e",
         "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ReuseRelease",
+        "jsonName": "ReuseRelease",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
         "public": true,
         "comments": []
       }

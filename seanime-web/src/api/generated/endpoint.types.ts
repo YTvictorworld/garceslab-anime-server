@@ -647,6 +647,7 @@ export type DebridStartStream_Variables = {
     quality?: string
     audioTrack?: number
     qualityByNetwork?: Record<string, string>
+    reuseRelease?: boolean
 }
 
 /**
