@@ -1,4 +1,4 @@
-== mode open (359 routes)
+== mode open (360 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
@@ -197,7 +197,7 @@ GET /api/v1/mediastream/file -> 404 (empty)
 GET /api/v1/mediastream/local-subtitles -> 404 (empty)
 POST /api/v1/mediastream/preload -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/request -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/mediastream/settings -> 200 application/json {data:{createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
+GET /api/v1/mediastream/settings -> 200 application/json {data:{conversionCpuPause:null conversionCpuResume:null conversionGpuPause:null conversionGpuResume:null createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number maxSimultaneousConversions:null preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
 PATCH /api/v1/mediastream/settings -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/shutdown-transcode -> 200 application/json {data:bool}
 GET /api/v1/mediastream/subs/* -> 500 application/json {message:string}
@@ -257,6 +257,7 @@ POST /api/v1/playback-manager/play-random -> 501 application/json {code:string e
 POST /api/v1/playback-manager/playlist-next -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/start-playlist -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/sync-current-progress -> 404 application/json {error="nothing is being tracked on this device"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
 GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
@@ -617,6 +618,7 @@ POST /api/v1/playback-manager/play-random -> 403 application/json {error="this a
 POST /api/v1/playback-manager/playlist-next -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/start-playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/sync-current-progress -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/conversion -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/playback/hls/:id/* -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 DELETE /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -806,6 +808,7 @@ GET /api/v1/nakama/room/available -> 501 application/json {code:string error="Na
 GET /api/v1/nakama/stream -> 501 application/json {code:string error="Nakama: this feature is parked in Garceslab Anime"}
 GET /api/v1/nakama/ws -> 501 application/json {code:string error="Nakama: this feature is parked in Garceslab Anime"}
 GET /api/v1/playback-manager/next-episode -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
 GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 GET /api/v1/playlist/episodes/:id -> (reaches the network, not probed)
@@ -1100,6 +1103,7 @@ POST /api/v1/playback-manager/play-random -> 403 application/json {error="this a
 POST /api/v1/playback-manager/playlist-next -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/start-playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/sync-current-progress -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/conversion -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/playback/hls/:id/* -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 DELETE /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -1400,7 +1404,7 @@ GET /api/v1/mediastream/file -> 404 (empty)
 GET /api/v1/mediastream/local-subtitles -> 404 (empty)
 POST /api/v1/mediastream/preload -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/request -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/mediastream/settings -> 200 application/json {data:{createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
+GET /api/v1/mediastream/settings -> 200 application/json {data:{conversionCpuPause:null conversionCpuResume:null conversionGpuPause:null conversionGpuResume:null createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number maxSimultaneousConversions:null preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
 PATCH /api/v1/mediastream/settings -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/shutdown-transcode -> 200 application/json {data:bool}
 GET /api/v1/mediastream/subs/* -> 500 application/json {message:string}
@@ -1460,6 +1464,7 @@ POST /api/v1/playback-manager/play-random -> 501 application/json {code:string e
 POST /api/v1/playback-manager/playlist-next -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/start-playlist -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/sync-current-progress -> 404 application/json {error="nothing is being tracked on this device"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
 GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
@@ -1804,6 +1809,7 @@ POST /api/v1/playback-manager/play-random -> 501 application/json {code:string e
 POST /api/v1/playback-manager/playlist-next -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/start-playlist -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/sync-current-progress -> 404 application/json {error="nothing is being tracked on this device"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
 GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
@@ -2121,7 +2127,7 @@ POST /api/v1/tv-updates/later -> 404 application/json {error="TV_UPDATER_NOT_CON
 PATCH /api/v1/tv-updates/settings -> 400 application/json {error="invalid request body"}
 POST /api/v1/videocore/screenshot -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 
-== mode password (359 routes)
+== mode password (360 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
@@ -2380,6 +2386,7 @@ POST /api/v1/playback-manager/play-random -> 401 application/json {error="UNAUTH
 POST /api/v1/playback-manager/playlist-next -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/playback-manager/start-playlist -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/playback-manager/sync-current-progress -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/playback/conversion -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/playback/hls/:id/* -> 401 application/json {error="UNAUTHENTICATED"}
 DELETE /api/v1/playback/sessions/:id -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/playback/sessions/:id -> 401 application/json {error="UNAUTHENTICATED"}
@@ -2483,7 +2490,7 @@ GET /api/v1/videocore/insight/character/:malId -> 401 application/json {error="U
 POST /api/v1/videocore/screenshot -> 401 application/json {error="UNAUTHENTICATED"}
 GET /events -> 401 application/json {error="unauthorized"}
 
-== mode strict (359 routes)
+== mode strict (360 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/anilist/cache-layer/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -2742,6 +2749,7 @@ POST /api/v1/playback-manager/play-random -> 403 application/json {error="this a
 POST /api/v1/playback-manager/playlist-next -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/start-playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/sync-current-progress -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/conversion -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/playback/hls/:id/* -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 DELETE /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -3102,6 +3110,7 @@ POST /api/v1/playback-manager/play-random -> 403 application/json {error="this a
 POST /api/v1/playback-manager/playlist-next -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/start-playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/sync-current-progress -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/conversion -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/playback/hls/:id/* -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 DELETE /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -3462,6 +3471,7 @@ POST /api/v1/playback-manager/play-random -> 403 application/json {error="this a
 POST /api/v1/playback-manager/playlist-next -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/start-playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/sync-current-progress -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/conversion -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/playback/hls/:id/* -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 DELETE /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -3822,6 +3832,7 @@ POST /api/v1/playback-manager/play-random -> 403 application/json {error="this a
 POST /api/v1/playback-manager/playlist-next -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/start-playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/sync-current-progress -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/conversion -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/playback/hls/:id/* -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 DELETE /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -4166,6 +4177,7 @@ POST /api/v1/playback-manager/play-random -> 403 application/json {error="this a
 POST /api/v1/playback-manager/playlist-next -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/start-playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/sync-current-progress -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/conversion -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/playback/hls/:id/* -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 DELETE /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 GET /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -4483,7 +4495,7 @@ POST /api/v1/tv-updates/later -> 404 application/json {error="TV_UPDATER_NOT_CON
 PATCH /api/v1/tv-updates/settings -> 400 application/json {error="invalid request body"}
 POST /api/v1/videocore/screenshot -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 
-== mode strict+password (359 routes)
+== mode strict+password (360 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
@@ -4682,7 +4694,7 @@ GET /api/v1/mediastream/file -> 404 (empty)
 GET /api/v1/mediastream/local-subtitles -> 403 application/json {error="this path is not allowed when secure mode is strict"}
 POST /api/v1/mediastream/preload -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/request -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/mediastream/settings -> 200 application/json {data:{createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
+GET /api/v1/mediastream/settings -> 200 application/json {data:{conversionCpuPause:null conversionCpuResume:null conversionGpuPause:null conversionGpuResume:null createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number maxSimultaneousConversions:null preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
 PATCH /api/v1/mediastream/settings -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/shutdown-transcode -> 200 application/json {data:bool}
 GET /api/v1/mediastream/subs/* -> 500 application/json {message:string}
@@ -4742,6 +4754,7 @@ POST /api/v1/playback-manager/play-random -> 501 application/json {code:string e
 POST /api/v1/playback-manager/playlist-next -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/start-playlist -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/sync-current-progress -> 404 application/json {error="nothing is being tracked on this device"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
 GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
@@ -5042,7 +5055,7 @@ GET /api/v1/mediastream/file -> 404 (empty)
 GET /api/v1/mediastream/local-subtitles -> 403 application/json {error="this path is not allowed when secure mode is strict"}
 POST /api/v1/mediastream/preload -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/request -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/mediastream/settings -> 200 application/json {data:{createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
+GET /api/v1/mediastream/settings -> 200 application/json {data:{conversionCpuPause:null conversionCpuResume:null conversionGpuPause:null conversionGpuResume:null createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number maxSimultaneousConversions:null preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
 PATCH /api/v1/mediastream/settings -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/shutdown-transcode -> 200 application/json {data:bool}
 GET /api/v1/mediastream/subs/* -> 500 application/json {message:string}
@@ -5102,6 +5115,7 @@ POST /api/v1/playback-manager/play-random -> 501 application/json {code:string e
 POST /api/v1/playback-manager/playlist-next -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/start-playlist -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/sync-current-progress -> 404 application/json {error="nothing is being tracked on this device"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
 GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
@@ -5446,6 +5460,7 @@ POST /api/v1/playback-manager/play-random -> 501 application/json {code:string e
 POST /api/v1/playback-manager/playlist-next -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/start-playlist -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/sync-current-progress -> 404 application/json {error="nothing is being tracked on this device"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
 GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
@@ -5545,7 +5560,7 @@ GET /api/v1/tv-updates/status -> 200 application/json {data:{configured:bool}}
 GET /api/v1/videocore/insight/character/:malId -> (reaches the network, not probed)
 POST /api/v1/videocore/screenshot -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 
-== mode lockdown (359 routes)
+== mode lockdown (360 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 500 application/json {error="feature disabled"}
@@ -5804,6 +5819,7 @@ POST /api/v1/playback-manager/play-random -> 500 application/json {error="featur
 POST /api/v1/playback-manager/playlist-next -> 500 application/json {error="feature disabled"}
 POST /api/v1/playback-manager/start-playlist -> 500 application/json {error="feature disabled"}
 POST /api/v1/playback-manager/sync-current-progress -> 500 application/json {error="feature disabled"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
 GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 DELETE /api/v1/playback/sessions/:id -> 200 application/json {}
 GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
@@ -5907,7 +5923,7 @@ GET /api/v1/videocore/insight/character/:malId -> (reaches the network, not prob
 POST /api/v1/videocore/screenshot -> 200 application/json {}
 GET /events -> 400 text/plain (not JSON, under 64 bytes)
 
-== mode lockdown+password (359 routes)
+== mode lockdown+password (360 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
@@ -6166,6 +6182,7 @@ POST /api/v1/playback-manager/play-random -> 401 application/json {error="UNAUTH
 POST /api/v1/playback-manager/playlist-next -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/playback-manager/start-playlist -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/playback-manager/sync-current-progress -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/playback/conversion -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/playback/hls/:id/* -> 401 application/json {error="UNAUTHENTICATED"}
 DELETE /api/v1/playback/sessions/:id -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/playback/sessions/:id -> 401 application/json {error="UNAUTHENTICATED"}
@@ -6269,7 +6286,7 @@ GET /api/v1/videocore/insight/character/:malId -> 401 application/json {error="U
 POST /api/v1/videocore/screenshot -> 401 application/json {error="UNAUTHENTICATED"}
 GET /events -> 401 application/json {error="unauthorized"}
 
-== mode enforced profiles (359 routes)
+== mode enforced profiles (360 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 401 application/json {error="PROFILE_REQUIRED"}
@@ -6528,6 +6545,7 @@ POST /api/v1/playback-manager/play-random -> 401 application/json {error="PROFIL
 POST /api/v1/playback-manager/playlist-next -> 401 application/json {error="PROFILE_REQUIRED"}
 POST /api/v1/playback-manager/start-playlist -> 401 application/json {error="PROFILE_REQUIRED"}
 POST /api/v1/playback-manager/sync-current-progress -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/playback/conversion -> 401 application/json {error="PROFILE_REQUIRED"}
 GET /api/v1/playback/hls/:id/* -> 401 application/json {error="PROFILE_REQUIRED"}
 DELETE /api/v1/playback/sessions/:id -> 401 application/json {error="PROFILE_REQUIRED"}
 GET /api/v1/playback/sessions/:id -> 401 application/json {error="PROFILE_REQUIRED"}

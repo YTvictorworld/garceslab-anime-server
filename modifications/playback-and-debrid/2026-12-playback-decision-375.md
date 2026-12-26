@@ -198,3 +198,16 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   accordingly). Step 12 of the plan. Tests in `cassette/encoder_test.go` (NVENC argument
   goldens), `encode_source_test.go`, `encoded_tiers_fixtures_test.go` (libx264, CI) and
   `encoded_tiers_nvenc_test.go` (`nvenc` tag, the GPU machine).
+- **Lower qualities converted on the GPU, within the owner's limit and without overheating**
+  (new `infrastructure/budget/`; `application/playbacksession/`, `application/debridstream/`,
+  `infrastructure/playbacksessions/transcoder.go`, Seanime's transcoder repository
+  (`repository.go`, `playback_cassette.go`), `webapi/mediastream.go` and
+  `webapi/playback_sessions.go`, `models.MediastreamSettings` with a `playback` version 2
+  migration, `database.go`, `module.go`, `playback_sessions.go`, `internal/host/legacy.go`,
+  `mobile.go`): the conversion budget (self-check, owner's limit, shared heat guard, video
+  memory per process), the step-down to the original with a notice or the 60 s queue, the plain
+  errors, the conversion settings in Seanime's transcoding settings (validated on save; new
+  columns, so an existing row keeps its values and gets the defaults) and the status route. Step
+  12 of the plan. Tests in `budget/budget_test.go`, `budget/selfcheck_test.go`,
+  `playbacksession/service_test.go`, `transcoder/conversion_settings_test.go`, the host's schema
+  and route goldens, and `playbacksessions/fixtures_test.go` (a converted session, libx264).

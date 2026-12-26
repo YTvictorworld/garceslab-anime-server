@@ -1,4 +1,4 @@
-== mobile server, open (182 routes), client lan
+== mobile server, open (183 routes), client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 GET /api/v1/anilist/collection -> 500 application/json {error="no cached data available"}
@@ -127,7 +127,7 @@ GET /api/v1/mediastream/file -> 404 (empty)
 GET /api/v1/mediastream/local-subtitles -> 404 (empty)
 POST /api/v1/mediastream/preload -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/request -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/mediastream/settings -> 200 application/json {data:{createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
+GET /api/v1/mediastream/settings -> 200 application/json {data:{conversionCpuPause:null conversionCpuResume:null conversionGpuPause:null conversionGpuResume:null createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number maxSimultaneousConversions:null preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
 PATCH /api/v1/mediastream/settings -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/shutdown-transcode -> 200 application/json {data:bool}
 GET /api/v1/mediastream/subs/* -> 500 application/json {message:string}
@@ -146,6 +146,7 @@ POST /api/v1/open-in-explorer -> 400 application/json {error="code=400, message=
 POST /api/v1/playback-manager/manual-tracking/cancel -> 501 application/json {code:string error="Manual progress tracking: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/manual-tracking/start -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/playback-manager/sync-current-progress -> 501 application/json {code:string error="Manual progress tracking: this feature is parked in Garceslab Anime"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
 GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}

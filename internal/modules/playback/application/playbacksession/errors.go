@@ -15,6 +15,8 @@ const (
 	CodeConversionUnavailable = "CONVERSION_UNAVAILABLE"
 	CodeBadRequest            = "PLAYBACK_BAD_REQUEST"
 	CodePlaybackChanged       = "PLAYBACK_CHANGED"
+	CodeTranscodeBusy         = "TRANSCODE_BUSY"
+	CodeServerTooHot          = "SERVER_TOO_HOT"
 	CodeSegmentFailed         = "SEGMENT_FAILED"
 )
 
@@ -26,6 +28,13 @@ var (
 	// ErrSessionEnded is a session that doesn't exist (any more), or isn't the caller's: the
 	// same answer, so a session id tells nothing to another viewer.
 	ErrSessionEnded = errors.New("this playback ended")
+	// ErrConversionBusy: every conversion slot is taken (and the queue's wait ran out).
+	ErrConversionBusy = errors.New("every conversion slot is in use")
+	// ErrConversionHot: the machine is too hot to start a conversion.
+	ErrConversionHot = errors.New("the server is too hot to convert video")
+	// ErrConversionUnavailable: no GPU, the self-check failed, or the limit is 0 (the error's
+	// text after it says why, in plain words).
+	ErrConversionUnavailable = errors.New("video conversion is unavailable")
 	// ErrNotFound is a path of a session that doesn't exist (an unknown quality, track or
 	// segment name).
 	ErrNotFound = errors.New("not found")
@@ -85,3 +94,20 @@ func segmentFailed(err error) *Error {
 	return &Error{Code: CodeSegmentFailed, Status: http.StatusInternalServerError, Retryable: true,
 		Message: "The server couldn't prepare this part of the episode. Try again.", Err: err}
 }
+
+func transcodeBusy(err error) *Error {
+	return &Error{Code: CodeTranscodeBusy, Status: http.StatusServiceUnavailable, Retryable: true,
+		Message: "The server is already converting as many videos as it can. Try again in a few minutes, or pick another release.", Err: err}
+}
+
+func serverTooHot(err error) *Error {
+	return &Error{Code: CodeServerTooHot, Status: http.StatusServiceUnavailable, Retryable: true,
+		Message: "The server is too hot to convert video right now. Try again in a few minutes, or pick another release.", Err: err}
+}
+
+// The notices of a conversion that couldn't start while the original plays (plan §4.4).
+const (
+	noticeBusy        = "The server is converting other videos right now, so this plays at the original quality."
+	noticeHot         = "The server is too hot to convert video right now, so this plays at the original quality."
+	noticeUnavailable = "This server can't make lower qualities right now."
+)

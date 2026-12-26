@@ -75,6 +75,7 @@ GET /api/v1/memory/goroutine
 GET /api/v1/memory/profile
 GET /api/v1/memory/stats
 GET /api/v1/metadata/parent/:id
+GET /api/v1/playback/conversion
 GET /api/v1/playback/hls/:id/*
 GET /api/v1/playback/sessions/:id
 GET /api/v1/playlist/episodes/:id

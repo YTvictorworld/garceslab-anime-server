@@ -2415,6 +2415,15 @@
 // playback_sessions
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+// export function useGetConversionStatus() {
+//     return useServerQuery<Playback_ConversionStatus>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_SESSIONS.GetConversionStatus.endpoint,
+//         method: API_ENDPOINTS.PLAYBACK_SESSIONS.GetConversionStatus.methods[0],
+//         queryKey: [API_ENDPOINTS.PLAYBACK_SESSIONS.GetConversionStatus.key],
+//         enabled: true,
+//     })
+// }
+
 // export function useGetPlaybackSession(id: string) {
 //     return useServerQuery<Playback_PlaybackSession>({
 //         endpoint: API_ENDPOINTS.PLAYBACK_SESSIONS.GetPlaybackSession.endpoint.replace("{id}", String(id)),

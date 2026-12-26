@@ -29,6 +29,7 @@ import (
 	"seanime/internal/modules/playback/application/preparenext"
 	"seanime/internal/modules/playback/application/viewersessions"
 	playback "seanime/internal/modules/playback/contracts"
+	"seanime/internal/modules/playback/infrastructure/budget"
 	"seanime/internal/modules/playback/infrastructure/directstream"
 	"seanime/internal/modules/playback/infrastructure/mediacore"
 	"seanime/internal/modules/playback/infrastructure/nativeplayer"
@@ -42,6 +43,7 @@ import (
 	"seanime/internal/player"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/shared/eventbus"
+	"seanime/internal/shared/thermal"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
@@ -170,6 +172,9 @@ type Ports struct {
 	// Network is the request's network, "lan", "tailnet" or "internet" (the security module's
 	// classifier; #100: a browser's default quality).
 	Network func(c echo.Context) string
+	// Thermometer is the server's shared temperature reader (internal/shared/thermal; #100: no
+	// new video conversion when the machine runs hot; nil: no heat check).
+	Thermometer *thermal.Shared
 }
 
 // SetPorts sets the ports of the module's routes; call it before Routes.
@@ -203,6 +208,12 @@ func (m *Module) SetPorts(ports Ports) {
 	m.clientID = ports.ClientID
 	if m.playback != nil {
 		m.handler.SetPlaybackSessions(m.playback.svc)
+		ps := m.playback
+		m.handler.SetConversionStatus(func() webapi.ConversionStatus { return ps.conversionStatus(m) })
+		if ports.Thermometer != nil {
+			var th budget.Thermometer = ports.Thermometer
+			ps.thermometer.Store(&th)
+		}
 	}
 }
 
@@ -233,10 +244,18 @@ func (m *Module) Routes(v1 *echo.Group) {
 
 // Start listens to the episode progress for "prepare the next episode" (prepare_next.go); the
 // players work on request.
-func (m *Module) Start(context.Context) error { return m.startPrepareNext() }
+func (m *Module) Start(context.Context) error {
+	if m.playback != nil {
+		m.playback.start() // the video converter's self-check and the conversion budget (#100)
+	}
+	return m.startPrepareNext()
+}
 
 // Stop ends "prepare the next episode"; core stops the media core on shutdown (Close), as before.
 func (m *Module) Stop(context.Context) error {
+	if m.playback != nil {
+		m.playback.stop()
+	}
 	m.stopPrepareNext()
 	return nil
 }

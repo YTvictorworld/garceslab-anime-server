@@ -9208,6 +9208,51 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "MaxSimultaneousConversions",
+        "jsonName": "maxSimultaneousConversions",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ConversionCPUPause",
+        "jsonName": "conversionCpuPause",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ConversionGPUPause",
+        "jsonName": "conversionGpuPause",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ConversionCPUResume",
+        "jsonName": "conversionCpuResume",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ConversionGPUResume",
+        "jsonName": "conversionGpuResume",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [],
@@ -65323,6 +65368,15 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "OnQueue",
+        "jsonName": "OnQueue",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -66323,6 +66377,45 @@
     ]
   },
   {
+    "filepath": "../internal/modules/playback/application/playbacksession/conversion_settings.go",
+    "filename": "conversion_settings.go",
+    "name": "ConversionSettings",
+    "formattedName": "Playback_ConversionSettings",
+    "package": "modules/playback/application/playbacksession",
+    "fields": [
+      {
+        "name": "MaxSimultaneousConversions",
+        "jsonName": "MaxSimultaneousConversions",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CPUPause",
+        "jsonName": "CPUPause",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CPUResume",
+        "jsonName": "CPUResume",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ConversionSettings are the admin's video conversion settings (nil: the default)."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/application/playbacksession/errors.go",
     "filename": "errors.go",
     "name": "Error",
@@ -66544,6 +66637,17 @@
         "comments": []
       },
       {
+        "name": "Budget",
+        "jsonName": "Budget",
+        "goType": "ConversionBudget",
+        "typescriptType": "Playback_ConversionBudget",
+        "usedTypescriptType": "Playback_ConversionBudget",
+        "usedStructName": "modules/playback/application/playbacksession.ConversionBudget",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "Now",
         "jsonName": "Now",
         "goType": "",
@@ -66717,6 +66821,15 @@
         "jsonName": "AllowDirect",
         "goType": "bool",
         "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OnQueue",
+        "jsonName": "OnQueue",
+        "goType": "",
+        "typescriptType": "any",
         "required": true,
         "public": true,
         "comments": []
@@ -72819,6 +72932,403 @@
     ]
   },
   {
+    "filepath": "../internal/modules/playback/infrastructure/budget/budget.go",
+    "filename": "budget.go",
+    "name": "Limits",
+    "formattedName": "Playback_Limits",
+    "package": "modules/playback/infrastructure/budget",
+    "fields": [
+      {
+        "name": "MaxConversions",
+        "jsonName": "MaxConversions",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Heat",
+        "jsonName": "Heat",
+        "goType": "thermal.Limits",
+        "typescriptType": "Limits",
+        "usedTypescriptType": "Limits",
+        "usedStructName": "thermal.Limits",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Limits are the settings the budget reads for each new conversion."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/budget/budget.go",
+    "filename": "budget.go",
+    "name": "Config",
+    "formattedName": "Playback_Config",
+    "package": "modules/playback/infrastructure/budget",
+    "fields": [
+      {
+        "name": "Limits",
+        "jsonName": "Limits",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Thermometer",
+        "jsonName": "Thermometer",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FreeMemoryMiB",
+        "jsonName": "FreeMemoryMiB",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "Status",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Now",
+        "jsonName": "Now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "After",
+        "jsonName": "After",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxWait",
+        "jsonName": "MaxWait",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MemoryWait",
+        "jsonName": "MemoryWait",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Config are the budget's parts."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/budget/budget.go",
+    "filename": "budget.go",
+    "name": "Budget",
+    "formattedName": "Playback_Budget",
+    "package": "modules/playback/infrastructure/budget",
+    "fields": [
+      {
+        "name": "cfg",
+        "jsonName": "cfg",
+        "goType": "Config",
+        "typescriptType": "Playback_Config",
+        "usedTypescriptType": "Playback_Config",
+        "usedStructName": "modules/playback/infrastructure/budget.Config",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "held",
+        "jsonName": "held",
+        "goType": "map[string]bool",
+        "typescriptType": "Record\u003cstring, boolean\u003e",
+        "required": false,
+        "public": false,
+        "comments": [
+          " session id → holds a slot"
+        ]
+      },
+      {
+        "name": "queue",
+        "jsonName": "queue",
+        "goType": "[]waiter",
+        "typescriptType": "Array\u003cPlayback_waiter\u003e",
+        "usedTypescriptType": "Playback_waiter",
+        "usedStructName": "modules/playback/infrastructure/budget.waiter",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "guard",
+        "jsonName": "guard",
+        "goType": "thermal.Guard",
+        "typescriptType": "Guard",
+        "usedTypescriptType": "Guard",
+        "usedStructName": "thermal.Guard",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hot",
+        "jsonName": "hot",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "seq",
+        "jsonName": "seq",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cpu",
+        "jsonName": "cpu",
+        "goType": "thermal.Reading",
+        "typescriptType": "Reading",
+        "usedTypescriptType": "Reading",
+        "usedStructName": "thermal.Reading",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "gpu",
+        "jsonName": "gpu",
+        "goType": "thermal.Reading",
+        "typescriptType": "Reading",
+        "usedTypescriptType": "Reading",
+        "usedStructName": "thermal.Reading",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "warned",
+        "jsonName": "warned",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Budget implements playbacksession.ConversionBudget."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/budget/selfcheck.go",
+    "filename": "selfcheck.go",
+    "name": "Status",
+    "formattedName": "Playback_Status",
+    "package": "modules/playback/infrastructure/budget",
+    "fields": [
+      {
+        "name": "Ready",
+        "jsonName": "Ready",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Reason",
+        "jsonName": "Reason",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Encoder",
+        "jsonName": "Encoder",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPU",
+        "jsonName": "GPU",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Driver",
+        "jsonName": "Driver",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "At",
+        "jsonName": "At",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Status is the video converter's self-check (plan #100 §4.3), shown in the admin settings."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/budget/selfcheck.go",
+    "filename": "selfcheck.go",
+    "name": "SelfCheck",
+    "formattedName": "Playback_SelfCheck",
+    "package": "modules/playback/infrastructure/budget",
+    "fields": [
+      {
+        "name": "Ffmpeg",
+        "jsonName": "Ffmpeg",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Encoder",
+        "jsonName": "Encoder",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Run",
+        "jsonName": "Run",
+        "goType": "Runner",
+        "typescriptType": "Playback_Runner",
+        "usedTypescriptType": "Playback_Runner",
+        "usedStructName": "modules/playback/infrastructure/budget.Runner",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Now",
+        "jsonName": "Now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "last",
+        "jsonName": "last",
+        "goType": "Status",
+        "typescriptType": "Playback_Status",
+        "usedTypescriptType": "Playback_Status",
+        "usedStructName": "modules/playback/infrastructure/budget.Status",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SelfCheck runs a one-second test encode with the encoder and reads the GPU's name and driver."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/infrastructure/directstream/debridstream.go",
     "filename": "debridstream.go",
     "name": "DebridStream",
@@ -75507,6 +76017,26 @@
         "comments": []
       },
       {
+        "name": "Encoder",
+        "jsonName": "Encoder",
+        "goType": "cassette.VideoEncoder",
+        "typescriptType": "VideoEncoder",
+        "usedTypescriptType": "VideoEncoder",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.VideoEncoder",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BeforeProcess",
+        "jsonName": "BeforeProcess",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "mu",
         "jsonName": "mu",
         "goType": "sync.Mutex",
@@ -78159,6 +78689,15 @@
         "usedTypescriptType": "DiskBudget",
         "usedStructName": "modules/playback/infrastructure/transcoder/cassette.DiskBudget",
         "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onSettingsChanged",
+        "jsonName": "onSettingsChanged",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
         "public": false,
         "comments": []
       },
@@ -81903,6 +82442,17 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Thermometer",
+        "jsonName": "Thermometer",
+        "goType": "thermal.Shared",
+        "typescriptType": "Shared",
+        "usedTypescriptType": "Shared",
+        "usedStructName": "thermal.Shared",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -82120,10 +82670,148 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "conversionStatus",
+        "jsonName": "conversionStatus",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
       " Handler serves the playback module's routes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "name": "ConversionStatus",
+    "formattedName": "Playback_ConversionStatus",
+    "package": "modules/playback/webapi",
+    "fields": [
+      {
+        "name": "Ready",
+        "jsonName": "ready",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Message",
+        "jsonName": "message",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Encoder",
+        "jsonName": "encoder",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPU",
+        "jsonName": "gpu",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Driver",
+        "jsonName": "driver",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxSimultaneousConversions",
+        "jsonName": "maxSimultaneousConversions",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Running",
+        "jsonName": "running",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TooHot",
+        "jsonName": "tooHot",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CPUTemperature",
+        "jsonName": "cpuTemperature",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CPUTemperatureKnown",
+        "jsonName": "cpuTemperatureKnown",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPUTemperature",
+        "jsonName": "gpuTemperature",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPUTemperatureKnown",
+        "jsonName": "gpuTemperatureKnown",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Guide",
+        "jsonName": "guide",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ConversionStatus is what the admin settings show about video conversion (#100, plan §4.3/§4.4)."
     ]
   },
   {

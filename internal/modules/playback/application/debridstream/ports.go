@@ -58,6 +58,8 @@ type BrowserChoice struct {
 	Quality         string
 	Network         string
 	AllowDirect     bool
+	// OnQueue hears how many are ahead while the start waits for a conversion slot.
+	OnQueue func(ahead int)
 }
 
 // BrowserChosen is how it plays: directly, or through the session at PlayURL.

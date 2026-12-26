@@ -22,6 +22,7 @@ import (
 	"seanime/internal/modules/playback/application/playbacksession"
 	matroska "seanime/internal/modules/playback/contracts/matroska"
 	"seanime/internal/modules/playback/domain"
+	"seanime/internal/modules/playback/infrastructure/budget"
 	"seanime/internal/modules/playback/infrastructure/loopback"
 	"seanime/internal/modules/playback/infrastructure/playtoken"
 	"seanime/internal/modules/playback/infrastructure/transcoder/cassette"
@@ -204,10 +205,43 @@ func TestFixture_BrowserSessionsEndToEnd(t *testing.T) {
 	require.ErrorAs(t, err, &coded)
 	require.Equal(t, playbacksession.CodeSourceExpired, coded.Code)
 
+	// HEVC 10-bit in Chrome without HEVC: converted (here with libx264, CI's encoder) once the
+	// conversion budget gives a slot; the converted original plays as H.264 on 4 s segments.
+	conv := budget.New(budget.Config{Status: func() budget.Status { return budget.Status{Ready: true, Encoder: "x264"} }})
+	svc2 := playbacksession.New(playbacksession.Options{
+		Sources: &Sources{Logger: &logger, Loopback: func() (*loopback.Server, error) { return lb, nil }},
+		Transcoder: &Transcoder{Cassette: func() (*cassette.Cassette, error) { return c, nil },
+			Encoder: cassette.X264(), BeforeProcess: conv.BeforeProcess},
+		Subtitles: &Subtitles{Sink: subs, Logger: &logger},
+		Tokens:    tokens,
+		Budget:    conv,
+	})
+	defer svc2.Close()
+	choice, err = svc2.Choose(ctx, playbacksession.ChooseRequest{ClientID: "laptop", Link: link("hevc10-opus.mkv"), Profile: chromeAAC(),
+		Network: domain.NetworkLAN, AllowDirect: true})
+	require.NoError(t, err)
+	require.Equal(t, domain.PathFull, choice.Decision.Path)
+	require.Equal(t, 1, conv.Running(), "it holds a conversion slot")
+	view = choice.Session
+	serve2 := func(rest string) (playbacksession.HLSAnswer, error) {
+		_, q, _ := strings.Cut(view.PlayURL, "?token=")
+		token, _, _ := strings.Cut(q, "&")
+		prefix := playbacksession.HLSPrefix + view.SessionID + "/"
+		return svc2.Serve(ctx, playbacksession.HLSRequest{SessionID: view.SessionID, ClientID: "laptop", Token: token, Path: prefix + rest, Rest: rest})
+	}
+	idx, err := serve2("original/index.m3u8")
+	require.NoError(t, err)
+	require.Contains(t, idx.Playlist, "#EXTINF:4.000000")
+	seg, err = serve2("original/segment-1.ts")
+	require.NoError(t, err)
+	require.Equal(t, []string{"h264"}, probeCodecs(t, seg.File))
+	require.NoError(t, svc2.Delete(view.SessionID, "laptop"))
+	require.Zero(t, conv.Running(), "the slot is freed with the session")
+
 	// The decision log has one line per decision, and no log line holds the debrid link's token,
 	// a session's loopback secret or a playback token.
 	text := logs.String()
-	require.Equal(t, 3, strings.Count(text, "Chose how this device plays the file"))
+	require.Equal(t, 3, strings.Count(text, "Chose how this device plays the file"), "svc's decisions (svc2 has no logger)")
 	require.Contains(t, text, `"path":"audio"`)
 	require.NotContains(t, text, "FAKE-DEBRID-TOKEN")
 	require.NotContains(t, text, "k=")

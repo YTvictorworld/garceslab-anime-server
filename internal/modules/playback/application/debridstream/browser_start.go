@@ -3,6 +3,7 @@ package debridstream
 import (
 	"context"
 	"errors"
+	"fmt"
 	"seanime/internal/modules/catalog/contracts/anilist"
 	"seanime/internal/modules/playback/domain"
 )
@@ -54,6 +55,9 @@ func (s *StreamManager) playInBrowser(ctx context.Context, bs browserStartContex
 			Quality:         opts.Quality,
 			Network:         opts.Network,
 			AllowDirect:     allowDirect,
+			OnQueue: func(ahead int) {
+				player.ShowOpening(opts.ClientId, fmt.Sprintf("Waiting for the server to free a conversion slot (%d ahead)", ahead))
+			},
 		})
 	}
 	choice, err := choose(!busy || active == opts.ClientId)

@@ -1973,6 +1973,16 @@ export const API_ENDPOINTS = {
     PLAYBACK_SESSIONS: {
         /**
          *  @description
+         *  Route returns whether the server can convert video, and its limit and temperatures.
+         *  The video converter's self-check (run at start and when the settings change), for the admin settings.
+         */
+        GetConversionStatus: {
+            key: "PLAYBACK-SESSIONS-get-conversion-status",
+            methods: ["GET"],
+            endpoint: "/api/v1/playback/conversion",
+        },
+        /**
+         *  @description
          *  Route returns a playback session: its decision, reasons, notice and a fresh link.
          *  It keeps the session alive (a paused player asks it every 30 s).
          */

@@ -4,13 +4,17 @@ import (
 	"context"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"seanime/internal/modules/playback/application/debridstream"
 	"seanime/internal/modules/playback/application/playbacksession"
 	"seanime/internal/modules/playback/domain"
+	"seanime/internal/modules/playback/infrastructure/budget"
 	"seanime/internal/modules/playback/infrastructure/loopback"
 	"seanime/internal/modules/playback/infrastructure/playbacksessions"
 	"seanime/internal/modules/playback/infrastructure/playtoken"
+	"seanime/internal/modules/playback/infrastructure/transcoder/cassette"
+	"seanime/internal/modules/playback/webapi"
 	"seanime/internal/player"
 	"seanime/internal/util"
 
@@ -24,6 +28,16 @@ import (
 
 type playbackSessions struct {
 	svc *playbacksession.Service
+
+	// The conversion budget (#100, step 12): the GPU's self-check, the owner's limit, the heat
+	// (the server's shared thermometer, given by SetPorts) and the video memory.
+	budget      *budget.Budget
+	check       *budget.SelfCheck
+	thermometer atomic.Pointer[budget.Thermometer]
+	runMu       sync.Mutex
+	runCtx      context.Context
+	runCancel   context.CancelFunc
+	runDone     chan struct{}
 
 	lbMu sync.Mutex
 	lb   *loopback.Server
@@ -42,12 +56,46 @@ func newPlaybackSessions(m *Module, deps Deps) (*playbackSessions, error) {
 	if logger == nil {
 		logger = new(zerolog.Nop())
 	}
+	encoder := cassette.EncoderFromEnv(deps.Getenv)
+	ps.check = &budget.SelfCheck{
+		Encoder: encoder.Name(),
+		Ffmpeg: func() string {
+			if s := m.transcoder.CurrentSettings(); s != nil {
+				return s.FfmpegPath
+			}
+			return ""
+		},
+		Logger: logger,
+	}
+	cfg := budget.Config{
+		Limits: func() budget.Limits { return budget.LimitsFrom(m.transcoder.CurrentSettings()) },
+		Thermometer: func() budget.Thermometer {
+			if t := ps.thermometer.Load(); t != nil {
+				return *t
+			}
+			return nil
+		},
+		Status: ps.check.Status,
+		Logger: logger,
+	}
+	var beforeProcess func(context.Context) error
+	if encoder.Name() == "nvenc" {
+		cfg.FreeMemoryMiB = budget.FreeMemory(nil)
+	}
+	ps.budget = budget.New(cfg)
+	if encoder.Name() == "nvenc" {
+		beforeProcess = ps.budget.BeforeProcess
+	}
+	// The self-check runs again whenever the settings are saved (the conversion setting changed).
+	m.transcoder.SetOnSettingsChanged(ps.recheck)
 	ps.svc = playbacksession.New(playbacksession.Options{
-		Sources:    &playbacksessions.Sources{Loopback: ps.loopback(logger), Logger: logger},
-		Transcoder: &playbacksessions.Transcoder{Cassette: m.transcoder.PlaybackCassette},
-		Subtitles:  &playbacksessions.Subtitles{Sink: m.nativePlayer, Logger: logger},
-		Tokens:     tokens,
-		Logger:     &playbacksessions.Logger{Log: logger},
+		Sources: &playbacksessions.Sources{Loopback: ps.loopback(logger), Logger: logger},
+		Transcoder: &playbacksessions.Transcoder{Cassette: m.transcoder.PlaybackCassette,
+			Encoder: encoder, BeforeProcess: beforeProcess},
+		Budget:    ps.budget,
+		Subtitles: &playbacksessions.Subtitles{Sink: m.nativePlayer, Logger: logger},
+		Tokens:    tokens,
+		Logger:    &playbacksessions.Logger{Log: logger},
 	})
 	ps.sub = m.coordinator.Subscribe("playbacksessions")
 	ps.done = make(chan struct{})
@@ -92,7 +140,71 @@ func (ps *playbackSessions) listen() {
 	}
 }
 
+// start runs the self-check and then the budget's heat loop until stop.
+func (ps *playbackSessions) start() {
+	ps.runMu.Lock()
+	defer ps.runMu.Unlock()
+	if ps.runCancel != nil {
+		return
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	ps.runCtx, ps.runCancel, ps.runDone = ctx, cancel, make(chan struct{})
+	done := ps.runDone
+	go func() {
+		defer close(done)
+		defer util.RecoverInModule("playbacksessions/budget")
+		ps.check.Check(ctx)
+		ps.budget.Run(ctx)
+	}()
+}
+
+// recheck runs the self-check again in the background (the settings changed).
+func (ps *playbackSessions) recheck() {
+	ps.runMu.Lock()
+	ctx := ps.runCtx
+	ps.runMu.Unlock()
+	if ctx == nil {
+		return // not started: the start runs it
+	}
+	go func() {
+		defer util.RecoverInModule("playbacksessions/recheck")
+		ps.check.Check(ctx)
+	}()
+}
+
+func (ps *playbackSessions) stop() {
+	ps.runMu.Lock()
+	cancel, done := ps.runCancel, ps.runDone
+	ps.runCancel, ps.runCtx, ps.runDone = nil, nil, nil
+	ps.runMu.Unlock()
+	if cancel != nil {
+		cancel()
+		<-done
+	}
+}
+
+// ConversionStatus is what the admin settings show about video conversion.
+func (ps *playbackSessions) conversionStatus(m *Module) webapi.ConversionStatus {
+	st := ps.check.Status()
+	lim := budget.LimitsFrom(m.transcoder.CurrentSettings())
+	hot, cpu, gpu := ps.budget.Hot()
+	out := webapi.ConversionStatus{
+		Ready: st.Ready, Message: st.Message(), Encoder: st.Encoder, GPU: st.GPU, Driver: st.Driver,
+		MaxSimultaneousConversions: lim.MaxConversions, Running: ps.budget.Running(), TooHot: hot,
+		Guide: conversionGuide,
+	}
+	out.CPUTemperature, out.CPUTemperatureKnown = cpu.C, cpu.OK
+	out.GPUTemperature, out.GPUTemperatureKnown = gpu.C, gpu.OK
+	return out
+}
+
+// conversionGuide is the hint next to the limit (plan §4.4). The 12 sessions are NVIDIA's limit
+// for GeForce GPUs (the NVENC session-limit test measures the real driver's); the 2 are the video
+// memory measured with the translation model loaded.
+const conversionGuide = "This GPU's encoder allows up to 12 conversions at once; with subtitle translation running its memory allows about 2."
+
 func (ps *playbackSessions) close(coordinator interface{ Unsubscribe(string) }) {
+	ps.stop()
 	ps.svc.Close()
 	if coordinator != nil {
 		coordinator.Unsubscribe("playbacksessions")
@@ -114,6 +226,7 @@ func (b browserSessions) Choose(ctx context.Context, c debridstream.BrowserChoic
 	choice, err := b.svc.Choose(ctx, playbacksession.ChooseRequest{
 		ClientID: c.ClientID, ViewerSessionID: c.ViewerSessionID, Link: c.Link, Profile: c.Profile,
 		Quality: c.Quality, Network: domain.ParseNetwork(c.Network), AllowDirect: c.AllowDirect,
+		OnQueue: c.OnQueue,
 	})
 	if err != nil {
 		return debridstream.BrowserChosen{}, err

@@ -97,6 +97,7 @@ const (
 	GetContinuityEpisodeProgressBatchEndpoint          = "CONTINUITY-get-continuity-episode-progress-batch"
 	GetContinuityWatchHistoryEndpoint                  = "CONTINUITY-get-continuity-watch-history"
 	GetContinuityWatchHistoryItemEndpoint              = "CONTINUITY-get-continuity-watch-history-item"
+	GetConversionStatusEndpoint                        = "PLAYBACK-SESSIONS-get-conversion-status"
 	GetDebridSettingsEndpoint                          = "DEBRID-get-debrid-settings"
 	GetDocsEndpoint                                    = "DOCS-get-docs"
 	GetDummyDebridSettingsEndpoint                     = "DEBRID-get-dummy-debrid-settings"

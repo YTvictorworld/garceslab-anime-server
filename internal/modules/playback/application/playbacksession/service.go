@@ -36,6 +36,8 @@ type Options struct {
 	Subtitles  Subtitles
 	Tokens     Tokens
 	Logger     Logger
+	// Budget says whether a conversion may start (nil: video conversion is unavailable).
+	Budget ConversionBudget
 	// Now is the clock (nil: time.Now).
 	Now func() time.Time
 }
@@ -67,6 +69,8 @@ type session struct {
 	subtitles       SubtitleChannel
 	generations     *atomic.Int64
 	lastUsed        time.Time
+	// release frees the session's conversion slot (nil: it holds none).
+	release func()
 	// patchMu runs the session's patches one after the other (held for a whole Patch; never
 	// taken under Service.mu).
 	patchMu sync.Mutex
@@ -96,6 +100,9 @@ type ChooseRequest struct {
 	// AllowDirect is false when the device can't play the file directly right now (the server's
 	// direct stream relay serves another device): the session then repackages it.
 	AllowDirect bool
+	// OnQueue hears how many starts are ahead while this one waits for a conversion slot (nil:
+	// nobody).
+	OnQueue func(ahead int)
 }
 
 // Choice is how the stream plays: directly (Session nil) or through a session.
@@ -140,13 +147,17 @@ func (s *Service) Choose(ctx context.Context, req ChooseRequest) (Choice, error)
 	}
 	desc := src.Description()
 	request := domain.Request{Quality: quality, AudioTrack: req.AudioTrack, SubtitleTrack: req.SubtitleTrack}
-	d, notice, err := s.decide(desc, profile, request, req.AllowDirect)
+	d, notice, release, err := s.decide(ctx, id, desc, profile, request, req.AllowDirect, true, req.OnQueue)
 	if err != nil {
 		src.Close()
 		return Choice{}, err
 	}
+	if release == nil {
+		release = func() {}
+	}
 	s.log(id, req.ClientID, profile, req.Network, desc, d, notice)
 	if d.Path == domain.PathDirect {
+		release()
 		metadata := src.Metadata()
 		src.Close()
 		return Choice{Decision: d, Notice: notice, Metadata: metadata}, nil
@@ -155,10 +166,11 @@ func (s *Service) Choose(ctx context.Context, req ChooseRequest) (Choice, error)
 	sess := &session{
 		id: id, clientID: req.ClientID, viewerSessionID: req.ViewerSessionID, network: req.Network,
 		profile: profile, request: request, source: src, desc: desc, decision: d, notice: notice,
-		generations: new(atomic.Int64), lastUsed: s.opts.Now(),
+		generations: new(atomic.Int64), lastUsed: s.opts.Now(), release: release,
 	}
 	sess.key = sessionKey(id, 0)
 	if err := s.opts.Transcoder.Open(sess.key, src.Input(), desc, d); err != nil {
+		release()
 		src.Close()
 		return Choice{}, conversionUnavailable(firstReason(d))
 	}
@@ -171,6 +183,7 @@ func (s *Service) Choose(ctx context.Context, req ChooseRequest) (Choice, error)
 		s.mu.Unlock()
 		sess.subtitles.Close()
 		s.opts.Transcoder.Close(sess.key)
+		release()
 		src.Close()
 		return Choice{}, sessionEnded()
 	}
@@ -188,9 +201,12 @@ func (s *Service) Choose(ctx context.Context, req ChooseRequest) (Choice, error)
 	return Choice{Decision: d, Notice: notice, Metadata: src.Metadata(), Session: &view}, nil
 }
 
-// decide runs the ladder. A converted path (step 12's) steps down to the original when it plays
-// without a conversion; otherwise the server can't play the file on this device yet.
-func (s *Service) decide(desc domain.Source, p domain.ClientProfile, req domain.Request, allowDirect bool) (domain.Decision, string, error) {
+// decide runs the ladder. A converted path (plan §4.4) needs a conversion slot of the budget:
+// when it can't have one, the original plays with a notice if the device plays it without a
+// conversion; otherwise the start waits in the budget's queue (wait) or gets a plain error
+// (TRANSCODE_BUSY, SERVER_TOO_HOT, CONVERSION_UNAVAILABLE). release frees the slot it took (nil:
+// none taken).
+func (s *Service) decide(ctx context.Context, id string, desc domain.Source, p domain.ClientProfile, req domain.Request, allowDirect, wait bool, onQueue func(int)) (domain.Decision, string, func(), error) {
 	ladder := domain.DefaultLadder()
 	if !allowDirect {
 		ladder = domain.Ladder{domain.RemuxRung, domain.AudioRung, domain.FullRung}
@@ -199,22 +215,51 @@ func (s *Service) decide(desc domain.Source, p domain.ClientProfile, req domain.
 	if err != nil {
 		switch {
 		case errors.Is(err, domain.ErrUnknownAudioTrack), errors.Is(err, domain.ErrUnknownSubtitleTrack), errors.Is(err, domain.ErrUnknownQuality):
-			return domain.Decision{}, "", badRequest("That track or quality isn't in this file.", err)
+			return domain.Decision{}, "", nil, badRequest("That track or quality isn't in this file.", err)
 		default:
-			return domain.Decision{}, "", conversionUnavailable(err.Error())
+			return domain.Decision{}, "", nil, conversionUnavailable(err.Error())
 		}
 	}
 	if !d.Path.NeedsConversion() {
-		return d, "", nil
+		return d, "", nil, nil
 	}
+	orig, origErr := domain.Decision{}, errors.New("not tried")
 	if req.Quality != domain.QualityOriginal {
-		orig := req
-		orig.Quality = domain.QualityOriginal
-		if d2, err := ladder.Decide(desc, p, orig); err == nil && !d2.Path.NeedsConversion() {
-			return d2, "Lower qualities aren't available on this server yet, so the original plays.", nil
-		}
+		o := req
+		o.Quality = domain.QualityOriginal
+		orig, origErr = ladder.Decide(desc, p, o)
 	}
-	return domain.Decision{}, "", conversionUnavailable(firstReason(d))
+	origOK := origErr == nil && !orig.Path.NeedsConversion()
+	if s.opts.Budget == nil {
+		if origOK {
+			return orig, noticeUnavailable, nil, nil
+		}
+		return domain.Decision{}, "", nil, conversionUnavailable(firstReason(d))
+	}
+	release, err := s.opts.Budget.Acquire(ctx, id, wait && !origOK, onQueue)
+	if err == nil {
+		return d, "", release, nil
+	}
+	if ctx.Err() != nil {
+		return domain.Decision{}, "", nil, ctx.Err()
+	}
+	switch {
+	case errors.Is(err, ErrConversionHot):
+		if origOK {
+			return orig, noticeHot, nil, nil
+		}
+		return domain.Decision{}, "", nil, serverTooHot(err)
+	case errors.Is(err, ErrConversionUnavailable):
+		if origOK {
+			return orig, noticeUnavailable, nil, nil
+		}
+		return domain.Decision{}, "", nil, conversionUnavailable(firstReason(d))
+	default:
+		if origOK {
+			return orig, noticeBusy, nil, nil
+		}
+		return domain.Decision{}, "", nil, transcodeBusy(err)
+	}
 }
 
 func firstReason(d domain.Decision) string {
@@ -262,29 +307,50 @@ func (s *Service) Patch(ctx context.Context, id, clientID string, p PatchRequest
 		}
 		req.Quality = q
 	}
-	d, notice, err := s.decide(desc, profile, req, false)
+	d, notice, release, err := s.decide(ctx, id, desc, profile, req, false, false, nil)
 	if err != nil {
 		return View{}, err
 	}
 	s.log(id, clientID, profile, network, desc, d, notice)
 
 	if err := s.opts.Transcoder.Open(newKey, input, desc, d); err != nil {
+		s.mu.Lock()
+		newSlot := release != nil && sess.release == nil
+		s.mu.Unlock()
+		if newSlot {
+			release() // taken for this plan, which can't open
+		}
 		return View{}, conversionUnavailable(firstReason(d))
 	}
 	s.mu.Lock()
 	if s.sessions[id] != sess {
-		// Ended meanwhile: end() closed the key it saw (the old one); the new one is this
-		// Patch's to close.
+		// Ended meanwhile: end() closed the key it saw (the old one) and freed the slot it held;
+		// the new key is this Patch's to close.
 		s.mu.Unlock()
 		s.opts.Transcoder.Close(newKey)
+		if release != nil {
+			release() // the session's slot, already freed by end(), or one taken for this plan
+		}
 		return View{}, sessionEnded()
 	}
 	sess.rev++
 	sess.key, sess.request, sess.decision, sess.notice = newKey, req, d, notice
 	sess.lastUsed = s.opts.Now()
+	// One conversion slot per session: a converted plan keeps the one it holds (the budget
+	// returns the same slot), a plan without conversion frees it.
+	var free func()
+	switch {
+	case d.Path.NeedsConversion() && sess.release == nil:
+		sess.release = release
+	case !d.Path.NeedsConversion() && sess.release != nil:
+		free, sess.release = sess.release, nil
+	}
 	view := s.viewLocked(sess)
 	s.mu.Unlock()
 	s.opts.Transcoder.Close(oldKey)
+	if free != nil {
+		free()
+	}
 	return view, nil
 }
 
@@ -541,11 +607,16 @@ func (s *Service) end(sess *session) {
 	}
 	delete(s.sessions, sess.id)
 	key := sess.key
+	release := sess.release
+	sess.release = nil
 	s.mu.Unlock()
 	if sess.subtitles != nil {
 		sess.subtitles.Close()
 	}
 	s.opts.Transcoder.Close(key)
+	if release != nil {
+		release() // after its ffmpeg was told to stop
+	}
 	sess.source.Close()
 }
 

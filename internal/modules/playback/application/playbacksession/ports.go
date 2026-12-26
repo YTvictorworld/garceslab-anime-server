@@ -63,6 +63,18 @@ type Transcoder interface {
 	Close(key string)
 }
 
+// ConversionBudget says whether a conversion may start (plan #100 §4.4): the owner's limit of
+// simultaneous conversions, the heat, the GPU's self-check; and, before each ffmpeg, the video
+// memory.
+type ConversionBudget interface {
+	// Acquire takes a conversion slot for the session (one per session, however many tiers it
+	// switches between: acquiring again returns its slot). With wait it queues up to the budget's
+	// limit (onQueue hears how many are ahead) when every slot is taken. Its errors wrap
+	// ErrConversionBusy, ErrConversionHot or ErrConversionUnavailable. release frees the slot
+	// (once).
+	Acquire(ctx context.Context, sessionID string, wait bool, onQueue func(ahead int)) (release func(), err error)
+}
+
 // Subtitles starts the side channel of a session.
 type Subtitles interface {
 	Start(clientID, playbackID string, src Source, generations *atomic.Int64) SubtitleChannel

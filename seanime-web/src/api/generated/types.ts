@@ -783,6 +783,11 @@ export type Models_MediastreamSettings = {
     ffmpegPath: string
     ffprobePath: string
     transcodeHwAccelCustomSettings: string
+    maxSimultaneousConversions?: number
+    conversionCpuPause?: number
+    conversionGpuPause?: number
+    conversionCpuResume?: number
+    conversionGpuResume?: number
     id: number
     createdAt?: string
     updatedAt?: string
@@ -4605,6 +4610,29 @@ export type VideoCore_VideoSubtitleTrack = {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Modules/Playback/Webapi
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Package: modules/playback/webapi
+ * @description
+ *  ConversionStatus is what the admin settings show about video conversion (#100, plan §4.3/§4.4).
+ */
+export type Playback_ConversionStatus = {
+    ready: boolean
+    message: string
+    encoder: string
+    gpu: string
+    driver: string
+    maxSimultaneousConversions: number
+    running: number
+    tooHot: boolean
+    cpuTemperature: number
+    cpuTemperatureKnown: boolean
+    gpuTemperature: number
+    gpuTemperatureKnown: boolean
+    guide: string
+}
 
 /**
  * - Filepath: internal/modules/playback/webapi/playback_sessions.go

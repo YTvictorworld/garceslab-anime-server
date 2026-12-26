@@ -29,6 +29,7 @@ import (
 	"seanime/internal/shared/eventbus"
 	"seanime/internal/shared/settings"
 	"seanime/internal/shared/sqlitex"
+	"seanime/internal/shared/thermal"
 	"seanime/internal/util/filecache"
 
 	"github.com/rs/zerolog"
@@ -79,7 +80,7 @@ func legacyDeps(app *core.App, bus *eventbus.Bus, guards *security.Guards) Deps 
 		RefreshCollection:    func(ctx context.Context) { _, _ = app.RefreshAnimeCollectionCtx(ctx) },
 		ProfilesRuntimeReady: func() bool { return app.ProfilesRuntime != nil },
 		Playback:             playbackModuleOf(app),
-		PlaybackPorts:        playbackPorts(app, guards),
+		PlaybackPorts:        playbackPorts(app, guards, thermometer),
 		Extensions:           extensionsModuleOf(app),
 		ExtensionsPorts:      extensionsPorts(app, guards),
 		Subtranslate:         subtranslateDeps(app, thermometer), // Garceslab Anime (subtranslate.go)
@@ -367,7 +368,7 @@ func playbackModuleOf(app *core.App) *playback.Module {
 // sessions, the requesting profile's collection, the AniList platform, the client identity the
 // legacy middleware resolves, marking an entry as watching, and the direct stream routes' access
 // checks and local files.
-func playbackPorts(app *core.App, guards *security.Guards) playback.Ports {
+func playbackPorts(app *core.App, guards *security.Guards, thermometer *thermal.Shared) playback.Ports {
 	return playback.Ports{
 		Viewers: app.ViewerSessions,
 		AnimeCollection: func(ctx context.Context) (*anilist.AnimeCollection, error) {
@@ -380,6 +381,7 @@ func playbackPorts(app *core.App, guards *security.Guards) playback.Ports {
 		ClientID:          security.RequestClientID,
 		ClientPlatform:    security.RequestClientPlatform,
 		Network:           security.RequestNetwork,
+		Thermometer:       thermometer,
 		// The direct stream routes' access checks and the library's local files (S-15 (d)).
 		MediaConsumptionGuard:     guards.GuardMediaConsumption,
 		MediaConsumptionDenied:    guards.MediaConsumptionDenied,

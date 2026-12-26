@@ -55,6 +55,8 @@ type Handler struct {
 	ports    Ports
 	// playback are the browsers' playback sessions (#100; nil: their routes answer 404).
 	playback *playbacksession.Service
+	// conversionStatus is the video converter's status for the admin settings (nil: none).
+	conversionStatus func() ConversionStatus
 }
 
 // NewHandler builds the handlers: the per-device manual tracking and the debrid stream start and

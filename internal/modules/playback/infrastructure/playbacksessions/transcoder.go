@@ -14,6 +14,10 @@ import (
 type Transcoder struct {
 	// Cassette returns the converter (an error: it can't run on this server).
 	Cassette func() (*cassette.Cassette, error)
+	// Encoder converts the video of a converted ("full") decision; BeforeProcess runs before
+	// each of its ffmpeg (the budget's video memory check).
+	Encoder       cassette.VideoEncoder
+	BeforeProcess func(ctx context.Context) error
 
 	mu      sync.Mutex
 	sources map[string]cassette.Source
@@ -48,7 +52,17 @@ func (t *Transcoder) Open(key, input string, src domain.Source, d domain.Decisio
 	if _, err := t.Cassette(); err != nil {
 		return err
 	}
-	cs, err := cassette.CopySource(cassette.SessionKey(key), input, src, d)
+	var cs cassette.Source
+	var err error
+	if d.Path == domain.PathFull {
+		enc := t.Encoder
+		if enc == nil {
+			enc = cassette.NVENC()
+		}
+		cs, err = cassette.EncodeSource(cassette.SessionKey(key), input, src, d, enc, t.BeforeProcess)
+	} else {
+		cs, err = cassette.CopySource(cassette.SessionKey(key), input, src, d)
+	}
 	if err != nil {
 		return err
 	}
@@ -106,12 +120,21 @@ func (t *Transcoder) AudioSegment(ctx context.Context, key string, audio, seg in
 	return p, mapErr(err)
 }
 
-// Qualities are the session's qualities: a copy session has the original only.
+// Qualities are the session's qualities: a copy session has the original only, a converted one
+// its tiers.
 func (t *Transcoder) Qualities(key string) []string {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	if _, ok := t.sources[key]; !ok {
+	src, ok := t.sources[key]
+	if !ok {
 		return nil
+	}
+	if src.Encode != nil {
+		out := make([]string, 0, len(src.Encode.Tiers))
+		for _, tier := range src.Encode.Tiers {
+			out = append(out, string(tier.Quality))
+		}
+		return out
 	}
 	return []string{string(cassette.Original)}
 }

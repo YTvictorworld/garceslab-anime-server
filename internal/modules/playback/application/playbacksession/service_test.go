@@ -336,7 +336,7 @@ func TestDefaultQualityAndStepDown(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, domain.PathDirect, c.Decision.Path)
 	require.Equal(t, domain.QualityOriginal, c.Decision.Quality)
-	require.Contains(t, c.Notice, "original")
+	require.Equal(t, noticeUnavailable, c.Notice, "no conversion budget: the original, with the notice")
 	require.Equal(t, domain.NetworkTailnet, h.logs.lines[0].Network)
 
 	_, err = choose(t, h, "4k", domain.NetworkLAN, true)
@@ -595,4 +595,130 @@ func TestServeAnswersDuringAPatchAndOnFailures(t *testing.T) {
 	require.Equal(t, CodeSegmentFailed, coded.Code)
 	require.True(t, coded.Retryable)
 	require.NotContains(t, coded.Message, "/tmp")
+}
+
+// fakeBudget answers Acquire with err (nil: a slot) and records the calls.
+type fakeBudget struct {
+	mu       sync.Mutex
+	err      error
+	waits    []bool
+	held     map[string]bool
+	releases int
+}
+
+func (f *fakeBudget) Acquire(_ context.Context, id string, wait bool, onQueue func(int)) (func(), error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.waits = append(f.waits, wait)
+	if f.err != nil {
+		return nil, f.err
+	}
+	if f.held == nil {
+		f.held = map[string]bool{}
+	}
+	f.held[id] = true
+	if onQueue != nil {
+		onQueue(0)
+	}
+	var once sync.Once
+	return func() {
+		once.Do(func() { f.mu.Lock(); delete(f.held, id); f.releases++; f.mu.Unlock() })
+	}, nil
+}
+
+func (f *fakeBudget) holding() int { f.mu.Lock(); defer f.mu.Unlock(); return len(f.held) }
+
+func hevc10() domain.Source {
+	s := h264(domain.AudioStream{Codec: domain.AudioAAC, Channels: 2, Default: true})
+	s.Video = &domain.VideoStream{Track: 1, Codec: domain.VideoHEVC, Profile: domain.ProfileHEVCMain10, BitDepth: 10, Width: 1920, Height: 1080}
+	return s
+}
+
+func withBudget(t *testing.T, desc domain.Source, b *fakeBudget) *harness {
+	t.Helper()
+	h := newHarness(t, desc)
+	h.svc.Close()
+	clock := func() time.Time { h.nowMu.Lock(); defer h.nowMu.Unlock(); return h.now }
+	h.svc = New(Options{Sources: h.sources, Transcoder: h.tc, Subtitles: h.subs, Tokens: h.tokens, Logger: h.logs, Now: clock, Budget: b})
+	t.Cleanup(h.svc.Close)
+	return h
+}
+
+// When the original plays on the device and no conversion can start, the original plays with
+// the plan's notice; the start never queues for it (plan §4.4's table, left column).
+func TestConversionStepsDownToTheOriginal(t *testing.T) {
+	for err, notice := range map[error]string{
+		ErrConversionBusy: noticeBusy,
+		ErrConversionHot:  noticeHot,
+		fmt.Errorf("%w: no GPU", ErrConversionUnavailable): noticeUnavailable,
+	} {
+		b := &fakeBudget{err: err}
+		h := withBudget(t, h264(domain.AudioStream{Codec: domain.AudioAAC, Channels: 2, Default: true}), b)
+		c, cerr := choose(t, h, "720p", domain.NetworkTailnet, true)
+		require.NoError(t, cerr)
+		require.Equal(t, domain.PathDirect, c.Decision.Path)
+		require.Equal(t, notice, c.Notice)
+		require.Equal(t, []bool{false}, b.waits, "no queue when the original plays")
+		require.Equal(t, notice, h.logs.lines[len(h.logs.lines)-1].Notice)
+	}
+}
+
+// When the device can't play the original, the start waits in the queue; when no slot comes, or
+// it's too hot, or there's no GPU: a plain error (plan §4.4's table, right column).
+func TestConversionWithoutAnOriginalToFallBackTo(t *testing.T) {
+	b := &fakeBudget{}
+	h := withBudget(t, hevc10(), b)
+	var ahead atomic.Int32
+	ahead.Store(-1)
+	c, err := h.svc.Choose(context.Background(), ChooseRequest{ClientID: "laptop", Link: "https://x.invalid/a", Profile: chrome(),
+		Network: domain.NetworkLAN, AllowDirect: true, OnQueue: func(n int) { ahead.Store(int32(n)) }})
+	require.NoError(t, err)
+	require.Equal(t, domain.PathFull, c.Decision.Path)
+	require.Equal(t, []bool{true}, b.waits, "it queues")
+	require.EqualValues(t, 0, ahead.Load(), "the queue's position reaches the start")
+	require.Equal(t, 1, b.holding())
+	require.True(t, h.tc.has(c.Session.SessionID+"-0"))
+
+	// Ending the session frees its slot.
+	require.NoError(t, h.svc.Delete(c.Session.SessionID, "laptop"))
+	require.Zero(t, b.holding())
+
+	for err, code := range map[error]string{
+		ErrConversionBusy: CodeTranscodeBusy,
+		ErrConversionHot:  CodeServerTooHot,
+		fmt.Errorf("%w: no GPU", ErrConversionUnavailable): CodeConversionUnavailable,
+	} {
+		h := withBudget(t, hevc10(), &fakeBudget{err: err})
+		_, cerr := choose(t, h, "", domain.NetworkLAN, true)
+		var coded *Error
+		require.ErrorAs(t, cerr, &coded)
+		require.Equal(t, code, coded.Code)
+		require.Equal(t, http.StatusServiceUnavailable, coded.Status)
+		require.True(t, h.sources.last().closed.Load())
+	}
+}
+
+// A session switching qualities keeps one conversion slot; moving to the original frees it.
+func TestPatchKeepsOneConversionSlot(t *testing.T) {
+	b := &fakeBudget{}
+	h := withBudget(t, h264(domain.AudioStream{Codec: domain.AudioAAC, Channels: 2, Default: true}), b)
+	c, err := choose(t, h, "720p", domain.NetworkTailnet, false)
+	require.NoError(t, err)
+	require.Equal(t, domain.PathFull, c.Decision.Path)
+	id := c.Session.SessionID
+	q := "480p"
+	_, err = h.svc.Patch(context.Background(), id, "laptop", PatchRequest{Quality: &q})
+	require.NoError(t, err)
+	require.Equal(t, 1, b.holding())
+	q = "original"
+	v, err := h.svc.Patch(context.Background(), id, "laptop", PatchRequest{Quality: &q})
+	require.NoError(t, err)
+	require.Equal(t, domain.PathRemux, v.Decision.Path)
+	require.Zero(t, b.holding(), "the original needs no slot")
+	q = "auto"
+	_, err = h.svc.Patch(context.Background(), id, "laptop", PatchRequest{Quality: &q})
+	require.NoError(t, err)
+	require.Equal(t, 1, b.holding())
+	h.svc.EndForClient("laptop")
+	require.Zero(t, b.holding())
 }

@@ -5506,6 +5506,36 @@
     }
   },
   {
+    "name": "HandleGetConversionStatus",
+    "trimmedName": "GetConversionStatus",
+    "comments": [
+      "HandleGetConversionStatus",
+      "",
+      "\t@summary returns whether the server can convert video, and its limit and temperatures.",
+      "\t@desc The video converter's self-check (run at start and when the settings change), for the admin settings.",
+      "\t@returns webapi.ConversionStatus",
+      "\t@route /api/v1/playback/conversion [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "api": {
+      "summary": "returns whether the server can convert video, and its limit and temperatures.",
+      "descriptions": [
+        "The video converter's self-check (run at start and when the settings change), for the admin settings."
+      ],
+      "endpoint": "/api/v1/playback/conversion",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/playback/webapi.ConversionStatus",
+      "returnGoType": "modules/playback/webapi.ConversionStatus",
+      "returnTypescriptType": "Playback_ConversionStatus"
+    }
+  },
+  {
     "name": "HandleGetPlaybackSession",
     "trimmedName": "GetPlaybackSession",
     "comments": [

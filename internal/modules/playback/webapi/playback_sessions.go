@@ -21,7 +21,45 @@ import (
 // SetPlaybackSessions gives the handler the playback sessions (nil: the routes answer 404).
 func (h *Handler) SetPlaybackSessions(s *playbacksession.Service) { h.playback = s }
 
+// ConversionStatus is what the admin settings show about video conversion (#100, plan §4.3/§4.4).
+type ConversionStatus struct {
+	Ready   bool   `json:"ready"`
+	Message string `json:"message"`
+	Encoder string `json:"encoder"`
+	GPU     string `json:"gpu"`
+	Driver  string `json:"driver"`
+	// MaxSimultaneousConversions is the current limit (0: conversion off); Running how many
+	// conversions hold a slot now.
+	MaxSimultaneousConversions int  `json:"maxSimultaneousConversions"`
+	Running                    int  `json:"running"`
+	TooHot                     bool `json:"tooHot"`
+	// The temperatures the heat guard decides from (°C, medians; Known false: not read yet).
+	CPUTemperature      float64 `json:"cpuTemperature"`
+	CPUTemperatureKnown bool    `json:"cpuTemperatureKnown"`
+	GPUTemperature      float64 `json:"gpuTemperature"`
+	GPUTemperatureKnown bool    `json:"gpuTemperatureKnown"`
+	// Guide is the hint next to the limit's field.
+	Guide string `json:"guide"`
+}
+
+// SetConversionStatus gives the handler the conversion status (nil: the route answers 404).
+func (h *Handler) SetConversionStatus(f func() ConversionStatus) { h.conversionStatus = f }
+
+// HandleGetConversionStatus
+//
+//	@summary returns whether the server can convert video, and its limit and temperatures.
+//	@desc The video converter's self-check (run at start and when the settings change), for the admin settings.
+//	@returns webapi.ConversionStatus
+//	@route /api/v1/playback/conversion [GET]
+func (h *Handler) HandleGetConversionStatus(c echo.Context) error {
+	if h.conversionStatus == nil {
+		return c.NoContent(http.StatusNotFound)
+	}
+	return httpx.Data(c, h.conversionStatus())
+}
+
 func (h *Handler) playbackSessionRoutes(v1 *echo.Group) {
+	v1.GET("/playback/conversion", h.HandleGetConversionStatus)
 	v1.GET("/playback/sessions/:id", h.HandleGetPlaybackSession)
 	v1.PATCH("/playback/sessions/:id", h.HandlePatchPlaybackSession)
 	v1.DELETE("/playback/sessions/:id", h.HandleDeletePlaybackSession)

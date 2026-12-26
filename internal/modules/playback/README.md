@@ -143,6 +143,16 @@ the playlist, the transcoder and the stream routes (#242), (e) the start as a st
   from a `full` decision, its tiers fitted to the source's shape, a check before each ffmpeg (the
   budget's video memory). The local files' transcoder never encodes on the CPU any more: without
   a hardware encoder it offers only the original copied as it is (`ErrCPUEncodingDisabled`).
+- `infrastructure/budget` (#100, step 12): the conversion budget. A conversion starts only when
+  the GPU's self-check passed (a one-second NVENC encode at start and after each settings save;
+  `GET /api/v1/playback/conversion` shows "Video conversion: ready (GPU, driver)" or why not),
+  the owner's limit allows it (`maxSimultaneousConversions` in the transcoding settings, default
+  2, 0 off, applied to the next conversion without a restart; one slot per session across tier
+  switches), and the machine isn't too hot (the shared thermometer, `internal/shared/thermal`:
+  no new conversion at 85/82 °C, again at 75/72; translation pauses earlier, at 82/80); each GPU
+  ffmpeg waits for 400 MiB of free video memory (nvidia-smi). When a conversion can't start, the
+  original plays with a notice if the device plays it, else the start waits up to 60 s in the
+  queue, then `TRANSCODE_BUSY`, `SERVER_TOO_HOT` or `CONVERSION_UNAVAILABLE`.
 - `infrastructure/playtoken` (#100, step 10): the playback sessions' link signer. A random
   secret made at each start (never the password or a constant, unlike the direct stream links'
   signer), tokens bound to the session id, the viewer's client id and the URL prefix, valid at

@@ -124,6 +124,7 @@ GET /api/v1/nakama/room/available
 GET /api/v1/nakama/stream
 GET /api/v1/nakama/ws
 GET /api/v1/playback-manager/next-episode
+GET /api/v1/playback/conversion
 GET /api/v1/playback/hls/:id/*
 GET /api/v1/playback/sessions/:id
 GET /api/v1/playlist/episodes/:id

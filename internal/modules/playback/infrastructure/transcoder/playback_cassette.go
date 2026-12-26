@@ -56,3 +56,20 @@ func (r *Repository) ClosePlaybackCassette() {
 		c.Destroy()
 	}
 }
+
+// CurrentSettings is the transcoding settings the module was last started with (nil: none yet),
+// with the default executable paths filled in.
+func (r *Repository) CurrentSettings() *models.MediastreamSettings {
+	if s, ok := r.currentSettings().Get(); ok {
+		return s
+	}
+	return nil
+}
+
+// SetOnSettingsChanged sets what runs after each settings (re)load (the video converter's
+// self-check, #100: it runs again when the conversion setting changes).
+func (r *Repository) SetOnSettingsChanged(f func()) {
+	r.stateMu.Lock()
+	r.onSettingsChanged = f
+	r.stateMu.Unlock()
+}

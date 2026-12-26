@@ -43,6 +43,8 @@ type (
 		// disk is the segments' disk budget shared by both converters (the local files' and the
 		// playback sessions'), so its total cap holds for the server.
 		disk *cassette.DiskBudget
+		// onSettingsChanged runs after each settings (re)load (SetOnSettingsChanged).
+		onSettingsChanged func()
 
 		// beforeTranscoderRestart, when set (tests only), runs at the start of every transcoder
 		// restart, before it waits for its turn (initMu).
@@ -154,6 +156,12 @@ func (r *Repository) InitializeModules(settings *models.MediastreamSettings, cac
 	}
 
 	r.logger.Info().Msg("mediastream: Module initialized")
+	r.stateMu.RLock()
+	changed := r.onSettingsChanged
+	r.stateMu.RUnlock()
+	if changed != nil {
+		changed()
+	}
 }
 
 // CacheWasCleared should be called when the cache directory is manually cleared.
