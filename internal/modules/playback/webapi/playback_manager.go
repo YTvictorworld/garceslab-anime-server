@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"seanime/internal/modules/playback/application/manualtracking"
+	"seanime/internal/modules/playback/application/playbacksession"
 	"seanime/internal/modules/playback/application/viewersessions"
 	"seanime/internal/modules/profiles/contracts/sessions"
 	"seanime/internal/player"
@@ -42,6 +43,9 @@ type Ports struct {
 	StrictFilesystemPathGuard func(c echo.Context, path string) error
 	// LocalFiles returns the library's local files.
 	LocalFiles func() ([]*localfile.LocalFile, error)
+	// Network is the request's network, "lan", "tailnet" or "internet" (#100: a browser's
+	// default quality; nil: "internet").
+	Network func(c echo.Context) string
 }
 
 // Handler serves the playback module's routes.
@@ -49,6 +53,10 @@ type Handler struct {
 	tracking *manualtracking.Tracking
 	sessions *viewersessions.Service
 	ports    Ports
+	// playback are the browsers' playback sessions (#100; nil: their routes answer 404).
+	playback *playbacksession.Service
+	// conversionStatus is the video converter's status for the admin settings (nil: none).
+	conversionStatus func() ConversionStatus
 }
 
 // NewHandler builds the handlers: the per-device manual tracking and the debrid stream start and
@@ -67,6 +75,15 @@ func (h *Handler) Routes(v1 *echo.Group) {
 		h.debridRoutes(v1)
 	}
 	h.directstreamRoutes(v1)
+	h.playbackSessionRoutes(v1)
+}
+
+// requestNetwork is the request's network ("internet" without the port).
+func (h *Handler) requestNetwork(c echo.Context) string {
+	if h.ports.Network == nil {
+		return "internet"
+	}
+	return h.ports.Network(c)
 }
 
 // requestClientID is the context's client id, else the one the client claims.

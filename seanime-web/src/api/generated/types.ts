@@ -783,6 +783,11 @@ export type Models_MediastreamSettings = {
     ffmpegPath: string
     ffprobePath: string
     transcodeHwAccelCustomSettings: string
+    maxSimultaneousConversions?: number
+    conversionCpuPause?: number
+    conversionGpuPause?: number
+    conversionCpuResume?: number
+    conversionGpuResume?: number
     id: number
     createdAt?: string
     updatedAt?: string
@@ -3735,6 +3740,65 @@ export type DebridClient_CancelStreamOptions = {
 }
 
 /**
+ * - Filepath: internal/modules/playback/contracts/clientprofile.go
+ * - Filename: clientprofile.go
+ * - Package: modules/playback/contracts
+ * @description
+ *  ClientProfileAudio is one audio codec a browser plays.
+ */
+export type DebridClient_ClientProfileAudio = {
+    codec: string
+    maxChannels: number
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/clientprofile.go
+ * - Filename: clientprofile.go
+ * - Package: modules/playback/contracts
+ * @description
+ *  ClientProfileBody is the capability profile a browser sends with its start (#100, plan §8.2):
+ *  what it plays as it is. The server keeps only the names it knows (domain.ResolveClientProfile).
+ */
+export type DebridClient_ClientProfileBody = {
+    preset: string
+    model?: string
+    containers?: Array<string>
+    video?: Array<DebridClient_ClientProfileVideo>
+    audio?: Array<DebridClient_ClientProfileAudio>
+    subtitles: DebridClient_ClientProfileSubtitles
+    maxHeight?: number
+    bandwidthKbps?: number
+    hls?: string
+    selectsAudioTrack?: boolean
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/clientprofile.go
+ * - Filename: clientprofile.go
+ * - Package: modules/playback/contracts
+ * @description
+ *  ClientProfileSubtitles says which subtitles a browser draws.
+ */
+export type DebridClient_ClientProfileSubtitles = {
+    text: boolean
+    ass: boolean
+    image: boolean
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/clientprofile.go
+ * - Filename: clientprofile.go
+ * - Package: modules/playback/contracts
+ * @description
+ *  ClientProfileVideo is one video codec a browser plays.
+ */
+export type DebridClient_ClientProfileVideo = {
+    codec: string
+    maxBitDepth: number
+    profiles?: Array<string>
+}
+
+/**
  * - Filepath: internal/modules/playback/contracts/streams.go
  * - Filename: streams.go
  * - Package: modules/playback/contracts
@@ -3755,7 +3819,12 @@ export type DebridClient_FilePreview = {
  * - Filename: streams.go
  * - Package: modules/playback/contracts
  */
-export type DebridClient_StreamPlaybackType = "none" | "noneAndAwait" | "default" | "nativeplayer" | "externalPlayerLink"
+export type DebridClient_StreamPlaybackType = "none" |
+    "noneAndAwait" |
+    "default" |
+    "nativeplayer" |
+    "externalPlayerLink" |
+    "browser"
 
 /**
  * - Filepath: internal/modules/playback/contracts/streams.go
@@ -3896,6 +3965,10 @@ export type MKVParser_CueInfo = {
      * Absolute byte position of the cluster
      */
     Position: number
+    /**
+     * The track this cue indexes (CueTrack); 0 when the file doesn't say
+     */
+    Track: number
 }
 
 /**
@@ -4532,6 +4605,114 @@ export type VideoCore_VideoSubtitleTrack = {
     type?: string
     default?: boolean
     useLibassRenderer?: boolean
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Playback/Webapi
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Package: modules/playback/webapi
+ * @description
+ *  ConversionStatus is what the admin settings show about video conversion (#100, plan §4.3/§4.4).
+ */
+export type Playback_ConversionStatus = {
+    ready: boolean
+    message: string
+    encoder: string
+    gpu: string
+    driver: string
+    maxSimultaneousConversions: number
+    running: number
+    tooHot: boolean
+    cpuTemperature: number
+    cpuTemperatureKnown: boolean
+    gpuTemperature: number
+    gpuTemperatureKnown: boolean
+    guide: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Package: modules/playback/webapi
+ * @description
+ *  PlaybackAudioTrack is one audio track of the file.
+ */
+export type Playback_PlaybackAudioTrack = {
+    track: number
+    language?: string
+    name?: string
+    codec: string
+    channels: number
+    default: boolean
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Package: modules/playback/webapi
+ * @description
+ *  PlaybackDecisionAudio is the chosen audio track's plan.
+ */
+export type Playback_PlaybackDecisionAudio = {
+    action: string
+    track: number
+    codec: string
+    channels: number
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Package: modules/playback/webapi
+ * @description
+ *  PlaybackDecisionVideo is the video's plan in a playback session's answer.
+ */
+export type Playback_PlaybackDecisionVideo = {
+    action: string
+    codec: string
+    tiers?: Array<string>
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Package: modules/playback/webapi
+ * @description
+ *  PlaybackSession is a playback session as its viewer sees it (plan §8.3).
+ */
+export type Playback_PlaybackSession = {
+    sessionId: string
+    path: string
+    quality: string
+    qualities?: Array<string>
+    video: Playback_PlaybackDecisionVideo
+    audio: Playback_PlaybackDecisionAudio
+    reasons?: Array<string>
+    notice: string
+    sourceBitrateKbps: number
+    playUrl: string
+    network: string
+    audioTracks?: Array<Playback_PlaybackAudioTrack>
+    subtitleTracks?: Array<Playback_PlaybackSubtitleTrack>
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Package: modules/playback/webapi
+ * @description
+ *  PlaybackSubtitleTrack is one subtitle track of the file.
+ */
+export type Playback_PlaybackSubtitleTrack = {
+    track: number
+    language?: string
+    name?: string
+    kind: string
+    forced?: boolean
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -5,6 +5,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	matroska "seanime/internal/modules/playback/contracts/matroska"
 	"seanime/internal/modules/playback/domain"
 )
 
@@ -18,6 +19,61 @@ type DirectStreams interface {
 	AbortOpen(clientId string, err error)
 	CloseOpen(clientId string) bool
 	PlayDebridStream(ctx context.Context, filepath string, opts PlayDebridStreamOptions) error
+}
+
+// BrowserPlayer is what a browser's start (#100) needs besides DirectStreams: its player's
+// loading state and the playlist of its playback session, without touching the stream the relay
+// serves (ActiveClient: whose it is). The direct stream manager has it; a DirectStreams without
+// it can't start browsers.
+type BrowserPlayer interface {
+	ActiveClient() (string, bool)
+	ShowOpening(clientId string, step string)
+	AbortOpening(clientId string, err error)
+	WatchHLS(opts WatchHLSOptions) error
+}
+
+// WatchHLSOptions is a browser's playback session, handed to its player.
+type WatchHLSOptions struct {
+	ClientID     string
+	SessionID    string
+	PlayURL      string
+	Media        *anilist.BaseAnime
+	AnidbEpisode string
+	Metadata     *matroska.Metadata
+}
+
+// BrowserSessions chooses how a browser plays a debrid stream (application/playbacksession).
+type BrowserSessions interface {
+	Choose(ctx context.Context, c BrowserChoice) (BrowserChosen, error)
+	// End ends a session the player couldn't be given.
+	End(sessionID, clientID string)
+}
+
+// BrowserChoice is a browser's start once its link is ready.
+type BrowserChoice struct {
+	ClientID        string
+	ViewerSessionID string
+	Link            string
+	Profile         domain.ClientProfile
+	Quality         string
+	Network         string
+	// AudioTrack is the audio track asked for (0: the file's default).
+	AudioTrack int64
+	// QualityByNetwork is the person's pick per place ("home", "away").
+	QualityByNetwork map[string]string
+	AllowDirect      bool
+	// OnQueue hears how many are ahead while the start waits for a conversion slot.
+	OnQueue func(ahead int)
+}
+
+// BrowserChosen is how it plays: directly, or through the session at PlayURL.
+type BrowserChosen struct {
+	Direct    bool
+	SessionID string
+	PlayURL   string
+	Metadata  *matroska.Metadata
+	// Reason is the decision's main reason, for the start's record.
+	Reason string
 }
 
 type PlayDebridStreamOptions struct {

@@ -36,6 +36,16 @@ type (
 		cacheDir     string // where attachments are stored
 		transcodeDir string // where stream segments are stored
 
+		// playbackCassette is the browsers' playback sessions' converter (playback_cassette.go),
+		// guarded by playbackMu.
+		playbackMu       sync.Mutex
+		playbackCassette *cassette.Cassette
+		// disk is the segments' disk budget shared by both converters (the local files' and the
+		// playback sessions'), so its total cap holds for the server.
+		disk *cassette.DiskBudget
+		// onSettingsChanged runs after each settings (re)load (SetOnSettingsChanged).
+		onSettingsChanged func()
+
 		// beforeTranscoderRestart, when set (tests only), runs at the start of every transcoder
 		// restart, before it waits for its turn (initMu).
 		beforeTranscoderRestart func()
@@ -57,6 +67,7 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 		wsEventManager:       opts.WSEventManager,
 		mediacoreCoordinator: opts.MediacoreCoordinator,
 		fileCacher:           opts.FileCacher,
+		disk:                 cassette.NewDiskBudget(0, 0),
 		mediaInfoExtractor:   videofile.NewMediaInfoExtractor(opts.FileCacher, opts.Logger),
 	}
 	ret.playbackManager = NewPlaybackManager(ret)
@@ -145,6 +156,12 @@ func (r *Repository) InitializeModules(settings *models.MediastreamSettings, cac
 	}
 
 	r.logger.Info().Msg("mediastream: Module initialized")
+	r.stateMu.RLock()
+	changed := r.onSettingsChanged
+	r.stateMu.RUnlock()
+	if changed != nil {
+		changed()
+	}
 }
 
 // CacheWasCleared should be called when the cache directory is manually cleared.
@@ -293,6 +310,7 @@ func (r *Repository) initializeTranscoder() bool {
 		HwAccelCustomSettings: settings.MustGet().TranscodeHwAccelCustomSettings,
 		TempOutDir:            transcodeDir,
 		FFprobe:               r.mediaInfoExtractor.FFprobe(),
+		DiskBudget:            r.disk,
 	}
 
 	tc, err := cassette.New(opts)

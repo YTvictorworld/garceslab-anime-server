@@ -9208,6 +9208,51 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "MaxSimultaneousConversions",
+        "jsonName": "maxSimultaneousConversions",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ConversionCPUPause",
+        "jsonName": "conversionCpuPause",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ConversionGPUPause",
+        "jsonName": "conversionGpuPause",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ConversionCPUResume",
+        "jsonName": "conversionCpuResume",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ConversionGPUResume",
+        "jsonName": "conversionGpuResume",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [],
@@ -15831,7 +15876,7 @@
       {
         "name": "Track",
         "jsonName": "Track",
-        "goType": "uint8",
+        "goType": "uint64",
         "typescriptType": "number",
         "required": true,
         "public": true,
@@ -65185,6 +65230,239 @@
   {
     "filepath": "../internal/modules/playback/application/debridstream/ports.go",
     "filename": "ports.go",
+    "name": "WatchHLSOptions",
+    "formattedName": "DebridClient_WatchHLSOptions",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "ClientID",
+        "jsonName": "ClientID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SessionID",
+        "jsonName": "SessionID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PlayURL",
+        "jsonName": "PlayURL",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Media",
+        "jsonName": "Media",
+        "goType": "anilist.BaseAnime",
+        "typescriptType": "AL_BaseAnime",
+        "usedTypescriptType": "AL_BaseAnime",
+        "usedStructName": "modules/catalog/contracts/anilist.BaseAnime",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AnidbEpisode",
+        "jsonName": "AnidbEpisode",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Metadata",
+        "jsonName": "Metadata",
+        "goType": "matroska.Metadata",
+        "typescriptType": "MKVParser_Metadata",
+        "usedTypescriptType": "MKVParser_Metadata",
+        "usedStructName": "modules/playback/contracts/matroska.Metadata",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " WatchHLSOptions is a browser's playback session, handed to its player."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/ports.go",
+    "filename": "ports.go",
+    "name": "BrowserChoice",
+    "formattedName": "DebridClient_BrowserChoice",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "ClientID",
+        "jsonName": "ClientID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ViewerSessionID",
+        "jsonName": "ViewerSessionID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Link",
+        "jsonName": "Link",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profile",
+        "jsonName": "Profile",
+        "goType": "domain.ClientProfile",
+        "typescriptType": "Playback_ClientProfile",
+        "usedTypescriptType": "Playback_ClientProfile",
+        "usedStructName": "modules/playback/domain.ClientProfile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Quality",
+        "jsonName": "Quality",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Network",
+        "jsonName": "Network",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AudioTrack",
+        "jsonName": "AudioTrack",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "QualityByNetwork",
+        "jsonName": "QualityByNetwork",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AllowDirect",
+        "jsonName": "AllowDirect",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OnQueue",
+        "jsonName": "OnQueue",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " BrowserChoice is a browser's start once its link is ready."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/ports.go",
+    "filename": "ports.go",
+    "name": "BrowserChosen",
+    "formattedName": "DebridClient_BrowserChosen",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "Direct",
+        "jsonName": "Direct",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SessionID",
+        "jsonName": "SessionID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PlayURL",
+        "jsonName": "PlayURL",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Metadata",
+        "jsonName": "Metadata",
+        "goType": "matroska.Metadata",
+        "typescriptType": "MKVParser_Metadata",
+        "usedTypescriptType": "MKVParser_Metadata",
+        "usedStructName": "modules/playback/contracts/matroska.Metadata",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Reason",
+        "jsonName": "Reason",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " BrowserChosen is how it plays: directly, or through the session at PlayURL."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/ports.go",
+    "filename": "ports.go",
     "name": "PlayDebridStreamOptions",
     "formattedName": "DebridClient_PlayDebridStreamOptions",
     "package": "modules/playback/application/debridstream",
@@ -65559,6 +65837,17 @@
         "comments": []
       },
       {
+        "name": "browserSessions",
+        "jsonName": "browserSessions",
+        "goType": "BrowserSessions",
+        "typescriptType": "DebridClient_BrowserSessions",
+        "usedTypescriptType": "DebridClient_BrowserSessions",
+        "usedStructName": "modules/playback/application/debridstream.BrowserSessions",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "providers",
         "jsonName": "providers",
         "goType": "debrid.ProviderFactory",
@@ -65792,6 +66081,17 @@
         "comments": []
       },
       {
+        "name": "BrowserSessions",
+        "jsonName": "BrowserSessions",
+        "goType": "BrowserSessions",
+        "typescriptType": "DebridClient_BrowserSessions",
+        "usedTypescriptType": "DebridClient_BrowserSessions",
+        "usedStructName": "modules/playback/application/debridstream.BrowserSessions",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "MetadataProviderRef",
         "jsonName": "MetadataProviderRef",
         "goType": "",
@@ -65912,6 +66212,17 @@
         "typescriptType": "Record\u003cstring, DebridClient_streamSlot\u003e",
         "usedTypescriptType": "DebridClient_streamSlot",
         "usedStructName": "modules/playback/application/debridstream.streamSlot",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "started",
+        "jsonName": "started",
+        "goType": "map[string]startedRelease",
+        "typescriptType": "Record\u003cstring, DebridClient_startedRelease\u003e",
+        "usedTypescriptType": "DebridClient_startedRelease",
+        "usedStructName": "modules/playback/application/debridstream.startedRelease",
         "required": false,
         "public": false,
         "comments": []
@@ -66092,6 +66403,721 @@
     ],
     "comments": [
       " Tracking is the per-device manual tracking."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playbacksession/conversion_settings.go",
+    "filename": "conversion_settings.go",
+    "name": "ConversionSettings",
+    "formattedName": "Playback_ConversionSettings",
+    "package": "modules/playback/application/playbacksession",
+    "fields": [
+      {
+        "name": "MaxSimultaneousConversions",
+        "jsonName": "MaxSimultaneousConversions",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CPUPause",
+        "jsonName": "CPUPause",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CPUResume",
+        "jsonName": "CPUResume",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ConversionSettings are the admin's video conversion settings (nil: the default)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playbacksession/errors.go",
+    "filename": "errors.go",
+    "name": "Error",
+    "formattedName": "Playback_Error",
+    "package": "modules/playback/application/playbacksession",
+    "fields": [
+      {
+        "name": "Code",
+        "jsonName": "Code",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "Status",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Retryable",
+        "jsonName": "Retryable",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Message",
+        "jsonName": "Message",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Err",
+        "jsonName": "Err",
+        "goType": "error",
+        "typescriptType": "Playback_error",
+        "usedTypescriptType": "Playback_error",
+        "usedStructName": "modules/playback/application/playbacksession.error",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Error is a failure in plain words, with its code."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playbacksession/ports.go",
+    "filename": "ports.go",
+    "name": "DecisionLog",
+    "formattedName": "Playback_DecisionLog",
+    "package": "modules/playback/application/playbacksession",
+    "fields": [
+      {
+        "name": "SessionID",
+        "jsonName": "SessionID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClientID",
+        "jsonName": "ClientID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Path",
+        "jsonName": "Path",
+        "goType": "domain.Path",
+        "typescriptType": "Playback_Path",
+        "usedTypescriptType": "Playback_Path",
+        "usedStructName": "modules/playback/domain.Path",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Quality",
+        "jsonName": "Quality",
+        "goType": "domain.Quality",
+        "typescriptType": "Playback_Quality",
+        "usedTypescriptType": "Playback_Quality",
+        "usedStructName": "modules/playback/domain.Quality",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Preset",
+        "jsonName": "Preset",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Network",
+        "jsonName": "Network",
+        "goType": "domain.Network",
+        "typescriptType": "Playback_Network",
+        "usedTypescriptType": "Playback_Network",
+        "usedStructName": "modules/playback/domain.Network",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Source",
+        "jsonName": "Source",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Reasons",
+        "jsonName": "Reasons",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Notice",
+        "jsonName": "Notice",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DecisionLog is one decision, for the log: the path, the quality, the client's preset, a short",
+      " summary of the file and the reasons."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playbacksession/service.go",
+    "filename": "service.go",
+    "name": "Options",
+    "formattedName": "Playback_Options",
+    "package": "modules/playback/application/playbacksession",
+    "fields": [
+      {
+        "name": "Sources",
+        "jsonName": "Sources",
+        "goType": "Sources",
+        "typescriptType": "Playback_Sources",
+        "usedTypescriptType": "Playback_Sources",
+        "usedStructName": "modules/playback/application/playbacksession.Sources",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Transcoder",
+        "jsonName": "Transcoder",
+        "goType": "Transcoder",
+        "typescriptType": "Playback_Transcoder",
+        "usedTypescriptType": "Playback_Transcoder",
+        "usedStructName": "modules/playback/application/playbacksession.Transcoder",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Subtitles",
+        "jsonName": "Subtitles",
+        "goType": "Subtitles",
+        "typescriptType": "Playback_Subtitles",
+        "usedTypescriptType": "Playback_Subtitles",
+        "usedStructName": "modules/playback/application/playbacksession.Subtitles",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Tokens",
+        "jsonName": "Tokens",
+        "goType": "Tokens",
+        "typescriptType": "Playback_Tokens",
+        "usedTypescriptType": "Playback_Tokens",
+        "usedStructName": "modules/playback/application/playbacksession.Tokens",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "Logger",
+        "typescriptType": "Playback_Logger",
+        "usedTypescriptType": "Playback_Logger",
+        "usedStructName": "modules/playback/application/playbacksession.Logger",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Budget",
+        "jsonName": "Budget",
+        "goType": "ConversionBudget",
+        "typescriptType": "Playback_ConversionBudget",
+        "usedTypescriptType": "Playback_ConversionBudget",
+        "usedStructName": "modules/playback/application/playbacksession.ConversionBudget",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Now",
+        "jsonName": "Now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Options are the service's ports."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playbacksession/service.go",
+    "filename": "service.go",
+    "name": "Service",
+    "formattedName": "Playback_Service",
+    "package": "modules/playback/application/playbacksession",
+    "fields": [
+      {
+        "name": "opts",
+        "jsonName": "opts",
+        "goType": "Options",
+        "typescriptType": "Playback_Options",
+        "usedTypescriptType": "Playback_Options",
+        "usedStructName": "modules/playback/application/playbacksession.Options",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "sessions",
+        "jsonName": "sessions",
+        "goType": "map[string]session",
+        "typescriptType": "Record\u003cstring, Playback_session\u003e",
+        "usedTypescriptType": "Playback_session",
+        "usedStructName": "modules/playback/application/playbacksession.session",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closed",
+        "jsonName": "closed",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stop",
+        "jsonName": "stop",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "done",
+        "jsonName": "done",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Service keeps the playback sessions."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playbacksession/service.go",
+    "filename": "service.go",
+    "name": "ChooseRequest",
+    "formattedName": "Playback_ChooseRequest",
+    "package": "modules/playback/application/playbacksession",
+    "fields": [
+      {
+        "name": "ClientID",
+        "jsonName": "ClientID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ViewerSessionID",
+        "jsonName": "ViewerSessionID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Link",
+        "jsonName": "Link",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profile",
+        "jsonName": "Profile",
+        "goType": "domain.ClientProfile",
+        "typescriptType": "Playback_ClientProfile",
+        "usedTypescriptType": "Playback_ClientProfile",
+        "usedStructName": "modules/playback/domain.ClientProfile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Quality",
+        "jsonName": "Quality",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "QualityByNetwork",
+        "jsonName": "QualityByNetwork",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Network",
+        "jsonName": "Network",
+        "goType": "domain.Network",
+        "typescriptType": "Playback_Network",
+        "usedTypescriptType": "Playback_Network",
+        "usedStructName": "modules/playback/domain.Network",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AudioTrack",
+        "jsonName": "AudioTrack",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SubtitleTrack",
+        "jsonName": "SubtitleTrack",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AllowDirect",
+        "jsonName": "AllowDirect",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OnQueue",
+        "jsonName": "OnQueue",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ChooseRequest is a browser's start once its debrid link is ready."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playbacksession/service.go",
+    "filename": "service.go",
+    "name": "Choice",
+    "formattedName": "Playback_Choice",
+    "package": "modules/playback/application/playbacksession",
+    "fields": [
+      {
+        "name": "Decision",
+        "jsonName": "Decision",
+        "goType": "domain.Decision",
+        "typescriptType": "Playback_Decision",
+        "usedTypescriptType": "Playback_Decision",
+        "usedStructName": "modules/playback/domain.Decision",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Notice",
+        "jsonName": "Notice",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Metadata",
+        "jsonName": "Metadata",
+        "goType": "matroska.Metadata",
+        "typescriptType": "MKVParser_Metadata",
+        "usedTypescriptType": "MKVParser_Metadata",
+        "usedStructName": "modules/playback/contracts/matroska.Metadata",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Session",
+        "jsonName": "Session",
+        "goType": "View",
+        "typescriptType": "Playback_View",
+        "usedTypescriptType": "Playback_View",
+        "usedStructName": "modules/playback/application/playbacksession.View",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Choice is how the stream plays: directly (Session nil) or through a session."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playbacksession/service.go",
+    "filename": "service.go",
+    "name": "View",
+    "formattedName": "Playback_View",
+    "package": "modules/playback/application/playbacksession",
+    "fields": [
+      {
+        "name": "SessionID",
+        "jsonName": "SessionID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Decision",
+        "jsonName": "Decision",
+        "goType": "domain.Decision",
+        "typescriptType": "Playback_Decision",
+        "usedTypescriptType": "Playback_Decision",
+        "usedStructName": "modules/playback/domain.Decision",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Notice",
+        "jsonName": "Notice",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PlayURL",
+        "jsonName": "PlayURL",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Network",
+        "jsonName": "Network",
+        "goType": "domain.Network",
+        "typescriptType": "Playback_Network",
+        "usedTypescriptType": "Playback_Network",
+        "usedStructName": "modules/playback/domain.Network",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Source",
+        "jsonName": "Source",
+        "goType": "domain.Source",
+        "typescriptType": "Playback_Source",
+        "usedTypescriptType": "Playback_Source",
+        "usedStructName": "modules/playback/domain.Source",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " View is what a client sees of its session."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playbacksession/service.go",
+    "filename": "service.go",
+    "name": "PatchRequest",
+    "formattedName": "Playback_PatchRequest",
+    "package": "modules/playback/application/playbacksession",
+    "fields": [
+      {
+        "name": "AudioTrack",
+        "jsonName": "AudioTrack",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Quality",
+        "jsonName": "Quality",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PatchRequest changes a session's audio track or quality."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playbacksession/service.go",
+    "filename": "service.go",
+    "name": "HLSRequest",
+    "formattedName": "Playback_HLSRequest",
+    "package": "modules/playback/application/playbacksession",
+    "fields": [
+      {
+        "name": "SessionID",
+        "jsonName": "SessionID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClientID",
+        "jsonName": "ClientID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Token",
+        "jsonName": "Token",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Path",
+        "jsonName": "Path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Rest",
+        "jsonName": "Rest",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " HLSRequest is a request for a session's playlist or segment."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/application/playbacksession/service.go",
+    "filename": "service.go",
+    "name": "HLSAnswer",
+    "formattedName": "Playback_HLSAnswer",
+    "package": "modules/playback/application/playbacksession",
+    "fields": [
+      {
+        "name": "Playlist",
+        "jsonName": "Playlist",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "File",
+        "jsonName": "File",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " HLSAnswer is a playlist (Playlist set) or a segment file (File set)."
     ]
   },
   {
@@ -66992,6 +68018,26 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "claimMu",
+        "jsonName": "claimMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "claimer",
+        "jsonName": "claimer",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
@@ -67020,6 +68066,223 @@
     "comments": [
       " SlotError is a start refused for its viewing slot: the registry's LANES_FULL or missing client",
       " id, or the lane's PLAYBACK_BUSY. The route answers it with 409 or 400 (see webapi)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "ClientProfileBody",
+    "formattedName": "DebridClient_ClientProfileBody",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "Preset",
+        "jsonName": "preset",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Model",
+        "jsonName": "model",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Containers",
+        "jsonName": "containers",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Video",
+        "jsonName": "video",
+        "goType": "[]ClientProfileVideo",
+        "typescriptType": "Array\u003cDebridClient_ClientProfileVideo\u003e",
+        "usedTypescriptType": "DebridClient_ClientProfileVideo",
+        "usedStructName": "modules/playback/contracts.ClientProfileVideo",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Audio",
+        "jsonName": "audio",
+        "goType": "[]ClientProfileAudio",
+        "typescriptType": "Array\u003cDebridClient_ClientProfileAudio\u003e",
+        "usedTypescriptType": "DebridClient_ClientProfileAudio",
+        "usedStructName": "modules/playback/contracts.ClientProfileAudio",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Subtitles",
+        "jsonName": "subtitles",
+        "goType": "ClientProfileSubtitles",
+        "typescriptType": "DebridClient_ClientProfileSubtitles",
+        "usedTypescriptType": "DebridClient_ClientProfileSubtitles",
+        "usedStructName": "modules/playback/contracts.ClientProfileSubtitles",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxHeight",
+        "jsonName": "maxHeight",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BandwidthKbps",
+        "jsonName": "bandwidthKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HLS",
+        "jsonName": "hls",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SelectsAudioTrack",
+        "jsonName": "selectsAudioTrack",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ClientProfileBody is the capability profile a browser sends with its start (#100, plan §8.2):",
+      " what it plays as it is. The server keeps only the names it knows (domain.ResolveClientProfile)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "ClientProfileVideo",
+    "formattedName": "DebridClient_ClientProfileVideo",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "Codec",
+        "jsonName": "codec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxBitDepth",
+        "jsonName": "maxBitDepth",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profiles",
+        "jsonName": "profiles",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ClientProfileVideo is one video codec a browser plays."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "ClientProfileAudio",
+    "formattedName": "DebridClient_ClientProfileAudio",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "Codec",
+        "jsonName": "codec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxChannels",
+        "jsonName": "maxChannels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ClientProfileAudio is one audio codec a browser plays."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "ClientProfileSubtitles",
+    "formattedName": "DebridClient_ClientProfileSubtitles",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "Text",
+        "jsonName": "text",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ASS",
+        "jsonName": "ass",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Image",
+        "jsonName": "image",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ClientProfileSubtitles says which subtitles a browser draws."
     ]
   },
   {
@@ -67742,6 +69005,17 @@
         "public": true,
         "comments": [
           " Absolute byte position of the cluster"
+        ]
+      },
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": [
+          " The track this cue indexes (CueTrack); 0 when the file doesn't say"
         ]
       }
     ],
@@ -68827,7 +70101,8 @@
         "\"noneAndAwait\"",
         "\"default\"",
         "\"nativeplayer\"",
-        "\"externalPlayerLink\""
+        "\"externalPlayerLink\"",
+        "\"browser\""
       ]
     },
     "comments": []
@@ -69027,6 +70302,62 @@
         "usedTypescriptType": "HibikeTorrent_BatchEpisodeFiles",
         "usedStructName": "modules/extensions/contracts/hibike/torrent.BatchEpisodeFiles",
         "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClientProfile",
+        "jsonName": "ClientProfile",
+        "goType": "domain.ClientProfile",
+        "typescriptType": "Playback_ClientProfile",
+        "usedTypescriptType": "Playback_ClientProfile",
+        "usedStructName": "modules/playback/domain.ClientProfile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Quality",
+        "jsonName": "Quality",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Network",
+        "jsonName": "Network",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AudioTrack",
+        "jsonName": "AudioTrack",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "QualityByNetwork",
+        "jsonName": "QualityByNetwork",
+        "goType": "map[string]string",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ReuseRelease",
+        "jsonName": "ReuseRelease",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
         "public": true,
         "comments": []
       }
@@ -69676,6 +71007,753 @@
     "comments": []
   },
   {
+    "filepath": "../internal/modules/playback/domain/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "HLSSupport",
+    "formattedName": "Playback_HLSSupport",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"\"",
+        "\"native\"",
+        "\"mse\""
+      ]
+    },
+    "comments": [
+      " HLSSupport is how a client plays HLS."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "ClientProfile",
+    "formattedName": "Playback_ClientProfile",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Preset",
+        "jsonName": "Preset",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Model",
+        "jsonName": "Model",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Containers",
+        "jsonName": "Containers",
+        "goType": "[]Container",
+        "typescriptType": "Array\u003cPlayback_Container\u003e",
+        "usedTypescriptType": "Playback_Container",
+        "usedStructName": "modules/playback/domain.Container",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Video",
+        "jsonName": "Video",
+        "goType": "[]VideoSupport",
+        "typescriptType": "Array\u003cPlayback_VideoSupport\u003e",
+        "usedTypescriptType": "Playback_VideoSupport",
+        "usedStructName": "modules/playback/domain.VideoSupport",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Audio",
+        "jsonName": "Audio",
+        "goType": "[]AudioSupport",
+        "typescriptType": "Array\u003cPlayback_AudioSupport\u003e",
+        "usedTypescriptType": "Playback_AudioSupport",
+        "usedStructName": "modules/playback/domain.AudioSupport",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Subtitles",
+        "jsonName": "Subtitles",
+        "goType": "SubtitleSupport",
+        "typescriptType": "Playback_SubtitleSupport",
+        "usedTypescriptType": "Playback_SubtitleSupport",
+        "usedStructName": "modules/playback/domain.SubtitleSupport",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxHeight",
+        "jsonName": "MaxHeight",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BandwidthKbps",
+        "jsonName": "BandwidthKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HLS",
+        "jsonName": "HLS",
+        "goType": "HLSSupport",
+        "typescriptType": "Playback_HLSSupport",
+        "usedTypescriptType": "Playback_HLSSupport",
+        "usedStructName": "modules/playback/domain.HLSSupport",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SelectsAudioTrack",
+        "jsonName": "SelectsAudioTrack",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CopiesHEVCInTS",
+        "jsonName": "CopiesHEVCInTS",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ClientProfile is what a device plays. A missing entry means \"not supported\": a codec not",
+      " listed doesn't play, 0 channels means stereo, a bit depth of 0 means 8-bit."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "VideoSupport",
+    "formattedName": "Playback_VideoSupport",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Codec",
+        "jsonName": "Codec",
+        "goType": "VideoCodec",
+        "typescriptType": "Playback_VideoCodec",
+        "usedTypescriptType": "Playback_VideoCodec",
+        "usedStructName": "modules/playback/domain.VideoCodec",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profiles",
+        "jsonName": "Profiles",
+        "goType": "[]VideoProfile",
+        "typescriptType": "Array\u003cPlayback_VideoProfile\u003e",
+        "usedTypescriptType": "Playback_VideoProfile",
+        "usedStructName": "modules/playback/domain.VideoProfile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxBitDepth",
+        "jsonName": "MaxBitDepth",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " VideoSupport is one video codec a device plays."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "AudioSupport",
+    "formattedName": "Playback_AudioSupport",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Codec",
+        "jsonName": "Codec",
+        "goType": "AudioCodec",
+        "typescriptType": "Playback_AudioCodec",
+        "usedTypescriptType": "Playback_AudioCodec",
+        "usedStructName": "modules/playback/domain.AudioCodec",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxChannels",
+        "jsonName": "MaxChannels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " AudioSupport is one audio codec a device plays."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "SubtitleSupport",
+    "formattedName": "Playback_SubtitleSupport",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Text",
+        "jsonName": "Text",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ASS",
+        "jsonName": "ASS",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Image",
+        "jsonName": "Image",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SubtitleSupport says which subtitle kinds the device draws itself."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/codecprivate.go",
+    "filename": "codecprivate.go",
+    "name": "VideoProfile",
+    "formattedName": "Playback_VideoProfile",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"\"",
+        "\"baseline\"",
+        "\"main\"",
+        "\"extended\"",
+        "\"high\"",
+        "\"high10\"",
+        "\"high422\"",
+        "\"high444\"",
+        "\"main\"",
+        "\"main10\"",
+        "\"main-still\"",
+        "\"rext\"",
+        "\"scc\"",
+        "\"main\"",
+        "\"high\"",
+        "\"professional\"",
+        "\"other\""
+      ]
+    },
+    "comments": [
+      " VideoProfile is a codec's profile, compared together with the codec (H.264 and HEVC both",
+      " have a \"main\")."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/codecprivate.go",
+    "filename": "codecprivate.go",
+    "name": "VideoFormat",
+    "formattedName": "Playback_VideoFormat",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Profile",
+        "jsonName": "Profile",
+        "goType": "VideoProfile",
+        "typescriptType": "Playback_VideoProfile",
+        "usedTypescriptType": "Playback_VideoProfile",
+        "usedStructName": "modules/playback/domain.VideoProfile",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ProfileIDC",
+        "jsonName": "ProfileIDC",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BitDepth",
+        "jsonName": "BitDepth",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " VideoFormat is what the codec's configuration record says about the video."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/codecs.go",
+    "filename": "codecs.go",
+    "name": "Container",
+    "formattedName": "Playback_Container",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"mkv\"",
+        "\"webm\"",
+        "\"mp4\"",
+        "\"hls-ts\""
+      ]
+    },
+    "comments": [
+      " Container is a file or stream format."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/codecs.go",
+    "filename": "codecs.go",
+    "name": "VideoCodec",
+    "formattedName": "Playback_VideoCodec",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"h264\"",
+        "\"hevc\"",
+        "\"av1\"",
+        "\"vp9\"",
+        "\"vp8\"",
+        "\"mpeg2\"",
+        "\"other\""
+      ]
+    },
+    "comments": [
+      " VideoCodec is a video compression format."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/codecs.go",
+    "filename": "codecs.go",
+    "name": "AudioCodec",
+    "formattedName": "Playback_AudioCodec",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"aac\"",
+        "\"ac3\"",
+        "\"eac3\"",
+        "\"dts\"",
+        "\"truehd\"",
+        "\"flac\"",
+        "\"opus\"",
+        "\"mp3\"",
+        "\"vorbis\"",
+        "\"pcm\"",
+        "\"other\""
+      ]
+    },
+    "comments": [
+      " AudioCodec is an audio compression format."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/codecs.go",
+    "filename": "codecs.go",
+    "name": "SubtitleKind",
+    "formattedName": "Playback_SubtitleKind",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"text\"",
+        "\"ass\"",
+        "\"image\"",
+        "\"other\""
+      ]
+    },
+    "comments": [
+      " SubtitleKind is how a subtitle track is drawn."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/decide.go",
+    "filename": "decide.go",
+    "name": "Path",
+    "formattedName": "Playback_Path",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"direct\"",
+        "\"remux\"",
+        "\"audio\"",
+        "\"full\""
+      ]
+    },
+    "comments": [
+      " Path is how a stream is played."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/decide.go",
+    "filename": "decide.go",
+    "name": "StreamAction",
+    "formattedName": "Playback_StreamAction",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"copy\"",
+        "\"encode\"",
+        "\"none\""
+      ]
+    },
+    "comments": [
+      " StreamAction is what the server does with a stream."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/decide.go",
+    "filename": "decide.go",
+    "name": "Request",
+    "formattedName": "Playback_Request",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "AudioTrack",
+        "jsonName": "AudioTrack",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SubtitleTrack",
+        "jsonName": "SubtitleTrack",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Quality",
+        "jsonName": "Quality",
+        "goType": "Quality",
+        "typescriptType": "Playback_Quality",
+        "usedTypescriptType": "Playback_Quality",
+        "usedStructName": "modules/playback/domain.Quality",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Request is what the person chose."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/decide.go",
+    "filename": "decide.go",
+    "name": "Decision",
+    "formattedName": "Playback_Decision",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Path",
+        "jsonName": "Path",
+        "goType": "Path",
+        "typescriptType": "Playback_Path",
+        "usedTypescriptType": "Playback_Path",
+        "usedStructName": "modules/playback/domain.Path",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Quality",
+        "jsonName": "Quality",
+        "goType": "Quality",
+        "typescriptType": "Playback_Quality",
+        "usedTypescriptType": "Playback_Quality",
+        "usedStructName": "modules/playback/domain.Quality",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Qualities",
+        "jsonName": "Qualities",
+        "goType": "[]Quality",
+        "typescriptType": "Array\u003cPlayback_Quality\u003e",
+        "usedTypescriptType": "Playback_Quality",
+        "usedStructName": "modules/playback/domain.Quality",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Video",
+        "jsonName": "Video",
+        "goType": "VideoPlan",
+        "typescriptType": "Playback_VideoPlan",
+        "usedTypescriptType": "Playback_VideoPlan",
+        "usedStructName": "modules/playback/domain.VideoPlan",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Audio",
+        "jsonName": "Audio",
+        "goType": "AudioPlan",
+        "typescriptType": "Playback_AudioPlan",
+        "usedTypescriptType": "Playback_AudioPlan",
+        "usedStructName": "modules/playback/domain.AudioPlan",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Reasons",
+        "jsonName": "Reasons",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SourceBitrateKbps",
+        "jsonName": "SourceBitrateKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Decision is how the stream plays."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/decide.go",
+    "filename": "decide.go",
+    "name": "VideoPlan",
+    "formattedName": "Playback_VideoPlan",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Action",
+        "jsonName": "Action",
+        "goType": "StreamAction",
+        "typescriptType": "Playback_StreamAction",
+        "usedTypescriptType": "Playback_StreamAction",
+        "usedStructName": "modules/playback/domain.StreamAction",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Codec",
+        "jsonName": "Codec",
+        "goType": "VideoCodec",
+        "typescriptType": "Playback_VideoCodec",
+        "usedTypescriptType": "Playback_VideoCodec",
+        "usedStructName": "modules/playback/domain.VideoCodec",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Tiers",
+        "jsonName": "Tiers",
+        "goType": "[]Tier",
+        "typescriptType": "Array\u003cPlayback_Tier\u003e",
+        "usedTypescriptType": "Playback_Tier",
+        "usedStructName": "modules/playback/domain.Tier",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StartTier",
+        "jsonName": "StartTier",
+        "goType": "Quality",
+        "typescriptType": "Playback_Quality",
+        "usedTypescriptType": "Playback_Quality",
+        "usedStructName": "modules/playback/domain.Quality",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " VideoPlan is what happens to the video."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/decide.go",
+    "filename": "decide.go",
+    "name": "AudioPlan",
+    "formattedName": "Playback_AudioPlan",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Action",
+        "jsonName": "Action",
+        "goType": "StreamAction",
+        "typescriptType": "Playback_StreamAction",
+        "usedTypescriptType": "Playback_StreamAction",
+        "usedStructName": "modules/playback/domain.StreamAction",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Codec",
+        "jsonName": "Codec",
+        "goType": "AudioCodec",
+        "typescriptType": "Playback_AudioCodec",
+        "usedTypescriptType": "Playback_AudioCodec",
+        "usedStructName": "modules/playback/domain.AudioCodec",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Channels",
+        "jsonName": "Channels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BitrateKbps",
+        "jsonName": "BitrateKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " AudioPlan is what happens to the chosen audio track."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/decide.go",
+    "filename": "decide.go",
+    "name": "Ladder",
+    "formattedName": "Playback_Ladder",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "[]Rung",
+      "typescriptType": "Array\u003cPlayback_Rung\u003e",
+      "declaredValues": null,
+      "usedStructName": "modules/playback/domain.Rung"
+    },
+    "comments": null
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/network.go",
+    "filename": "network.go",
+    "name": "Network",
+    "formattedName": "Playback_Network",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"lan\"",
+        "\"tailnet\"",
+        "\"internet\""
+      ]
+    },
+    "comments": [
+      " Network is where the device connects from (plan #100, §4.2): the security module classifies",
+      " the request's address; playback only uses it for the default quality. It changes no access",
+      " rule (the tailnet still counts as home for access)."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/domain/preparenext.go",
     "filename": "preparenext.go",
     "name": "PrepareProgress",
@@ -69884,6 +71962,707 @@
     ]
   },
   {
+    "filepath": "../internal/modules/playback/domain/quality.go",
+    "filename": "quality.go",
+    "name": "Quality",
+    "formattedName": "Playback_Quality",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"original\"",
+        "\"1080p\"",
+        "\"720p\"",
+        "\"480p\"",
+        "\"auto\""
+      ]
+    },
+    "comments": [
+      " Quality is what the person picks in the player's quality menu."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/quality.go",
+    "filename": "quality.go",
+    "name": "Tier",
+    "formattedName": "Playback_Tier",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Quality",
+        "jsonName": "Quality",
+        "goType": "Quality",
+        "typescriptType": "Playback_Quality",
+        "usedTypescriptType": "Playback_Quality",
+        "usedStructName": "modules/playback/domain.Quality",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Width",
+        "jsonName": "Width",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Height",
+        "jsonName": "Height",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VideoKbps",
+        "jsonName": "VideoKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxKbps",
+        "jsonName": "MaxKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Tier is one encoded output: the video is scaled to fit Width×Height (keeping its shape) and",
+      " encoded at VideoKbps, never above MaxKbps."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "SourceHeader",
+    "formattedName": "Playback_SourceHeader",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Container",
+        "jsonName": "Container",
+        "goType": "Container",
+        "typescriptType": "Playback_Container",
+        "usedTypescriptType": "Playback_Container",
+        "usedStructName": "modules/playback/domain.Container",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Duration",
+        "jsonName": "Duration",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SizeBytes",
+        "jsonName": "SizeBytes",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Tracks",
+        "jsonName": "Tracks",
+        "goType": "[]HeaderTrack",
+        "typescriptType": "Array\u003cPlayback_HeaderTrack\u003e",
+        "usedTypescriptType": "Playback_HeaderTrack",
+        "usedStructName": "modules/playback/domain.HeaderTrack",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Cues",
+        "jsonName": "Cues",
+        "goType": "[]HeaderCue",
+        "typescriptType": "Array\u003cPlayback_HeaderCue\u003e",
+        "usedTypescriptType": "Playback_HeaderCue",
+        "usedStructName": "modules/playback/domain.HeaderCue",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SourceHeader is the raw input: the parts of the file's header the description reads. The",
+      " Matroska parser's adapter fills it (infrastructure/matroska); it is plain data so the",
+      " description stays pure and testable without files."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "HeaderTrackType",
+    "formattedName": "Playback_HeaderTrackType",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"video\"",
+        "\"audio\"",
+        "\"subtitle\"",
+        "\"other\""
+      ]
+    },
+    "comments": [
+      " HeaderTrackType is a track's type in the header."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "HeaderTrack",
+    "formattedName": "Playback_HeaderTrack",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Number",
+        "jsonName": "Number",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Type",
+        "jsonName": "Type",
+        "goType": "HeaderTrackType",
+        "typescriptType": "Playback_HeaderTrackType",
+        "usedTypescriptType": "Playback_HeaderTrackType",
+        "usedStructName": "modules/playback/domain.HeaderTrackType",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CodecID",
+        "jsonName": "CodecID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": [
+          " Matroska CodecID (V_MPEG4/ISO/AVC, A_AAC, S_TEXT/ASS, …)"
+        ]
+      },
+      {
+        "name": "CodecPrivate",
+        "jsonName": "CodecPrivate",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "Name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "Language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Default",
+        "jsonName": "Default",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Forced",
+        "jsonName": "Forced",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Width",
+        "jsonName": "Width",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DefaultDuration",
+        "jsonName": "DefaultDuration",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Channels",
+        "jsonName": "Channels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " HeaderTrack is one track entry of the header."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "HeaderCue",
+    "formattedName": "Playback_HeaderCue",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Time",
+        "jsonName": "Time",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " HeaderCue is one seek index entry: a time and the track it indexes (0: not said; such a cue is",
+      " taken as the video's, which is what muxers index)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "Source",
+    "formattedName": "Playback_Source",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Container",
+        "jsonName": "Container",
+        "goType": "Container",
+        "typescriptType": "Playback_Container",
+        "usedTypescriptType": "Playback_Container",
+        "usedStructName": "modules/playback/domain.Container",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Video",
+        "jsonName": "Video",
+        "goType": "VideoStream",
+        "typescriptType": "Playback_VideoStream",
+        "usedTypescriptType": "Playback_VideoStream",
+        "usedStructName": "modules/playback/domain.VideoStream",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Audio",
+        "jsonName": "Audio",
+        "goType": "[]AudioStream",
+        "typescriptType": "Array\u003cPlayback_AudioStream\u003e",
+        "usedTypescriptType": "Playback_AudioStream",
+        "usedStructName": "modules/playback/domain.AudioStream",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Subtitles",
+        "jsonName": "Subtitles",
+        "goType": "[]SubtitleStream",
+        "typescriptType": "Array\u003cPlayback_SubtitleStream\u003e",
+        "usedTypescriptType": "Playback_SubtitleStream",
+        "usedStructName": "modules/playback/domain.SubtitleStream",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Duration",
+        "jsonName": "Duration",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SizeBytes",
+        "jsonName": "SizeBytes",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BitrateKbps",
+        "jsonName": "BitrateKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Seek",
+        "jsonName": "Seek",
+        "goType": "SeekIndex",
+        "typescriptType": "Playback_SeekIndex",
+        "usedTypescriptType": "Playback_SeekIndex",
+        "usedStructName": "modules/playback/domain.SeekIndex",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Source is the description of a file the playback decision reads."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "VideoStream",
+    "formattedName": "Playback_VideoStream",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Codec",
+        "jsonName": "Codec",
+        "goType": "VideoCodec",
+        "typescriptType": "Playback_VideoCodec",
+        "usedTypescriptType": "Playback_VideoCodec",
+        "usedStructName": "modules/playback/domain.VideoCodec",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profile",
+        "jsonName": "Profile",
+        "goType": "VideoProfile",
+        "typescriptType": "Playback_VideoProfile",
+        "usedTypescriptType": "Playback_VideoProfile",
+        "usedStructName": "modules/playback/domain.VideoProfile",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BitDepth",
+        "jsonName": "BitDepth",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Width",
+        "jsonName": "Width",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FrameRate",
+        "jsonName": "FrameRate",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CodecString",
+        "jsonName": "CodecString",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " VideoStream describes the video track."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "AudioStream",
+    "formattedName": "Playback_AudioStream",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Codec",
+        "jsonName": "Codec",
+        "goType": "AudioCodec",
+        "typescriptType": "Playback_AudioCodec",
+        "usedTypescriptType": "Playback_AudioCodec",
+        "usedStructName": "modules/playback/domain.AudioCodec",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Channels",
+        "jsonName": "Channels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "Language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "Name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Default",
+        "jsonName": "Default",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " AudioStream describes an audio track."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "SubtitleStream",
+    "formattedName": "Playback_SubtitleStream",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Kind",
+        "jsonName": "Kind",
+        "goType": "SubtitleKind",
+        "typescriptType": "Playback_SubtitleKind",
+        "usedTypescriptType": "Playback_SubtitleKind",
+        "usedStructName": "modules/playback/domain.SubtitleKind",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CodecID",
+        "jsonName": "CodecID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "Language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "Name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Default",
+        "jsonName": "Default",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Forced",
+        "jsonName": "Forced",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SubtitleStream describes a subtitle track."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/source.go",
+    "filename": "source.go",
+    "name": "SeekIndex",
+    "formattedName": "Playback_SeekIndex",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "VideoKeyframes",
+        "jsonName": "VideoKeyframes",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VideoCues",
+        "jsonName": "VideoCues",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "LongestVideoGap",
+        "jsonName": "LongestVideoGap",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VideoCueTimes",
+        "jsonName": "VideoCueTimes",
+        "goType": "[]time.Duration",
+        "typescriptType": "Array\u003cDuration\u003e",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SubtitleTracks",
+        "jsonName": "SubtitleTracks",
+        "goType": "[]int64",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SeekIndex says what the file's Cues index."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/domain/startpolicy.go",
     "filename": "startpolicy.go",
     "name": "StartPolicy",
@@ -70088,6 +72867,7 @@
         "\"downloading_in_debrid\"",
         "\"choosing_file\"",
         "\"waiting_link\"",
+        "\"choosing_path\"",
         "\"ready\"",
         "\"stalled\"",
         "\"cancelled\"",
@@ -70097,7 +72877,7 @@
     "comments": [
       " StartState is a step of starting a debrid stream (plan §4.6 bis):",
       "",
-      "\tselecting → adding → downloading_in_debrid → choosing_file → waiting_link → ready",
+      "\tselecting → adding → downloading_in_debrid → choosing_file → waiting_link → (choosing_path →) ready",
       "\t                              │                                   │",
       "\t                              └──── cancelled / stalled / failed ──┘",
       "",
@@ -70214,6 +72994,424 @@
     "comments": [
       " StartMachine follows one start through its states. It is not safe for concurrent use: the",
       " caller guards it."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/budget/budget.go",
+    "filename": "budget.go",
+    "name": "Limits",
+    "formattedName": "Playback_Limits",
+    "package": "modules/playback/infrastructure/budget",
+    "fields": [
+      {
+        "name": "MaxConversions",
+        "jsonName": "MaxConversions",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Heat",
+        "jsonName": "Heat",
+        "goType": "thermal.Limits",
+        "typescriptType": "Limits",
+        "usedTypescriptType": "Limits",
+        "usedStructName": "thermal.Limits",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Limits are the settings the budget reads for each new conversion."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/budget/budget.go",
+    "filename": "budget.go",
+    "name": "Config",
+    "formattedName": "Playback_Config",
+    "package": "modules/playback/infrastructure/budget",
+    "fields": [
+      {
+        "name": "Limits",
+        "jsonName": "Limits",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Thermometer",
+        "jsonName": "Thermometer",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FreeMemoryMiB",
+        "jsonName": "FreeMemoryMiB",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Status",
+        "jsonName": "Status",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Now",
+        "jsonName": "Now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "After",
+        "jsonName": "After",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxWait",
+        "jsonName": "MaxWait",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MemoryWait",
+        "jsonName": "MemoryWait",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Config are the budget's parts."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/budget/budget.go",
+    "filename": "budget.go",
+    "name": "Budget",
+    "formattedName": "Playback_Budget",
+    "package": "modules/playback/infrastructure/budget",
+    "fields": [
+      {
+        "name": "cfg",
+        "jsonName": "cfg",
+        "goType": "Config",
+        "typescriptType": "Playback_Config",
+        "usedTypescriptType": "Playback_Config",
+        "usedStructName": "modules/playback/infrastructure/budget.Config",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "held",
+        "jsonName": "held",
+        "goType": "map[string]bool",
+        "typescriptType": "Record\u003cstring, boolean\u003e",
+        "required": false,
+        "public": false,
+        "comments": [
+          " session id → holds a slot"
+        ]
+      },
+      {
+        "name": "queue",
+        "jsonName": "queue",
+        "goType": "[]waiter",
+        "typescriptType": "Array\u003cPlayback_waiter\u003e",
+        "usedTypescriptType": "Playback_waiter",
+        "usedStructName": "modules/playback/infrastructure/budget.waiter",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "guard",
+        "jsonName": "guard",
+        "goType": "thermal.Guard",
+        "typescriptType": "Guard",
+        "usedTypescriptType": "Guard",
+        "usedStructName": "thermal.Guard",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "hot",
+        "jsonName": "hot",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "seq",
+        "jsonName": "seq",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cpu",
+        "jsonName": "cpu",
+        "goType": "thermal.Reading",
+        "typescriptType": "Reading",
+        "usedTypescriptType": "Reading",
+        "usedStructName": "thermal.Reading",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "gpu",
+        "jsonName": "gpu",
+        "goType": "thermal.Reading",
+        "typescriptType": "Reading",
+        "usedTypescriptType": "Reading",
+        "usedStructName": "thermal.Reading",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "warned",
+        "jsonName": "warned",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "memMu",
+        "jsonName": "memMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "reserved",
+        "jsonName": "reserved",
+        "goType": "[]time.Time",
+        "typescriptType": "Array\u003cstring\u003e",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Budget implements playbacksession.ConversionBudget."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/budget/selfcheck.go",
+    "filename": "selfcheck.go",
+    "name": "Status",
+    "formattedName": "Playback_Status",
+    "package": "modules/playback/infrastructure/budget",
+    "fields": [
+      {
+        "name": "Ready",
+        "jsonName": "Ready",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Reason",
+        "jsonName": "Reason",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Encoder",
+        "jsonName": "Encoder",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPU",
+        "jsonName": "GPU",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Driver",
+        "jsonName": "Driver",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "At",
+        "jsonName": "At",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Status is the video converter's self-check (plan #100 §4.3), shown in the admin settings."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/budget/selfcheck.go",
+    "filename": "selfcheck.go",
+    "name": "SelfCheck",
+    "formattedName": "Playback_SelfCheck",
+    "package": "modules/playback/infrastructure/budget",
+    "fields": [
+      {
+        "name": "Ffmpeg",
+        "jsonName": "Ffmpeg",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Encoder",
+        "jsonName": "Encoder",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Run",
+        "jsonName": "Run",
+        "goType": "Runner",
+        "typescriptType": "Playback_Runner",
+        "usedTypescriptType": "Playback_Runner",
+        "usedStructName": "modules/playback/infrastructure/budget.Runner",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Now",
+        "jsonName": "Now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "last",
+        "jsonName": "last",
+        "goType": "Status",
+        "typescriptType": "Playback_Status",
+        "usedTypescriptType": "Playback_Status",
+        "usedStructName": "modules/playback/infrastructure/budget.Status",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SelfCheck runs a one-second test encode with the encoder and reads the GPU's name and driver."
     ]
   },
   {
@@ -71312,6 +74510,189 @@
     ],
     "embeddedStructNames": [
       "modules/playback/infrastructure/directstream.httpBaseStream"
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/loopback/server.go",
+    "filename": "server.go",
+    "name": "Server",
+    "formattedName": "Playback_Server",
+    "package": "modules/playback/infrastructure/loopback",
+    "fields": [
+      {
+        "name": "ln",
+        "jsonName": "ln",
+        "goType": "net.Listener",
+        "typescriptType": "Listener",
+        "usedTypescriptType": "Listener",
+        "usedStructName": "net.Listener",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "srv",
+        "jsonName": "srv",
+        "goType": "http.Server",
+        "typescriptType": "Server",
+        "usedTypescriptType": "Server",
+        "usedStructName": "http.Server",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "chunk",
+        "jsonName": "chunk",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ctx",
+        "jsonName": "ctx",
+        "goType": "context.Context",
+        "typescriptType": "Context",
+        "usedTypescriptType": "Context",
+        "usedStructName": "context.Context",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cancel",
+        "jsonName": "cancel",
+        "goType": "context.CancelFunc",
+        "typescriptType": "CancelFunc",
+        "usedTypescriptType": "CancelFunc",
+        "usedStructName": "context.CancelFunc",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "sessions",
+        "jsonName": "sessions",
+        "goType": "map[string]session",
+        "typescriptType": "Record\u003cstring, Playback_session\u003e",
+        "usedTypescriptType": "Playback_session",
+        "usedStructName": "modules/playback/infrastructure/loopback.session",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Server is the loopback listener."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/loopback/upstream.go",
+    "filename": "upstream.go",
+    "name": "HTTPUpstream",
+    "formattedName": "Playback_HTTPUpstream",
+    "package": "modules/playback/infrastructure/loopback",
+    "fields": [
+      {
+        "name": "url",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "client",
+        "jsonName": "client",
+        "goType": "http.Client",
+        "typescriptType": "Client",
+        "usedTypescriptType": "Client",
+        "usedStructName": "http.Client",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "headers",
+        "jsonName": "headers",
+        "goType": "http.Header",
+        "typescriptType": "Header",
+        "usedTypescriptType": "Header",
+        "usedStructName": "http.Header",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "Attempts",
+        "jsonName": "Attempts",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxWait",
+        "jsonName": "MaxWait",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Backoff",
+        "jsonName": "Backoff",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "sleep",
+        "jsonName": "sleep",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " HTTPUpstream reads a file with ranged GET requests. Its errors never contain the URL (a",
+      " debrid link carries the account's key): they are ErrSourceExpired or ErrSourceUnreadable",
+      " with the HTTP status or a generic cause."
     ]
   },
   {
@@ -72617,6 +75998,188 @@
     "comments": []
   },
   {
+    "filepath": "../internal/modules/playback/infrastructure/playbacksessions/sources.go",
+    "filename": "sources.go",
+    "name": "Sources",
+    "formattedName": "Playback_Sources",
+    "package": "modules/playback/infrastructure/playbacksessions",
+    "fields": [
+      {
+        "name": "Loopback",
+        "jsonName": "Loopback",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Sources opens debrid files on the loopback source."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/playbacksessions/subtitles.go",
+    "filename": "subtitles.go",
+    "name": "Subtitles",
+    "formattedName": "Playback_Subtitles",
+    "package": "modules/playback/infrastructure/playbacksessions",
+    "fields": [
+      {
+        "name": "Sink",
+        "jsonName": "Sink",
+        "goType": "sidechannel.Sink",
+        "typescriptType": "Mediastream_Sink",
+        "usedTypescriptType": "Mediastream_Sink",
+        "usedStructName": "modules/playback/infrastructure/transcoder/sidechannel.Sink",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Subtitles starts side channels that send to Sink (the native player)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/playbacksessions/subtitles.go",
+    "filename": "subtitles.go",
+    "name": "Logger",
+    "formattedName": "Playback_Logger",
+    "package": "modules/playback/infrastructure/playbacksessions",
+    "fields": [
+      {
+        "name": "Log",
+        "jsonName": "Log",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Logger writes the decision log."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/playbacksessions/transcoder.go",
+    "filename": "transcoder.go",
+    "name": "Transcoder",
+    "formattedName": "Playback_Transcoder",
+    "package": "modules/playback/infrastructure/playbacksessions",
+    "fields": [
+      {
+        "name": "Cassette",
+        "jsonName": "Cassette",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Encoder",
+        "jsonName": "Encoder",
+        "goType": "cassette.VideoEncoder",
+        "typescriptType": "VideoEncoder",
+        "usedTypescriptType": "VideoEncoder",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.VideoEncoder",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BeforeProcess",
+        "jsonName": "BeforeProcess",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "sources",
+        "jsonName": "sources",
+        "goType": "map[string]cassette.Source",
+        "typescriptType": "Record\u003cstring, Source\u003e",
+        "usedTypescriptType": "Source",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Source",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Transcoder is the playback sessions' converter: a cassette of their own, made on first use."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/playtoken/signer.go",
+    "filename": "signer.go",
+    "name": "Signer",
+    "formattedName": "Playback_Signer",
+    "package": "modules/playback/infrastructure/playtoken",
+    "fields": [
+      {
+        "name": "secret",
+        "jsonName": "secret",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Signer signs and checks playback tokens with the server's per-start secret."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/infrastructure/sqlite/settings.go",
     "filename": "settings.go",
     "name": "Store",
@@ -72805,6 +76368,44 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "SessionDiskCap",
+        "jsonName": "SessionDiskCap",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TotalDiskCap",
+        "jsonName": "TotalDiskCap",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AllowCPUVideoEncoding",
+        "jsonName": "AllowCPUVideoEncoding",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DiskBudget",
+        "jsonName": "DiskBudget",
+        "goType": "DiskBudget",
+        "typescriptType": "DiskBudget",
+        "usedTypescriptType": "DiskBudget",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.DiskBudget",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -72828,7 +76429,7 @@
         "required": false,
         "public": false,
         "comments": [
-          " map[string]*Session keyed by file path."
+          " map[SessionKey]*Session"
         ]
       },
       {
@@ -72848,6 +76449,16 @@
         "goType": "bool",
         "typescriptType": "boolean",
         "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closedKeys",
+        "jsonName": "closedKeys",
+        "goType": "map[SessionKey]time.Time",
+        "typescriptType": "Record\u003cSessionKey, string\u003e",
+        "usedStructName": "time.Time",
+        "required": false,
         "public": false,
         "comments": []
       },
@@ -72930,6 +76541,191 @@
     "comments": [
       " Cassette is the top-level transcoding orchestrator.",
       " it manages sessions, client tracking, and resource allocation."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/disk.go",
+    "filename": "disk.go",
+    "name": "DiskBudget",
+    "formattedName": "DiskBudget",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "perSession",
+        "jsonName": "perSession",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "order",
+        "jsonName": "order",
+        "goType": "list.List",
+        "typescriptType": "List",
+        "usedTypescriptType": "List",
+        "usedStructName": "list.List",
+        "required": false,
+        "public": false,
+        "comments": [
+          " of *diskEntry, oldest first"
+        ]
+      },
+      {
+        "name": "byPath",
+        "jsonName": "byPath",
+        "goType": "map[string]list.Element",
+        "typescriptType": "Record\u003cstring, Element\u003e",
+        "usedTypescriptType": "Element",
+        "usedStructName": "list.Element",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "used",
+        "jsonName": "used",
+        "goType": "map[Session]int64",
+        "typescriptType": "Record\u003cSession, number\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "totalUsed",
+        "jsonName": "totalUsed",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DiskBudget keeps the finished segments of every session, oldest first, and removes the oldest",
+      " ones past the caps. One budget is shared by every converter of the server (the local files'",
+      " transcoder and the playback sessions' converter, NewCassetteOptions.DiskBudget), so the total",
+      " cap holds for the server, not per converter."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/encoder.go",
+    "filename": "encoder.go",
+    "name": "EncodeInput",
+    "formattedName": "EncodeInput",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Codec",
+        "jsonName": "Codec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BitDepth",
+        "jsonName": "BitDepth",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Width",
+        "jsonName": "Width",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Height",
+        "jsonName": "Height",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " EncodeInput describes the video being converted."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/encoder.go",
+    "filename": "encoder.go",
+    "name": "EncodeTier",
+    "formattedName": "EncodeTier",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Quality",
+        "jsonName": "Quality",
+        "goType": "Quality",
+        "typescriptType": "Quality",
+        "usedTypescriptType": "Quality",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Quality",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Width",
+        "jsonName": "Width",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Height",
+        "jsonName": "Height",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VideoKbps",
+        "jsonName": "VideoKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxKbps",
+        "jsonName": "MaxKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " EncodeTier is one converted output: the video scaled to fit Width×Height, keeping its shape,",
+      " never above its own size, at VideoKbps (peak MaxKbps)."
     ]
   },
   {
@@ -73359,6 +77155,17 @@
         "comments": []
       },
       {
+        "name": "lastRequested",
+        "jsonName": "lastRequested",
+        "goType": "atomic.Int32",
+        "typescriptType": "Int32",
+        "usedTypescriptType": "Int32",
+        "usedStructName": "atomic.Int32",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "reuseKey",
         "jsonName": "reuseKey",
         "goType": "string",
@@ -73463,6 +77270,24 @@
       {
         "name": "outPathFmt",
         "jsonName": "outPathFmt",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "inputArgs",
+        "jsonName": "inputArgs",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "beforeStart",
+        "jsonName": "beforeStart",
         "goType": "",
         "typescriptType": "any",
         "required": true,
@@ -73582,6 +77407,24 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "InputArgs",
+        "jsonName": "InputArgs",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BeforeStart",
+        "jsonName": "BeforeStart",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -73665,6 +77508,24 @@
         "jsonName": "OriginalCanTransmux",
         "goType": "bool",
         "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AvgBitrate",
+        "jsonName": "AvgBitrate",
+        "goType": "uint32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxBitrate",
+        "jsonName": "MaxBitrate",
+        "goType": "uint32",
+        "typescriptType": "number",
         "required": true,
         "public": true,
         "comments": []
@@ -73785,12 +77646,54 @@
         "comments": []
       },
       {
-        "name": "Path",
-        "jsonName": "Path",
+        "name": "Key",
+        "jsonName": "Key",
+        "goType": "SessionKey",
+        "typescriptType": "SessionKey",
+        "usedTypescriptType": "SessionKey",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.SessionKey",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Input",
+        "jsonName": "Input",
         "goType": "string",
         "typescriptType": "string",
         "required": true,
         "public": true,
+        "comments": []
+      },
+      {
+        "name": "Remote",
+        "jsonName": "Remote",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "copy",
+        "jsonName": "copy",
+        "goType": "CopyPlan",
+        "typescriptType": "CopyPlan",
+        "usedTypescriptType": "CopyPlan",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.CopyPlan",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "encode",
+        "jsonName": "encode",
+        "goType": "EncodePlan",
+        "typescriptType": "EncodePlan",
+        "usedTypescriptType": "EncodePlan",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.EncodePlan",
+        "required": false,
+        "public": false,
         "comments": []
       },
       {
@@ -73982,6 +77885,15 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "diskForgotten",
+        "jsonName": "diskForgotten",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
@@ -74111,6 +78023,26 @@
         "comments": []
       },
       {
+        "name": "cpuEncodingAllowed",
+        "jsonName": "cpuEncodingAllowed",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "disk",
+        "jsonName": "disk",
+        "goType": "DiskBudget",
+        "typescriptType": "DiskBudget",
+        "usedTypescriptType": "DiskBudget",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.DiskBudget",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "ffmpegWaitDelay",
         "jsonName": "ffmpegWaitDelay",
         "goType": "time.Duration",
@@ -74149,6 +78081,204 @@
     ]
   },
   {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/source.go",
+    "filename": "source.go",
+    "name": "SessionKey",
+    "formattedName": "SessionKey",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": []
+    },
+    "comments": [
+      " SessionKey names a transcode session. Several people can each have their own session at once",
+      " (plan #100, step 5): a session is found by its key, not by the one file being played, and",
+      " ending one doesn't touch the others."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/source.go",
+    "filename": "source.go",
+    "name": "Source",
+    "formattedName": "Source",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Key",
+        "jsonName": "Key",
+        "goType": "SessionKey",
+        "typescriptType": "SessionKey",
+        "usedTypescriptType": "SessionKey",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.SessionKey",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Input",
+        "jsonName": "Input",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Hash",
+        "jsonName": "Hash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaInfo",
+        "jsonName": "MediaInfo",
+        "goType": "videofile.MediaInfo",
+        "typescriptType": "MediaInfo",
+        "usedTypescriptType": "MediaInfo",
+        "usedStructName": "modules/playback/infrastructure/transcoder/videofile.MediaInfo",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Remote",
+        "jsonName": "Remote",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Keyframes",
+        "jsonName": "Keyframes",
+        "goType": "[]float64",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Copy",
+        "jsonName": "Copy",
+        "goType": "CopyPlan",
+        "typescriptType": "CopyPlan",
+        "usedTypescriptType": "CopyPlan",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.CopyPlan",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Encode",
+        "jsonName": "Encode",
+        "goType": "EncodePlan",
+        "typescriptType": "EncodePlan",
+        "usedTypescriptType": "EncodePlan",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.EncodePlan",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Source is what a session transcodes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/source.go",
+    "filename": "source.go",
+    "name": "EncodePlan",
+    "formattedName": "EncodePlan",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Encoder",
+        "jsonName": "Encoder",
+        "goType": "VideoEncoder",
+        "typescriptType": "VideoEncoder",
+        "usedTypescriptType": "VideoEncoder",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.VideoEncoder",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Input",
+        "jsonName": "Input",
+        "goType": "EncodeInput",
+        "typescriptType": "EncodeInput",
+        "usedTypescriptType": "EncodeInput",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.EncodeInput",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Tiers",
+        "jsonName": "Tiers",
+        "goType": "[]EncodeTier",
+        "typescriptType": "Array\u003cEncodeTier\u003e",
+        "usedTypescriptType": "EncodeTier",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.EncodeTier",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Audio",
+        "jsonName": "Audio",
+        "goType": "map[int32]AudioTranscodeDecision",
+        "typescriptType": "Record\u003cnumber, AudioTranscodeDecision\u003e",
+        "usedTypescriptType": "AudioTranscodeDecision",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.AudioTranscodeDecision",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BeforeProcess",
+        "jsonName": "BeforeProcess",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " EncodePlan says how a converted session encodes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/source.go",
+    "filename": "source.go",
+    "name": "CopyPlan",
+    "formattedName": "CopyPlan",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Audio",
+        "jsonName": "Audio",
+        "goType": "map[int32]AudioTranscodeDecision",
+        "typescriptType": "Record\u003cnumber, AudioTranscodeDecision\u003e",
+        "usedTypescriptType": "AudioTranscodeDecision",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.AudioTranscodeDecision",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " CopyPlan says how a copy session sends its audio."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/tracker.go",
     "filename": "tracker.go",
     "name": "ClientInfo",
@@ -74165,10 +78295,12 @@
         "comments": []
       },
       {
-        "name": "Path",
-        "jsonName": "Path",
-        "goType": "string",
-        "typescriptType": "string",
+        "name": "Session",
+        "jsonName": "Session",
+        "goType": "SessionKey",
+        "typescriptType": "SessionKey",
+        "usedTypescriptType": "SessionKey",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.SessionKey",
         "required": true,
         "public": true,
         "comments": []
@@ -74242,8 +78374,8 @@
       {
         "name": "lastUsage",
         "jsonName": "lastUsage",
-        "goType": "map[string]time.Time",
-        "typescriptType": "Record\u003cstring, string\u003e",
+        "goType": "map[SessionKey]time.Time",
+        "typescriptType": "Record\u003cSessionKey, string\u003e",
         "usedStructName": "time.Time",
         "required": false,
         "public": false,
@@ -74252,25 +78384,25 @@
       {
         "name": "qualityActive",
         "jsonName": "qualityActive",
-        "goType": "map[string]map[Quality]time.Time",
-        "typescriptType": "Record\u003cstring, Record\u003cQuality, string\u003e\u003e",
+        "goType": "map[SessionKey]map[Quality]time.Time",
+        "typescriptType": "Record\u003cSessionKey, Record\u003cQuality, string\u003e\u003e",
         "usedStructName": "time.Time",
         "required": false,
         "public": false,
         "comments": [
-          " path -\u003e quality -\u003e last used"
+          " session -\u003e quality -\u003e last used"
         ]
       },
       {
         "name": "audioActive",
         "jsonName": "audioActive",
-        "goType": "map[string]map[int32]time.Time",
-        "typescriptType": "Record\u003cstring, Record\u003cnumber, string\u003e\u003e",
+        "goType": "map[SessionKey]map[int32]time.Time",
+        "typescriptType": "Record\u003cSessionKey, Record\u003cnumber, string\u003e\u003e",
         "usedStructName": "time.Time",
         "required": false,
         "public": false,
         "comments": [
-          " path -\u003e audio  -\u003e last used"
+          " session -\u003e audio  -\u003e last used"
         ]
       },
       {
@@ -74287,6 +78419,24 @@
       {
         "name": "deletedStream",
         "jsonName": "deletedStream",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "closedSession",
+        "jsonName": "closedSession",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "inspect",
+        "jsonName": "inspect",
         "goType": "",
         "typescriptType": "any",
         "required": true,
@@ -74596,6 +78746,48 @@
         ]
       },
       {
+        "name": "playbackMu",
+        "jsonName": "playbackMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "playbackCassette",
+        "jsonName": "playbackCassette",
+        "goType": "cassette.Cassette",
+        "typescriptType": "Cassette",
+        "usedTypescriptType": "Cassette",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Cassette",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "disk",
+        "jsonName": "disk",
+        "goType": "cassette.DiskBudget",
+        "typescriptType": "DiskBudget",
+        "usedTypescriptType": "DiskBudget",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.DiskBudget",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "onSettingsChanged",
+        "jsonName": "onSettingsChanged",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "beforeTranscoderRestart",
         "jsonName": "beforeTranscoderRestart",
         "goType": "",
@@ -74660,6 +78852,205 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/sidechannel/sidechannel.go",
+    "filename": "sidechannel.go",
+    "name": "Options",
+    "formattedName": "Mediastream_Options",
+    "package": "modules/playback/infrastructure/transcoder/sidechannel",
+    "fields": [
+      {
+        "name": "ClientID",
+        "jsonName": "ClientID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PlaybackID",
+        "jsonName": "PlaybackID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Parser",
+        "jsonName": "Parser",
+        "goType": "matroska.Parser",
+        "typescriptType": "MKVParser_Parser",
+        "usedTypescriptType": "MKVParser_Parser",
+        "usedStructName": "modules/playback/contracts/matroska.Parser",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Open",
+        "jsonName": "Open",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Sink",
+        "jsonName": "Sink",
+        "goType": "Sink",
+        "typescriptType": "Mediastream_Sink",
+        "usedTypescriptType": "Mediastream_Sink",
+        "usedStructName": "modules/playback/infrastructure/transcoder/sidechannel.Sink",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FileSize",
+        "jsonName": "FileSize",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Logger",
+        "jsonName": "Logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Generations",
+        "jsonName": "Generations",
+        "goType": "atomic.Int64",
+        "typescriptType": "Int64",
+        "usedTypescriptType": "Int64",
+        "usedStructName": "atomic.Int64",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "FlushInterval",
+        "jsonName": "FlushInterval",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxBatch",
+        "jsonName": "MaxBatch",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Options configure a side channel."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/sidechannel/sidechannel.go",
+    "filename": "sidechannel.go",
+    "name": "Channel",
+    "formattedName": "Mediastream_Channel",
+    "package": "modules/playback/infrastructure/transcoder/sidechannel",
+    "fields": [
+      {
+        "name": "opts",
+        "jsonName": "opts",
+        "goType": "Options",
+        "typescriptType": "Mediastream_Options",
+        "usedTypescriptType": "Mediastream_Options",
+        "usedStructName": "modules/playback/infrastructure/transcoder/sidechannel.Options",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "generation",
+        "jsonName": "generation",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cancel",
+        "jsonName": "cancel",
+        "goType": "context.CancelFunc",
+        "typescriptType": "CancelFunc",
+        "usedTypescriptType": "CancelFunc",
+        "usedStructName": "context.CancelFunc",
+        "required": false,
+        "public": false,
+        "comments": [
+          " the current generation's reader"
+        ]
+      },
+      {
+        "name": "done",
+        "jsonName": "done",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": [
+          " closed when the current generation's reader stopped"
+        ]
+      },
+      {
+        "name": "closed",
+        "jsonName": "closed",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "sent",
+        "jsonName": "sent",
+        "goType": "map[string]__STRUCT__",
+        "inlineStructType": "map[string]struct{\n}",
+        "typescriptType": "Record\u003cArray\u003cstring\u003e, { }\u003e",
+        "usedTypescriptType": "{ }",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Channel sends a session's subtitle events from the position the player is at."
+    ]
   },
   {
     "filepath": "../internal/modules/playback/infrastructure/transcoder/videofile/info.go",
@@ -77964,6 +82355,37 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "nativePlayer",
+        "jsonName": "nativePlayer",
+        "goType": "nativeplayer.NativePlayer",
+        "typescriptType": "NativePlayer_NativePlayer",
+        "usedTypescriptType": "NativePlayer_NativePlayer",
+        "usedStructName": "modules/playback/infrastructure/nativeplayer.NativePlayer",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "playback",
+        "jsonName": "playback",
+        "goType": "playbackSessions",
+        "typescriptType": "Playback_playbackSessions",
+        "usedTypescriptType": "Playback_playbackSessions",
+        "usedStructName": "modules/playback.playbackSessions",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "clientID",
+        "jsonName": "clientID",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
@@ -78095,6 +82517,26 @@
         "goType": "",
         "typescriptType": "any",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Network",
+        "jsonName": "Network",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Thermometer",
+        "jsonName": "Thermometer",
+        "goType": "thermal.Shared",
+        "typescriptType": "Shared",
+        "usedTypescriptType": "Shared",
+        "usedStructName": "thermal.Shared",
+        "required": false,
         "public": true,
         "comments": []
       }
@@ -78249,6 +82691,15 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Network",
+        "jsonName": "Network",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -78294,10 +82745,506 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "playback",
+        "jsonName": "playback",
+        "goType": "playbacksession.Service",
+        "typescriptType": "Playback_Service",
+        "usedTypescriptType": "Playback_Service",
+        "usedStructName": "modules/playback/application/playbacksession.Service",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "conversionStatus",
+        "jsonName": "conversionStatus",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
       " Handler serves the playback module's routes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "name": "ConversionStatus",
+    "formattedName": "Playback_ConversionStatus",
+    "package": "modules/playback/webapi",
+    "fields": [
+      {
+        "name": "Ready",
+        "jsonName": "ready",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Message",
+        "jsonName": "message",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Encoder",
+        "jsonName": "encoder",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPU",
+        "jsonName": "gpu",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Driver",
+        "jsonName": "driver",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxSimultaneousConversions",
+        "jsonName": "maxSimultaneousConversions",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Running",
+        "jsonName": "running",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TooHot",
+        "jsonName": "tooHot",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CPUTemperature",
+        "jsonName": "cpuTemperature",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CPUTemperatureKnown",
+        "jsonName": "cpuTemperatureKnown",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPUTemperature",
+        "jsonName": "gpuTemperature",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPUTemperatureKnown",
+        "jsonName": "gpuTemperatureKnown",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Guide",
+        "jsonName": "guide",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ConversionStatus is what the admin settings show about video conversion (#100, plan §4.3/§4.4)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "name": "PlaybackDecisionVideo",
+    "formattedName": "Playback_PlaybackDecisionVideo",
+    "package": "modules/playback/webapi",
+    "fields": [
+      {
+        "name": "Action",
+        "jsonName": "action",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Codec",
+        "jsonName": "codec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Tiers",
+        "jsonName": "tiers",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlaybackDecisionVideo is the video's plan in a playback session's answer."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "name": "PlaybackDecisionAudio",
+    "formattedName": "Playback_PlaybackDecisionAudio",
+    "package": "modules/playback/webapi",
+    "fields": [
+      {
+        "name": "Action",
+        "jsonName": "action",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Track",
+        "jsonName": "track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Codec",
+        "jsonName": "codec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Channels",
+        "jsonName": "channels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlaybackDecisionAudio is the chosen audio track's plan."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "name": "PlaybackAudioTrack",
+    "formattedName": "Playback_PlaybackAudioTrack",
+    "package": "modules/playback/webapi",
+    "fields": [
+      {
+        "name": "Track",
+        "jsonName": "track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Codec",
+        "jsonName": "codec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Channels",
+        "jsonName": "channels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Default",
+        "jsonName": "default",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlaybackAudioTrack is one audio track of the file."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "name": "PlaybackSubtitleTrack",
+    "formattedName": "Playback_PlaybackSubtitleTrack",
+    "package": "modules/playback/webapi",
+    "fields": [
+      {
+        "name": "Track",
+        "jsonName": "track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Language",
+        "jsonName": "language",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Name",
+        "jsonName": "name",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Kind",
+        "jsonName": "kind",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Forced",
+        "jsonName": "forced",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlaybackSubtitleTrack is one subtitle track of the file."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "name": "PlaybackSession",
+    "formattedName": "Playback_PlaybackSession",
+    "package": "modules/playback/webapi",
+    "fields": [
+      {
+        "name": "SessionID",
+        "jsonName": "sessionId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Path",
+        "jsonName": "path",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Quality",
+        "jsonName": "quality",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Qualities",
+        "jsonName": "qualities",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Video",
+        "jsonName": "video",
+        "goType": "PlaybackDecisionVideo",
+        "typescriptType": "Playback_PlaybackDecisionVideo",
+        "usedTypescriptType": "Playback_PlaybackDecisionVideo",
+        "usedStructName": "modules/playback/webapi.PlaybackDecisionVideo",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Audio",
+        "jsonName": "audio",
+        "goType": "PlaybackDecisionAudio",
+        "typescriptType": "Playback_PlaybackDecisionAudio",
+        "usedTypescriptType": "Playback_PlaybackDecisionAudio",
+        "usedStructName": "modules/playback/webapi.PlaybackDecisionAudio",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Reasons",
+        "jsonName": "reasons",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Notice",
+        "jsonName": "notice",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SourceBitrateKbps",
+        "jsonName": "sourceBitrateKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PlayURL",
+        "jsonName": "playUrl",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Network",
+        "jsonName": "network",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AudioTracks",
+        "jsonName": "audioTracks",
+        "goType": "[]PlaybackAudioTrack",
+        "typescriptType": "Array\u003cPlayback_PlaybackAudioTrack\u003e",
+        "usedTypescriptType": "Playback_PlaybackAudioTrack",
+        "usedStructName": "modules/playback/webapi.PlaybackAudioTrack",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SubtitleTracks",
+        "jsonName": "subtitleTracks",
+        "goType": "[]PlaybackSubtitleTrack",
+        "typescriptType": "Array\u003cPlayback_PlaybackSubtitleTrack\u003e",
+        "usedTypescriptType": "Playback_PlaybackSubtitleTrack",
+        "usedStructName": "modules/playback/webapi.PlaybackSubtitleTrack",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlaybackSession is a playback session as its viewer sees it (plan §8.3)."
     ]
   },
   {
@@ -84655,6 +89602,61 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Channels",
+        "jsonName": "channels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/releases/contracts/trackprobe.go",
+    "filename": "trackprobe.go",
+    "name": "VideoTrack",
+    "formattedName": "VideoTrack",
+    "package": "modules/releases/contracts",
+    "fields": [
+      {
+        "name": "CodecID",
+        "jsonName": "codecId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CodecPrivate",
+        "jsonName": "codecPrivate",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Width",
+        "jsonName": "width",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Height",
+        "jsonName": "height",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -84708,6 +89710,26 @@
       },
       {
         "name": "DurationUnknown",
+        "jsonName": "",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Video",
+        "jsonName": "video",
+        "goType": "VideoTrack",
+        "typescriptType": "VideoTrack",
+        "usedTypescriptType": "VideoTrack",
+        "usedStructName": "modules/releases/contracts.VideoTrack",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VideoUnknown",
         "jsonName": "",
         "goType": "bool",
         "typescriptType": "boolean",
@@ -84929,10 +89951,183 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Fit",
+        "jsonName": "Fit",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DrawsImageSubtitles",
+        "jsonName": "DrawsImageSubtitles",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Translatable",
+        "jsonName": "Translatable",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
       " TrackProbeOptions turn on the subtitle-aware step of a debrid auto-select."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/releases/contracts/trackprobe.go",
+    "filename": "trackprobe.go",
+    "name": "PlaybackFit",
+    "formattedName": "PlaybackFit",
+    "package": "modules/releases/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"\"",
+        "\"direct\"",
+        "\"repackaged\"",
+        "\"converted\""
+      ]
+    },
+    "comments": [
+      " PlaybackFit is how a file plays on the requesting device."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/releases/domain/device_rank.go",
+    "filename": "device_rank.go",
+    "name": "Fit",
+    "formattedName": "Releases_Fit",
+    "package": "modules/releases/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"\"",
+        "\"direct\"",
+        "\"repackaged\"",
+        "\"converted\""
+      ]
+    },
+    "comments": [
+      " Fit is how a file plays on the requesting device (the playback decision with quality",
+      " \"original\"): \"direct\", \"repackaged\" (remux or audio conversion), \"converted\" (video",
+      " conversion), or \"\" when unknown."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/releases/domain/device_rank.go",
+    "filename": "device_rank.go",
+    "name": "Group",
+    "formattedName": "Releases_Group",
+    "package": "modules/releases/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "int",
+      "typescriptType": "number",
+      "declaredValues": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "comments": [
+      " Group is a candidate's playback group: lower ranks first."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/releases/domain/device_rank.go",
+    "filename": "device_rank.go",
+    "name": "SubtitleTrack",
+    "formattedName": "Releases_SubtitleTrack",
+    "package": "modules/releases/domain",
+    "fields": [
+      {
+        "name": "Languages",
+        "jsonName": "Languages",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Text",
+        "jsonName": "Text",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Full",
+        "jsonName": "Full",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SubtitleTrack is what the ranking needs of a subtitle track."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/releases/domain/device_rank.go",
+    "filename": "device_rank.go",
+    "name": "Rank",
+    "formattedName": "Releases_Rank",
+    "package": "modules/releases/domain",
+    "fields": [
+      {
+        "name": "Group",
+        "jsonName": "Group",
+        "goType": "Group",
+        "typescriptType": "Releases_Group",
+        "usedTypescriptType": "Releases_Group",
+        "usedStructName": "modules/releases/domain.Group",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Subtitles",
+        "jsonName": "Subtitles",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Fit",
+        "jsonName": "Fit",
+        "goType": "Fit",
+        "typescriptType": "Releases_Fit",
+        "usedTypescriptType": "Releases_Fit",
+        "usedStructName": "modules/releases/domain.Fit",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Rank is what the device-aware rules compare of a candidate."
     ]
   },
   {
@@ -85333,10 +90528,42 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "playbackLinkCheck",
+        "jsonName": "playbackLinkCheck",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
       " Handler is the security checks and the login routes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/security/webapi/network.go",
+    "filename": "network.go",
+    "name": "Network",
+    "formattedName": "Network",
+    "package": "modules/security/webapi",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"lan\"",
+        "\"tailnet\"",
+        "\"internet\""
+      ]
+    },
+    "comments": [
+      " Network is where a request comes from, for choices that differ at home and away (plan #100,",
+      " §4.2 and §12): the default playback quality is the original on the home network and Auto over",
+      " the tailnet and the internet. It changes no access rule: the tailnet still counts as home for",
+      " access (isTrustedLocalClient)."
     ]
   },
   {
@@ -87524,10 +92751,10 @@
       {
         "name": "thermal",
         "jsonName": "thermal",
-        "goType": "domain.ThermalGuard",
-        "typescriptType": "SubTranslate_ThermalGuard",
-        "usedTypescriptType": "SubTranslate_ThermalGuard",
-        "usedStructName": "modules/subtranslate/domain.ThermalGuard",
+        "goType": "thermal.Guard",
+        "typescriptType": "Guard",
+        "usedTypescriptType": "Guard",
+        "usedStructName": "thermal.Guard",
         "required": false,
         "public": false,
         "comments": []
@@ -91408,119 +96635,6 @@
     ]
   },
   {
-    "filepath": "../internal/modules/subtranslate/domain/thermal.go",
-    "filename": "thermal.go",
-    "name": "ThermalLimits",
-    "formattedName": "SubTranslate_ThermalLimits",
-    "package": "modules/subtranslate/domain",
-    "fields": [
-      {
-        "name": "CPUPause",
-        "jsonName": "CPUPause",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "GPUPause",
-        "jsonName": "GPUPause",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CPUResume",
-        "jsonName": "CPUResume",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "GPUResume",
-        "jsonName": "GPUResume",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ThermalLimits are when translation pauses and resumes (°C). The defaults come from the test",
-      " server's thermal benchmark: pause at a CPU of 82 °C or a GPU of 80 °C, resume once the CPU is",
-      " at 70 °C or less and the GPU at 65 °C or less."
-    ]
-  },
-  {
-    "filepath": "../internal/modules/subtranslate/domain/thermal.go",
-    "filename": "thermal.go",
-    "name": "ThermalGuard",
-    "formattedName": "SubTranslate_ThermalGuard",
-    "package": "modules/subtranslate/domain",
-    "fields": [
-      {
-        "name": "cpu",
-        "jsonName": "cpu",
-        "goType": "[]float64",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "paused",
-        "jsonName": "paused",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ThermalGuard decides whether translation pauses because the machine runs hot, from the",
-      " median of the last readings of each sensor, with a gap between pausing and resuming. A sensor",
-      " that can't be read doesn't take part, and its history is dropped: with no valid data nothing",
-      " pauses (and a pause in progress ends)."
-    ]
-  },
-  {
-    "filepath": "../internal/modules/subtranslate/domain/thermal.go",
-    "filename": "thermal.go",
-    "name": "Reading",
-    "formattedName": "SubTranslate_Reading",
-    "package": "modules/subtranslate/domain",
-    "fields": [
-      {
-        "name": "C",
-        "jsonName": "C",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OK",
-        "jsonName": "OK",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Reading is one sensor reading (OK false: it couldn't be read)."
-    ]
-  },
-  {
     "filepath": "../internal/modules/subtranslate/domain/timing/text.go",
     "filename": "text.go",
     "name": "TextMatch",
@@ -93166,88 +98280,6 @@
     ]
   },
   {
-    "filepath": "../internal/modules/subtranslate/infrastructure/thermal/thermal.go",
-    "filename": "thermal.go",
-    "name": "Config",
-    "formattedName": "SubTranslate_Config",
-    "package": "modules/subtranslate/infrastructure/thermal",
-    "fields": [
-      {
-        "name": "ThermalDir",
-        "jsonName": "ThermalDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HwmonDir",
-        "jsonName": "HwmonDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "GPUFile",
-        "jsonName": "GPUFile",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MaxAge",
-        "jsonName": "MaxAge",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Now",
-        "jsonName": "Now",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Config says where to read."
-    ]
-  },
-  {
-    "filepath": "../internal/modules/subtranslate/infrastructure/thermal/thermal.go",
-    "filename": "thermal.go",
-    "name": "Thermometer",
-    "formattedName": "SubTranslate_Thermometer",
-    "package": "modules/subtranslate/infrastructure/thermal",
-    "fields": [
-      {
-        "name": "c",
-        "jsonName": "c",
-        "goType": "Config",
-        "typescriptType": "SubTranslate_Config",
-        "usedTypescriptType": "SubTranslate_Config",
-        "usedStructName": "modules/subtranslate/infrastructure/thermal.Config",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Thermometer implements the application's Thermometer."
-    ]
-  },
-  {
     "filepath": "../internal/modules/subtranslate/module.go",
     "filename": "module.go",
     "name": "Deps",
@@ -93388,6 +98420,17 @@
         "goType": "",
         "typescriptType": "any",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Thermometer",
+        "jsonName": "Thermometer",
+        "goType": "application.Thermometer",
+        "typescriptType": "SubTranslate_Thermometer",
+        "usedTypescriptType": "SubTranslate_Thermometer",
+        "usedStructName": "modules/subtranslate/application.Thermometer",
+        "required": false,
         "public": true,
         "comments": []
       }
@@ -103922,6 +108965,15 @@
         "comments": []
       },
       {
+        "name": "packetPixels",
+        "jsonName": "packetPixels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "currentObject",
         "jsonName": "currentObject",
         "goType": "PgsObject",
@@ -104031,6 +109083,15 @@
         "typescriptType": "boolean",
         "required": true,
         "public": true,
+        "comments": []
+      },
+      {
+        "name": "declared",
+        "jsonName": "declared",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
         "comments": []
       }
     ],
@@ -107403,6 +112464,285 @@
     ],
     "comments": [
       " DB is an open database file."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/thermal/guard.go",
+    "filename": "guard.go",
+    "name": "Limits",
+    "formattedName": "Limits",
+    "package": "thermal",
+    "fields": [
+      {
+        "name": "CPUPause",
+        "jsonName": "CPUPause",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPUPause",
+        "jsonName": "GPUPause",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CPUResume",
+        "jsonName": "CPUResume",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPUResume",
+        "jsonName": "GPUResume",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Limits are when work pauses and resumes (°C); each module has its own."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/thermal/guard.go",
+    "filename": "guard.go",
+    "name": "Guard",
+    "formattedName": "Guard",
+    "package": "thermal",
+    "fields": [
+      {
+        "name": "cpu",
+        "jsonName": "cpu",
+        "goType": "[]float64",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "paused",
+        "jsonName": "paused",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Guard decides whether work pauses because the machine runs hot, from the",
+      " median of the last readings of each sensor, with a gap between pausing and resuming. A sensor",
+      " that can't be read doesn't take part, and its history is dropped: with no valid data nothing",
+      " pauses (and a pause in progress ends)."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/thermal/guard.go",
+    "filename": "guard.go",
+    "name": "Reading",
+    "formattedName": "Reading",
+    "package": "thermal",
+    "fields": [
+      {
+        "name": "C",
+        "jsonName": "C",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OK",
+        "jsonName": "OK",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Reading is one sensor reading (OK false: it couldn't be read)."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/thermal/sensors.go",
+    "filename": "sensors.go",
+    "name": "Config",
+    "formattedName": "Config",
+    "package": "thermal",
+    "fields": [
+      {
+        "name": "ThermalDir",
+        "jsonName": "ThermalDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HwmonDir",
+        "jsonName": "HwmonDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPUFile",
+        "jsonName": "GPUFile",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxAge",
+        "jsonName": "MaxAge",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Now",
+        "jsonName": "Now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Config says where to read."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/thermal/sensors.go",
+    "filename": "sensors.go",
+    "name": "Thermometer",
+    "formattedName": "Thermometer",
+    "package": "thermal",
+    "fields": [
+      {
+        "name": "c",
+        "jsonName": "c",
+        "goType": "Config",
+        "typescriptType": "Config",
+        "usedTypescriptType": "Config",
+        "usedStructName": "thermal.Config",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Thermometer reads the sensors."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/thermal/shared.go",
+    "filename": "shared.go",
+    "name": "Shared",
+    "formattedName": "Shared",
+    "package": "thermal",
+    "fields": [
+      {
+        "name": "sensors",
+        "jsonName": "sensors",
+        "goType": "Sensors",
+        "typescriptType": "Sensors",
+        "usedTypescriptType": "Sensors",
+        "usedStructName": "thermal.Sensors",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "interval",
+        "jsonName": "interval",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "at",
+        "jsonName": "at",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cpu",
+        "jsonName": "cpu",
+        "goType": "Reading",
+        "typescriptType": "Reading",
+        "usedTypescriptType": "Reading",
+        "usedStructName": "thermal.Reading",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "seq",
+        "jsonName": "seq",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Shared reads the sensors at most once per interval, whoever asks: subtitle translation and",
+      " video conversion each run their own guard on the same readings, and the sensors (a sysfs",
+      " walk and a file read) are read once. It is safe for concurrent use."
     ]
   },
   {

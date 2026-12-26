@@ -9,6 +9,8 @@ type (
 	Track = releases.Track
 	// Tracks is the result of a probe.
 	Tracks = releases.Tracks
+	// VideoTrack is the contract's VideoTrack.
+	VideoTrack = releases.VideoTrack
 	// Kind tells whether a subtitle track is text or images.
 	Kind = releases.Kind
 )

@@ -123,6 +123,11 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			s.repository.CancelStream(&CancelStreamOptions{RemoveTorrent: true})
 		})
 	}
+	if opts.PlaybackType == PlaybackTypeBrowser {
+		// The browser's player opens in its loading state; the relayed stream another device may
+		// be playing is left alone (#100).
+		s.updatePlayerStep(opts, "Selecting torrent...")
+	}
 
 	//
 	// Get the media info
@@ -151,6 +156,10 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 
 	episodeNumber := opts.EpisodeNumber
 	aniDbEpisode := strconv.Itoa(episodeNumber)
+	// #100: a "start again" of the episode the browser plays keeps its release and file.
+	if s.reuseRelease(opts) {
+		s.repository.logger.Debug().Str("client", opts.ClientId).Msg("debridstream: Starting the playing release again")
+	}
 
 	selectedTorrent := opts.Torrent
 	fileId := opts.FileId
@@ -171,9 +180,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 
 		// Garceslab Anime: the subtitle-aware step's progress on this client's loading screen.
 		onProgress := func(detail string) {
-			if opts.PlaybackType == PlaybackTypeNativePlayer {
-				s.repository.directStreamManager.UpdateOpenStep(opts.ClientId, detail)
-			}
+			s.updatePlayerStep(opts, detail)
 			ws.SendEvent(events.DebridStreamState, StreamState{
 				Status:      StreamStatusDownloading,
 				TorrentName: "-",
@@ -185,12 +192,11 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			findBest = s.repository.findBestTorrent
 		}
 		// Garceslab Anime (#76): the release prepared ahead for this profile's episode, else the search.
-		pt, err := s.findOrTakePrepared(ctx, findBest, provider, opts.MediaId, media, opts.EpisodeNumber, onProgress)
+		// #100: the auto-select ranks the releases by how they play on this device.
+		pt, err := s.findOrTakePrepared(withDeviceProfile(ctx, opts.ClientProfile), findBest, provider, opts.MediaId, media, opts.EpisodeNumber, onProgress)
 		if err != nil {
 			shown := clientError(err) // #272, no service name: shown to the client
-			if opts.PlaybackType == PlaybackTypeNativePlayer {
-				s.repository.directStreamManager.AbortOpen(opts.ClientId, shown)
-			}
+			s.abortPlayer(opts, shown)
 			// Garceslab Anime: a rate-limited search says so, with its code; the HTTP answer
 			// carries the client text too, never the extension's raw error.
 			ws.SendEvent(events.DebridStreamState, failedState("-", "Failed to select best torrent", shown))
@@ -227,9 +233,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			timings.setManual(time.Since(manualStart))
 			if err != nil {
 				shown := clientError(err) // #272, no service name: shown to the client
-				if opts.PlaybackType == PlaybackTypeNativePlayer {
-					s.repository.directStreamManager.AbortOpen(opts.ClientId, shown)
-				}
+				s.abortPlayer(opts, shown)
 				ws.SendEvent(events.DebridStreamState, failedState(selectedTorrent.Name, "Failed to analyze torrent", shown))
 				ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
 				return startError("debridstream: Failed to analyze torrent", shown)
@@ -242,9 +246,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	}
 
 	if selectedTorrent == nil {
-		if opts.PlaybackType == PlaybackTypeNativePlayer {
-			s.repository.directStreamManager.AbortOpen(opts.ClientId, fmt.Errorf("debridstream: Failed to start stream, no torrent provided"))
-		}
+		s.abortPlayer(opts, fmt.Errorf("debridstream: Failed to start stream, no torrent provided"))
 		ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
 		return fmt.Errorf("debridstream: Failed to start stream, no torrent provided")
 	}
@@ -286,6 +288,10 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 	case <-slot.done():
 		settle.Stop()
 	}
+
+	// What the request's context carries for a browser's choice (#100); the link step below runs
+	// on its own context.
+	browserStart := browserStartContext{relayClaim: playback.RelayClaim(ctx), viewerSessionID: playback.ViewerSessionID(ctx)}
 
 	// Save the current torrent item id
 	ctx, cancelCtx := context.WithCancel(context.Background())
@@ -374,6 +380,9 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 						return
 					}
 				}
+				if opts.PlaybackType == PlaybackTypeBrowser {
+					s.updatePlayerStep(opts, step)
+				}
 
 				ws.SendEvent(events.DebridStreamState, StreamState{
 					Status:      StreamStatusDownloading,
@@ -397,9 +406,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			}
 			run.move(domain.StartChoosingFile, "waiting for the service to list the release's files")
 			msg := pendingFilesMessage()
-			if opts.PlaybackType == PlaybackTypeNativePlayer {
-				s.repository.directStreamManager.UpdateOpenStep(opts.ClientId, msg)
-			}
+			s.updatePlayerStep(opts, msg)
 			ws.SendEvent(events.DebridStreamState, StreamState{
 				Status:      StreamStatusDownloading,
 				TorrentName: selectedTorrent.Name,
@@ -411,9 +418,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				if wait != nil {
 					progress = waitingMessage(waitLanguage, p.Percent())
 				}
-				if opts.PlaybackType == PlaybackTypeNativePlayer {
-					s.repository.directStreamManager.UpdateOpenStep(opts.ClientId, progress)
-				}
+				s.updatePlayerStep(opts, progress)
 				ws.SendEvent(events.DebridStreamState, StreamState{
 					Status:      StreamStatusDownloading,
 					TorrentName: selectedTorrent.Name,
@@ -572,7 +577,12 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		}
 
 		s.repository.logger.Debug().Msg("debridstream: Stream is ready")
-		run.move(domain.StartReady, "the link came")
+		if opts.PlaybackType == PlaybackTypeBrowser {
+			// #100: a browser's start chooses how the file plays before it is ready.
+			run.move(domain.StartChoosingPath, "the link came; choosing how this device plays the file")
+		} else {
+			run.move(domain.StartReady, "the link came")
+		}
 
 		// Signal to the client that the torrent is ready to stream
 		ws.SendEvent(events.DebridStreamState, StreamState{
@@ -677,6 +687,38 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				TorrentName: selectedTorrent.Name,
 				Message:     "External player link sent",
 			})
+		case PlaybackTypeBrowser:
+			ws.SendEvent(events.DebridStreamState, StreamState{
+				Status:      StreamStatusReady,
+				TorrentName: selectedTorrent.Name,
+				Message:     "",
+			})
+			s.rememberRelease(opts.ClientId, opts.MediaId, opts.EpisodeNumber, selectedTorrent, fileId)
+			direct, releaseRelay, err := s.playInBrowser(ctx, browserStart, run, opts, streamUrl, media)
+			if err != nil {
+				failedLate()
+				return
+			}
+			if !direct {
+				break
+			}
+			// The browser plays the file as it is, through the server's relay (PR 1's path), with
+			// the relay's lane it took.
+			if err := s.repository.directStreamManager.PlayDebridStream(ctx, filepath, PlayDebridStreamOptions{
+				StreamUrl: streamUrl, MediaId: media.ID, AnidbEpisode: opts.AniDBEpisode, Media: media,
+				Torrent: selectedTorrent, FileId: fileId, UserAgent: opts.UserAgent, ClientId: opts.ClientId,
+				OnFailed: func() {
+					run.move(domain.StartFailed, "the player couldn't load the file")
+					releaseRelay()
+					failedLate()
+				},
+			}); err != nil {
+				err = logging.RedactError(err)
+				run.move(domain.StartFailed, "the player couldn't prepare the stream: "+err.Error())
+				releaseRelay()
+				failedLate()
+				return
+			}
 		case PlaybackTypeNativePlayer:
 			ws.SendEvent(events.DebridStreamState, StreamState{
 				Status:      StreamStatusReady,

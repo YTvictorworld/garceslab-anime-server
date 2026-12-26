@@ -16,6 +16,7 @@ import type {
     ChapterDownloader_DownloadID,
     Continuity_UpdateWatchHistoryItemOptions,
     DebridClient_CancelStreamOptions,
+    DebridClient_ClientProfileBody,
     DebridClient_StreamPlaybackType,
     Debrid_TorrentItem,
     HibikeTorrent_AnimeTorrent,
@@ -642,6 +643,11 @@ export type DebridStartStream_Variables = {
     playbackType: DebridClient_StreamPlaybackType
     clientId: string
     batchEpisodeFiles?: HibikeTorrent_BatchEpisodeFiles
+    clientProfile?: DebridClient_ClientProfileBody
+    quality?: string
+    audioTrack?: number
+    qualityByNetwork?: Record<string, string>
+    reuseRelease?: boolean
 }
 
 /**
@@ -1767,6 +1773,64 @@ export type PlaybackCancelManualTracking_Variables = {
  */
 export type PlaybackPlayVideo_Variables = {
     path: string
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// playback_sessions
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Endpoint: /api/v1/playback/sessions/{id}
+ * @description
+ * Route returns a playback session: its decision, reasons, notice and a fresh link.
+ */
+export type GetPlaybackSession_Variables = {
+    /**
+     *  The session id
+     */
+    id: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Endpoint: /api/v1/playback/sessions/{id}
+ * @description
+ * Route changes a playback session's audio track or quality.
+ */
+export type PatchPlaybackSession_Variables = {
+    audioTrack?: number
+    quality?: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Endpoint: /api/v1/playback/sessions/{id}
+ * @description
+ * Route ends a playback session (the player closed).
+ */
+export type DeletePlaybackSession_Variables = {
+    /**
+     *  The session id
+     */
+    id: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Endpoint: /api/v1/playback/hls/{id}/*
+ * @description
+ * Route serves a playback session's playlists and segments.
+ */
+export type PlaybackHLS_Variables = {
+    /**
+     *  The session id
+     */
+    id: string
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

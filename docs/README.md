@@ -32,7 +32,7 @@ What Garceslab Anime adds to Seanime, and how each feature behaves.
 
 | Page | What it covers |
 |---|---|
-| [Watching torrent and debrid streams in the browser](features/browser-playback.md) | The browser plays torrent and debrid streams in the page when it can play the release as it is (no conversion), checks first and explains when it can't, under the server's existing access rules (the tailnet counts as home); which formats play in Chrome, Edge and Firefox |
+| [Watching torrent and debrid streams in the browser](features/browser-playback.md) | The browser plays torrent and debrid streams in the page: as they are when it can, and for debrid streams repackaged or converted by the server with a quality menu (Original, 1080p, 720p, 480p, Auto; Auto away from home); checks first and explains when it can't, under the server's existing access rules (the tailnet counts as home); which formats play in Chrome, Edge and Firefox |
 | [Catalog cache: AniList answers from memory and catalog-cache.db first](features/catalog-cache.md) | The two-level, cache-first AniList cache of catalog data (memory LRU and catalog-cache.db): what it keeps, for how long, and how to watch it |
 | [Resume position of each episode](features/episode-resume-positions.md) | The per-episode resume positions of the current profile (GET /api/v1/continuity/episodes), for the TV to resume every episode where it was left |
 | [Episode tags: CANON / FILLER / RECAP / MIX](features/episode-tags.md) | CANON / FILLER / RECAP / MIX episode tags from MyAnimeList data, providers and caching |
@@ -77,7 +77,7 @@ Working on the code: generated types, tests and dependencies.
 | Page | What it covers |
 |---|---|
 | [Codegen: the generated API types](development/codegen.md) | The generated API types of the web and the TV: running codegen, how type names are chosen (by import path for `internal/modules`), adding a module, regenerating the AniList client, the "Stable codegen" CI check |
-| [Dependencies and updates](development/dependencies.md) | Dependabot updates, and the chromedp v0.24 migration of the extensions' `ChromeDP` API with its tests |
+| [Dependencies and updates](development/dependencies.md) | Dependabot updates, the chromedp v0.24 migration of the extensions' `ChromeDP` API with its tests, and the image's pinned jellyfin-ffmpeg (NVIDIA driver needs) |
 | [Generated test videos](development/test-videos.md) | Small generated test videos for every format the server and the players handle (H.264, Hi10p, HEVC, AC-3, E-AC-3, DTS, TrueHD, FLAC 5.1, ASS, SRT, PGS, no seek index), how to make them, the test that checks them and the web's copy of their headers |
 | [Go tests](development/testing.md) | Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, characterization tests of startup, settings and playback, the playlist / media player flake (#10), custom sources during an extension reload (#72), SQLite "disk I/O error (5898)" under load (#162), panics in playback background goroutines (#336) |
 

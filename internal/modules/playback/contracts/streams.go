@@ -6,6 +6,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/anilist"
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"seanime/internal/modules/playback/domain"
 )
 
 // Streams starts and cancels the debrid streams: one slot for the relayed stream (played through
@@ -112,6 +113,23 @@ type (
 		PlaybackType      StreamPlaybackType
 		AutoSelect        bool
 		BatchEpisodeFiles *hibiketorrent.BatchEpisodeFiles
+		// Garceslab Anime (#100): a "browser" start's device capabilities, the quality it asked
+		// for ("": the network's default) and the network it connects from ("lan", "tailnet",
+		// "internet"). Old clients send none of them.
+		ClientProfile *domain.ClientProfile
+		Quality       string
+		Network       string
+		// AudioTrack is the audio track a "browser" start asks for (0: the file's default). The
+		// browser's player starts the same episode again with it when the person picks another
+		// track during direct play in a browser that plays only one (#100, plan §9.3).
+		AudioTrack int64
+		// QualityByNetwork is the person's quality pick remembered per place, keyed "home" and
+		// "away" (domain.NetworkClass): the server uses the one for where the device is now.
+		QualityByNetwork map[string]string
+		// ReuseRelease starts the release and file this client's last browser start of the same
+		// episode played, without auto-select (the browser's "start again": another audio track,
+		// a codec it failed on). Without such a record the start runs as asked.
+		ReuseRelease bool
 	}
 
 	CancelStreamOptions struct {
@@ -149,7 +167,18 @@ const (
 	PlaybackTypeDefault        StreamPlaybackType = "default"
 	PlaybackTypeNativePlayer   StreamPlaybackType = "nativeplayer"
 	PlaybackTypeExternalPlayer StreamPlaybackType = "externalPlayerLink"
+	// PlaybackTypeBrowser is a browser that says what it plays (#100): once the link is ready the
+	// server chooses the path, plays the file directly when the browser can, and otherwise opens
+	// a playback session that repackages it.
+	PlaybackTypeBrowser StreamPlaybackType = "browser"
 )
+
+// TakesViewerSession reports whether a start takes one of the viewer sessions (up to three at
+// once) rather than the single relayed playback lane: the direct streams, and a browser's start,
+// whose repackaging session is its own (#100).
+func (t StreamPlaybackType) TakesViewerSession() bool {
+	return t.IsDirect() || t == PlaybackTypeBrowser
+}
 
 type (
 	FilePreview struct {

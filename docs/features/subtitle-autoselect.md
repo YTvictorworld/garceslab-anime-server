@@ -32,6 +32,43 @@ pick a release without subtitles in your language. Garceslab Anime checks.
    When it has a better language than every cached candidate, the profile's setting decides
    ([Releases that aren't ready yet](#releases-that-arent-ready-yet)).
 
+### Ranked for the device, never dropped (#100)
+
+Since #100 (plan §6) the candidates are **ranked by how they play on the device that starts the
+stream**, and nothing is left out for its codecs or its subtitle language any more:
+
+1. **Plays here cheaply:** the device plays the file as it is, or the server only repackages it
+   or converts its audio (no conversion slot, no GPU). These are one group.
+2. **Within it, subtitles:** a track in a preferred language the device draws as it is (the TV:
+   text or ASS; a browser also draws image subtitles such as PGS); then a text track in a
+   language translation turns into Spanish (English, French); then other text tracks; then an
+   image track in a preferred or translatable language (which OCR turns into text); then none.
+   A preferred dub still comes first.
+3. **Then the files that need their video converted** (Hi10p on the TV, HEVC in a browser
+   without HEVC), by the same subtitle order. A file whose tracks weren't read ranks between the
+   two groups.
+4. Within each, the language order below and today's order; playing directly before being
+   repackaged only as the last tie-break.
+
+How a file plays comes from the **same decision ladder as the start** (quality "original"), run
+on the probed header: the start sends the device's capability profile (a browser's, or none for
+the TV and old clients, which get the TV preset). The probe reads only the header, so it doesn't
+know the file's seek index: a file is assumed seekable enough to be repackaged, and one without a
+usable index is found at the start, which then converts it. Probing stops early only at a
+candidate with the first preferred language **that plays here without a conversion**; a
+first-language file that needs a conversion (or whose fit is unknown) doesn't end the search
+within the base budget, but no extra candidates are probed for it.
+
+The auto-select profile's **"require language"** and **"require codec"** no longer drop the
+releases whose name doesn't show them: those rank after the ones that do. Explicitly excluded
+terms (`ExcludeTerms`) still exclude.
+
+The log line says how each checked file plays: "plays as it is", "repackaged", "needs
+conversion". Code: `releases/domain/device_rank.go` (the rules), `autoselect/track_select.go`
+(`place`, `better`), `playback/application/debridstream/device_rank.go` (the fit from the
+ladder). Tests: `device_rank_test.go` in both, `track_device_rank_test.go`,
+`TestRequiredLanguageAndCodecRankInsteadOfDropping`.
+
 ### Which language wins
 
 The preference is an **ordered list**. With the TV's default `es-419, spa, es, spanish, eng,
@@ -438,6 +475,7 @@ entries are counted too (a file in a torrent never changes).
 | v1 (no `version` field) | languages, name, forced flag |
 | v2 (`"version": 2`) | also `number`, `codecId` and, for subtitles, `kind` |
 | v3 (`"version": 3`) | also the file's length, `durationMs` (from the Segment Info; absent when the header has none) |
+| v4 (`"version": 4`, #100) | also the first video track (`video`: `codecId`, `codecPrivate`, `width`, `height`) and the audio tracks' `channels`, for the device ranking |
 
 A **v1 entry is kept**: auto-select still reads it as a hit and decides as before codecs were
 recorded (any full track in a preferred language counts, whatever its codec), so
@@ -454,6 +492,10 @@ Everything else reads it as before; only the [same-work check](#is-it-the-same-w
 needs that file's length, reads the header again and stores a v3 entry over it (the
 live-action episode of the 2026-11-29 bug is such a v2 entry). A v3 entry without
 `durationMs` is not read again: its header simply has no length.
+
+A **v1, v2 or v3 entry has no video track**: `Cache.Get` returns it with `Tracks.VideoUnknown`
+set; when the device ranking needs its fit, its header is read again and the v4 result replaces
+it (as the same-work check does for the length).
 - Torrent streams are not probed (that would need data from peers).
 
 ## Finding the episode file

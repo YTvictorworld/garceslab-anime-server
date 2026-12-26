@@ -198,9 +198,7 @@ func (s *StreamManager) startFallback(ctx context.Context, f fallbackStart) (sel
 		TorrentName: fallback.torrent.Name,
 		Message:     fmt.Sprintf("%s release not ready, starting another release…", f.waitLanguage),
 	})
-	if f.opts.PlaybackType == PlaybackTypeNativePlayer {
-		s.repository.directStreamManager.UpdateOpenStep(f.opts.ClientId, fmt.Sprintf("%s not ready yet, playing another release", f.waitLanguage))
-	}
+	s.updatePlayerStep(f.opts, fmt.Sprintf("%s not ready yet, playing another release", f.waitLanguage))
 	// The waited-for torrent stays in the account: the service keeps
 	// preparing it, so the next play can find it cached.
 	fallbackId, addErr := f.provider.AddTorrent(debrid.AddTorrentOptions{

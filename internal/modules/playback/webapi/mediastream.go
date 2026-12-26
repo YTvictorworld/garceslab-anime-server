@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"seanime/internal/database/models"
+	"seanime/internal/modules/playback/application/playbacksession"
 	"seanime/internal/modules/playback/contracts/mediastream"
 	"seanime/internal/shared/httpx"
 	"seanime/internal/util"
@@ -51,6 +52,15 @@ func (h *WebHandler) HandleSaveMediastreamSettings(c echo.Context) error {
 	}
 	if err := h.Security.GuardPrivilegedMediastreamSettingsMutation(c, prevSettings, &b.Settings); err != nil {
 		return err
+	}
+
+	// #100: the video conversion settings (an admin setting, guarded above with the rest).
+	if err := (playbacksession.ConversionSettings{
+		MaxSimultaneousConversions: b.Settings.MaxSimultaneousConversions,
+		CPUPause:                   b.Settings.ConversionCPUPause, GPUPause: b.Settings.ConversionGPUPause,
+		CPUResume: b.Settings.ConversionCPUResume, GPUResume: b.Settings.ConversionGPUResume,
+	}).Validate(); err != nil {
+		return httpx.StatusError(c, http.StatusBadRequest, err)
 	}
 
 	b.Settings.FfmpegPath = strings.TrimSpace(strings.Trim(b.Settings.FfmpegPath, "\""))

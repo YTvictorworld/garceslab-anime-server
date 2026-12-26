@@ -174,6 +174,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Debrid stream start: stall cutoff, no useless metadata lookup, messages that don't name the service](modifications/playback-and-debrid/2026-12-debrid-start-stall-cut-no-lookup-neutral-messages.md)
 - [2026-12 · Seeking in a direct stream no longer waits for the disk (#199)](modifications/playback-and-debrid/2026-12-direct-stream-seek-under-load-199.md)
 - [2026-12 · The file chooser says why a release's files can't be listed (#151)](modifications/playback-and-debrid/2026-12-file-chooser-says-why-151.md)
+- [2026-12 · Playing any stream on any device: the playback decision (#375)](modifications/playback-and-debrid/2026-12-playback-decision-375.md)
 - [2026-12 · A playlist playing no longer pins a CPU core when the server stops (#342)](modifications/playback-and-debrid/2026-12-playlist-closed-media-core-342.md)
 - [2026-12 · A playlist moves on to the next episode even when the episode ends while it is still loading (#304)](modifications/playback-and-debrid/2026-12-playlist-next-episode-not-dropped-304.md)
 - [2026-12 · Adding a debrid torrent or listing a release's files without an anime answers 400, not 500 (#209)](modifications/playback-and-debrid/2026-12-requests-without-media-209.md)

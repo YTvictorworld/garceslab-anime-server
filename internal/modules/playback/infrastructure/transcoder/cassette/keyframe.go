@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
+	"seanime/internal/shared/logging"
 	"seanime/internal/util"
 	"strconv"
 	"strings"
@@ -366,6 +367,7 @@ func extractKeyframes(
 		"-of", "csv=print_section=0",
 		path,
 	)
+	cmd.Env = loopbackEnv(path) // the loopback URL's secret never goes through a proxy
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
 	// Don't let Wait hang on output a killed ffprobe's children still hold.
@@ -459,7 +461,7 @@ func extractKeyframes(
 				return fmt.Errorf("ffprobe was stopped: %w", cause)
 			}
 			if waitErr != nil {
-				return fmt.Errorf("ffprobe failed: %w: %s", waitErr, strings.TrimSpace(stderr.String()))
+				return fmt.Errorf("ffprobe failed: %w: %s", waitErr, logging.RedactText(strings.TrimSpace(stderr.String())))
 			}
 			return fmt.Errorf("reading ffprobe's output: %w", scanErr)
 		}
@@ -467,7 +469,7 @@ func extractKeyframes(
 		// the error ("File ended prematurely") and still exits 0. Errors are all it prints
 		// (-loglevel error), but a damaged frame in a file read to the end is one too: only a
 		// read that also stops well before the end is cut short.
-		if msg := strings.TrimSpace(stderr.String()); msg != "" && lastKeyframe >= 0 && duration > 0 &&
+		if msg := logging.RedactText(strings.TrimSpace(stderr.String())); msg != "" && lastKeyframe >= 0 && duration > 0 &&
 			lastKeyframe < duration-keyframeEndTolerance {
 			cutShort = fmt.Errorf("%w: it stopped reading at %.0f s of %.0f s: %s", errReadCutShort, lastKeyframe, duration, msg)
 		}

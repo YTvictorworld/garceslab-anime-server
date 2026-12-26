@@ -43,6 +43,20 @@ the playlist, the transcoder and the stream routes (#242), (e) the start as a st
   holds its waits (`StartPolicy`: the pause after adding, the file-list poll, stall, ceiling and
   read failures, the language wait's limit and stall) and decides when the language wait and the
   wait for a file list give up (`DownloadSnapshot.Moved`: what counts as download progress).
+  The per-device playback decision of #100 (the plan of PR #371, `transcoder-implementation.md`)
+  starts here: `codecs.go` names the containers, codecs and subtitle kinds (and maps Matroska
+  codec ids to them), `codecprivate.go` reads the video's profile and bit depth from the track's
+  CodecPrivate (avcC, hvcC, av1C), and `source.go` describes a file (`DescribeSource`: video,
+  audio and subtitle tracks, bitrate, whether the Cues index the video densely enough to copy it
+  and which subtitle tracks they index) from its Matroska header, which
+  `infrastructure/matroska/source.go` maps (`SourceHeader`); never ffprobe over the network.
+  `clientprofile.go` holds what a device plays (`ClientProfile`; the TV's `lg-webos` preset is a
+  table on the server, a browser declares its own and `ResolveClientProfile` keeps only the names
+  the server knows), `quality.go` the quality menu (Original, 1080p, 720p, 480p, Auto) and its
+  encoded tiers, and `decide.go` the decision ladder: `DecidePath` tries the rungs direct →
+  remux → audio → full in order (a `Ladder` of `Rung` functions, so a rung can be added) and
+  returns the cheapest path with its reasons in plain words (`reasons.go`). It is not wired into
+  the stream start yet.
 - `application/debridstream`: the debrid stream start (was `internal/debrid/client`): `start_stream.go`,
   `cancel_stream.go`, `slots.go`, `language_wait.go`, the local download queue, the file previews.
   `start_run.go` records each start's steps in the domain's state machine. `ports.go` declares
@@ -74,9 +88,83 @@ the playlist, the transcoder and the stream routes (#242), (e) the start as a st
   (was `internal/mediastream`): direct play and HLS transcoding of local files, the extracted
   subtitles and fonts, behind the `Transcoder` port. `cassette/` is the HLS transcoder (sessions,
   ffmpeg pipelines, the quality ladder, hardware acceleration profiles) and `videofile/` reads the
-  media information with ffprobe. `contracts.go` (in both) gives the contract's types their old
-  names. The transcoding settings are cached in a `settings.Store` (`core.SettingsStores.Mediastream`,
+  media information with ffprobe. cassette's sessions are found by a key (`SessionKey`,
+  `cassette/source.go`; `Source` says what ffmpeg reads and names the session's folder), so
+  several people can each have their own session and `CloseSession` ends one without touching
+  the others (#100, step 5); the local-file routes keep one session per file path through
+  `FileSource` and the path-based methods. `contracts.go` (in both) gives the contract's types
+  their old names. The transcoding settings are cached in a `settings.Store` (`core.SettingsStores.Mediastream`,
   `db.Database.MediastreamSettingsStore`) that host creates; the transcoder keeps its own copy.
+- `infrastructure/loopback`: where the server's own ffmpeg reads a debrid file (#100, step 6):
+  a listener of its own on `127.0.0.1` and a random port (not the server's router), answering
+  `/source/<sessionId>?k=<secret>` only to connections from this machine (their address, never a
+  header) with the session's secret. The bytes come from the session's `Upstream`
+  (`HTTPUpstream`: ranged GETs that wait on 429/5xx as `Retry-After` says, a few times) through a
+  file cache, so what one ffmpeg downloaded is served to the next from disk; a 403/410 is
+  remembered (`Failure`: `ErrSourceExpired`, the API's `SOURCE_EXPIRED`). The debrid link never
+  reaches ffmpeg, and neither it nor the secret reaches a log line or an answer. A cassette
+  `Source` with `Remote` set gives ffmpeg reconnect options and protocol and format whitelists.
+  The upstream is read in chunks (8 MiB), so a reader that stops leaves little downloaded.
+- The repackaging paths (#100, step 7): `cassette.CopySource` turns a remux or audio decision
+  into a copy session (`Source.Copy`: the original quality only, its video copied; the audio
+  copied or converted as the decision says) whose segments start on the keyframes the file's
+  Cues index (`Source.Keyframes`, from `domain.SeekIndex.VideoCueTimes`), so no ffprobe reads a
+  debrid file; `MediaInfoFromSource` gives the transcoder the file's description from its
+  Matroska header.
+- cassette's limits for playback sessions (#100, step 10): segments within a disk cap per session
+  (1.5 GiB) and for all sessions (4 GiB), the oldest removed first, never the playing segment of
+  any running pipeline of that quality or track, the next three or the one an ffmpeg just listed
+  (`disk.go`); one `DiskBudget` is shared by the local files' transcoder and the playback
+  sessions' converter (`mediastream.Repository`), so the 4 GiB hold for the whole server; a closed session's key is refused for
+  10 minutes (`ErrSessionClosed`), so a late request can't start it again; a remote source
+  without its keyframes fails (`ErrRemoteNeedsKeyframes`) instead of running ffprobe over the
+  loopback URL; the variant playlists' target duration is the longest segment rounded up.
+- `application/playbacksession` (#100, step 10): a browser's playback session. A start with
+  `"playbackType": "browser"` takes a viewer session (`TakesViewerSession`, `LANES_FULL` past
+  three), and once its link is ready goes through `choosing_path` (`domain/startstream.go`):
+  `Choose` decides with the browser's profile and the quality (none: original on the LAN, Auto
+  away), plays directly through the relay when it can (and the relay isn't serving another
+  device), and otherwise opens a repackaging session on its own converter
+  (`mediastream.Repository.PlaybackCassette`, CPU copies only) reading the file through the
+  loopback source, starts its side channel (own playback id = the session id; seeks come from the
+  player's events) and hands the player its playlist (`directstream.Manager.WatchHLS`). Until
+  step 12 a converted path steps down to the original when it plays, else answers
+  `CONVERSION_UNAVAILABLE`. A session ends on `DELETE`, with its viewer session, when the player
+  closes, or after 60 s without requests (`GET` keeps it). Errors in plain words with their codes
+  (`SOURCE_EXPIRED`, `SOURCE_UNREADABLE`, `SESSION_ENDED`); one decision log line per decision.
+  Routes in `webapi/playback_sessions.go` (`/api/v1/playback/sessions/{id}`, `/api/v1/playback/hls/{id}/…`
+  with the session's token, which the password check accepts for these paths only); adapters in
+  `infrastructure/playbacksessions`; wiring in `playback_sessions.go`.
+- The converted path's encoder (#100, step 12, `cassette/encoder.go`, `encode_source.go`):
+  `VideoEncoder` with `NVENC()` (decoded and scaled on the GPU, `-hwaccel cuda` + `scale_cuda`,
+  except H.264 10-bit, which NVDEC can't decode: decoded on the CPU, then `hwupload_cuda`) and
+  `X264()` (libx264, only with `GARCESLAB_VIDEO_ENCODER=x264`, for CI and development); fixed 4 s
+  segments with a keyframe forced on each boundary; `EncodeSource` builds a converted session
+  from a `full` decision, its tiers fitted to the source's shape, a check before each ffmpeg (the
+  budget's video memory). The local files' transcoder never encodes on the CPU any more: without
+  a hardware encoder it offers only the original copied as it is (`ErrCPUEncodingDisabled`).
+- `infrastructure/budget` (#100, step 12): the conversion budget. A conversion starts only when
+  the GPU's self-check passed (a one-second NVENC encode at start and after each settings save;
+  `GET /api/v1/playback/conversion` shows "Video conversion: ready (GPU, driver)" or why not),
+  the owner's limit allows it (`maxSimultaneousConversions` in the transcoding settings, default
+  2, 0 off, applied to the next conversion without a restart; one slot per session across tier
+  switches), and the machine isn't too hot (the shared thermometer, `internal/shared/thermal`:
+  no new conversion at 85/82 °C, again at 75/72; translation pauses earlier, at 82/80); each GPU
+  ffmpeg waits for 400 MiB of free video memory (nvidia-smi). When a conversion can't start, the
+  original plays with a notice if the device plays it, else the start waits up to 60 s in the
+  queue, then `TRANSCODE_BUSY`, `SERVER_TOO_HOT` or `CONVERSION_UNAVAILABLE`.
+- `infrastructure/playtoken` (#100, step 10): the playback sessions' link signer. A random
+  secret made at each start (never the password or a constant, unlike the direct stream links'
+  signer), tokens bound to the session id, the viewer's client id and the URL prefix, valid at
+  most 12 h. `domain/network.go`: the default quality per network (original on the LAN, Auto on
+  the tailnet and the internet; the security module classifies the request).
+- `infrastructure/transcoder/sidechannel` (#100, step 9): subtitles while the server repackages
+  or converts the video. HLS segments carry no subtitles, so a `Channel` reads the session's own
+  file (a reader on its loopback source) with the Matroska parser and sends the same
+  `subtitle-event` messages a direct stream sends (`Sink`: the native player's
+  `SubtitleEventsWithGen`). Each `Seek` is a new generation read from the cue `Preroll` seconds
+  earlier (`StartOffset`), sending every event still on screen from there; within a generation an
+  event is sent once (`GetSubtitleEventKey`), and a newer generation stops the older reader.
 - `infrastructure/matroska` (package `mkvparser`, imported as `mkvparser`): the Matroska parser
   (was `internal/mkvparser`); `contracts.go` gives the contract's types their old names.
 - `webapi/playback_manager.go`: `POST /api/v1/playback-manager/sync-current-progress` and
@@ -176,7 +264,8 @@ aren't sent anywhere yet.
   auto-select's "metadata pending" candidates (#74).
 - The transcoder's routes (`internal/handlers/mediastream.go`) and the debrid settings and account
   torrent routes (`internal/handlers/debrid.go`) into `webapi/` with their access checks.
-- The per-device transcoding decision (#100) in `domain/`, behind the `Transcoder` port.
+- The per-device transcoding decision (#100): the pure decision is in `domain/` (`DecidePath`); the
+  use case that runs it at the stream start, behind the `Transcoder` port, is still to come.
 
 ## Routes moved from the legacy handlers
 

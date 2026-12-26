@@ -5,13 +5,13 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"seanime/internal/shared/thermal"
 	"sync"
 	"time"
 
 	"github.com/rs/zerolog"
 
 	subtranslate "seanime/internal/modules/subtranslate/contracts"
-	"seanime/internal/modules/subtranslate/domain"
 	"seanime/internal/modules/subtranslate/domain/lang"
 	"seanime/internal/modules/subtranslate/domain/markers"
 )
@@ -65,7 +65,7 @@ type Service struct {
 	prefetches   []time.Time
 	runCtx       context.Context // the loops' context (set by Start)
 	// thermal is the guard that pauses translation when the machine runs hot.
-	thermal       domain.ThermalGuard
+	thermal       thermal.Guard
 	nextChunkAt   time.Time // no chunk starts before (the pause between batches)
 	thermalWarned bool
 	// glossaryMu serializes the glossary's read-modify-writes (chunks and the web).

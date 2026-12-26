@@ -58,3 +58,7 @@ func RequestClientID(c echo.Context) string { return webapi.RequestClientID(c) }
 
 // RequestClientPlatform returns the client platform the client identity middleware set.
 func RequestClientPlatform(c echo.Context) string { return webapi.RequestClientPlatform(c) }
+
+// RequestNetwork is the request's network ("lan", "tailnet" or "internet") from the client's
+// address (plan #100: the default playback quality). It changes no access rule.
+func RequestNetwork(c echo.Context) string { return string(webapi.RequestNetwork(c)) }

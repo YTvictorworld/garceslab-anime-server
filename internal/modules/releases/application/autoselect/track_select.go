@@ -59,6 +59,7 @@ import (
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/modules/releases/application/trackprobe"
 	releases "seanime/internal/modules/releases/contracts"
+	"seanime/internal/modules/releases/domain"
 	"slices"
 	"strings"
 	"sync"
@@ -355,6 +356,22 @@ type probedCandidate struct {
 	ident    identity
 	identWhy string
 	tier     int
+	// Garceslab Anime (#100, plan §6): how the file plays on the requesting device and its
+	// subtitle level there (releases/domain's ranking; set by settle).
+	fit   releases.PlaybackFit
+	level int
+}
+
+// rankKey is what the device-aware rules compare.
+func (pc *probedCandidate) rankKey() domain.Rank {
+	f := domain.Fit(pc.fit)
+	return domain.Rank{Group: domain.GroupOf(f), Subtitles: pc.level, Fit: f}
+}
+
+// playsHere tells whether the candidate may end the search: it plays on the device without a
+// video conversion (always, without device ranking).
+func (pc *probedCandidate) playsHere(o *TrackProbeOptions) bool {
+	return o.Fit == nil || domain.GroupOf(domain.Fit(pc.fit)) == domain.GroupPlaysHere
 }
 
 // judge sets the candidate's "same work?" verdict. A cached candidate whose length can still be
@@ -421,7 +438,8 @@ func (pc *probedCandidate) confirmed() bool {
 // settle sets the score that counts: the tracks when they were read (a probe
 // always overrides the name: no usable Spanish track = no Spanish), else the
 // name's hint, else unknown.
-func (pc *probedCandidate) settle(p TrackPreference) {
+func (pc *probedCandidate) settle(o *TrackProbeOptions) {
+	p := o.Preference
 	switch {
 	case pc.confirmed():
 		pc.score = p.score(pc.tracks)
@@ -432,6 +450,43 @@ func (pc *probedCandidate) settle(p TrackPreference) {
 	default:
 		pc.score = trackScore{value: -1}
 	}
+	pc.place(o)
+}
+
+// place sets the candidate's device fit and subtitle level (plan §6): read tracks count by the
+// device (what it draws, what translation and OCR can make Spanish); a name's hint or a source's
+// guess counts as a preferred language; nothing known counts as no subtitles. The fit is only
+// known for read tracks with their video recorded (cache v4).
+func (pc *probedCandidate) place(o *TrackProbeOptions) {
+	p := o.Preference
+	pc.fit = releases.FitUnknown
+	switch {
+	case pc.confirmed():
+		if o.Fit != nil && !pc.tracks.VideoUnknown {
+			pc.fit = o.Fit(pc.tracks)
+		}
+		if pc.score.dub {
+			pc.level = domain.SubtitlesPreferredDub
+			return
+		}
+		subs := make([]domain.SubtitleTrack, 0, len(pc.tracks.Subtitles))
+		for _, t := range pc.tracks.Subtitles {
+			subs = append(subs, domain.SubtitleTrack{
+				Languages: t.Languages,
+				// Tracks of a cache entry without codecs count as text, as they did before.
+				Text:  t.Kind == releases.KindText || pc.tracks.CodecsUnknown,
+				Image: t.Kind == releases.KindImage,
+				Full:  !t.Forced && p.ignoredLabel(t.Name) == "",
+			})
+		}
+		pc.level = domain.SubtitleLevel(subs, p.Subtitles, o.Translatable, o.DrawsImageSubtitles)
+	case pc.score.value > 0 && pc.score.dub:
+		pc.level = domain.SubtitlesPreferredDub
+	case pc.score.value > 0:
+		pc.level = domain.SubtitlesPreferred
+	default:
+		pc.level = domain.SubtitlesNone
+	}
 }
 
 // better orders candidates for the decision: the preferred language first,
@@ -440,9 +495,13 @@ func (pc *probedCandidate) settle(p TrackPreference) {
 // equal (an unread multi-subtitle release goes first among them), so the
 // name-based choice stays unless a candidate is strictly better.
 func better(a, b *probedCandidate) bool {
-	// Garceslab Anime: the same work first (identity.go), then the language.
+	// Garceslab Anime: the same work first (identity.go), then how it plays on the device and
+	// its subtitles there (plan §6, releases/domain), then the language.
 	if a.tier != b.tier {
 		return a.tier > b.tier
+	}
+	if c := domain.CompareRank(a.rankKey(), b.rankKey()); c != 0 {
+		return c < 0
 	}
 	av, bv := max(a.score.value, 0), max(b.score.value, 0)
 	if av != bv {
@@ -455,7 +514,11 @@ func better(a, b *probedCandidate) bool {
 	} else if am, bm := a.maybe && a.unread(), b.maybe && b.unread(); am != bm {
 		return am
 	}
-	return a.rank < b.rank
+	if a.rank != b.rank {
+		return a.rank < b.rank
+	}
+	// The last tie-break: playing directly before being repackaged.
+	return domain.CompareDirect(a.rankKey(), b.rankKey()) < 0
 }
 
 // certainty ranks where a score comes from: the tracks, the name, the source.
@@ -625,6 +688,18 @@ func (s *AutoSelect) preferTracks(
 	// language in its tracks.
 	hasTop := func() bool {
 		for i := 0; i < started; i++ {
+			if finished[i] && list[i].confirmed() && list[i].score.value >= top.value && list[i].sameWork(idc) && list[i].playsHere(o) {
+				return true
+			}
+		}
+		return false
+	}
+	// hasTopAnyGroup is hasTop without the device condition: a candidate with the first preferred
+	// language that needs a conversion (or whose fit is unknown) doesn't end the search within the
+	// base budget, but no extension is started for it (#100): "nothing plays here" cases (HEVC only
+	// in Firefox, Hi10p only on the TV) don't always probe the extra candidates too.
+	hasTopAnyGroup := func() bool {
+		for i := 0; i < started; i++ {
 			if finished[i] && list[i].confirmed() && list[i].score.value >= top.value && list[i].sameWork(idc) {
 				return true
 			}
@@ -665,7 +740,7 @@ func (s *AutoSelect) preferTracks(
 				// Only while nothing has the first preferred language, and
 				// never after the base budget.
 				switch {
-				case hasTop():
+				case hasTop(), hasTopAnyGroup():
 					canStart = false
 				case time.Since(start) >= budget:
 					stopReason = "budget spent"
@@ -720,7 +795,7 @@ func (s *AutoSelect) preferTracks(
 			if pc.stopped {
 				continue
 			}
-			pc.settle(pref)
+			pc.settle(o)
 			pc.judge(idc)
 			if r.i > 0 {
 				s.updateCandidateStatus(ctx, t.Name, "waiting")
@@ -738,7 +813,8 @@ func (s *AutoSelect) preferTracks(
 				if !finished[k] {
 					break
 				}
-				if list[k].confirmed() && list[k].score.value >= top.value && list[k].sameWork(idc) {
+				// Garceslab Anime (#100): and it plays on the device without a conversion.
+				if list[k].confirmed() && list[k].score.value >= top.value && list[k].sameWork(idc) && list[k].playsHere(o) {
 					found = true
 				}
 			}
@@ -760,10 +836,10 @@ func (s *AutoSelect) preferTracks(
 	// Every candidate's score (settle is idempotent): the tracks when read,
 	// else the name (also for those not reached, and for uncached ones).
 	for _, pc := range list {
-		pc.settle(pref)
+		pc.settle(o)
 	}
 	for _, pc := range uncached {
-		pc.settle(pref)
+		pc.settle(o)
 	}
 	// Garceslab Anime: the "same work?" verdicts, now that every length read is known (a misfit
 	// of a first episode only rejects when another release fits).
@@ -809,7 +885,7 @@ func (s *AutoSelect) preferTracks(
 			// picked, within the budget; then every verdict and the order are redone.
 			s.checkLength(ctx, pc, o, probe, resolve, gate, perCandidate)
 			for _, other := range pool {
-				other.settle(pref)
+				other.settle(o)
 				other.judge(idc)
 			}
 			slices.SortStableFunc(pool, func(a, b *probedCandidate) int {
@@ -930,6 +1006,18 @@ func (s *AutoSelect) preferTracks(
 	return result
 }
 
+// mustProbeAgain tells whether a cache hit lacks what this auto-select needs, so the header is
+// read again and the new result replaces the entry: the length (an entry older than v3) when the
+// "same work?" check needs it, the video track (older than v4, #100) when the device ranking does.
+// Without the second, such hits stayed "fit unknown" for their whole TTL, never ended the search
+// early, and every auto-select probed its full budget.
+func mustProbeAgain(tr *trackprobe.Tracks, o *TrackProbeOptions, idc *identityCheck) bool {
+	if tr.NotMatroska {
+		return false
+	}
+	return (tr.DurationUnknown && idc.lengthCheck()) || (tr.VideoUnknown && o.Fit != nil)
+}
+
 // probeFuncs returns the header reader and the episode-file finder of the options (the defaults
 // unless a test set them).
 func (s *AutoSelect) probeFuncs(media *anilist.CompleteAnime, episodeNumber int, o *TrackProbeOptions, debridClient debrid.Provider) (
@@ -1030,7 +1118,7 @@ func (s *AutoSelect) probeCandidate(
 	filePath := debridFilePath(pc.res)
 	key := trackprobe.Key(o.ProviderID, t.InfoHash, filePath)
 	idc := o.identity
-	if tr, ok := o.cacheGet(key); ok && !(tr.DurationUnknown && !tr.NotMatroska && idc.lengthCheck()) {
+	if tr, ok := o.cacheGet(key); ok && !mustProbeAgain(tr, o, idc) {
 		pc.tracks, pc.probed = tr, true
 		if tr.NotMatroska || tr.DurationUnknown {
 			idc.noteProbeFailed(t.InfoHash)
@@ -1196,6 +1284,15 @@ func (s *AutoSelect) logProbeSummary(checked, uncached []*probedCandidate, elaps
 			}
 		case pc.score.value < 0:
 			state = "unknown"
+		}
+		// Garceslab Anime (#100): how it plays on the device, when known.
+		switch pc.fit {
+		case releases.FitDirect:
+			state += ", plays as it is"
+		case releases.FitRepackaged:
+			state += ", repackaged"
+		case releases.FitConverted:
+			state += ", needs conversion"
 		}
 		parts = append(parts, fmt.Sprintf("%s: %s", pc.torrent.Name, state))
 	}

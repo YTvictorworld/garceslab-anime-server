@@ -50,6 +50,11 @@ type Service struct {
 	closed        bool
 	stopChecks    context.CancelFunc
 	checksDone    chan struct{}
+
+	// claimer is the client whose browser start took the relayed lane to play directly (#100;
+	// "" none): that client also holds a viewer session, which already counts as its slot.
+	claimMu sync.Mutex
+	claimer string
 }
 
 // New builds the viewer sessions' playback side.
@@ -91,7 +96,9 @@ func (e *SlotError) Unwrap() error { return e.Err }
 // direct session it took is released (that session only, by its id: #256); so is the relayed lane (#250), right away or when the start
 // fails later, but only if this start took it while it was free and nobody took it since.
 func (s *Service) Start(ctx context.Context, opts *playback.StartStreamOptions, device string) error {
-	direct := opts.PlaybackType.IsDirect()
+	// A browser's start (#100) takes a viewer session too: a repackaged stream is its own session
+	// on the server's converter, not the single relayed lane.
+	direct := opts.PlaybackType.TakesViewerSession()
 	releaseLane := func() {}
 	sessionID := ""
 	if direct {
@@ -103,6 +110,12 @@ func (s *Service) Start(ctx context.Context, opts *playback.StartStreamOptions, 
 		// touches only this start, never a newer one on the same device.
 		sessionID = id
 		ctx = playback.WithViewerSession(ctx, sessionID, s.sessionState(opts.ClientId, sessionID))
+		if opts.PlaybackType == playback.PlaybackTypeBrowser {
+			// #100: when the browser plays the file directly it goes through the server's relay,
+			// which plays one stream at a time: it takes the relayed lane then, so a later start
+			// through the relay (another device) is refused instead of replacing its stream.
+			ctx = playback.WithRelayClaim(ctx, s.relayClaim(ctx, opts.ClientId))
+		}
 	} else {
 		release, err := s.acquireRelayedLane(ctx, opts.ClientId)
 		if err != nil {
@@ -219,10 +232,56 @@ func (s *Service) acquireRelayedLane(ctx context.Context, clientID string) (rele
 	if err != nil {
 		return nil, err
 	}
+	s.setClaimer("") // a relayed start holds the lane now, not a browser's direct play
 	if viewers := s.viewers(); viewers != nil && clientID != "" {
 		viewers.Release(clientID, 0, 0, sessions.ReasonNewSession)
 	}
 	return release, nil
+}
+
+// relayClaim takes the relayed lane for a browser's start that plays directly, keeping its viewer
+// session (the registry doesn't count the lane of a profile that has a session as another slot).
+func (s *Service) relayClaim(ctx context.Context, clientID string) func() (func(), error) {
+	return func() (func(), error) {
+		lane := s.lane()
+		if lane == nil {
+			return func() {}, nil
+		}
+		release, err := lane.AcquireForStart(profiles.FromContext(ctx), clientID)
+		if err != nil {
+			return nil, err
+		}
+		s.setClaimer(clientID)
+		free := s.laneReleaser(clientID, release)
+		return func() {
+			s.claimMu.Lock()
+			if s.claimer == clientID {
+				s.claimer = ""
+			}
+			s.claimMu.Unlock()
+			free()
+		}, nil
+	}
+}
+
+func (s *Service) setClaimer(clientID string) {
+	s.claimMu.Lock()
+	s.claimer = clientID
+	s.claimMu.Unlock()
+}
+
+// laneHeldByViewer reports whether the lane (owned by p) is held by a browser's direct play whose
+// client still has its viewer session: only that exact device counts once. Another device of the
+// same profile on the relay still takes a slot of its own.
+func (s *Service) laneHeldByViewer(viewers sessions.Registry, p *profiles.Profile) bool {
+	s.claimMu.Lock()
+	claimer := s.claimer
+	s.claimMu.Unlock()
+	if claimer == "" || p == nil {
+		return false
+	}
+	vs, ok := viewers.Get(claimer)
+	return ok && vs.ProfileID == p.ID
 }
 
 // laneReleaser returns what a failed relayed start calls: it frees the lane the start took (once;
@@ -255,6 +314,11 @@ func (s *Service) Install() {
 	viewers.SetRelayedBusy(func() (int64, string, bool) {
 		p, busy := lane.ActiveOwner()
 		if !busy {
+			return 0, "", false
+		}
+		if s.laneHeldByViewer(viewers, p) {
+			// A browser playing directly holds the lane and its viewer session: one device, one
+			// slot (its session counts it).
 			return 0, "", false
 		}
 		if p == nil {

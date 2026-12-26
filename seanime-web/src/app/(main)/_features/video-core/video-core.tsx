@@ -1053,6 +1053,18 @@ export function VideoCore(props: VideoCoreProps) {
 
     const streamUrl = state?.playbackInfo?.streamUrl?.replace?.("{{SERVER_URL}}", getServerBaseUrl())
 
+    // Garceslab Anime (#100): a playback session that changed quality keeps its id but gets a new
+    // stream address; it continues where it was (its initialState), like a new playback.
+    const previousStreamRef = React.useRef<{ id: string, url: string | undefined } | null>(null)
+    React.useEffect(() => {
+        const id = state.playbackInfo?.id
+        const previous = previousStreamRef.current
+        previousStreamRef.current = id ? { id, url: streamUrl } : null
+        if (id && previous?.id === id && previous.url !== streamUrl && state.playbackInfo?.initialState) {
+            hasSoughtRef.current = false
+        }
+    }, [state.playbackInfo?.id, streamUrl])
+
     // Initialize HLS
     useVideoCoreHls({
         videoElement: videoRef.current,

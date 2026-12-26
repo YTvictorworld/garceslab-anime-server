@@ -61,7 +61,42 @@ installed, so the normal suite stays fast:
 MEDIA_FIXTURES=1 go test ./internal/modules/playback/infrastructure/matroska -run TestGeneratedFixtures -v
 ```
 
-CI's **Media fixtures** job installs ffmpeg and runs it on every pull request.
+It also checks the source description the playback decision reads: the video's profile and bit
+depth from its codec data match ffprobe's, and the seek index is usable for copying the video
+exactly for the files with dense Cues.
+
+`internal/modules/playback/infrastructure/transcoder/cassette/copy_paths_fixtures_test.go` plays the
+same files through the server's repackaging paths with real ffmpeg: each one is served by a fake
+debrid server, read through the server's loopback source and repackaged into HLS segments that
+start on the keyframes the Cues index (which must equal ffprobe's). The video must come out with
+the same codec, profile, packets and decoded pictures, each segment starting on a keyframe, and the
+audio copied or converted to AAC as the decision says. A 30-second, 50 MB file checks that asking
+for the last segment doesn't download the whole file:
+
+```sh
+MEDIA_FIXTURES=1 go test ./internal/modules/playback/infrastructure/transcoder/cassette -run TestCopyPaths -v
+```
+
+`internal/modules/playback/infrastructure/transcoder/sidechannel/fixtures_test.go` makes its own
+60-second file (SRT, ASS and PGS tracks, a cue every 2 s), serves it the same way and checks that
+the subtitle side channel of a repackaged stream sends exactly the events the Matroska parser reads
+from the file, from the start and after a seek to 50 s (read from a cue's cluster, not from the
+start):
+
+```sh
+MEDIA_FIXTURES=1 go test ./internal/modules/playback/infrastructure/transcoder/sidechannel -run TestFixture -v
+```
+
+`internal/modules/playback/infrastructure/playbacksessions/fixtures_test.go` runs a browser's playback
+session end to end: the test videos behind a fake debrid link, the decision for a Chrome-like
+profile, the session's playlists and segments (E-AC-3 converted to AAC, the video copied), its
+subtitles from the side channel, and the decision log without any link or token:
+
+```sh
+MEDIA_FIXTURES=1 go test ./internal/modules/playback/infrastructure/playbacksessions -run TestFixture -v
+```
+
+CI's **Media fixtures** job installs ffmpeg and runs all four on every pull request.
 
 ## The web's copy of their headers
 

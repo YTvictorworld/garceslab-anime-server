@@ -4,8 +4,10 @@ import (
 	"context"
 	"seanime/internal/modules/catalog/contracts/anime"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
+	"strings"
 	"testing"
 
+	"github.com/5rahim/habari"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"
 )
@@ -55,21 +57,23 @@ func TestAutoSelect_Filter(t *testing.T) {
 			},
 			expected: []string{t1.Name, t3.Name, t5.Name, t6.Name, t8.Name},
 		},
+		// Garceslab Anime (#100, plan §6): a required language or codec ranks the releases that
+		// show it first instead of dropping the others (TestRequiredLanguageAndCodecRankInsteadOfDropping).
 		{
-			name: "Require language (French)",
+			name: "Require language (French) keeps every release",
 			profile: &anime.AutoSelectProfile{
 				RequireLanguage:    true,
 				PreferredLanguages: []string{"fr, french"},
 			},
-			expected: []string{t4.Name},
+			expected: []string{t1.Name, t2.Name, t3.Name, t4.Name, t5.Name, t6.Name, t7.Name, t8.Name},
 		},
 		{
-			name: "Require language (English)",
+			name: "Require language (English) keeps every release",
 			profile: &anime.AutoSelectProfile{
 				RequireLanguage:    true,
 				PreferredLanguages: []string{"English"},
 			},
-			expected: []string{},
+			expected: []string{t1.Name, t2.Name, t3.Name, t4.Name, t5.Name, t6.Name, t7.Name, t8.Name},
 		},
 		{
 			name: "Min size 600MB",
@@ -86,12 +90,12 @@ func TestAutoSelect_Filter(t *testing.T) {
 			expected: []string{t2.Name, t4.Name, t6.Name, t7.Name},
 		},
 		{
-			name: "Require codec HEVC",
+			name: "Require codec HEVC keeps every release",
 			profile: &anime.AutoSelectProfile{
 				RequireCodec:    true,
 				PreferredCodecs: []string{"HEVC", "x265"},
 			},
-			expected: []string{t3.Name, t6.Name},
+			expected: []string{t1.Name, t2.Name, t3.Name, t4.Name, t5.Name, t6.Name, t7.Name, t8.Name},
 		},
 		{
 			name: "Required source Web-DL",
@@ -145,9 +149,9 @@ func TestAutoSelect_Filter(t *testing.T) {
 				PreferredCodecs:         []string{"HEVC"},
 				MultipleAudioPreference: anime.AutoSelectPreferenceOnly,
 			},
-			expected: []string{t3.Name}, // t3 matches all (200 seeders, HEVC, Dual Audio)
+			expected: []string{t3.Name, t5.Name}, // t3 matches all (200 seeders, HEVC, Dual Audio)
 			// t6 matches seeders and codec but NOT Dual Audio
-			// t5 matches seeders and Dual Audio but NOT Codec (in name)
+			// t5 matches seeders and Dual Audio but NOT Codec (in name): kept, ranked after (#100)
 		},
 	}
 
@@ -163,6 +167,34 @@ func TestAutoSelect_Filter(t *testing.T) {
 			assert.ElementsMatchf(t, tt.expected, filteredNames, "Expected %v,\ngot %v", tt.expected, filteredNames)
 		})
 	}
+}
+
+// A required language or codec no longer drops the releases whose name doesn't show it (plan #100
+// §6: a file's codecs and subtitle language are never a reason to leave it out); they rank after
+// the ones that show it, whatever their other scores.
+func TestRequiredLanguageAndCodecRankInsteadOfDropping(t *testing.T) {
+	s := newTestAutoSelect()
+	en := &hibiketorrent.AnimeTorrent{Name: "[SubsPlease] Show - 01 (1080p).mkv", Seeders: 500}
+	fr := &hibiketorrent.AnimeTorrent{Name: "[French-Fansub] Show - 01 [480p] [French].mkv", Seeders: 5}
+	hevc := &hibiketorrent.AnimeTorrent{Name: "[Judas] Show - 01 [1080p][HEVC x265 10bit].mkv", Seeders: 50}
+	rank := func(profile *anime.AutoSelectProfile) []string {
+		var cands []*candidate
+		for _, tt := range []*hibiketorrent.AnimeTorrent{en, fr, hevc} {
+			cands = append(cands, &candidate{torrent: tt, parsed: habari.Parse(tt.Name), lowerName: strings.ToLower(tt.Name)})
+		}
+		cands = s.filterCandidates(cands, profile)
+		s.sortCandidates(cands, profile)
+		var names []string
+		for _, c := range cands {
+			names = append(names, c.torrent.Name)
+		}
+		return names
+	}
+	got := rank(&anime.AutoSelectProfile{RequireLanguage: true, PreferredLanguages: []string{"french"}})
+	assert.Equal(t, []string{fr.Name, en.Name, hevc.Name}, got, "French first, the others kept by seeders")
+	got = rank(&anime.AutoSelectProfile{RequireCodec: true, PreferredCodecs: []string{"HEVC"}})
+	assert.Equal(t, hevc.Name, got[0])
+	assert.Len(t, got, 3)
 }
 
 func TestAutoSelect_Sort(t *testing.T) {

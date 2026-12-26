@@ -10,9 +10,11 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"seanime/internal/shared/logging"
 	"seanime/internal/util"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/rs/zerolog"
@@ -64,6 +66,10 @@ type Pipeline struct {
 	// same pipeline run at the same time.
 	killCh chan struct{}
 
+	// lastRequested is the segment the player asked for last: it and the next three are never
+	// removed to stay within the disk caps.
+	lastRequested atomic.Int32
+
 	// reuseKey names the pipeline's quality or audio track in the session's record of finished
 	// segments (Session.completed), shared by every pipeline of that quality or track.
 	reuseKey string
@@ -92,6 +98,11 @@ type Pipeline struct {
 
 	// outPathFmt returns the output path pattern for a given encoder ID.
 	outPathFmt func(encoderID int) string
+
+	// inputArgs, when set (a converted session's), replace the hardware profile's decode flags
+	// before -i; beforeStart runs before each ffmpeg starts (the conversion budget's check).
+	inputArgs   []string
+	beforeStart func(ctx context.Context) error
 }
 
 // PipelineConfig configures a new pipeline
@@ -109,6 +120,11 @@ type PipelineConfig struct {
 	ReuseKey string
 	// Previous is the dropped pipeline of the same quality or audio track, if any.
 	Previous *Pipeline
+	// InputArgs, when not nil, are the decode options before -i instead of the hardware
+	// profile's (a converted session: its encoder decides, per source).
+	InputArgs []string
+	// BeforeStart, when set, runs before each ffmpeg of the pipeline starts; an error stops it.
+	BeforeStart func(ctx context.Context) error
 }
 
 // NewPipeline creates a pipeline and initializes its segment table
@@ -123,22 +139,24 @@ func NewPipeline(cfg PipelineConfig) *Pipeline {
 	segments := NewSegmentTable(0)
 
 	p := &Pipeline{
-		kind:       cfg.Kind,
-		label:      cfg.Label,
-		session:    cfg.Session,
-		segments:   segments,
-		velocity:   NewVelocityEstimator(30 * time.Second),
-		heads:      make([]head, 0, 4),
-		killCh:     make(chan struct{}),
-		reuseKey:   cfg.ReuseKey,
-		stopped:    make(chan struct{}),
-		settings:   cfg.Settings,
-		governor:   cfg.Governor,
-		logger:     cfg.Logger,
-		ctx:        ctx,
-		cancel:     cancel,
-		buildArgs:  cfg.BuildArgs,
-		outPathFmt: cfg.OutPathFmt,
+		kind:        cfg.Kind,
+		label:       cfg.Label,
+		session:     cfg.Session,
+		segments:    segments,
+		velocity:    NewVelocityEstimator(30 * time.Second),
+		heads:       make([]head, 0, 4),
+		killCh:      make(chan struct{}),
+		reuseKey:    cfg.ReuseKey,
+		stopped:     make(chan struct{}),
+		settings:    cfg.Settings,
+		governor:    cfg.Governor,
+		logger:      cfg.Logger,
+		ctx:         ctx,
+		cancel:      cancel,
+		buildArgs:   cfg.BuildArgs,
+		outPathFmt:  cfg.OutPathFmt,
+		inputArgs:   cfg.InputArgs,
+		beforeStart: cfg.BeforeStart,
 	}
 
 	cfg.Session.Keyframes.Follow(func(keyframes []float64) {
@@ -235,6 +253,7 @@ func (p *Pipeline) GetSegment(ctx context.Context, seg int32) (string, error) {
 
 	// Record for velocity tracking
 	p.velocity.Record(seg)
+	p.lastRequested.Store(seg)
 
 	// if the user jumped far, kill all distant heads
 	// immediately so we don't waste resources. The kill closes the channel this request took
@@ -448,6 +467,12 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	if err := p.waitPrevious(ctx); err != nil {
 		return err
 	}
+	if p.beforeStart != nil {
+		// Before the governor's slot: a wait for video memory must not hold one.
+		if err := p.beforeStart(ctx); err != nil {
+			return err
+		}
+	}
 
 	length, isDone := p.session.Keyframes.Length()
 	end := min(start+100, length)
@@ -582,7 +607,11 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	}
 
 	args := []string{"-nostats", "-hide_banner", "-loglevel", "warning"}
-	args = append(args, p.settings.HwAccel.DecodeFlags...)
+	if p.inputArgs != nil {
+		args = append(args, p.inputArgs...)
+	} else {
+		args = append(args, p.settings.HwAccel.DecodeFlags...)
+	}
 
 	if startRef != 0 {
 		if p.kind == VideoKind {
@@ -601,9 +630,10 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 		args = append(args, "-to", fmt.Sprintf("%.6f", endRef))
 	}
 
+	args = append(args, "-sn", "-dn")
+	args = append(args, remoteInputArgs(p.session.Remote)...)
 	args = append(args,
-		"-sn", "-dn",
-		"-i", p.session.Path,
+		"-i", p.session.Input,
 		"-map_metadata", "-1", // ?
 		"-map_chapters", "-1", // ?
 		"-start_at_zero",
@@ -635,6 +665,7 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 		Msgf("cassette: spawning ffmpeg")
 
 	cmd := util.NewCmdCtx(context.Background(), p.settings.FfmpegPath, args...)
+	cmd.Env = loopbackEnv(p.session.Input) // the loopback URL's secret never goes through a proxy
 
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
@@ -749,6 +780,9 @@ func (p *Pipeline) readSegments(
 		path := fmt.Sprintf(p.outPathFmt(encoderID), seg)
 		if p.segments.MarkReady(seg, encoderID, path) {
 			p.session.recordFinishedSegment(p.reuseKey, seg, path)
+			if disk := p.settings.disk; disk != nil {
+				disk.add(p, seg, path)
+			}
 		}
 
 		if seg == end-1 {
@@ -818,7 +852,7 @@ func (p *Pipeline) reapProcess(
 		p.logger.Trace().Int("eid", encoderID).Msg("cassette: ffmpeg process killed intentionally")
 	case err != nil:
 		p.logger.Error().Int("eid", encoderID).
-			Err(fmt.Errorf("%s: %s", err, stderr.String())).
+			Err(fmt.Errorf("%s: %s", err, logging.RedactText(stderr.String()))). // ffmpeg names its input: a URL with a secret for a remote source
 			Msg("cassette: ffmpeg process failed")
 	default:
 		p.logger.Trace().Int("eid", encoderID).Str("pipeline", p.label).
@@ -826,8 +860,14 @@ func (p *Pipeline) reapProcess(
 	}
 
 	p.headsMu.Lock()
-	defer p.headsMu.Unlock()
 	p.heads[encoderID] = deletedHead()
+	p.headsMu.Unlock()
+	// The segment this ffmpeg was at couldn't be removed while it ran (a request counted on it):
+	// now that it exited, the caps are checked again, or a session could stay over them until its
+	// next segment is listed.
+	if disk := p.settings.disk; disk != nil {
+		disk.enforce(p.session)
+	}
 }
 
 // removeUnfinishedSegments deletes the files of segments [firstSeg, lastSeg] that this head

@@ -158,3 +158,30 @@ func TestStartMachineReport(t *testing.T) {
 	assert.Equal(t, 55, m.Progress().Percent)
 	assert.Equal(t, StartStep{From: StartWaitingLink, To: StartDownloading, Reason: "the service is downloading the release"}, m.Steps()[n-1])
 }
+
+// A browser's start chooses its path between the link and ready (#100): only from waiting for
+// the link (or the download that gives it), and only to ready, cancelled or failed.
+func TestStartChoosingPath(t *testing.T) {
+	for _, from := range []StartState{StartWaitingLink, StartDownloading} {
+		if !CanMove(from, StartChoosingPath) {
+			t.Fatalf("%s → choosing_path refused", from)
+		}
+	}
+	for _, from := range []StartState{StartSelecting, StartAdding, StartChoosingFile, StartStalled, StartReady} {
+		if CanMove(from, StartChoosingPath) {
+			t.Fatalf("%s → choosing_path allowed", from)
+		}
+	}
+	for to, want := range map[StartState]bool{StartReady: true, StartCancelled: true, StartFailed: true,
+		StartWaitingLink: false, StartAdding: false, StartDownloading: false, StartChoosingPath: false} {
+		if got := CanMove(StartChoosingPath, to); got != want {
+			t.Fatalf("choosing_path → %s: %v, want %v", to, got, want)
+		}
+	}
+	m := NewStartMachine()
+	for _, to := range []StartState{StartAdding, StartWaitingLink, StartChoosingPath, StartReady} {
+		if err := m.Move(to, "test"); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

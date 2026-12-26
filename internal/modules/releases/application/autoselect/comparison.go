@@ -38,6 +38,11 @@ type candidate struct {
 	priority  int
 	bonus     int
 	score     int
+	// Garceslab Anime (#100, plan §6): the name doesn't show the profile's required language or
+	// codec. Such a release ranks after the ones that do instead of being dropped: a file's
+	// codecs and subtitle language are never a reason to leave it out (the device-aware ranking
+	// and the track probe judge the file itself).
+	missesRequirement bool
 }
 
 // filterAndSort filters and sorts the torrents based on the profile or defaults.
@@ -286,7 +291,7 @@ func (s *AutoSelect) filterCandidates(candidates []*candidate, profile *anime.Au
 				}
 			}
 			if !foundLang {
-				continue
+				c.missesRequirement = true
 			}
 		}
 
@@ -319,7 +324,7 @@ func (s *AutoSelect) filterCandidates(candidates []*candidate, profile *anime.Au
 				}
 			}
 			if !foundCodec {
-				continue
+				c.missesRequirement = true
 			}
 		}
 
@@ -366,6 +371,13 @@ func (s *AutoSelect) sortCandidates(candidates []*candidate, profile *anime.Auto
 	}
 
 	slices.SortStableFunc(candidates, func(a, b *candidate) int {
+		// The ones that show the required language or codec first (they aren't dropped).
+		if a.missesRequirement != b.missesRequirement {
+			if a.missesRequirement {
+				return 1
+			}
+			return -1
+		}
 		if a.priority != b.priority {
 			return cmp.Compare(b.priority, a.priority)
 		}

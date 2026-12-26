@@ -2,6 +2,7 @@ import { vc_audioManager } from "@/app/(main)/_features/video-core/video-core"
 import { hasStartupGap } from "@/app/(main)/_features/video-core/_lib/hls-buffer"
 import { getPreferredHlsQualityLevel } from "@/app/(main)/_features/video-core/_lib/hls-quality"
 import { vc_autoPlayVideoAtom } from "@/app/(main)/_features/video-core/video-core.atoms"
+import { tierFromPlaylistUrl } from "@/app/(main)/_features/native-player/playback-quality"
 import { logger } from "@/lib/helpers/debug"
 import Hls, { ErrorData, Events, Level } from "hls.js"
 import { atom, useAtomValue } from "jotai"
@@ -15,6 +16,8 @@ export interface HlsQualityLevel {
     width: number
     bitrate: number
     name: string
+    /** Garceslab Anime (#100): the server's tier this level is ("720p", "Original"), from its playlist address. */
+    tier?: string | null
 }
 
 export interface HlsAudioTrack {
@@ -30,6 +33,10 @@ export const vc_hlsSetQuality = atom<((level: number) => void) | null>(null)
 export const vc_hlsAudioTracks = atom<HlsAudioTrack[]>([])
 export const vc_hlsCurrentAudioTrack = atom<number>(-1)
 export const vc_hlsSetAudioTrack = atom<((trackId: number) => void) | null>(null)
+/** Garceslab Anime (#100): the level playing now (in Auto, the one hls.js switched to; -1: none yet). */
+export const vc_hlsPlayingLevel = atom<number>(-1)
+/** Garceslab Anime (#100): hls.js's estimate of the connection's speed, in kbit/s (0: none yet). */
+export const vc_hlsBandwidthKbps = atom<number>(0)
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -82,6 +89,8 @@ export function useVideoCoreHls({
     const setSetQuality = useSetAtom(vc_hlsSetQuality)
     const setAudioTracks = useSetAtom(vc_hlsAudioTracks)
     const setSetAudioTrack = useSetAtom(vc_hlsSetAudioTrack)
+    const setPlayingLevel = useSetAtom(vc_hlsPlayingLevel)
+    const setBandwidthKbps = useSetAtom(vc_hlsBandwidthKbps)
 
     useEffect(() => {
         if (!streamUrl || !videoElement) return
@@ -101,8 +110,11 @@ export function useVideoCoreHls({
             setAudioTracks([])
             setCurrentAudioTrack(-1)
             setSetAudioTrack(() => {})
+            setPlayingLevel(-1)
             return
         }
+
+        setPlayingLevel(-1)
 
         if (Hls.isSupported()) {
             hlsLog.info("HLS.js supported, initializing HLS instance")
@@ -212,6 +224,7 @@ export function useVideoCoreHls({
                     width: level.width,
                     bitrate: level.bitrate,
                     name: level.height ? `${level.height}p` : `Level ${index + 1}`,
+                    tier: tierFromPlaylistUrl(Array.isArray(level.url) ? level.url[0] : level.url),
                 }))
 
                 setQualityLevels(levels)
@@ -263,6 +276,13 @@ export function useVideoCoreHls({
             hls.on(Events.LEVEL_SWITCHED, (event, data) => {
                 hlsLog.info("Quality level switched to", data.level)
                 setCurrentQuality(hls.currentLevel)
+                setPlayingLevel(data.level)
+            })
+
+            hls.on(Events.FRAG_LOADED, () => {
+                // bits per second; kept for the next start's bandwidth hint (#100)
+                const estimate = hls.bandwidthEstimate
+                if (Number.isFinite(estimate) && estimate > 0) setBandwidthKbps(Math.round(estimate / 1000))
             })
 
             hls.on(Events.AUDIO_TRACK_SWITCHED, (event, data) => {

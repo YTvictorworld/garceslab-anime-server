@@ -21,7 +21,7 @@ import {
 } from "@/app/(main)/entry/_containers/torrent-stream/torrent-stream-page"
 import { ForcePlaybackMethod, useForcePlaybackMethod } from "@/app/(main)/entry/_lib/handle-play-media"
 import { chooseStreamPlaybackType, streamsUseBuiltInPlayer } from "@/app/(main)/entry/_lib/stream-playback-type"
-import { nativePlayer_openExternallyAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
+import { nativePlayer_openExternallyAtom, nativePlayer_restartStreamAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
 import { clientIdAtom } from "@/app/websocket-provider"
 import { logger } from "@/lib/helpers/debug"
 import { WSEvents } from "@/lib/server/ws-events"
@@ -77,8 +77,11 @@ export function useHandleStartTorrentStream() {
     // In a browser playing the stream itself, the player's "can't play this here" message offers
     // to start the same stream in the external player, when a link is set (#100).
     const setOpenExternally = useSetAtom(nativePlayer_openExternallyAtom)
+    // A torrent stream can't be started again with another request (only debrid starts can, #100).
+    const setRestart = useSetAtom(nativePlayer_restartStreamAtom)
     const rememberOpenExternally = (variables: Parameters<typeof mutate>[0]) => {
         if ((variables as { preload?: boolean }).preload) return // only prepared, not shown
+        setRestart(null)
         if (__isElectronDesktop__ || variables.playbackType !== "nativeplayer" || !externalPlayerLink?.length) {
             setOpenExternally(null)
             return

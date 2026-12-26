@@ -1970,6 +1970,53 @@ export const API_ENDPOINTS = {
             endpoint: "/api/v1/playback-manager/playlist-next",
         },
     },
+    PLAYBACK_SESSIONS: {
+        /**
+         *  @description
+         *  Route returns whether the server can convert video, and its limit and temperatures.
+         *  The video converter's self-check (run at start and when the settings change), for the admin settings.
+         */
+        GetConversionStatus: {
+            key: "PLAYBACK-SESSIONS-get-conversion-status",
+            methods: ["GET"],
+            endpoint: "/api/v1/playback/conversion",
+        },
+        /**
+         *  @description
+         *  Route returns a playback session: its decision, reasons, notice and a fresh link.
+         *  It keeps the session alive (a paused player asks it every 30 s).
+         */
+        GetPlaybackSession: {
+            key: "PLAYBACK-SESSIONS-get-playback-session",
+            methods: ["GET"],
+            endpoint: "/api/v1/playback/sessions/{id}",
+        },
+        /**
+         *  @description
+         *  Route changes a playback session's audio track or quality.
+         *  The server decides again for the same file and device; the answer has the new link.
+         */
+        PatchPlaybackSession: {
+            key: "PLAYBACK-SESSIONS-patch-playback-session",
+            methods: ["PATCH"],
+            endpoint: "/api/v1/playback/sessions/{id}",
+        },
+        DeletePlaybackSession: {
+            key: "PLAYBACK-SESSIONS-delete-playback-session",
+            methods: ["DELETE"],
+            endpoint: "/api/v1/playback/sessions/{id}",
+        },
+        /**
+         *  @description
+         *  Route serves a playback session's playlists and segments.
+         *  master.m3u8, {quality}/index.m3u8, {quality}/segment-{n}.ts, audio/{track}/index.m3u8 and audio/{track}/segment-{n}.ts, with the session's token.
+         */
+        PlaybackHLS: {
+            key: "PLAYBACK-SESSIONS-playback-h-l-s",
+            methods: ["GET"],
+            endpoint: "/api/v1/playback/hls/{id}/*",
+        },
+    },
     PLAYLIST: {
         /**
          *  @description

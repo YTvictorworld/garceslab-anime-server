@@ -1,8 +1,3 @@
-// Package thermal reads the machine's temperatures for the subtitle translation's thermal guard:
-// the CPU from the kernel's thermal zones (or hwmon) and the GPU from a small file that a
-// sidecar next to the language model container writes with nvidia-smi every few seconds (the
-// server's container has no access to the GPU). See docs/features/subtitle-translation.md,
-// "Thermal guard".
 package thermal
 
 import (
@@ -32,7 +27,7 @@ type Config struct {
 	Now func() time.Time
 }
 
-// Thermometer implements the application's Thermometer.
+// Thermometer reads the sensors.
 type Thermometer struct{ c Config }
 
 // New builds a thermometer.

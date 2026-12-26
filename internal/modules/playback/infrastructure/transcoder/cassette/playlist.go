@@ -2,6 +2,7 @@ package cassette
 
 import (
 	"fmt"
+	"math"
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"strings"
 )
@@ -30,7 +31,13 @@ func GenerateMasterPlaylist(info *videofile.MediaInfo, ladder []QualityLadderEnt
 	for _, entry := range ladder {
 		b.WriteString("#EXT-X-STREAM-INF:")
 
-		if entry.Quality == Original {
+		if entry.AvgBitrate > 0 {
+			// A converted tier's own rates and size.
+			fmt.Fprintf(&b, "AVERAGE-BANDWIDTH=%d,", entry.AvgBitrate)
+			fmt.Fprintf(&b, "BANDWIDTH=%d,", max(entry.MaxBitrate, entry.AvgBitrate))
+			fmt.Fprintf(&b, "RESOLUTION=%dx%d,", entry.Width, entry.Height)
+			fmt.Fprintf(&b, "CODECS=\"%s,mp4a.40.2\",", transcodedCodec)
+		} else if entry.Quality == Original {
 			// use actual source properties
 			avg, peak := EffectiveBitrate(Original, info.Video.Bitrate)
 			fmt.Fprintf(&b, "AVERAGE-BANDWIDTH=%d,", avg)
@@ -92,34 +99,50 @@ func writeAudioTracks(b *strings.Builder, info *videofile.MediaInfo, token strin
 	}
 }
 
-// GenerateVariantPlaylist builds a variant playlist listing every segment
+// GenerateVariantPlaylist builds a variant playlist listing every segment. Its target duration
+// is the longest listed segment rounded up (HLS requires it to be at least every segment's
+// length; at least 4, the value it always had): segments copied from a file are cut on its
+// keyframes and can last up to 15 s.
 func GenerateVariantPlaylist(ki *KeyframeIndex, duration float64, token string) string {
 	tokenSuffix := ""
 	if token != "" {
 		tokenSuffix = "?token=" + token
 	}
-	var b strings.Builder
+	var segments strings.Builder
+	longest := 0.0
+	add := func(seg int32, length float64) {
+		longest = max(longest, length)
+		fmt.Fprintf(&segments, "#EXTINF:%.6f\n", length)
+		fmt.Fprintf(&segments, "segment-%d.ts%s\n", seg, tokenSuffix)
+	}
 
+	length, isDone := ki.Length()
+	for seg := int32(0); seg < length-1; seg++ {
+		add(seg, ki.Get(seg+1)-ki.Get(seg))
+	}
+	// Final segment, include only when extraction is complete
+	if isDone && length > 0 {
+		add(length-1, duration-ki.Get(length-1))
+	}
+
+	var b strings.Builder
 	b.WriteString("#EXTM3U\n")
 	b.WriteString("#EXT-X-VERSION:6\n")
 	b.WriteString("#EXT-X-PLAYLIST-TYPE:EVENT\n")
 	b.WriteString("#EXT-X-START:TIME-OFFSET=0\n")
-	b.WriteString("#EXT-X-TARGETDURATION:4\n")
+	fmt.Fprintf(&b, "#EXT-X-TARGETDURATION:%d\n", targetDuration(longest))
 	b.WriteString("#EXT-X-MEDIA-SEQUENCE:0\n")
 	b.WriteString("#EXT-X-INDEPENDENT-SEGMENTS\n")
-
-	length, isDone := ki.Length()
-	for seg := int32(0); seg < length-1; seg++ {
-		fmt.Fprintf(&b, "#EXTINF:%.6f\n", ki.Get(seg+1)-ki.Get(seg))
-		fmt.Fprintf(&b, "segment-%d.ts%s\n", seg, tokenSuffix)
-	}
-
-	// Final segment, include only when extraction is complete
+	b.WriteString(segments.String())
 	if isDone && length > 0 {
-		fmt.Fprintf(&b, "#EXTINF:%.6f\n", duration-ki.Get(length-1))
-		fmt.Fprintf(&b, "segment-%d.ts%s\n", length-1, tokenSuffix)
 		b.WriteString("#EXT-X-ENDLIST")
 	}
-
 	return b.String()
+}
+
+// targetDuration is the playlist's EXT-X-TARGETDURATION for its longest segment: the length
+// rounded to the nearest second must not exceed it (RFC 8216 §4.3.3.1), so it is rounded up, and
+// never under 4.
+func targetDuration(longest float64) int {
+	return max(4, int(math.Ceil(longest-0.0005)))
 }

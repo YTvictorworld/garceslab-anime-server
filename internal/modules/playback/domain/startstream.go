@@ -10,7 +10,7 @@ import (
 
 // StartState is a step of starting a debrid stream (plan §4.6 bis):
 //
-//	selecting → adding → downloading_in_debrid → choosing_file → waiting_link → ready
+//	selecting → adding → downloading_in_debrid → choosing_file → waiting_link → (choosing_path →) ready
 //	                              │                                   │
 //	                              └──── cancelled / stalled / failed ──┘
 //
@@ -35,6 +35,9 @@ const (
 	// StartWaitingLink: the file is chosen; asking the service for the link, and checking that the
 	// link plays when a plugin asks for it.
 	StartWaitingLink StartState = "waiting_link"
+	// StartChoosingPath: the link came for a browser that said what it plays (#100): choosing
+	// whether it plays the file directly or through a playback session that repackages it.
+	StartChoosingPath StartState = "choosing_path"
 	// StartReady: the link was handed over (to the client, or to the server's player). The start
 	// may still fail after it (the server's player can't load the file, #257).
 	StartReady StartState = "ready"
@@ -75,11 +78,13 @@ func CanMove(from, to StartState) bool {
 	case StartAdding:
 		return to == StartDownloading || to == StartWaitingLink // the fallback release: its file is known
 	case StartDownloading:
-		return to == StartChoosingFile || to == StartWaitingLink || to == StartStalled || to == StartAdding || to == StartReady
+		return to == StartChoosingFile || to == StartWaitingLink || to == StartStalled || to == StartAdding || to == StartReady || to == StartChoosingPath
 	case StartChoosingFile:
 		return to == StartWaitingLink || to == StartStalled || to == StartAdding
 	case StartWaitingLink:
-		return to == StartDownloading || to == StartStalled || to == StartAdding || to == StartReady
+		return to == StartDownloading || to == StartStalled || to == StartAdding || to == StartReady || to == StartChoosingPath
+	case StartChoosingPath:
+		return to == StartReady
 	case StartStalled:
 		return to == StartAdding
 	case StartReady:

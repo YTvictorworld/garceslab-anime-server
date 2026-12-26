@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"seanime/internal/util"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -23,7 +24,14 @@ type Session struct {
 	// err is set if initialization fails (written before ready is closed).
 	err error
 
-	Path      string
+	// Key names the session; Input is what its ffmpeg reads.
+	Key    SessionKey
+	Input  string
+	Remote bool
+	// copy is the copy plan of a copy session (nil otherwise).
+	copy *CopyPlan
+	// encode is the plan of a converted session (nil otherwise).
+	encode    *EncodePlan
 	Out       string
 	Keyframes *KeyframeIndex
 	Info      *videofile.MediaInfo
@@ -63,12 +71,16 @@ type Session struct {
 	settings *Settings
 	governor *Governor
 	logger   *zerolog.Logger
+
+	// diskForgotten is set (under the disk budget's lock, and only read under it) once the
+	// session left the disk accounting: a segment listed afterwards isn't accounted. A flag on the
+	// session, not a set in the budget, so the budget keeps no destroyed session alive.
+	diskForgotten bool
 }
 
 // NewSession creates a transcode session and starts keyframe extraction
 func NewSession(
-	path, hash string,
-	info *videofile.MediaInfo,
+	src Source,
 	settings *Settings,
 	governor *Governor,
 	keyframes *keyframeCache,
@@ -76,8 +88,12 @@ func NewSession(
 ) *Session {
 	s := &Session{
 		ready:  make(chan struct{}),
-		Path:   path,
-		Out:    filepath.Join(settings.StreamDir, hash),
+		Key:    src.Key,
+		Input:  src.Input,
+		Remote: src.Remote,
+		copy:   src.Copy,
+		encode: src.Encode,
+		Out:    filepath.Join(settings.StreamDir, src.Hash),
 		id:     newSessionID(),
 		videos: make(map[Quality]*Pipeline),
 		audios: make(map[int32]*Pipeline),
@@ -85,11 +101,38 @@ func NewSession(
 		droppedVideos: make(map[Quality]*Pipeline),
 		droppedAudios: make(map[int32]*Pipeline),
 		finished:      make(map[string]map[int32]string),
-		Info:          info,
-		Ladder:        BuildQualityLadder(info),
+		Info:          src.MediaInfo,
+		Ladder:        ladderFor(src),
 		settings:      settings,
 		governor:      governor,
 		logger:        logger,
+	}
+
+	if src.Remote && len(src.Keyframes) == 0 {
+		// A remote file's keyframes come from its Cues (or, for a converted stream, from fixed
+		// segment times): reading them with ffprobe would download the whole file, through a URL
+		// without the input whitelists.
+		s.err = ErrRemoteNeedsKeyframes
+		close(s.ready)
+		return s
+	}
+	if src.Copy == nil && src.Encode == nil && !settings.cpuEncodingAllowed && cpuEncodes(settings.HwAccel) {
+		// No hardware encoder: the local files' transcoder offers only the original copied as it
+		// is (video is never encoded on the CPU, plan #100 §4.5).
+		kept := s.Ladder[:0:0]
+		for _, e := range s.Ladder {
+			if e.Quality == Original && e.OriginalCanTransmux {
+				kept = append(kept, e)
+			}
+		}
+		s.Ladder = kept
+	}
+
+	if len(src.Keyframes) > 0 {
+		// The keyframes are known (the file's Cues): nothing to extract.
+		s.Keyframes = completeKeyframeIndex(src.Hash, src.Keyframes)
+		close(s.ready)
+		return s
 	}
 
 	go func() {
@@ -101,10 +144,10 @@ func NewSession(
 		})
 		runHook(settings.hooks.sessionInit)
 		duration := 0.0
-		if info != nil {
-			duration = float64(info.Duration)
+		if src.MediaInfo != nil {
+			duration = float64(src.MediaInfo.Duration)
 		}
-		s.Keyframes, s.err = keyframes.getOrExtractKeyframes(path, hash, duration, settings, logger)
+		s.Keyframes, s.err = keyframes.getOrExtractKeyframes(src.Input, src.Hash, duration, settings, logger)
 	}()
 
 	if len(s.Ladder) > 0 {
@@ -216,8 +259,20 @@ func (s *Session) getVideoPipeline(q Quality) (*Pipeline, error) {
 		return p, nil
 	}
 
-	s.logger.Trace().Str("file", filepath.Base(s.Path)).Str("quality", string(q)).
+	s.logger.Trace().Str("session", string(s.Key)).Str("quality", string(q)).
 		Msg("cassette: creating video pipeline")
+
+	if s.copy != nil && q != Original {
+		return nil, fmt.Errorf("cassette: a copy session only has the original quality, not %s", q)
+	}
+	if s.encode != nil {
+		return s.newEncodedPipelineLocked(q)
+	}
+	if !s.settings.cpuEncodingAllowed && cpuEncodes(s.settings.HwAccel) && !s.originalTransmuxes(q) {
+		// Video is never encoded on the CPU (plan #100 §4.5): the local files' transcoder
+		// only repackages without a GPU encoder.
+		return nil, ErrCPUEncodingDisabled
+	}
 
 	// Check if this quality can transmux.
 	canTransmux := false
@@ -317,6 +372,95 @@ func (s *Session) getVideoPipeline(q Quality) (*Pipeline, error) {
 	return p, nil
 }
 
+// cpuEncodes reports whether a hardware profile encodes on the CPU. Only known hardware encoders
+// (and "copy") count as not on the CPU: an allow-list, since a custom profile may name any
+// encoder ("h264" alone is libx264; libopenh264, mpeg4, libkvazaar, librav1e... all run on the
+// CPU), and a profile that names none gets ffmpeg's default, libx264.
+func cpuEncodes(hw HwAccelProfile) bool {
+	if hw.Name == "disabled" {
+		return true
+	}
+	named := false
+	for i, f := range hw.EncodeFlags {
+		if !isVideoCodecFlag(f) || i+1 >= len(hw.EncodeFlags) {
+			continue
+		}
+		named = true
+		if !hardwareVideoEncoder(hw.EncodeFlags[i+1]) {
+			return true
+		}
+	}
+	return !named
+}
+
+// isVideoCodecFlag reports whether f chooses the video encoder.
+func isVideoCodecFlag(f string) bool {
+	switch f {
+	case "-c:v", "-codec:v", "-vcodec":
+		return true
+	}
+	return strings.HasPrefix(f, "-c:v:") || strings.HasPrefix(f, "-codec:v:")
+}
+
+// hardwareVideoEncoder reports whether ffmpeg's encoder e runs on a GPU or media engine (or
+// copies the video).
+func hardwareVideoEncoder(e string) bool {
+	if e == "copy" {
+		return true
+	}
+	for _, suffix := range []string{"_nvenc", "_qsv", "_vaapi", "_videotoolbox"} {
+		if strings.HasSuffix(e, suffix) && len(e) > len(suffix) {
+			return true
+		}
+	}
+	return false
+}
+
+// originalTransmuxes reports whether quality q is the original copied as it is.
+func (s *Session) originalTransmuxes(q Quality) bool {
+	if q != Original {
+		return false
+	}
+	for _, e := range s.Ladder {
+		if e.Quality == Original {
+			return e.OriginalCanTransmux
+		}
+	}
+	return false
+}
+
+// newEncodedPipelineLocked makes the pipeline of a converted session's tier q (videosMu held):
+// the plan's encoder decides how the input is decoded and how the tier is encoded; the budget's
+// check runs before each of its ffmpeg.
+func (s *Session) newEncodedPipelineLocked(q Quality) (*Pipeline, error) {
+	tier, ok := s.encode.tier(q)
+	if !ok {
+		return nil, fmt.Errorf("cassette: this converted session has no %s quality", q)
+	}
+	input, output := s.encode.Encoder.Args(s.encode.Input, tier)
+	gen := s.generation.Add(1)
+	outFmt := func(eid int) string {
+		return filepath.Join(s.Out, fmt.Sprintf("segment-%s-s%s-g%d-%d-%%d.ts", q, s.id, gen, eid))
+	}
+	p := NewPipeline(PipelineConfig{
+		Kind:        VideoKind,
+		Label:       fmt.Sprintf("video (%s, %s)", q, s.encode.Encoder.Name()),
+		Session:     s,
+		Settings:    s.settings,
+		Governor:    s.governor,
+		Logger:      s.logger,
+		BuildArgs:   func(string) []string { return output },
+		InputArgs:   input,
+		BeforeStart: s.encode.BeforeProcess,
+		OutPathFmt:  outFmt,
+		ReuseKey:    "video " + string(q),
+		Previous:    s.droppedVideos[q],
+	})
+	delete(s.droppedVideos, q)
+	s.videos[q] = p
+	return p, nil
+}
+
 // audio pipeline factory
 
 // getAudioPipeline creates or retrieves an audio pipeline.
@@ -331,7 +475,7 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 		return p, nil
 	}
 
-	s.logger.Trace().Str("file", filepath.Base(s.Path)).Int32("audio", idx).
+	s.logger.Trace().Str("session", string(s.Key)).Int32("audio", idx).
 		Msg("cassette: creating audio pipeline")
 
 	// Get source audio info.
@@ -350,6 +494,16 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 	}
 	if srcAudio != nil {
 		decision = DecideAudioTranscode(srcAudio)
+	}
+	if s.copy != nil {
+		if planned, ok := s.copy.Audio[idx]; ok {
+			decision = planned
+		}
+	}
+	if s.encode != nil {
+		if planned, ok := s.encode.Audio[idx]; ok {
+			decision = planned
+		}
 	}
 
 	if decision.Copy {
@@ -422,6 +576,102 @@ func (s *Session) recordFinishedSegment(key string, seg int32, path string) {
 	s.finished[key][seg] = path
 }
 
+// segmentProtected reports whether seg is, for any running pipeline of the quality or track, the
+// segment its player asked for last or one of the next three: a segment reused by a
+// newer pipeline is protected by that pipeline's requests too, so it isn't unlinked between the
+// request that got its path and the answer that serves the file.
+func (s *Session) segmentProtected(reuseKey string, seg int32) bool {
+	for _, p := range s.pipelinesOf(reuseKey) {
+		last := p.lastRequested.Load()
+		if seg >= last && seg <= last+protectedAhead {
+			return true
+		}
+	}
+	return false
+}
+
+// pipelinesOf returns the session's running pipelines of the quality or track (a dropped one
+// serves no request any more).
+func (s *Session) pipelinesOf(reuseKey string) []*Pipeline {
+	var out []*Pipeline
+	s.videosMu.Lock()
+	for _, p := range s.videos {
+		if p.reuseKey == reuseKey {
+			out = append(out, p)
+		}
+	}
+	s.videosMu.Unlock()
+	s.audiosMu.Lock()
+	for _, p := range s.audios {
+		if p.reuseKey == reuseKey {
+			out = append(out, p)
+		}
+	}
+	s.audiosMu.Unlock()
+	return out
+}
+
+// segmentBusy reports whether a running ffmpeg of the quality or track is at seg (the segment it
+// listed last): a request for seg counts on that head, so its file must stay.
+func (s *Session) segmentBusy(reuseKey string, seg int32) bool {
+	var pipelines []*Pipeline
+	s.videosMu.Lock()
+	for _, p := range s.videos {
+		pipelines = append(pipelines, p)
+	}
+	s.videosMu.Unlock()
+	s.audiosMu.Lock()
+	for _, p := range s.audios {
+		pipelines = append(pipelines, p)
+	}
+	s.audiosMu.Unlock()
+	for _, p := range pipelines {
+		if p.reuseKey != reuseKey {
+			continue
+		}
+		p.headsMu.RLock()
+		for _, h := range p.heads {
+			if h.segment == seg {
+				p.headsMu.RUnlock()
+				return true
+			}
+		}
+		p.headsMu.RUnlock()
+	}
+	return false
+}
+
+// evictSegment removes a finished segment's file to stay within the disk caps: it is no longer
+// reused by later pipelines, every pipeline of its quality or track that serves it from that
+// file makes it again when asked, and the file is deleted.
+func (s *Session) evictSegment(reuseKey string, seg int32, path string) {
+	s.completedMu.Lock()
+	if s.finished[reuseKey][seg] == path {
+		delete(s.finished[reuseKey], seg)
+	}
+	s.completedMu.Unlock()
+
+	var pipelines []*Pipeline
+	s.videosMu.Lock()
+	for _, p := range s.videos {
+		pipelines = append(pipelines, p)
+	}
+	s.videosMu.Unlock()
+	s.audiosMu.Lock()
+	for _, p := range s.audios {
+		pipelines = append(pipelines, p)
+	}
+	s.audiosMu.Unlock()
+	for _, p := range pipelines {
+		if p.reuseKey == reuseKey {
+			p.segments.Unmark(seg, path)
+		}
+	}
+	_ = os.Remove(path)
+	s.logger.Trace().Str("session", string(s.Key)).Int32("segment", seg).Str("pipeline", reuseKey).
+		Msg("cassette: removed an old segment to stay within the disk caps")
+}
+
 // finishedSegments returns a copy of the finished segments of the quality or track key.
 func (s *Session) finishedSegments(key string) map[int32]string {
 	s.completedMu.Lock()
@@ -480,16 +730,19 @@ func (s *Session) Kill() <-chan struct{} {
 // Destroy stops everything and removes the output directory, once the pipelines have stopped or
 // after sessionStopLimit (a stuck ffmpeg must not keep its session's cleanup waiting forever).
 func (s *Session) Destroy() {
-	s.logger.Debug().Str("path", s.Path).Msg("cassette: destroying session")
+	s.logger.Debug().Str("session", string(s.Key)).Msg("cassette: destroying session")
 	stopped := s.shutdown()
 	limit := time.NewTimer(sessionStopLimit)
 	defer limit.Stop()
 	select {
 	case <-stopped:
 	case <-limit.C:
-		s.logger.Warn().Str("path", s.Path).Msg("cassette: an ffmpeg didn't exit, removing the session's files anyway")
+		s.logger.Warn().Str("session", string(s.Key)).Msg("cassette: an ffmpeg didn't exit, removing the session's files anyway")
 	}
 	_ = os.RemoveAll(s.Out)
+	if s.settings.disk != nil {
+		s.settings.disk.forgetSession(s)
+	}
 }
 
 // shutdown marks the session destroyed (it creates no pipeline any more) and stops its

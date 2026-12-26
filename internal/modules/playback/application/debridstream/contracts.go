@@ -32,6 +32,7 @@ const (
 	PlaybackTypeNoneAndAwait   = playback.PlaybackTypeNoneAndAwait
 	PlaybackTypeDefault        = playback.PlaybackTypeDefault
 	PlaybackTypeNativePlayer   = playback.PlaybackTypeNativePlayer
+	PlaybackTypeBrowser        = playback.PlaybackTypeBrowser
 	PlaybackTypeExternalPlayer = playback.PlaybackTypeExternalPlayer
 )
 

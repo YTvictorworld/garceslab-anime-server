@@ -24,6 +24,16 @@ const codeMessages: Record<string, string> = {
     TV_UPDATER_SET_BY_ENV: "This setting is fixed on the server and can't be changed here.",
     SEARCH_RATE_LIMITED: "Too many searches right now. Wait a minute and try again.",
     UNAUTHENTICATED: "Enter the server password to continue.",
+    // Playback sessions (#100, plan §8.5). The server sends these with their own text; this is
+    // for a bare code.
+    TRANSCODE_BUSY: "The server is already converting as many videos as it can. Try again in a few minutes, or pick another release.",
+    SERVER_TOO_HOT: "The server is too hot to convert video right now. Try again in a few minutes, or pick another release.",
+    CONVERSION_UNAVAILABLE: "This server can't convert video right now, and this release can't play on this device. Pick another release.",
+    SOURCE_EXPIRED: "The link to this episode expired. Press play again.",
+    SOURCE_UNREADABLE: "The server couldn't read this episode's file. Try another release.",
+    SESSION_ENDED: "This playback ended. Press play again.",
+    PLAYBACK_CHANGED: "This playback just changed. Trying again.",
+    SEGMENT_FAILED: "The server couldn't prepare this part of the episode. Try again.",
 }
 
 // Names of the debrid services the server can use: never shown to the person.

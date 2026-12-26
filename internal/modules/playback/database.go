@@ -18,7 +18,11 @@ import (
 func SeanimeDBTables() []sqlitex.OwnedModels {
 	return []sqlitex.OwnedModels{
 		{Owner: "parked/torrentstream", Models: []any{&models.TorrentstreamSettings{}, &playbacksqlite.TorrentstreamHistory{}}},
-		{Owner: "playback", Models: []any{&models.MediastreamSettings{}}},
+		{Owner: "playback", Models: []any{&models.MediastreamSettings{}}, Later: []sqlitex.Migration{
+			// #100: the video conversion settings (nullable columns: an existing row keeps the
+			// defaults).
+			{Version: 2, Name: "video conversion settings (#100)", Apply: sqlitex.AutoMigrate(&models.MediastreamSettings{})},
+		}},
 	}
 }
 

@@ -65,6 +65,9 @@ func initRoutes(app *core.App, e *echo.Echo, mods routeModules) {
 		"/api/v1/torrent-client/list",
 		"/api/v1/proxy",
 		"/api/v1/directstream/stream",
+		// #100: a playback session's playlists and segments, one per few seconds, each with its
+		// ?token= (which must stay out of the logs).
+		"/api/v1/playback/hls/",
 	}
 
 	// Logging middleware

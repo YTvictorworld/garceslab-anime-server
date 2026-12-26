@@ -131,7 +131,15 @@ func TestSeanimeDBSchemasOnANewFileMatchTheOldAutoMigrate(t *testing.T) {
 // SQLite's text after the rename (CREATE TABLE "settings"  ().
 func expectedSchemaChanges(schema string) string {
 	schema = strings.ReplaceAll(schema, "CREATE TABLE \"settings\"  (", "CREATE TABLE `settings` (")
-	return strings.ReplaceAll(schema, "`rich_presence_use_media_title_status` numeric DEFAULT true", "`rich_presence_use_media_title_status` numeric")
+	schema = strings.ReplaceAll(schema, "`rich_presence_use_media_title_status` numeric DEFAULT true", "`rich_presence_use_media_title_status` numeric")
+	// playback version 2 (#100) adds the video conversion settings' columns to
+	// mediastream_settings (SQLite writes the columns it adds as ", `name` type").
+	conversion := ",`max_simultaneous_conversions` integer,`conversion_cpu_pause` integer,`conversion_gpu_pause` integer,`conversion_cpu_resume` integer,`conversion_gpu_resume` integer"
+	schema = strings.ReplaceAll(schema, strings.ReplaceAll(conversion, ",`", ", `"), conversion)
+	if !strings.Contains(schema, conversion) {
+		schema = strings.ReplaceAll(schema, "`transcode_hw_accel_custom_settings` text)", "`transcode_hw_accel_custom_settings` text"+conversion+")")
+	}
+	return schema
 }
 
 // A seanime.db from the old code, with data, keeps its tables and its rows; only schema_versions
@@ -157,6 +165,7 @@ func TestSeanimeDBSchemasOnAFileFromTheOldCode(t *testing.T) {
 		"INSERT INTO plugin_data (plugin_id, data) VALUES ('p', CAST('{}' AS BLOB))",
 		"INSERT INTO debrid_settings (id, provider) VALUES (1, 'torbox')",
 		"INSERT INTO playlists (name) VALUES ('list')",
+		"INSERT INTO mediastream_settings (id, transcode_enabled, ffmpeg_path) VALUES (1, 1, '/usr/bin/ffmpeg')",
 	} {
 		require.NoError(t, old.Exec(stmt).Error, stmt)
 	}
@@ -176,6 +185,15 @@ func TestSeanimeDBSchemasOnAFileFromTheOldCode(t *testing.T) {
 		assert.Equal(t, expectedSchemaChanges(schemaBefore), expectedSchemaChanges(got), "only the expected change")
 		assert.Equal(t, freshSchema, expectedSchemaChanges(got), "the same schema as a new file")
 		assert.Equal(t, rowsBefore, tableRowCounts(t, database.Handle().Gorm()))
+		// #100: the existing transcoding settings keep their values; the new conversion settings
+		// are NULL, so the defaults apply.
+		var ms struct {
+			FfmpegPath string
+			Limit      *int
+		}
+		require.NoError(t, database.Handle().Gorm().Raw("SELECT ffmpeg_path, max_simultaneous_conversions AS \"limit\" FROM mediastream_settings WHERE id = 1").Scan(&ms).Error)
+		require.Equal(t, "/usr/bin/ffmpeg", ms.FfmpegPath)
+		require.Nil(t, ms.Limit)
 		var flag bool
 		require.NoError(t, database.Handle().Gorm().Raw("SELECT rich_presence_use_media_title_status FROM settings WHERE id = 1").Scan(&flag).Error)
 		assert.False(t, flag, "a stored false stays false")

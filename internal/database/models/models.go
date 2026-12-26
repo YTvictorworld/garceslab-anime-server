@@ -439,6 +439,15 @@ type MediastreamSettings struct {
 	FfprobePath                   string `gorm:"column:ffprobe_path" json:"ffprobePath"`
 	// v2.2+
 	TranscodeHwAccelCustomSettings string `gorm:"column:transcode_hw_accel_custom_settings" json:"transcodeHwAccelCustomSettings"`
+	// Garceslab Anime (#100): video conversion of the browsers' playback sessions, an admin
+	// setting. MaxSimultaneousConversions is how many videos the server converts at once (nil:
+	// the default, 2; 0 turns conversion off). The temperatures (°C, nil: the defaults 85/82 and
+	// 75/72) are when no new conversion starts and when it is accepted again.
+	MaxSimultaneousConversions *int `gorm:"column:max_simultaneous_conversions" json:"maxSimultaneousConversions"`
+	ConversionCPUPause         *int `gorm:"column:conversion_cpu_pause" json:"conversionCpuPause"`
+	ConversionGPUPause         *int `gorm:"column:conversion_gpu_pause" json:"conversionGpuPause"`
+	ConversionCPUResume        *int `gorm:"column:conversion_cpu_resume" json:"conversionCpuResume"`
+	ConversionGPUResume        *int `gorm:"column:conversion_gpu_resume" json:"conversionGpuResume"`
 
 	//TranscodeTempDir              string `gorm:"column:transcode_temp_dir" json:"transcodeTempDir"` // DEPRECATED
 }

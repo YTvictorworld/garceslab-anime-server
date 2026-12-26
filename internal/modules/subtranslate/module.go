@@ -25,10 +25,10 @@ import (
 	"seanime/internal/modules/subtranslate/infrastructure/llm"
 	"seanime/internal/modules/subtranslate/infrastructure/source"
 	"seanime/internal/modules/subtranslate/infrastructure/sqlite"
-	"seanime/internal/modules/subtranslate/infrastructure/thermal"
 	"seanime/internal/modules/subtranslate/webapi"
 	"seanime/internal/shared/eventbus"
 	"seanime/internal/shared/logging"
+	"seanime/internal/shared/thermal"
 )
 
 // Deps are what the module needs; host fills them (nil ports: that part is off).
@@ -50,6 +50,9 @@ type Deps struct {
 	ClientID func(c echo.Context) string
 	// Getenv reads the SEANIME_SUBTRANSLATE_* variables (nil: os.Getenv).
 	Getenv func(string) string
+	// Thermometer is the server's shared temperature reader (internal/shared/thermal; nil: the
+	// module reads the sensors itself, from the SEANIME_SUBTRANSLATE_* variables).
+	Thermometer application.Thermometer
 }
 
 // Module is the subtitle translation module.
@@ -105,14 +108,34 @@ func (m *Module) ensure() {
 		NewLLM: func(url, key string) application.LLM { return llm.NewService(url, key) },
 		Prefs:  m.d.Prefs, Catalog: m.d.Catalog, Resume: m.d.Resume, Opening: m.d.Opening, Finder: m.d.Finder,
 		Events: events, Log: m.log, EnvSettings: envSettings(m.d.Getenv),
-		Thermometer: thermal.New(thermal.Config{
-			ThermalDir: m.d.Getenv("SEANIME_SUBTRANSLATE_THERMAL_DIR"),
-			HwmonDir:   m.d.Getenv("SEANIME_SUBTRANSLATE_HWMON_DIR"),
-			GPUFile:    gpuTempFile(m.d.Getenv),
-		}),
-		DebugText: m.d.Getenv("SEANIME_SUBTRANSLATE_DEBUG_TEXT") == "1",
+		Thermometer: m.thermometer(),
+		DebugText:   m.d.Getenv("SEANIME_SUBTRANSLATE_DEBUG_TEXT") == "1",
 	})
 	m.handler = webapi.NewHandler(m.service, m.d.ClientID)
+}
+
+// thermometer is the shared reader host passed, else one of the module's own.
+func (m *Module) thermometer() application.Thermometer {
+	if m.d.Thermometer != nil {
+		return m.d.Thermometer
+	}
+	return ThermometerFromEnv(m.d.Getenv)
+}
+
+// ThermometerFromEnv is the server's temperature reader, configured by the
+// SEANIME_SUBTRANSLATE_THERMAL_DIR, _HWMON_DIR and _GPU_TEMP_FILE variables (the GPU file is the
+// one the language model container's sidecar writes, /llm-status/gpu-temp by default). host
+// makes one and gives it to the subtitle translation and to video conversion (#100), so the
+// sensors are read once for both.
+func ThermometerFromEnv(getenv func(string) string) *thermal.Shared {
+	if getenv == nil {
+		getenv = os.Getenv
+	}
+	return thermal.NewShared(thermal.New(thermal.Config{
+		ThermalDir: getenv("SEANIME_SUBTRANSLATE_THERMAL_DIR"),
+		HwmonDir:   getenv("SEANIME_SUBTRANSLATE_HWMON_DIR"),
+		GPUFile:    gpuTempFile(getenv),
+	}), 0, nil)
 }
 
 type noEvents struct{}

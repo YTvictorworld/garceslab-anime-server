@@ -140,6 +140,10 @@ type QualityLadderEntry struct {
 	// Whether the source's codec already matches the output codec so the
 	// original tier can transmux (copy) the video stream.
 	OriginalCanTransmux bool
+	// AvgBitrate and MaxBitrate, when set (bits/s), are the tier's own rates for the master
+	// playlist (a converted session's, plan #100 §4.2) instead of the quality's.
+	AvgBitrate uint32
+	MaxBitrate uint32
 }
 
 // BuildQualityLadder generates a quality ladder for the source file.

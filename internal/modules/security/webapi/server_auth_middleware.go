@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"seanime/internal/shared/httpx"
+	"strings"
 
 	"github.com/labstack/echo/v4"
 )
@@ -37,6 +38,14 @@ func (h *Handler) OptionalAuthMiddleware(next echo.HandlerFunc) echo.HandlerFunc
 		if passwordHash == h.App.ServerPasswordHash() {
 			h.authFailureRateLimits.reset(authKey)
 			return next(c)
+		}
+
+		// Garceslab Anime (#100): a playback session's playlists and segments carry that session's
+		// own token (bound to the session, the viewer and these paths), not the server's.
+		if strings.HasPrefix(path, "/api/v1/playback/hls/") {
+			if check := h.playbackLinkCheck.Load(); check != nil && (*check)(c) {
+				return next(c)
+			}
 		}
 
 		// Check HMAC token in query parameter
