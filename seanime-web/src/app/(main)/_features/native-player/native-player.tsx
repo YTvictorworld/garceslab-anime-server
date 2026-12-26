@@ -27,6 +27,7 @@ import { useSkipData } from "../video-core/_lib/aniskip"
 import { checkBrowserPlayback, currentBrowserMediaEnv, playbackErrorMessage, sanitizeServerError } from "./browser-playback"
 import { failingCodec, markCodecUnsupported, saveBandwidthKbps } from "./client-profile"
 import { getSubtitleEvents, isSubtitleBatchCurrent } from "./native-player-subtitles"
+import { singleFlight } from "./single-flight"
 import { episodeKey, restartApplies } from "./stream-restart"
 import {
     NativePlayerBrowserPlayback,
@@ -92,6 +93,7 @@ export function NativePlayer() {
     stateRef.current = state
     const videoElementRef = React.useRef(videoElement)
     videoElementRef.current = videoElement
+    const patchFlight = React.useRef(singleFlight())
     const setSelectQuality = useSetAtom(nativePlayer_selectQualityAtom)
     const bandwidthKbps = useAtomValue(vc_hlsBandwidthKbps)
 
@@ -466,6 +468,12 @@ export function NativePlayer() {
     // Asks the server for another quality (PATCH): the stream continues from the same position
     // at its new address. automatic: the 30 s check on Auto, not the person.
     async function changeSessionQuality(quality: PlaybackQuality, automatic: boolean) {
+        // One PATCH at a time: "switching" is read from React state, which a second click (or
+        // the 30 s retry) can read before the first change set it.
+        await patchFlight.current.run(() => patchSessionQuality(quality, automatic))
+    }
+
+    async function patchSessionQuality(quality: PlaybackQuality, automatic: boolean) {
         const current = stateRef.current
         const sessionId = current.playbackInfo?.id
         const session = current.session
@@ -511,7 +519,7 @@ export function NativePlayer() {
     // The quality menu: the person's choice is remembered by this browser.
     const selectQuality = React.useCallback((quality: PlaybackQuality) => {
         const session = stateRef.current.session
-        if (!session || session.switching) return
+        if (!session || session.switching || patchFlight.current.busy) return
         saveChosenQuality(browserStorage(), networkClass(session.decision.network), quality)
         if (quality === chosenQuality(session.decision, session.requested) && !steppedDown(session.decision, session.requested)) {
             return
