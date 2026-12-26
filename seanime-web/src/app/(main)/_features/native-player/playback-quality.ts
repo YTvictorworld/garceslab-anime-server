@@ -184,3 +184,19 @@ export function playUrlRevision(playUrl: string | null | undefined): number {
 export function isOlderDecision(answer: { playUrl?: string | null }, current: { playUrl?: string | null }): boolean {
     return playUrlRevision(answer.playUrl) < playUrlRevision(current.playUrl)
 }
+
+/**
+ * Whether the player reloads its stream after a quality change: when the link changed, except on
+ * Auto's automatic retry that the server answered with the same step-down (nothing to gain from
+ * reloading the original it already plays).
+ */
+export function shouldReloadAfterChange(
+    automatic: boolean,
+    answer: Pick<Playback_PlaybackSession, "quality" | "notice" | "playUrl">,
+    asked: PlaybackQuality,
+    currentStreamUrl: string | null | undefined,
+): boolean {
+    if (!answer.playUrl) return false
+    if (automatic && steppedDown(answer, asked)) return false
+    return sessionStreamUrl(answer.playUrl) !== currentStreamUrl
+}

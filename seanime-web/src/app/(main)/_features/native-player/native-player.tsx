@@ -45,6 +45,7 @@ import {
     requestedQuality,
     saveChosenQuality,
     sessionStreamUrl,
+    shouldReloadAfterChange,
     shouldRetryAuto,
     steppedDown,
 } from "./playback-quality"
@@ -485,12 +486,9 @@ export function NativePlayer() {
             setState(draft => {
                 if (!draft.playbackInfo || draft.playbackInfo.id !== sessionId) return
                 draft.session = { decision, requested: quality, switching: false }
-                if (decision.playUrl) {
-                    const url = sessionStreamUrl(decision.playUrl)
-                    if (url !== draft.playbackInfo.streamUrl) {
-                        draft.playbackInfo.streamUrl = url
-                        draft.initialState = position
-                    }
+                if (shouldReloadAfterChange(automatic, decision, quality, draft.playbackInfo.streamUrl)) {
+                    draft.playbackInfo.streamUrl = sessionStreamUrl(decision.playUrl)
+                    draft.initialState = position
                 }
                 return
             })

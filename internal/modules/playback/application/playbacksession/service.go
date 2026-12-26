@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -315,6 +316,21 @@ func (s *Service) Patch(ctx context.Context, id, clientID string, p PatchRequest
 		return View{}, err
 	}
 	s.log(id, clientID, profile, network, desc, d, notice)
+
+	// The same decision as the session's: nothing to reopen (the player keeps its link and
+	// doesn't reload; Auto asking again while no slot is free gets the same step-down).
+	s.mu.Lock()
+	if s.sessions[id] == sess && sess.notice == notice && reflect.DeepEqual(sess.decision, d) {
+		sess.request = req
+		sess.lastUsed = s.opts.Now()
+		if release != nil && sess.release == nil {
+			sess.release = release
+		}
+		view := s.viewLocked(sess)
+		s.mu.Unlock()
+		return view, nil
+	}
+	s.mu.Unlock()
 
 	if err := s.opts.Transcoder.Open(newKey, input, desc, d); err != nil {
 		s.mu.Lock()

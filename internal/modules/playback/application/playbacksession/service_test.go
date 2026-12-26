@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -229,6 +230,15 @@ func choose(t *testing.T, h *harness, quality string, n domain.Network, allowDir
 	t.Helper()
 	return h.svc.Choose(context.Background(), ChooseRequest{ClientID: "laptop", ViewerSessionID: "vs-1",
 		Link: "https://debrid.example.invalid/dl?token=FAKE-DEBRID", Profile: chrome(), Quality: quality, Network: n, AllowDirect: allowDirect})
+}
+
+func playURLRev(t *testing.T, playURL string) int {
+	t.Helper()
+	_, r, ok := strings.Cut(playURL, "&r=")
+	require.True(t, ok, playURL)
+	n, err := strconv.Atoi(r)
+	require.NoError(t, err)
+	return n
 }
 
 func tokenOf(t *testing.T, playURL string) string {
@@ -547,7 +557,11 @@ func TestConcurrentPatches(t *testing.T) {
 	require.Len(t, h.tc.openKeys(), 1, "exactly the session's current key is open")
 	v, err := h.svc.Get(id, "laptop")
 	require.NoError(t, err)
-	require.Contains(t, v.PlayURL, "&r=20")
+	// A patch that asks for the track already playing keeps the session (LOW 3), so the session
+	// was reopened once per change of track: between 1 and 20 times, and its key is the open one.
+	rev := playURLRev(t, v.PlayURL)
+	require.True(t, rev >= 1 && rev <= 20, "r=%d", rev)
+	require.Equal(t, []string{fmt.Sprintf("%s-%d", id, rev)}, h.tc.openKeys())
 	require.NoError(t, h.svc.Delete(id, "laptop"))
 	require.Empty(t, h.tc.openKeys(), "nothing is left open after the session ends")
 }
@@ -700,6 +714,38 @@ func TestConversionStepsDownToTheOriginal(t *testing.T) {
 		require.Equal(t, []bool{false}, b.waits, "no queue when the original plays")
 		require.Equal(t, notice, h.logs.lines[len(h.logs.lines)-1].Notice)
 	}
+}
+
+// A patch whose decision is the session's own keeps the session as it is: the same converter key
+// and link, so the player doesn't reload (step 13 review, LOW 3). Before, every patch reopened
+// the session, so Auto asking again while the server was still busy reloaded the episode for
+// nothing.
+func TestPatchWithTheSameDecisionKeepsTheSession(t *testing.T) {
+	b := &fakeBudget{err: ErrConversionBusy}
+	h := withBudget(t, h264(domain.AudioStream{Codec: domain.AudioAAC, Channels: 2, Default: true}), b)
+	c, err := h.svc.Choose(context.Background(), ChooseRequest{ClientID: "laptop", Link: "x", Profile: chrome(),
+		Quality: "auto", Network: domain.NetworkTailnet, AllowDirect: false})
+	require.NoError(t, err)
+	require.Equal(t, noticeBusy, c.Notice, "stepped down to the original")
+	id := c.Session.SessionID
+
+	auto := "auto"
+	v, err := h.svc.Patch(context.Background(), id, "laptop", PatchRequest{Quality: &auto})
+	require.NoError(t, err)
+	require.Equal(t, noticeBusy, v.Notice, "still busy")
+	require.Contains(t, v.PlayURL, "&r=0", "the same link")
+	require.True(t, h.tc.has(id+"-0"))
+	require.False(t, h.tc.has(id+"-1"), "not reopened")
+
+	// Once a slot is free, the same request changes the decision and reopens the session.
+	b.mu.Lock()
+	b.err = nil
+	b.mu.Unlock()
+	v, err = h.svc.Patch(context.Background(), id, "laptop", PatchRequest{Quality: &auto})
+	require.NoError(t, err)
+	require.Equal(t, domain.PathFull, v.Decision.Path)
+	require.Contains(t, v.PlayURL, "&r=1")
+	require.True(t, h.tc.has(id+"-1"))
 }
 
 // When the device can't play the original, the start waits in the queue; when no slot comes, or

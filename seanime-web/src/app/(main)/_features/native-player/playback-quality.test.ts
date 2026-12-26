@@ -16,6 +16,7 @@ import {
     requestedQuality,
     saveChosenQuality,
     sessionStreamUrl,
+    shouldReloadAfterChange,
     shouldRetryAuto,
     steppedDown,
     tierFromPlaylistUrl,
@@ -216,5 +217,23 @@ describe("an answer older than the player's decision is ignored", () => {
         expect(isOlderDecision({ playUrl: "/x/master.m3u8?token=a&r=1" }, afterPatch)).toBe(true)
         expect(isOlderDecision({ playUrl: "/x/master.m3u8?token=c&r=2" }, afterPatch)).toBe(false)
         expect(isOlderDecision({ playUrl: "/x/master.m3u8?token=d&r=3" }, afterPatch)).toBe(false)
+    })
+})
+
+describe("reloading after a quality change", () => {
+    const current = "{{SERVER_URL}}/api/v1/playback/hls/s1/master.m3u8?token=a&r=1"
+
+    it("reloads when the link changed", () => {
+        expect(shouldReloadAfterChange(false, session({ quality: "720p", playUrl: "/api/v1/playback/hls/s1/master.m3u8?token=b&r=2" }), "720p", current)).toBe(true)
+        expect(shouldReloadAfterChange(false, session({ quality: "720p", playUrl: "/api/v1/playback/hls/s1/master.m3u8?token=a&r=1" }), "720p", current)).toBe(false)
+    })
+
+    it("not when Auto's automatic retry got the same step-down back", () => {
+        const stillBusy = session({ quality: "original", notice: NOTICE_BUSY, playUrl: "/api/v1/playback/hls/s1/master.m3u8?token=b&r=2" })
+        expect(shouldReloadAfterChange(true, stillBusy, "auto", current)).toBe(false)
+        // The person asking for Auto still reloads to the new link.
+        expect(shouldReloadAfterChange(false, stillBusy, "auto", current)).toBe(true)
+        // A retry that got a converted tier reloads.
+        expect(shouldReloadAfterChange(true, session({ quality: "auto", playUrl: "/api/v1/playback/hls/s1/master.m3u8?token=c&r=2" }), "auto", current)).toBe(true)
     })
 })
