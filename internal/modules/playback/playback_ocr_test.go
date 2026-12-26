@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
@@ -118,4 +119,44 @@ func TestFixture_OCRFromAStartsLink(t *testing.T) {
 		t.Fatalf("recognised again (%s)", st)
 	case <-time.After(2 * time.Second):
 	}
+}
+
+// Review LOW 2: a start doesn't read the file's header again when the file is settled (its OCR
+// failed lately and waits) or its header showed no OCR is needed.
+func TestOCRTriggerSkipsSettledFiles(t *testing.T) {
+	var mu sync.Mutex
+	requests := 0
+	debrid := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		requests++
+		mu.Unlock()
+		http.Error(w, "gone", http.StatusGone)
+	}))
+	defer debrid.Close()
+	dir := t.TempDir()
+	handle, err := sqlitex.Open(filepath.Join(dir, "seanime.db"), sqlitex.Options{})
+	require.NoError(t, err)
+	defer handle.Close()
+	require.NoError(t, handle.Gorm().AutoMigrate(&playbacksqlite.OcrTrack{}))
+	store := playbacksqlite.NewOCRStore(handle.Gorm(), filepath.Join(dir, "playback-ocr"), 0)
+	logger := zerolog.Nop()
+	o := &playbackOCR{engine: &ocr.Tesseract{}, logger: &logger, available: map[string]error{}, starts: map[string]playback.StreamEvent{}}
+	o.svc = ocrtracks.New(ocrtracks.Options{Store: store, Recognizer: &ocr.Recognizer{Engine: o.engine}})
+
+	failed := domain.OCRFile{Provider: "torbox", InfoHash: "failed", FileID: "1"}
+	require.NoError(t, store.Save(ocrtracks.Record{File: failed, Track: 3, Lang: "eng", State: domain.OCRFailed, Failures: 1,
+		RetryAfter: time.Now().Add(time.Hour)}, nil))
+	o.trigger(context.Background(), playback.StreamEvent{}, failed, debrid.URL+"/a.mkv", nil)
+
+	noNeed := domain.OCRFile{Provider: "torbox", InfoHash: "text-only", FileID: "1"}
+	o.markNoOCR(noNeed)
+	o.trigger(context.Background(), playback.StreamEvent{}, noNeed, debrid.URL+"/b.mkv", nil)
+
+	time.Sleep(300 * time.Millisecond)
+	mu.Lock()
+	defer mu.Unlock()
+	require.Zero(t, requests, "no header read for a settled file")
+
+	o.markNoOCR(domain.OCRFile{Provider: "x", InfoHash: "y", FileID: "z"})
+	require.LessOrEqual(t, len(o.noOCR), noOCRMax)
 }

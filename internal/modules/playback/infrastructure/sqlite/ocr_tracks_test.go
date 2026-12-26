@@ -55,8 +55,16 @@ func TestOCRStore(t *testing.T) {
 	entries, _ := os.ReadDir(dir)
 	require.Len(t, entries, 1, "no temporary file left")
 
+	// A failure's count and wait are kept; queueing it again (a state change) keeps them.
+	retry := time.Unix(1_900_000_000, 0)
+	require.NoError(t, s.Save(ocrtracks.Record{File: ocrFile, Track: 6, Lang: "eng", State: domain.OCRFailed, Failures: 2, RetryAfter: retry}, nil))
+	require.NoError(t, s.SetState(ocrtracks.Record{File: ocrFile, Track: 6, Lang: "eng", State: domain.OCRWorking}))
+	r, _ = s.Get(ocrFile, 6)
+	require.Equal(t, 2, r.Failures)
+	require.True(t, r.RetryAfter.Equal(retry))
+
 	require.NoError(t, s.SetState(ocrtracks.Record{File: ocrFile, Track: 5, Lang: "spa", State: domain.OCRWorking}))
-	require.Len(t, s.List(ocrFile), 2)
+	require.Len(t, s.List(ocrFile), 3)
 	require.Empty(t, s.List(domain.OCRFile{Provider: "torbox", InfoHash: "abc", FileID: "9"}), "another file")
 }
 

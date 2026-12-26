@@ -37,6 +37,7 @@ type playbackOCR struct {
 
 	startsMu sync.Mutex
 	starts   map[string]playback.StreamEvent // file key → the last start that asked (the ready event's)
+	noOCR    map[string]bool                 // file keys whose header showed no OCR is needed (bounded)
 	publish  func(playback.OCRTrackReadyEvent)
 }
 
@@ -121,12 +122,10 @@ func (o *playbackOCR) announceReady(f domain.OCRFile, track int64) {
 // trigger reads a starting file's header in the background and asks for the OCR of its image
 // track when the wanted subtitles are only images (plan §5.3 step 1).
 func (o *playbackOCR) trigger(_ context.Context, start playback.StreamEvent, file domain.OCRFile, link string, preferred []string) {
-	// A file already recognised isn't read again: once per file. (A "working" row may be left by
-	// a restart in the middle of a track: such a file is read again, and the worker takes it up.)
-	for _, r := range o.svc.Tracks(file) {
-		if r.State == domain.OCRReady {
-			return
-		}
+	// A file already recognised, or whose OCR failed lately (it waits before another try), or whose
+	// header showed no OCR is needed, isn't read again.
+	if o.svc.Settled(file) || o.knownNoOCR(file) {
+		return
 	}
 	go func() {
 		defer util.HandlePanicInModuleThen("playback/ocr-trigger", func() {})
@@ -144,10 +143,12 @@ func (o *playbackOCR) trigger(_ context.Context, start playback.StreamEvent, fil
 		src := domain.DescribeSource(mkvparser.SourceHeader(md, 0))
 		sub, ok := domain.NeedsOCR(src.Subtitles, preferred, domain.DefaultOCRTranslatable())
 		if !ok {
+			o.markNoOCR(file)
 			return
 		}
 		lang, _ := domain.OCRLanguage(sub.Language)
 		if !o.ready(lang) {
+			o.markNoOCR(file)
 			return
 		}
 		// Only files sent to the OCR are remembered (until their track is announced).
@@ -157,6 +158,24 @@ func (o *playbackOCR) trigger(_ context.Context, start playback.StreamEvent, fil
 		open := func() (io.ReadSeekCloser, error) { return httputil.NewLazyHttpReadSeekerFromURLWithHeaders(link, nil) }
 		_, _ = o.enqueue(file, sub.Track, lang, open, "")
 	}()
+}
+
+// noOCRMax bounds the files remembered as not needing OCR (the memory is cleared past it).
+const noOCRMax = 4096
+
+func (o *playbackOCR) knownNoOCR(file domain.OCRFile) bool {
+	o.startsMu.Lock()
+	defer o.startsMu.Unlock()
+	return o.noOCR[file.Key()]
+}
+
+func (o *playbackOCR) markNoOCR(file domain.OCRFile) {
+	o.startsMu.Lock()
+	defer o.startsMu.Unlock()
+	if o.noOCR == nil || len(o.noOCR) >= noOCRMax {
+		o.noOCR = map[string]bool{}
+	}
+	o.noOCR[file.Key()] = true
 }
 
 func (o *playbackOCR) enqueue(file domain.OCRFile, track int64, lang string, open func() (io.ReadSeekCloser, error), owner string) (domain.OCRState, error) {

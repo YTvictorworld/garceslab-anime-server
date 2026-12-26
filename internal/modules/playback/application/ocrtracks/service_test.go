@@ -168,22 +168,55 @@ func TestOCROncePerFile(t *testing.T) {
 	require.Len(t, s.Tracks(file), 1)
 }
 
-// A failed track keeps what it recognised, says so, and is tried again when asked.
+// A failed track keeps what it recognised, says so, and is tried again once its wait is over
+// (review LOW 2: 1 h, then 6 h, then 24 h; given up after MaxFailures failures in a row).
 func TestOCRFailureIsRetried(t *testing.T) {
+	var mu sync.Mutex
+	now := time.Unix(1_800_000_000, 0)
+	clock := func() time.Time { mu.Lock(); defer mu.Unlock(); return now }
+	advance := func(d time.Duration) { mu.Lock(); now = now.Add(d); mu.Unlock() }
 	rec := &fakeRecognizer{n: 2, fail: errors.New("the link expired")}
-	s, store, _ := newTestService(t, rec)
-	_, err := s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	s, store, _ := newTestService(t, rec, func(o *Options) { o.Now = clock })
+	job := Job{File: file, Track: 4, Lang: "eng"}
+	_, err := s.Enqueue(job, "")
 	require.NoError(t, err)
 	r := waitState(t, store, domain.OCRFailed)
 	require.Equal(t, "the link expired", r.Error)
 	require.Equal(t, 2, r.Stats.Kept)
+	require.Equal(t, 1, r.Failures)
+	require.True(t, s.Settled(file), "a start doesn't read the file again while it waits")
+
+	st, err := s.Enqueue(job, "")
+	require.ErrorIs(t, err, ErrRetryLater, "not before the hour")
+	require.Equal(t, domain.OCRFailed, st)
+	require.Equal(t, 1, rec.count())
+
+	for i, wait := range []time.Duration{time.Hour, 6 * time.Hour, 24 * time.Hour} {
+		advance(wait - time.Minute)
+		_, err = s.Enqueue(job, "")
+		require.ErrorIs(t, err, ErrRetryLater, "failure %d: still waiting", i+1)
+		advance(time.Minute)
+		_, err = s.Enqueue(job, "")
+		require.NoError(t, err, "failure %d: tried again after %s", i+1, wait)
+		require.Eventually(t, func() bool { r, _ := store.Get(file, 4); return r.Failures == i+2 }, 5*time.Second, time.Millisecond)
+	}
+	advance(1000 * time.Hour)
+	_, err = s.Enqueue(job, "")
+	require.ErrorIs(t, err, ErrRetryLater, "given up after %d failures", MaxFailures)
+	require.Equal(t, MaxFailures, rec.count())
+
+	// A track that works resets its count.
+	other := Job{File: file, Track: 5, Lang: "eng"}
+	_, err = s.Enqueue(other, "")
+	require.NoError(t, err)
+	require.Eventually(t, func() bool { r, _ := store.Get(file, 5); return r.State == domain.OCRFailed }, 5*time.Second, time.Millisecond)
 	rec.mu.Lock()
 	rec.fail = nil
 	rec.mu.Unlock()
-	_, err = s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	advance(time.Hour)
+	_, err = s.Enqueue(other, "")
 	require.NoError(t, err)
-	waitState(t, store, domain.OCRReady)
-	require.Equal(t, 2, rec.count())
+	require.Eventually(t, func() bool { r, _ := store.Get(file, 5); return r.State == domain.OCRReady && r.Failures == 0 }, 5*time.Second, time.Millisecond)
 }
 
 // One OCR at a time per session; 5 requests a minute per client (plan §8.4).

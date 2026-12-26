@@ -63,6 +63,32 @@ type Record struct {
 	Bytes  int64
 	Error  string
 	Update time.Time
+	// Failures counts the failed runs in a row; RetryAfter is when a failed track may run again.
+	Failures   int
+	RetryAfter time.Time
+}
+
+// MaxFailures is how many failed runs in a row make the OCR give a track up.
+const MaxFailures = 4
+
+// RetryDelay is how long a track waits after its n-th failure in a row: 1 h, 6 h, then 24 h.
+func RetryDelay(failures int) time.Duration {
+	switch {
+	case failures <= 1:
+		return time.Hour
+	case failures == 2:
+		return 6 * time.Hour
+	default:
+		return 24 * time.Hour
+	}
+}
+
+// Retryable reports whether a failed track may run again now (a track that isn't failed may).
+func (r Record) Retryable(now time.Time) bool {
+	if r.State != domain.OCRFailed {
+		return true
+	}
+	return r.Failures < MaxFailures && !now.Before(r.RetryAfter)
 }
 
 // Store keeps the tracks' states and texts.
@@ -137,6 +163,9 @@ var (
 	ErrRateLimited = errors.New("too many OCR requests")
 	// ErrTrackNumber: a track number over domain.OCRMaxTrack (the demuxer can't name it).
 	ErrTrackNumber = errors.New("the OCR can't read tracks numbered over 255")
+	// ErrRetryLater: the track failed lately and waits before it is tried again (RetryDelay), or
+	// failed MaxFailures times in a row and is given up.
+	ErrRetryLater = errors.New("this track's OCR failed lately; it is tried again later")
 	// ErrBusy: this session already has an OCR running (one at a time per session).
 	ErrBusy = errors.New("an OCR of this playback is already running")
 )
@@ -155,8 +184,15 @@ func (s *Service) Enqueue(job Job, owner string) (domain.OCRState, error) {
 		return "", fmt.Errorf("no OCR for language %q", job.Lang)
 	}
 	key := jobKey(job.File, job.Track)
-	if rec, ok := s.opts.Store.Get(job.File, job.Track); ok && rec.State == domain.OCRReady {
-		return domain.OCRReady, nil
+	failures := 0
+	if rec, ok := s.opts.Store.Get(job.File, job.Track); ok {
+		failures = rec.Failures
+		if rec.State == domain.OCRReady {
+			return domain.OCRReady, nil
+		}
+		if !rec.Retryable(s.opts.Now()) {
+			return domain.OCRFailed, ErrRetryLater
+		}
 	}
 	s.mu.Lock()
 	if s.running[key] {
@@ -174,7 +210,8 @@ func (s *Service) Enqueue(job Job, owner string) (domain.OCRState, error) {
 	s.running[key] = true
 	s.queue = append(s.queue, job)
 	s.mu.Unlock()
-	_ = s.opts.Store.SetState(Record{File: job.File, Track: job.Track, Lang: job.Lang, State: domain.OCRWorking, Update: s.opts.Now()})
+	_ = s.opts.Store.SetState(Record{File: job.File, Track: job.Track, Lang: job.Lang, State: domain.OCRWorking, Update: s.opts.Now(),
+		Failures: failures})
 	s.changed(job.File, job.Track, domain.OCRWorking)
 	select {
 	case s.wake <- struct{}{}:
@@ -200,6 +237,18 @@ func (s *Service) Allow(clientID string) bool {
 	}
 	s.recent[clientID] = append(kept, now)
 	return true
+}
+
+// Settled reports whether a file needs no new OCR run now: one of its tracks is ready, or failed
+// and waits (or was given up). A start then doesn't read the file's header again.
+func (s *Service) Settled(file domain.OCRFile) bool {
+	now := s.opts.Now()
+	for _, r := range s.Tracks(file) {
+		if r.State == domain.OCRReady || !r.Retryable(now) {
+			return true
+		}
+	}
+	return false
 }
 
 // Tracks lists a file's OCR tracks and their states.
@@ -324,6 +373,11 @@ func (s *Service) run(ctx context.Context, job Job) {
 	}()
 	start := s.opts.Now()
 	rec := Record{File: job.File, Track: job.Track, Lang: job.Lang, State: domain.OCRWorking}
+	prevFailures := 0
+	if old, ok := s.opts.Store.Get(job.File, job.Track); ok {
+		prevFailures = old.Failures
+	}
+	rec.Failures = prevFailures
 	lastSave := start
 	savedCues := 0
 	var last []domain.OCRCue
@@ -344,9 +398,12 @@ func (s *Service) run(ctx context.Context, job Job) {
 	}
 	if err != nil {
 		rec.Error = err.Error()
+		rec.Failures = prevFailures + 1
+		rec.RetryAfter = s.opts.Now().Add(RetryDelay(rec.Failures))
 		save(last, lastStats, domain.OCRFailed)
 		s.changed(job.File, job.Track, domain.OCRFailed)
 	} else {
+		rec.Failures, rec.RetryAfter = 0, time.Time{}
 		save(last, lastStats, domain.OCRReady)
 		s.changed(job.File, job.Track, domain.OCRReady)
 	}

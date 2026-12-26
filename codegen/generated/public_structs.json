@@ -66592,6 +66592,25 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Failures",
+        "jsonName": "Failures",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RetryAfter",
+        "jsonName": "RetryAfter",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -77240,6 +77259,25 @@
       {
         "name": "LastAccess",
         "jsonName": "LastAccess",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Failures",
+        "jsonName": "Failures",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "RetryAfter",
+        "jsonName": "RetryAfter",
         "goType": "time.Time",
         "typescriptType": "string",
         "usedStructName": "time.Time",

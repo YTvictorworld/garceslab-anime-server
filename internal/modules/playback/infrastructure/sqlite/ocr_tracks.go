@@ -33,6 +33,8 @@ type OcrTrack struct {
 	Error      string    `gorm:"column:error"`
 	UpdatedAt  time.Time `gorm:"column:updated_at"`
 	LastAccess time.Time `gorm:"column:last_access"`
+	Failures   int       `gorm:"column:failures"`
+	RetryAfter time.Time `gorm:"column:retry_after"`
 }
 
 func (OcrTrack) TableName() string { return "ocr_tracks" }
@@ -69,7 +71,7 @@ func toRecord(r OcrTrack) ocrtracks.Record {
 		File:  domain.OCRFile{Provider: r.Provider, InfoHash: r.InfoHash, FileID: r.FileID},
 		Track: r.Track, Lang: r.Lang, State: domain.OCRState(r.State),
 		Stats: ocrtracks.Stats{Kept: r.Kept, Dropped: r.Dropped, Skipped: r.Skipped},
-		Bytes: r.Bytes, Error: r.Error, Update: r.UpdatedAt,
+		Bytes: r.Bytes, Error: r.Error, Update: r.UpdatedAt, Failures: r.Failures, RetryAfter: r.RetryAfter,
 	}
 }
 
@@ -99,7 +101,7 @@ func (s *OCRStore) upsert(r ocrtracks.Record, bytes int64, withBytes bool) error
 	now := s.now()
 	row := OcrTrack{FileKey: r.File.Key(), Track: r.Track, Provider: r.File.Provider, InfoHash: r.File.InfoHash,
 		FileID: r.File.FileID, Lang: r.Lang, State: string(r.State), Kept: r.Stats.Kept, Dropped: r.Stats.Dropped,
-		Skipped: r.Stats.Skipped, Error: r.Error, UpdatedAt: now, LastAccess: now}
+		Skipped: r.Stats.Skipped, Error: r.Error, UpdatedAt: now, LastAccess: now, Failures: r.Failures, RetryAfter: r.RetryAfter}
 	var existing OcrTrack
 	err := s.db.Where("file_key = ? AND track = ?", row.FileKey, row.Track).First(&existing).Error
 	switch {
@@ -112,7 +114,10 @@ func (s *OCRStore) upsert(r ocrtracks.Record, bytes int64, withBytes bool) error
 	updates := map[string]any{"lang": row.Lang, "state": row.State, "kept": row.Kept, "dropped": row.Dropped,
 		"skipped": row.Skipped, "error": row.Error, "updated_at": now}
 	if withBytes {
+		// A run's saves carry its failure count (a state change at queueing keeps the old one).
 		updates["bytes"] = bytes
+		updates["failures"] = row.Failures
+		updates["retry_after"] = row.RetryAfter
 	}
 	return s.db.Model(&OcrTrack{}).Where("id = ?", existing.ID).Updates(updates).Error
 }
