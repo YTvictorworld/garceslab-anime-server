@@ -24,6 +24,9 @@ func SeanimeDBTables() []sqlitex.OwnedModels {
 			{Version: 2, Name: "video conversion settings (#100)", Apply: sqlitex.AutoMigrate(&models.MediastreamSettings{})},
 			// #100: the OCR tracks of image subtitles (a new table).
 			{Version: 3, Name: "OCR tracks (#100)", Apply: sqlitex.AutoMigrate(&playbacksqlite.OcrTrack{})},
+			// #100: an OCR track's failures in a row and when it may run again (failures,
+			// retry_after), for files that ran version 3 before those columns existed.
+			{Version: 4, Name: "OCR track retries (#100)", Apply: sqlitex.AutoMigrate(&playbacksqlite.OcrTrack{})},
 		}},
 	}
 }
