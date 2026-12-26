@@ -226,6 +226,8 @@ describe("reloading after a quality change", () => {
     it("reloads when the link changed", () => {
         expect(shouldReloadAfterChange(false, session({ quality: "720p", playUrl: "/api/v1/playback/hls/s1/master.m3u8?token=b&r=2" }), "720p", current)).toBe(true)
         expect(shouldReloadAfterChange(false, session({ quality: "720p", playUrl: "/api/v1/playback/hls/s1/master.m3u8?token=a&r=1" }), "720p", current)).toBe(false)
+        // A fresh token with the same revision is the same session: no reload (step 13 review).
+        expect(shouldReloadAfterChange(false, session({ quality: "720p", playUrl: "/api/v1/playback/hls/s1/master.m3u8?token=z&r=1" }), "720p", current)).toBe(false)
     })
 
     it("not when Auto's automatic retry got the same step-down back", () => {

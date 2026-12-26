@@ -186,7 +186,8 @@ export function isOlderDecision(answer: { playUrl?: string | null }, current: { 
 }
 
 /**
- * Whether the player reloads its stream after a quality change: when the link changed, except on
+ * Whether the player reloads its stream after a quality change: when the session was reopened (its
+ * link's revision changed; the token changes on every answer), except on
  * Auto's automatic retry that the server answered with the same step-down (nothing to gain from
  * reloading the original it already plays).
  */
@@ -198,5 +199,6 @@ export function shouldReloadAfterChange(
 ): boolean {
     if (!answer.playUrl) return false
     if (automatic && steppedDown(answer, asked)) return false
-    return sessionStreamUrl(answer.playUrl) !== currentStreamUrl
+    // The revision, not the whole link: the link's token is signed again on every answer.
+    return playUrlRevision(answer.playUrl) !== playUrlRevision(currentStreamUrl)
 }
