@@ -198,10 +198,13 @@ func (ps *playbackSessions) conversionStatus(m *Module) webapi.ConversionStatus 
 	return out
 }
 
-// conversionGuide is the hint next to the limit (plan §4.4). The 12 sessions are NVIDIA's limit
-// for GeForce GPUs (the NVENC session-limit test measures the real driver's); the 2 are the video
-// memory measured with the translation model loaded.
-const conversionGuide = "This GPU's encoder allows up to 12 conversions at once; with subtitle translation running its memory allows about 2."
+// conversionGuide is the hint next to the limit (plan §4.4). The 2 are the video memory measured
+// on the test server's RTX 3050 Laptop (4 GB) with the translation model loaded (about 800 MiB
+// free, about 290 MiB per conversion). It names no encoder session limit: GeForce drivers cap the
+// simultaneous encode sessions, and nothing here measures the real driver's number yet
+// (TestNVENCSessionLimit, run by hand on the test server, does; plan §4.4 asks for the measured
+// number before it is shown).
+const conversionGuide = "With subtitle translation running, the graphics card's memory allows about 2 conversions at once (each takes about 300 MB). The driver also limits how many videos its encoder converts at once, so raise this only after checking."
 
 func (ps *playbackSessions) close(coordinator interface{ Unsubscribe(string) }) {
 	ps.stop()

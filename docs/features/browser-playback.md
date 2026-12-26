@@ -115,7 +115,7 @@ were simulated, since the development machine has no GPU.)
 ### The admin's settings
 
 **Settings → Transcoding / Direct Play → Video conversion (debrid streams in the browser)** shows
-the server's self-check ("Video conversion: ready (NVIDIA GeForce RTX 3060, driver …)", or why
+the server's self-check ("Video conversion: ready (NVIDIA GeForce RTX 3050 Laptop GPU, driver 595.71.05)", or why
 not), how many conversions run now against the limit, and the temperatures the heat guard reads.
 It sets **Videos converted at once** (default 2, 0 turns conversion off, at most 32) and the
 temperatures at which no new conversion starts and at which they start again (CPU 85/75 °C, GPU
@@ -126,7 +126,8 @@ without a restart. More in the [owner's guide](../getting-started/video-conversi
 ![Before: no video conversion section](../images/video-conversion-settings-before.webp)
 ![After: the Video conversion section](../images/video-conversion-settings-after.webp)
 
-(The status in the screenshot is simulated: the development machine has no GPU.)
+(Simulated: the screenshot was taken on a development machine without a GPU, with the status an
+RTX 3050 Laptop would report; a real one from the test server replaces it later.)
 
 ### How it works
 

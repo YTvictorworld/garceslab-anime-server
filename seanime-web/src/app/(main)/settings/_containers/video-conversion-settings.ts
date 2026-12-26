@@ -69,3 +69,8 @@ export function conversionStatusLines(s: Playback_ConversionStatus | null | unde
     else if (s.tooHot) lines.push("Too hot: no new conversion starts.")
     return lines
 }
+
+/** The hint under the limit: what 0 does, then the server's guide for its card. */
+export function conversionLimitHelp(s: Playback_ConversionStatus | null | undefined): string {
+    return ["0 turns video conversion off.", s?.guide].filter(Boolean).join(" ")
+}

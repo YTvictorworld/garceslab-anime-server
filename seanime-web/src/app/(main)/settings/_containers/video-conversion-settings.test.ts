@@ -1,10 +1,10 @@
 import type { Playback_ConversionStatus } from "@/api/generated/types"
 import { describe, expect, it } from "vitest"
-import { conversionFormProblem, conversionFormValues, conversionSettingsToSave, conversionStatusLines } from "./video-conversion-settings"
+import { conversionFormProblem, conversionFormValues, conversionLimitHelp, conversionSettingsToSave, conversionStatusLines } from "./video-conversion-settings"
 
 const status: Playback_ConversionStatus = {
-    ready: true, message: "Video conversion: ready (NVIDIA GeForce RTX 3060, driver 595.45)", encoder: "nvenc", gpu: "NVIDIA GeForce RTX 3060",
-    driver: "595.45", maxSimultaneousConversions: 2, running: 1, tooHot: false, cpuTemperature: 61.4, cpuTemperatureKnown: true,
+    ready: true, message: "Video conversion: ready (NVIDIA GeForce RTX 3050 Laptop GPU, driver 595.71.05)", encoder: "nvenc", gpu: "NVIDIA GeForce RTX 3050 Laptop GPU",
+    driver: "595.71.05", maxSimultaneousConversions: 2, running: 1, tooHot: false, cpuTemperature: 61.4, cpuTemperatureKnown: true,
     gpuTemperature: 55, gpuTemperatureKnown: true, guide: "",
 }
 
@@ -31,9 +31,14 @@ describe("the video conversion settings", () => {
         expect(conversionFormProblem({ ...conversionFormValues({}), conversionCpuResume: 85 })).toContain("start again must be under")
     })
 
+    it("says what 0 does, then the server's guide", () => {
+        expect(conversionLimitHelp({ ...status, guide: "About 2 at once." })).toBe("0 turns video conversion off. About 2 at once.")
+        expect(conversionLimitHelp(undefined)).toBe("0 turns video conversion off.")
+    })
+
     it("shows the self-check, the slots in use and the temperatures", () => {
         expect(conversionStatusLines(status)).toEqual([
-            "Video conversion: ready (NVIDIA GeForce RTX 3060, driver 595.45)",
+            "Video conversion: ready (NVIDIA GeForce RTX 3050 Laptop GPU, driver 595.71.05)",
             "Converting now: 1 of 2.",
             "Temperatures: CPU 61 °C, GPU 55 °C.",
         ])

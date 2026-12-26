@@ -3,6 +3,7 @@ import { useGetConversionStatus } from "@/api/hooks/playback_sessions.hooks"
 import {
     conversionFormProblem,
     conversionFormValues,
+    conversionLimitHelp,
     conversionSettingsToSave,
     conversionStatusLines,
 } from "@/app/(main)/settings/_containers/video-conversion-settings"
@@ -198,7 +199,7 @@ export function MediastreamSettings(props: MediastreamSettingsProps) {
                                 label="Videos converted at once"
                                 min={0}
                                 max={32}
-                                help={conversionStatus?.guide || "0 turns video conversion off. Each conversion uses about 300 MB of the graphics card's memory; subtitle translation shares the card."}
+                                help={conversionLimitHelp(conversionStatus)}
                             />
                             <div className="flex gap-3 items-start">
                                 <Field.Number

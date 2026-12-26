@@ -31,3 +31,10 @@ func TestChooseRequestOfAStart(t *testing.T) {
 	r.OnQueue(1)
 	require.Equal(t, 1, queued)
 }
+
+// The hint next to the conversion limit gives the measured video-memory guide (about 2 with
+// translation running on the 4 GB card) and no encoder session number nothing has measured.
+func TestConversionGuideClaimsOnlyWhatWasMeasured(t *testing.T) {
+	require.Contains(t, conversionGuide, "about 2 conversions")
+	require.NotRegexp(t, `\b(8|12)\b`, conversionGuide)
+}

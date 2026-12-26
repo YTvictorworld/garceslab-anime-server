@@ -23,7 +23,8 @@ machines and CI only.
 
 ## The graphics card in `compose.yaml`
 
-The host needs the NVIDIA driver **520.56.06 or newer** (the test server has 595) and the
+The host needs the NVIDIA driver **520.56.06 or newer** (the test server has an RTX 3050 Laptop
+4 GB on driver 595.71.05) and the
 **NVIDIA Container Toolkit** with CDI (`nvidia-ctk cdi generate`; on NixOS
 `hardware.nvidia-container-toolkit.enable = true`). Add to the server's service:
 
@@ -44,7 +45,7 @@ encoder, `utility` gives it `nvidia-smi` for the memory and temperature readings
 2. `docker compose exec garceslab-anime ffmpeg -hide_banner -f lavfi -i testsrc2=size=256x144:duration=1 -vf format=nv12,hwupload_cuda -c:v h264_nvenc -f null -`
    ends without an error.
 3. **Settings → Transcoding / Direct Play → Video conversion** says "Video conversion: ready
-   (NVIDIA GeForce RTX 3060, driver 595.…)". The server checks at start and after each save of
+   (NVIDIA GeForce RTX 3050 Laptop GPU, driver 595.71.05)". The server checks at start and after each save of
    the settings; the log has the same line (`playback: Video conversion: …`).
 
 When it isn't ready the section says why, in the same words as the log:
@@ -65,6 +66,8 @@ admin setting):
 
 ![The Video conversion section](../images/video-conversion-settings-after.webp)
 
+(Screenshot with a simulated status: taken on a development machine without a GPU.)
+
 | Setting | Default | What it does |
 |---|---|---|
 | **Videos converted at once** | 2 | How many videos the card converts at the same time, for all viewers. **0 turns video conversion off.** At most 32. |
@@ -72,9 +75,11 @@ admin setting):
 | **Start again at CPU / GPU (°C)** | 75 / 72 | Conversions are accepted again at or under these. Must be under the stop temperature. |
 
 Changes apply to the **next** conversion, without a restart. A setting never changed follows the
-server's default. The hint under the limit is the guide for this card: the RTX 3060's encoder
-takes up to 12 conversions, but each one uses about 300 MB of its memory, and the subtitle
-translation's model shares the card, so **about 2** is right while translation runs.
+server's default. The hint under the limit is the guide measured on the test server's RTX 3050
+Laptop (4 GB): with the translation model loaded about 800 MB of video memory is free and each
+conversion takes about 300 MB, so **about 2** at once. GeForce drivers also cap how many videos
+the encoder converts at once; that number is measured on the test server
+(`TestNVENCSessionLimit`) before going above 2 makes sense.
 
 The section also shows how many conversions run now against the limit and the temperatures read.
 
