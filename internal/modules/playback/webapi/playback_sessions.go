@@ -195,6 +195,10 @@ func (h *Handler) HandleDeletePlaybackSession(c echo.Context) error {
 //	@param id - string - true - "The session id"
 //	@route /api/v1/playback/hls/{id}/* [GET]
 func (h *Handler) HandlePlaybackHLS(c echo.Context) error {
+	// The same check as the direct stream's bytes: may this request consume media.
+	if err := h.guardMediaConsumption(c); err != nil {
+		return nil
+	}
 	svc, clientID, ok := h.playbackOrEnded(c)
 	if !ok {
 		return nil

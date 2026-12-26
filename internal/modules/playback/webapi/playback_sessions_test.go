@@ -2,6 +2,9 @@ package webapi
 
 import (
 	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -9,6 +12,7 @@ import (
 	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/modules/playback/domain"
 
+	"github.com/labstack/echo/v4"
 	"github.com/stretchr/testify/require"
 )
 
@@ -58,4 +62,21 @@ func TestPlaybackSessionAnswer(t *testing.T) {
 		"playUrl":"/api/v1/playback/hls/s1/master.m3u8?token=T&r=0","network":"tailnet",
 		"audioTracks":[{"track":2,"language":"jpn","codec":"eac3","channels":6,"default":true}],
 		"subtitleTracks":[{"track":3,"language":"eng","kind":"image"}]}`, string(b))
+}
+
+// The HLS route has the direct stream's media consumption check: a request that may not consume
+// media is refused before the session is looked at.
+func TestPlaybackHLSChecksMediaConsumption(t *testing.T) {
+	asked := false
+	h := NewHandler(nil, nil, Ports{MediaConsumptionGuard: func(c echo.Context) error {
+		asked = true
+		_ = c.NoContent(http.StatusForbidden)
+		return errors.New("no")
+	}})
+	e := echo.New()
+	rec := httptest.NewRecorder()
+	c := e.NewContext(httptest.NewRequest(http.MethodGet, "/api/v1/playback/hls/s1/master.m3u8?token=x", nil), rec)
+	require.NoError(t, h.HandlePlaybackHLS(c))
+	require.True(t, asked)
+	require.Equal(t, http.StatusForbidden, rec.Code)
 }

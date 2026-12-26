@@ -453,6 +453,41 @@ func (s *Session) recordFinishedSegment(key string, seg int32, path string) {
 	s.finished[key][seg] = path
 }
 
+// segmentProtected reports whether seg is, for any running pipeline of the quality or track, the
+// segment its player asked for last or one of the next three: a segment reused by a
+// newer pipeline is protected by that pipeline's requests too, so it isn't unlinked between the
+// request that got its path and the answer that serves the file.
+func (s *Session) segmentProtected(reuseKey string, seg int32) bool {
+	for _, p := range s.pipelinesOf(reuseKey) {
+		last := p.lastRequested.Load()
+		if seg >= last && seg <= last+protectedAhead {
+			return true
+		}
+	}
+	return false
+}
+
+// pipelinesOf returns the session's running pipelines of the quality or track (a dropped one
+// serves no request any more).
+func (s *Session) pipelinesOf(reuseKey string) []*Pipeline {
+	var out []*Pipeline
+	s.videosMu.Lock()
+	for _, p := range s.videos {
+		if p.reuseKey == reuseKey {
+			out = append(out, p)
+		}
+	}
+	s.videosMu.Unlock()
+	s.audiosMu.Lock()
+	for _, p := range s.audios {
+		if p.reuseKey == reuseKey {
+			out = append(out, p)
+		}
+	}
+	s.audiosMu.Unlock()
+	return out
+}
+
 // segmentBusy reports whether a running ffmpeg of the quality or track is at seg (the segment it
 // listed last): a request for seg counts on that head, so its file must stay.
 func (s *Session) segmentBusy(reuseKey string, seg int32) bool {

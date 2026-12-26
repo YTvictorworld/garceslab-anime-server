@@ -33,6 +33,9 @@ type NewCassetteOptions struct {
 	// keep (0: DefaultSessionDiskCap and DefaultTotalDiskCap).
 	SessionDiskCap int64
 	TotalDiskCap   int64
+	// DiskBudget, when set, is the budget this converter shares with the server's other ones
+	// (the caps above are then the budget's, not these).
+	DiskBudget *DiskBudget
 }
 
 // ErrDestroyed is returned by a transcoder (or one of its sessions) after Destroy: a request that
@@ -98,7 +101,7 @@ func New(opts *NewCassetteOptions) (*Cassette, error) {
 			FfmpegPath:  opts.FfmpegPath,
 			FfprobePath: opts.FfprobePath,
 			FFprobe:     opts.FFprobe,
-			disk:        newDiskBudget(opts.SessionDiskCap, opts.TotalDiskCap),
+			disk:        diskBudgetFor(opts),
 		},
 		keyframes: newKeyframeCache(ctx),
 	}
@@ -233,6 +236,14 @@ func (c *Cassette) destroySession(key SessionKey) {
 	}
 	v.(*Session).Destroy()
 	c.tracker.sessionClosed(key)
+}
+
+// diskBudgetFor is the converter's budget: the shared one, else its own.
+func diskBudgetFor(opts *NewCassetteOptions) *DiskBudget {
+	if opts.DiskBudget != nil {
+		return opts.DiskBudget
+	}
+	return NewDiskBudget(opts.SessionDiskCap, opts.TotalDiskCap)
 }
 
 // closedKeyMemory is how long a closed session's key is refused: longer than any player keeps

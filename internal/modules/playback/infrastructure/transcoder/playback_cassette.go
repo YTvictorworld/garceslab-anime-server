@@ -37,6 +37,7 @@ func (r *Repository) PlaybackCassette() (*cassette.Cassette, error) {
 		FfmpegPath:  settings.FfmpegPath,
 		FfprobePath: settings.FfprobePath,
 		FFprobe:     r.mediaInfoExtractor.FFprobe(),
+		DiskBudget:  r.disk,
 	})
 	if err != nil {
 		return nil, err

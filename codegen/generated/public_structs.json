@@ -75750,6 +75750,17 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "DiskBudget",
+        "jsonName": "DiskBudget",
+        "goType": "DiskBudget",
+        "typescriptType": "DiskBudget",
+        "usedTypescriptType": "DiskBudget",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.DiskBudget",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -75885,6 +75896,94 @@
     "comments": [
       " Cassette is the top-level transcoding orchestrator.",
       " it manages sessions, client tracking, and resource allocation."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/disk.go",
+    "filename": "disk.go",
+    "name": "DiskBudget",
+    "formattedName": "DiskBudget",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "perSession",
+        "jsonName": "perSession",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "order",
+        "jsonName": "order",
+        "goType": "list.List",
+        "typescriptType": "List",
+        "usedTypescriptType": "List",
+        "usedStructName": "list.List",
+        "required": false,
+        "public": false,
+        "comments": [
+          " of *diskEntry, oldest first"
+        ]
+      },
+      {
+        "name": "byPath",
+        "jsonName": "byPath",
+        "goType": "map[string]list.Element",
+        "typescriptType": "Record\u003cstring, Element\u003e",
+        "usedTypescriptType": "Element",
+        "usedStructName": "list.Element",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "used",
+        "jsonName": "used",
+        "goType": "map[Session]int64",
+        "typescriptType": "Record\u003cSession, number\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "totalUsed",
+        "jsonName": "totalUsed",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "forgotten",
+        "jsonName": "forgotten",
+        "goType": "map[Session]__STRUCT__",
+        "inlineStructType": "map[Session]struct{\n}",
+        "typescriptType": "Record\u003cSession, { }\u003e",
+        "usedTypescriptType": "{ }",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " DiskBudget keeps the finished segments of every session, oldest first, and removes the oldest",
+      " ones past the caps. One budget is shared by every converter of the server (the local files'",
+      " transcoder and the playback sessions' converter, NewCassetteOptions.DiskBudget), so the total",
+      " cap holds for the server, not per converter."
     ]
   },
   {
@@ -77110,10 +77209,10 @@
       {
         "name": "disk",
         "jsonName": "disk",
-        "goType": "diskBudget",
-        "typescriptType": "diskBudget",
-        "usedTypescriptType": "diskBudget",
-        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.diskBudget",
+        "goType": "DiskBudget",
+        "typescriptType": "DiskBudget",
+        "usedTypescriptType": "DiskBudget",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.DiskBudget",
         "required": false,
         "public": false,
         "comments": []
@@ -77763,6 +77862,17 @@
         "typescriptType": "Cassette",
         "usedTypescriptType": "Cassette",
         "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Cassette",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "disk",
+        "jsonName": "disk",
+        "goType": "cassette.DiskBudget",
+        "typescriptType": "DiskBudget",
+        "usedTypescriptType": "DiskBudget",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.DiskBudget",
         "required": false,
         "public": false,
         "comments": []
@@ -107729,6 +107839,15 @@
         "usedStructName": "color.Palette",
         "required": false,
         "public": true,
+        "comments": []
+      },
+      {
+        "name": "packetPixels",
+        "jsonName": "packetPixels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
         "comments": []
       },
       {

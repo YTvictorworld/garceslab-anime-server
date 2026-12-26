@@ -745,6 +745,9 @@ VPS reached the home server **over Tailscale**, every internet request would arr
   address is classified as a proxy, not as a home device.
 - The VPS is a **trusted proxy that overwrites `X-Forwarded-For`** (never appends a client's own
   header), and the server only reads that header from the VPS's address.
+- TODO (before the VPS): the request boundary reads the **leftmost** `X-Forwarded-For` value from
+  a trusted proxy, which a client can set itself if a proxy appends; read the value the VPS wrote
+  (the rightmost one, or a header only the VPS sets) instead.
 - **Tokens in URLs** (`?token=`, `?k=`) are kept out of the VPS's and the server's access logs.
 - **TLS on the VPS.**
 - A **per-user conversion quota** (with accounts), on top of the global limit of section 4.4.

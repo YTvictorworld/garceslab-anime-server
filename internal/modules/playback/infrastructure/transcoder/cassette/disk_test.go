@@ -136,3 +136,72 @@ func TestSegmentTableUnmark(t *testing.T) {
 	require.True(t, st.MarkReady(0, 2, "c"))
 	require.False(t, st.Unmark(5, "c"))
 }
+
+// A segment reused by a newer pipeline (the session's pipelines were stopped, then a player came
+// back) is protected by the newer pipeline's requests: before, only the pipeline that made it
+// counted, so a reused segment could be unlinked between the request that got its path and the
+// answer serving it.
+func TestReusedSegmentsAreProtectedByTheirNewPipeline(t *testing.T) {
+	c := newCappedCassette(t, 3500, 1<<30)
+	src := remoteSource("session-reuse", "/media/episode.mkv")
+	keyedSegment(t, c, src, 0, "alex")
+	waitKeyframesSaved(t, c, src.Hash)
+	s := c.lookupSession(src.Key)
+	require.Eventually(t, func() bool {
+		return equalBools(onDisk(t, c, src.Key), []bool{true, true, true, true, false, true})
+	}, 5*time.Second, 5*time.Millisecond)
+
+	<-s.Kill()                         // the tracker stopped the pipelines; the finished segments stay for reuse
+	keyedSegment(t, c, src, 5, "alex") // the new pipeline serves 5 from the old file
+	keyedSegment(t, c, src, 4, "alex") // and makes 4 again: past the cap, the oldest go
+	require.Eventually(t, func() bool {
+		used, _ := c.settings.disk.usage(s)
+		return used == 3000
+	}, 5*time.Second, 5*time.Millisecond)
+	require.Equal(t, []bool{false, false, false, true, true, true}, onDisk(t, c, src.Key),
+		"segment 5, in the new pipeline's window, stayed")
+}
+
+// A segment an ffmpeg lists after its session was destroyed (a Destroy that gave up waiting for
+// it) isn't accounted again: it would never be freed.
+func TestNoAccountingAfterTheSessionIsForgotten(t *testing.T) {
+	c := newCappedCassette(t, 1<<30, 1<<30)
+	src := remoteSource("session-late-seg", "/media/episode.mkv")
+	keyedSegment(t, c, src, 0, "alex")
+	waitKeyframesSaved(t, c, src.Hash)
+	s := c.lookupSession(src.Key)
+	p := pipelineOf(s, false)
+	require.Eventually(t, func() bool { used, _ := c.settings.disk.usage(s); return used == 6000 }, 5*time.Second, 5*time.Millisecond)
+	path := p.segments.Path(0)
+	c.settings.disk.forgetSession(s)
+	c.settings.disk.add(p, 0, path) // late
+	used, total := c.settings.disk.usage(s)
+	require.Zero(t, used)
+	require.Zero(t, total)
+}
+
+// The local files' transcoder and the playback sessions' converter share one budget: its total
+// cap holds across both.
+func TestSharedDiskBudget(t *testing.T) {
+	budget := NewDiskBudget(1<<30, 9500)
+	logger := zerolog.Nop()
+	mk := func() *Cassette {
+		c, err := New(&NewCassetteOptions{Logger: &logger, HwAccelKind: "cpu", TempOutDir: t.TempDir(),
+			FfmpegPath: sizedFfmpeg(t), FfprobePath: writeScript(t, "ffprobe", sixKeyframes), DiskBudget: budget})
+		require.NoError(t, err)
+		t.Cleanup(c.Destroy)
+		return c
+	}
+	a, b := mk(), mk()
+	sa := remoteSource("shared-a", "/media/a.mkv")
+	keyedSegment(t, a, sa, 0, "alex")
+	waitKeyframesSaved(t, a, sa.Hash)
+	sb := remoteSource("shared-b", "/media/b.mkv")
+	keyedSegment(t, b, sb, 0, "sam")
+	waitKeyframesSaved(t, b, sb.Hash)
+	// As in TestTotalDiskCap: 9000 kept (each converter alone would keep its 6000: 12000).
+	require.Eventually(t, func() bool {
+		_, total := budget.usage(nil)
+		return total == 9000
+	}, 5*time.Second, 5*time.Millisecond)
+}

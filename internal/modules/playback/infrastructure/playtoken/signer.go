@@ -7,8 +7,12 @@
 // tokens last 24 h for any viewer. Here:
 //   - the secret is 32 random bytes made when the server starts, never derived from the password
 //     or a constant (a restart invalidates every token; sessions don't survive one either);
-//   - a token is bound to the session id, the client id of the viewer that opened it and the URL
-//     prefix it may open, so another viewer's or another session's token is refused;
+//   - a token is bound to the session id, the client id of the device that opened it and the URL
+//     prefix it may open, so a token copied to another session or path is refused. The client id
+//     is what the client identity middleware resolved, often the HttpOnly cookie, which proves
+//     nothing by itself (client_identity.go): the binding stops a leaked link from being used by
+//     a device with another cookie, not a device that also copies the cookie. The token is a
+//     capability for one session, not proof of who the viewer is;
 //   - it lasts the session's life, at most MaxLifetime (12 h).
 package playtoken
 

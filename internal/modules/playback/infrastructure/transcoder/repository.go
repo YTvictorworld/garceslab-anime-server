@@ -40,6 +40,9 @@ type (
 		// guarded by playbackMu.
 		playbackMu       sync.Mutex
 		playbackCassette *cassette.Cassette
+		// disk is the segments' disk budget shared by both converters (the local files' and the
+		// playback sessions'), so its total cap holds for the server.
+		disk *cassette.DiskBudget
 
 		// beforeTranscoderRestart, when set (tests only), runs at the start of every transcoder
 		// restart, before it waits for its turn (initMu).
@@ -62,6 +65,7 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 		wsEventManager:       opts.WSEventManager,
 		mediacoreCoordinator: opts.MediacoreCoordinator,
 		fileCacher:           opts.FileCacher,
+		disk:                 cassette.NewDiskBudget(0, 0),
 		mediaInfoExtractor:   videofile.NewMediaInfoExtractor(opts.FileCacher, opts.Logger),
 	}
 	ret.playbackManager = NewPlaybackManager(ret)
@@ -298,6 +302,7 @@ func (r *Repository) initializeTranscoder() bool {
 		HwAccelCustomSettings: settings.MustGet().TranscodeHwAccelCustomSettings,
 		TempOutDir:            transcodeDir,
 		FFprobe:               r.mediaInfoExtractor.FFprobe(),
+		DiskBudget:            r.disk,
 	}
 
 	tc, err := cassette.New(opts)

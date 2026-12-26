@@ -49,7 +49,7 @@ type Settings struct {
 	FFprobe *videofile.FFprobe
 
 	// disk keeps the segments within the disk caps (nil: no caps).
-	disk *diskBudget
+	disk *DiskBudget
 
 	// ffmpegWaitDelay is defaultFfmpegWaitDelay when zero (tests make it longer).
 	ffmpegWaitDelay time.Duration

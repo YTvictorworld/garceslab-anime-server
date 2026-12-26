@@ -162,3 +162,10 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   most two full-size bitmaps. Decoding now costs a few milliseconds per full-size bitmap made of
   at least 3 KiB of data (about a third of a second of CPU per MiB of crafted data, measured,
   against about 26 s before). Tests in `pgs_test.go`.
+- **Smaller fixes from the review of step 10** (`internal/host/routes.go`, Seanime's cassette
+  `disk.go`, `session.go`, `cassette.go`, the transcoder repository, `infrastructure/playtoken/`,
+  `webapi/playback_sessions.go`, the plan's VPS notes): playback session requests are left out of
+  the request log (their `?token=`); one disk budget for both converters (the total cap is the
+  server's); a reused segment is protected by the pipeline that serves it; a late segment of a
+  destroyed session isn't accounted again; the HLS route has the media consumption check of the
+  direct stream; the token signer's comment says what the client id binding guarantees.

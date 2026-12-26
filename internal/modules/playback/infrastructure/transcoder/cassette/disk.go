@@ -28,16 +28,17 @@ const (
 // diskEntry is one finished segment file.
 type diskEntry struct {
 	session *Session
-	reuse   string       // the pipeline's quality or track (Pipeline.reuseKey)
-	last    func() int32 // the segment its pipeline's player asked for last
+	reuse   string // the pipeline's quality or track (Pipeline.reuseKey)
 	seg     int32
 	path    string
 	size    int64
 }
 
-// diskBudget keeps the finished segments of every session, oldest first, and removes the oldest
-// ones past the caps.
-type diskBudget struct {
+// DiskBudget keeps the finished segments of every session, oldest first, and removes the oldest
+// ones past the caps. One budget is shared by every converter of the server (the local files'
+// transcoder and the playback sessions' converter, NewCassetteOptions.DiskBudget), so the total
+// cap holds for the server, not per converter.
+type DiskBudget struct {
 	perSession, total int64
 
 	mu        sync.Mutex
@@ -45,27 +46,35 @@ type diskBudget struct {
 	byPath    map[string]*list.Element
 	used      map[*Session]int64
 	totalUsed int64
+	// forgotten are the sessions forgetSession dropped: a segment one of their ffmpeg lists late
+	// (after a Destroy that gave up waiting) isn't accounted again, or it would never be freed.
+	forgotten map[*Session]struct{}
 }
 
-func newDiskBudget(perSession, total int64) *diskBudget {
+// NewDiskBudget makes a budget with these caps (0: the defaults).
+func NewDiskBudget(perSession, total int64) *DiskBudget {
 	if perSession <= 0 {
 		perSession = DefaultSessionDiskCap
 	}
 	if total <= 0 {
 		total = DefaultTotalDiskCap
 	}
-	return &diskBudget{perSession: perSession, total: total, order: list.New(),
-		byPath: map[string]*list.Element{}, used: map[*Session]int64{}}
+	return &DiskBudget{perSession: perSession, total: total, order: list.New(),
+		byPath: map[string]*list.Element{}, used: map[*Session]int64{}, forgotten: map[*Session]struct{}{}}
 }
 
 // add records a segment p just finished, then removes the oldest segments past the caps.
-func (b *diskBudget) add(p *Pipeline, seg int32, path string) {
+func (b *DiskBudget) add(p *Pipeline, seg int32, path string) {
 	info, err := os.Stat(path)
 	if err != nil {
 		return
 	}
-	e := &diskEntry{session: p.session, reuse: p.reuseKey, last: p.lastRequested.Load, seg: seg, path: path, size: info.Size()}
+	e := &diskEntry{session: p.session, reuse: p.reuseKey, seg: seg, path: path, size: info.Size()}
 	b.mu.Lock()
+	if _, gone := b.forgotten[e.session]; gone {
+		b.mu.Unlock()
+		return
+	}
 	if _, known := b.byPath[path]; known {
 		b.mu.Unlock()
 		return
@@ -82,13 +91,13 @@ func (b *diskBudget) add(p *Pipeline, seg int32, path string) {
 
 // overLocked takes out of the accounting, and returns, the oldest unprotected segments to remove
 // so that s is within its cap and all sessions within theirs.
-func (b *diskBudget) overLocked(s *Session) []*diskEntry {
+func (b *DiskBudget) overLocked(s *Session) []*diskEntry {
 	var victims []*diskEntry
 	take := func(within func(*diskEntry) bool, over func() bool) {
 		for el := b.order.Front(); el != nil && over(); {
 			next := el.Next()
 			e := el.Value.(*diskEntry)
-			if within(e) && !e.protected() && !e.session.segmentBusy(e.reuse, e.seg) {
+			if within(e) && !e.session.segmentProtected(e.reuse, e.seg) && !e.session.segmentBusy(e.reuse, e.seg) {
 				b.removeLocked(el)
 				victims = append(victims, e)
 			}
@@ -100,14 +109,7 @@ func (b *diskBudget) overLocked(s *Session) []*diskEntry {
 	return victims
 }
 
-// protected reports whether the segment is the one its pipeline's player asked for last, or one
-// of the next three.
-func (e *diskEntry) protected() bool {
-	last := e.last()
-	return e.seg >= last && e.seg <= last+protectedAhead
-}
-
-func (b *diskBudget) removeLocked(el *list.Element) {
+func (b *DiskBudget) removeLocked(el *list.Element) {
 	e := b.order.Remove(el).(*diskEntry)
 	delete(b.byPath, e.path)
 	b.used[e.session] -= e.size
@@ -119,9 +121,10 @@ func (b *diskBudget) removeLocked(el *list.Element) {
 
 // forgetSession drops a destroyed session's segments from the accounting (its folder is removed
 // with it).
-func (b *diskBudget) forgetSession(s *Session) {
+func (b *DiskBudget) forgetSession(s *Session) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	b.forgotten[s] = struct{}{}
 	for el := b.order.Front(); el != nil; {
 		next := el.Next()
 		if el.Value.(*diskEntry).session == s {
@@ -132,7 +135,7 @@ func (b *diskBudget) forgetSession(s *Session) {
 }
 
 // usage returns the bytes s keeps and the bytes all sessions keep.
-func (b *diskBudget) usage(s *Session) (int64, int64) {
+func (b *DiskBudget) usage(s *Session) (int64, int64) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	return b.used[s], b.totalUsed
