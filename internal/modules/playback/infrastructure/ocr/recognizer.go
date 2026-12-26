@@ -87,6 +87,9 @@ func (r *Recognizer) Run(ctx context.Context, job ocrtracks.Job, wait func(conte
 		if text == "" {
 			return nil
 		}
+		if len(cues) >= domain.OCRMaxCues {
+			return errTrackFull
+		}
 		top := ev.CanvasHeight > 0 && ev.Y+ev.Height <= ev.CanvasHeight/2
 		cues = append(cues, domain.OCRCue{Start: ev.Start, End: ev.End, Text: text, Top: top})
 		stats.Kept++
@@ -94,8 +97,14 @@ func (r *Recognizer) Run(ctx context.Context, job ocrtracks.Job, wait func(conte
 		return nil
 	})
 	progress(cues, stats)
+	if errors.Is(err, errTrackFull) {
+		return nil // the rest of the track is left out (domain.OCRMaxCues)
+	}
 	return err
 }
+
+// errTrackFull ends a track's reading at domain.OCRMaxCues lines.
+var errTrackFull = errors.New("ocr: the track has the most lines kept")
 
 // pacedReader reads at most rate bytes a second (a background read never takes the viewer's
 // bandwidth); seeking is free.

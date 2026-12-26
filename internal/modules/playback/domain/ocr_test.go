@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -130,4 +131,23 @@ func TestNeedsOCR(t *testing.T) {
 	require.EqualValues(t, 4, s.Track)
 	_, ok = NeedsOCR([]SubtitleStream{pgs(3, "eng"), text(4, "en")}, []string{"es"}, DefaultOCRTranslatable())
 	require.False(t, ok)
+}
+
+// Review MEDIUM 1: an OCR track's text has a cap of lines and bytes, and cues are put in time
+// order once.
+func TestOCRTrackCaps(t *testing.T) {
+	var cues []OCRCue
+	for i := 0; i < OCRMaxCues+50; i++ {
+		cues = append(cues, OCRCue{Start: time.Duration(OCRMaxCues+50-i) * time.Second, End: time.Duration(OCRMaxCues+51-i) * time.Second, Text: "a line"})
+	}
+	sorted := SortOCRCues(cues)
+	require.Equal(t, time.Second, sorted[0].Start)
+	require.Equal(t, time.Duration(OCRMaxCues+50)*time.Second, cues[0].Start, "the input is left as it was")
+	require.Equal(t, OCRMaxCues, strings.Count(FormatSRT(sorted), " --> "))
+
+	long := strings.Repeat("x", 1<<20)
+	srt := FormatSRT([]OCRCue{{Start: 0, End: time.Second, Text: long}, {Start: time.Second, End: 2 * time.Second, Text: long},
+		{Start: 2 * time.Second, End: 3 * time.Second, Text: long}})
+	require.LessOrEqual(t, len(srt), OCRMaxSRTBytes)
+	require.Equal(t, 1, strings.Count(srt, " --> "))
 }

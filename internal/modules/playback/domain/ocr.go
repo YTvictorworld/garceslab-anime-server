@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -203,15 +204,35 @@ func FormatSRT(cues []OCRCue) string {
 		if strings.TrimSpace(c.Text) == "" || c.End <= c.Start {
 			continue
 		}
-		n++
-		fmt.Fprintf(&b, "%d\n%s --> %s\n", n, srtTime(c.Start), srtTime(c.End))
+		var cue strings.Builder
+		fmt.Fprintf(&cue, "%d\n%s --> %s\n", n+1, srtTime(c.Start), srtTime(c.End))
 		if c.Top {
-			b.WriteString(`{\an8}`)
+			cue.WriteString(`{\an8}`)
 		}
-		b.WriteString(c.Text)
-		b.WriteString("\n\n")
+		cue.WriteString(c.Text)
+		cue.WriteString("\n\n")
+		if n >= OCRMaxCues || b.Len()+cue.Len() > OCRMaxSRTBytes {
+			break // a track's text has a size limit
+		}
+		n++
+		b.WriteString(cue.String())
 	}
 	return b.String()
+}
+
+// OCRMaxCues and OCRMaxSRTBytes cap an OCR track: more lines than any episode or film has, and a
+// text far larger than theirs. Past them the rest of the track is left out.
+const (
+	OCRMaxCues     = 10_000
+	OCRMaxSRTBytes = 2 << 20
+)
+
+// SortOCRCues returns the cues in time order (a copy; equal starts keep their order). Display
+// sets come in file order, which a read from the viewer's position makes out of time order.
+func SortOCRCues(cues []OCRCue) []OCRCue {
+	out := append([]OCRCue(nil), cues...)
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Start < out[j].Start })
+	return out
 }
 
 func srtTime(d time.Duration) string {

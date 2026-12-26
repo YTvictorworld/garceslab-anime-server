@@ -19,9 +19,9 @@ const (
 	RequestsPerMinute = 5
 	// HeatEvery is how often the CPU temperature is read while the worker waits.
 	HeatEvery = 5 * time.Second
-	// partialEvery is how many new lines make the worker save the track while it works (the first
-	// lines are there within seconds).
-	partialEvery = 10
+	// SaveEvery is how often the worker saves a track while it works (the first lines are there
+	// within seconds; saving sorts and writes the whole text, so it isn't done per line).
+	SaveEvery = 5 * time.Second
 )
 
 // HeatLimits: OCR waits at a CPU median of 90 °C and resumes at 85 (plan §5.6). The GPU isn't
@@ -307,17 +307,18 @@ func (s *Service) run(ctx context.Context, job Job) {
 	}()
 	start := s.opts.Now()
 	rec := Record{File: job.File, Track: job.Track, Lang: job.Lang, State: domain.OCRWorking}
-	saved := 0
+	lastSave := start
+	savedCues := 0
 	var last []domain.OCRCue
 	var lastStats Stats
 	save := func(cues []domain.OCRCue, st Stats, state domain.OCRState) {
 		rec.Stats, rec.State, rec.Update = st, state, s.opts.Now()
-		_ = s.opts.Store.Save(rec, []byte(domain.FormatSRT(sortedCues(cues))))
+		_ = s.opts.Store.Save(rec, []byte(domain.FormatSRT(domain.SortOCRCues(cues))))
 	}
 	err := s.opts.Recognizer.Run(ctx, job, s.waitCool, func(cues []domain.OCRCue, st Stats) {
 		last, lastStats = cues, st
-		if len(cues)-saved >= partialEvery {
-			saved = len(cues)
+		if now := s.opts.Now(); len(cues) > savedCues && now.Sub(lastSave) >= SaveEvery {
+			lastSave, savedCues = now, len(cues)
 			save(cues, st, domain.OCRWorking)
 		}
 	})
@@ -366,14 +367,4 @@ func (s *Service) hot() bool {
 	}
 	s.seq = seq
 	return s.guard.Add(cpu, gpu, HeatLimits())
-}
-
-func sortedCues(cues []domain.OCRCue) []domain.OCRCue {
-	out := append([]domain.OCRCue(nil), cues...)
-	for i := 1; i < len(out); i++ {
-		for j := i; j > 0 && out[j].Start < out[j-1].Start; j-- {
-			out[j], out[j-1] = out[j-1], out[j]
-		}
-	}
-	return out
 }

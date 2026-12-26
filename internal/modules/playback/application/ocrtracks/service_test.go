@@ -3,6 +3,7 @@ package ocrtracks
 import (
 	"context"
 	"errors"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -14,10 +15,11 @@ import (
 )
 
 type memStore struct {
-	mu   sync.Mutex
-	recs map[string]Record
-	srt  map[string][]byte
-	sets int
+	mu    sync.Mutex
+	recs  map[string]Record
+	srt   map[string][]byte
+	sets  int
+	saves int
 }
 
 func newMemStore() *memStore { return &memStore{recs: map[string]Record{}, srt: map[string][]byte{}} }
@@ -42,6 +44,7 @@ func (m *memStore) List(f domain.OCRFile) []Record {
 func (m *memStore) Save(r Record, srt []byte) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.saves++
 	m.recs[jobKey(r.File, r.Track)] = r
 	m.srt[jobKey(r.File, r.Track)] = srt
 	return nil
@@ -272,10 +275,39 @@ func TestOCRWaitsWhileHot(t *testing.T) {
 
 // The worker saves the track while it works: the first lines are there before the end.
 func TestOCRSavesWhileItWorks(t *testing.T) {
-	rec := &fakeRecognizer{n: partialEvery + 2}
-	s, store, _ := newTestService(t, rec)
+	// Each line takes 2 s of (fake) time: the track is saved while it works, every SaveEvery.
+	var mu sync.Mutex
+	now := time.Unix(1_800_000_000, 0)
+	clock := func() time.Time { mu.Lock(); defer mu.Unlock(); now = now.Add(2 * time.Second); return now }
+	rec := &fakeRecognizer{n: 12}
+	s, store, _ := newTestService(t, rec, func(o *Options) { o.Now = clock })
 	_, err := s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
 	require.NoError(t, err)
 	r := waitState(t, store, domain.OCRReady)
-	require.Equal(t, partialEvery+2, r.Stats.Kept)
+	require.Equal(t, 12, r.Stats.Kept)
+	store.mu.Lock()
+	saves := store.saves
+	store.mu.Unlock()
+	require.Greater(t, saves, 2, "saved while working, not only at the end")
+	require.Less(t, saves, 12, "not on every line")
+}
+
+// Review MEDIUM 1: a track of many identical bitmaps (recognised once, so no Tesseract time) in
+// reverse time order used to cost minutes of sorting the whole text every 10 lines. Saving sorts
+// once per save, saves on a timer, and the text has a cap of lines and bytes.
+func TestOCRManyLinesInReverseOrderAreCheap(t *testing.T) {
+	rec := &fakeRecognizer{n: 20_000}
+	s, store, _ := newTestService(t, rec)
+	start := time.Now()
+	_, err := s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	require.NoError(t, err)
+	waitState(t, store, domain.OCRReady)
+	require.Less(t, time.Since(start), 3*time.Second)
+	srt, err := store.ReadSRT(file, 4)
+	require.NoError(t, err)
+	require.LessOrEqual(t, len(srt), domain.OCRMaxSRTBytes)
+	n := strings.Count(string(srt), " --> ")
+	require.LessOrEqual(t, n, domain.OCRMaxCues)
+	require.Greater(t, n, 1000)
+	require.True(t, strings.HasPrefix(string(srt), "1\n00:00:01,000 --> "), "in time order: the earliest line first")
 }
