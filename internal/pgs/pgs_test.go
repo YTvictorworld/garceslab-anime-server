@@ -7,7 +7,9 @@ import (
 	"image"
 	"image/color"
 	"math/rand/v2"
+	"runtime"
 	"testing"
+	"time"
 
 	"seanime/internal/testutil/pgsfixture"
 
@@ -270,14 +272,18 @@ func TestRefusesObjectsOverTheLimits(t *testing.T) {
 	require.Equal(t, image.Rect(0, 0, MaxObjectWidth, MaxObjectHeight), img.Bounds())
 }
 
-// An object's data is capped across its segments, and its declared length (24 bits, up to
-// 16 MiB) never sizes a buffer past the cap.
+// An object's data is capped: its declared length (24 bits, up to 16 MiB) may not pass the cap,
+// sizes no buffer, and its segments may carry no more than it declares.
 func TestCapsObjectDataAcrossSegments(t *testing.T) {
 	d := NewPgsDecoder()
 	_, err := d.DecodePacket(odsFirst(7, false, 0xFFFFFF, 1920, 1080, []byte{0, 0}))
+	require.ErrorIs(t, err, ErrTooLarge, "16 MiB declared")
+	require.Nil(t, d.currentObject)
+
+	_, err = d.DecodePacket(odsFirst(7, false, MaxObjectDataBytes+4, 1920, 1080, []byte{0, 0}))
 	require.NoError(t, err)
 	require.NotNil(t, d.currentObject)
-	require.LessOrEqual(t, cap(d.currentObject.Data), MaxObjectDataBytes)
+	require.LessOrEqual(t, cap(d.currentObject.Data), 64, "the declared length sizes no buffer")
 
 	chunk := make([]byte, 0xFFFF-4)
 	var last error
@@ -286,14 +292,21 @@ func TestCapsObjectDataAcrossSegments(t *testing.T) {
 			break
 		}
 	}
-	require.ErrorIs(t, last, ErrTooLarge)
+	require.ErrorIs(t, last, ErrMalformed, "more than the declared length")
 	require.Nil(t, d.currentObject, "the oversized object is dropped")
+
+	_, err = d.DecodePacket(odsFirst(9, false, 4+4, 10, 1, []byte{0, 0, 0}))
+	require.NoError(t, err)
+	_, err = d.DecodePacket(odsNext(9, true, []byte{0, 0}))
+	require.ErrorIs(t, err, ErrMalformed, "5 bytes where 4 were declared")
+	_, err = d.DecodePacket(odsFirst(9, false, 4+1, 10, 1, []byte{0, 0}))
+	require.ErrorIs(t, err, ErrMalformed, "the first segment carries more than declared")
 
 	// Continuations of an object that never started (or of another id) are ignored.
 	img, err := d.DecodePacket(odsNext(7, true, chunk))
 	require.NoError(t, err)
 	require.Nil(t, img)
-	_, err = d.DecodePacket(odsFirst(8, false, 100, 10, 1, []byte{0x00, 0x0A}))
+	_, err = d.DecodePacket(odsFirst(8, false, 4+4, 10, 1, []byte{0x00, 0x0A}))
 	require.NoError(t, err)
 	img, err = d.DecodePacket(odsNext(9, true, []byte{0, 0}))
 	require.NoError(t, err)
@@ -301,6 +314,37 @@ func TestCapsObjectDataAcrossSegments(t *testing.T) {
 	img, err = d.DecodePacket(odsNext(8, true, []byte{0, 0}))
 	require.NoError(t, err)
 	require.Equal(t, image.Rect(0, 0, 10, 1), img.Bounds())
+}
+
+// bytesAllocated is how many bytes f allocates.
+func bytesAllocated(f func()) uint64 {
+	var before, after runtime.MemStats
+	runtime.GC()
+	runtime.ReadMemStats(&before)
+	f()
+	runtime.ReadMemStats(&after)
+	return after.TotalAlloc - before.TotalAlloc
+}
+
+// A packet of thousands of 14-byte "first segment" objects declaring 16 MiB each made the
+// decoder allocate (and zero) 4 MiB per segment: 1.8 s for one 64 KiB packet, minutes for a
+// compressed 16 MiB one. Now the declared length sizes nothing and a packet holds at most
+// MaxObjectSegmentsPerPacket object segments.
+func TestCraftedObjectSegmentsCostLittle(t *testing.T) {
+	for name, declared := range map[string]uint32{"16 MiB declared": 0xFFFFFF, "nothing declared": 4, "a full object declared": MaxObjectDataBytes + 4} {
+		t.Run(name, func(t *testing.T) {
+			var packet []byte
+			for range 4681 {
+				packet = append(packet, odsFirst(1, false, declared, 1, 1, nil)...)
+			}
+			var err error
+			start := time.Now()
+			n := bytesAllocated(func() { _, err = NewPgsDecoder().DecodePacket(packet) })
+			require.Error(t, err)
+			require.Less(t, n, uint64(1<<20), "allocated %d bytes", n)
+			require.Less(t, time.Since(start), time.Second)
+		})
+	}
 }
 
 // A composition listing more objects than the limit is refused; one packet may decode at most
@@ -324,7 +368,7 @@ func TestCapsObjectCounts(t *testing.T) {
 	require.NotNil(t, img)
 
 	for i := range 3 * MaxStoredObjects {
-		_, err := d.DecodePacket(append(odsFirst(uint16(i), false, 0, 8, 8, rleLines(8, 4)), odsNext(uint16(i), true, rleLines(8, 4))...))
+		_, err := d.DecodePacket(append(odsFirst(uint16(i), false, uint32(len(rleLines(8, 8))+4), 8, 8, rleLines(8, 4)), odsNext(uint16(i), true, rleLines(8, 4))...))
 		require.NoError(t, err)
 	}
 	require.Len(t, d.objects, MaxStoredObjects)

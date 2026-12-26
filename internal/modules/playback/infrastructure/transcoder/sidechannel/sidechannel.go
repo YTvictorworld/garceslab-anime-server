@@ -25,6 +25,7 @@ import (
 	"io"
 	"math"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	matroska "seanime/internal/modules/playback/contracts/matroska"
@@ -53,6 +54,12 @@ type Options struct {
 	// FileSize is the file's length, for the start of a file without Cues (0: start at 0).
 	FileSize int64
 	Logger   *zerolog.Logger
+
+	// Generations numbers the channel's generations (nil: its own counter, from 1). The player
+	// drops a batch whose generation is lower than the last it saw for the same playback id, so
+	// every channel that sends for one playback id must share one counter: a channel made again
+	// for the same playback (the session reopened on another audio track) goes on from there.
+	Generations *atomic.Int64
 
 	// FlushInterval and MaxBatch shape the messages (defaults 100 ms and 200 events): events
 	// are sent in batches, the first one of a generation at once.
@@ -85,6 +92,9 @@ func New(opts Options) *Channel {
 	if opts.Logger == nil {
 		opts.Logger = new(zerolog.Nop())
 	}
+	if opts.Generations == nil {
+		opts.Generations = new(atomic.Int64)
+	}
 	return &Channel{opts: opts}
 }
 
@@ -103,8 +113,8 @@ func (c *Channel) Seek(seconds float64) int64 {
 	if c.cancel != nil {
 		c.cancel()
 	}
-	c.generation++
-	gen := c.generation
+	gen := c.opts.Generations.Add(1)
+	c.generation = gen
 	c.sent = map[[sha256.Size]byte]struct{}{}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})

@@ -589,14 +589,19 @@ type blockingUpstream struct {
 	mu      sync.Mutex
 	calls   int
 	file    []byte
+	expired bool // Size answers ErrSourceExpired once released
 }
 
 func (b *blockingUpstream) Size(ctx context.Context) (int64, error) {
 	b.mu.Lock()
 	b.calls++
+	expired := b.expired
 	b.mu.Unlock()
 	select {
 	case <-b.release:
+		if expired {
+			return 0, ErrSourceExpired
+		}
 		return int64(len(b.file)), nil
 	case <-ctx.Done():
 		return 0, ctx.Err()
@@ -686,4 +691,67 @@ func TestServer_UnregisterDuringSizeRequest(t *testing.T) {
 	}
 	close(up.release)
 	require.Equal(t, http.StatusBadGateway, <-status)
+}
+
+// An expired link found by the size request is remembered before the readers waiting for that
+// request wake up: they answer it at once instead of asking the service again.
+func TestServer_WaitersSeeAnExpiredLinkWithoutAskingAgain(t *testing.T) {
+	up := &blockingUpstream{release: make(chan struct{}), file: []byte("x"), expired: true}
+	s, _ := newServer(t)
+	u, err := s.Register("s1", up)
+	require.NoError(t, err)
+	statuses := make(chan int, 3)
+	for range 3 {
+		go func() {
+			resp, err := http.Get(u)
+			if err != nil {
+				statuses <- 0
+				return
+			}
+			resp.Body.Close()
+			statuses <- resp.StatusCode
+		}()
+	}
+	require.Eventually(t, func() bool {
+		up.mu.Lock()
+		defer up.mu.Unlock()
+		return up.calls == 1
+	}, 5*time.Second, 5*time.Millisecond)
+	time.Sleep(50 * time.Millisecond) // the other two are waiting for that request
+	close(up.release)
+	for range 3 {
+		require.Equal(t, http.StatusGone, <-statuses)
+	}
+	up.mu.Lock()
+	require.Equal(t, 1, up.calls, "the waiters didn't ask again")
+	up.mu.Unlock()
+	require.ErrorIs(t, s.Failure("s1"), ErrSourceExpired)
+}
+
+// The same at the session's level, without the answer path (which also remembers it, a moment
+// later): the size request's own expiry is what the waiters see.
+func TestSessionPrepareRemembersAnExpiredLinkForItsWaiters(t *testing.T) {
+	up := &blockingUpstream{release: make(chan struct{}), file: []byte("x"), expired: true}
+	sess := &session{id: "s1", upstream: up}
+	logger := zerolog.Nop()
+	errs := make(chan error, 3)
+	for range 3 {
+		go func() {
+			_, _, err := sess.prepare(context.Background(), context.Background(), &logger)
+			errs <- err
+		}()
+	}
+	require.Eventually(t, func() bool {
+		up.mu.Lock()
+		defer up.mu.Unlock()
+		return up.calls == 1
+	}, 5*time.Second, 5*time.Millisecond)
+	time.Sleep(50 * time.Millisecond)
+	close(up.release)
+	for range 3 {
+		require.ErrorIs(t, <-errs, ErrSourceExpired)
+	}
+	up.mu.Lock()
+	require.Equal(t, 1, up.calls)
+	up.mu.Unlock()
 }

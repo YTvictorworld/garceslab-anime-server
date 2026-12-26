@@ -76583,6 +76583,17 @@
         "comments": []
       },
       {
+        "name": "Generations",
+        "jsonName": "Generations",
+        "goType": "atomic.Int64",
+        "typescriptType": "Int64",
+        "usedTypescriptType": "Int64",
+        "usedStructName": "atomic.Int64",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "FlushInterval",
         "jsonName": "FlushInterval",
         "goType": "time.Duration",
@@ -106087,6 +106098,15 @@
         "typescriptType": "boolean",
         "required": true,
         "public": true,
+        "comments": []
+      },
+      {
+        "name": "declared",
+        "jsonName": "declared",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
         "comments": []
       }
     ],

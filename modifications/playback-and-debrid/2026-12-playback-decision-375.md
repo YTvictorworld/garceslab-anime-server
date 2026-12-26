@@ -1,7 +1,7 @@
 # Playing any stream on any device: the playback decision (#375)
 
 Date: 2026-12
-Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/modules/playback/README.md`, `internal/modules/playback/contracts/matroska/metadata.go`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/playback/infrastructure/matroska/source.go`, `internal/modules/playback/domain/`, `internal/modules/playback/infrastructure/transcoder/cassette/`, `internal/modules/playback/infrastructure/loopback/`, `internal/util/http/filestream.go`, `internal/shared/logging/redact_error.go`, `internal/pgs/pgs.go`, `internal/modules/playback/infrastructure/transcoder/sidechannel/`, `internal/modules/security/`, `internal/modules/playback/infrastructure/playtoken/`
+Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/modules/playback/README.md`, `internal/modules/playback/contracts/matroska/metadata.go`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/playback/infrastructure/matroska/source.go`, `internal/modules/playback/domain/`, `internal/modules/playback/infrastructure/transcoder/cassette/`, `internal/modules/playback/infrastructure/loopback/`, `internal/util/http/filestream.go`, `internal/shared/logging/redact_error.go`, `internal/pgs/pgs.go`, `internal/modules/playback/infrastructure/transcoder/sidechannel/`, `internal/modules/security/`, `internal/modules/playback/infrastructure/playtoken/`, `internal/modules/playback/infrastructure/transcoder/videofile/`
 
 ## 2026-12 (playback: describing a file and choosing how it plays on each device, #375)
 
@@ -98,3 +98,19 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   link signer (a public constant without a server password, 24 h, any viewer). First part of
   step 10 of the plan. Tests in `security/webapi/network_test.go`, `playtoken/signer_test.go`,
   `domain/network_test.go`.
+- **Fixes from the review of steps 8–9** (`internal/pgs/pgs.go`, `infrastructure/loopback/`,
+  `infrastructure/matroska/mkvparser.go`, `infrastructure/transcoder/sidechannel/`,
+  `infrastructure/transcoder/videofile/`, Seanime's cassette `source.go`): an object's declared
+  data length sized its buffer, so thousands of 14-byte segments declaring 16 MiB each cost
+  seconds of CPU per packet: the length now only bounds what the object's segments may carry
+  (more is refused, and a length over the cap too), the buffer grows with the data, and a packet
+  holds at most 256 object segments. An expired link found by the loopback source's size request
+  is remembered before the readers waiting for it wake. The Matroska parser logs a subtitle read
+  stopped on purpose (a seek closes its reader) at debug level. Side channels of one playback can
+  share their generation counter (the player drops a lower generation). One function builds the
+  proxy-free environment of every ffmpeg the transcoder runs on a loopback URL (the attachments'
+  extraction too), and the ffprobe library, which can't be given one, refuses loopback URLs.
+  Image subtitle objects over 1920 × 1080 are refused: Blu-ray subtitles (UHD ones too) are drawn
+  at 1080p; a fan-made 4K .sup muxed into a release would show no image subtitles. Tests in
+  `pgs_test.go` (a crafted packet's allocations and time), `loopback/server_test.go`,
+  `sidechannel/sidechannel_test.go`, `videofile/loopback_env_test.go`.

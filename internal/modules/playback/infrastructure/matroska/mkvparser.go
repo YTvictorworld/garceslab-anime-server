@@ -487,7 +487,11 @@ func (mp *MetadataParser) ExtractSubtitles(ctx context.Context, newReader io.Rea
 			if isClusterSearchEOF(err) {
 				mp.logger.Debug().Err(err).Msg("mkvparser: No subtitle cluster found before EOF")
 			} else {
-				mp.logger.Error().Err(err).Msg("mkvparser: Failed to seek to offset for subtitle extraction")
+				if extractCtx.Err() != nil {
+					mp.logger.Debug().Err(err).Msg("mkvparser: Subtitle reading stopped before it started")
+				} else {
+					mp.logger.Error().Err(err).Msg("mkvparser: Failed to seek to offset for subtitle extraction")
+				}
 			}
 			cancel()
 			closeChannels(nil)
@@ -585,7 +589,12 @@ func (mp *MetadataParser) ExtractSubtitles(ctx context.Context, newReader io.Rea
 					closeChannels(nil)
 					return
 				}
-				mp.logger.Error().Err(err).Msg("mkvparser: Error reading packet")
+				if extractCtx.Err() != nil {
+					// Stopped on purpose (a seek, the player closed): its reader was closed under it.
+					mp.logger.Debug().Err(err).Msg("mkvparser: Subtitle reading stopped")
+				} else {
+					mp.logger.Error().Err(err).Msg("mkvparser: Error reading packet")
+				}
 				closeChannels(err)
 				return
 			}

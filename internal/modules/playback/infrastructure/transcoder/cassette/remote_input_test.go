@@ -100,13 +100,14 @@ read -r _ || true`)
 
 	remote := remoteSource("session-proxy", "http://127.0.0.1:43999/source/session-proxy?k=FAKEsecret")
 	remote.Remote = true
+	// Booleans, so a failure never prints the environment.
 	got := env(remote)
-	require.NotContains(t, got, "192.0.2.10")
-	require.Contains(t, got, "no_proxy=127.0.0.1,localhost\n")
-	require.NotContains(t, got, "example.invalid")
+	require.False(t, strings.Contains(got, "192.0.2.10"), "a proxy setting reached ffmpeg")
+	require.True(t, strings.Contains(got, "no_proxy=127.0.0.1,localhost,::1\n"), "no_proxy names the loopback addresses")
+	require.False(t, strings.Contains(got, "example.invalid"), "the server's no_proxy was replaced")
 
 	local := env(FileSource("/media/local.mkv", "localhash-proxy", charMediaInfos()[0].info))
-	require.Contains(t, local, "http_proxy=http://192.0.2.10:3128")
+	require.True(t, strings.Contains(local, "http_proxy=http://192.0.2.10:3128"), "a local file's ffmpeg keeps the environment")
 }
 
 func TestLoopbackEnv(t *testing.T) {
@@ -114,6 +115,6 @@ func TestLoopbackEnv(t *testing.T) {
 	require.Nil(t, loopbackEnv("/media/file.mkv"))
 	require.Nil(t, loopbackEnv("https://example.invalid/file.mkv"))
 	env := strings.Join(loopbackEnv("http://127.0.0.1:1234/source/x?k=s"), "\n")
-	require.NotContains(t, env, "192.0.2.10")
-	require.Contains(t, env, "no_proxy=127.0.0.1,localhost")
+	require.False(t, strings.Contains(env, "192.0.2.10"))
+	require.True(t, strings.Contains(env, "no_proxy=127.0.0.1,localhost"))
 }

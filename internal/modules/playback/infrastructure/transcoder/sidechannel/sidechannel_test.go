@@ -327,3 +327,25 @@ func TestStartOffset(t *testing.T) {
 	require.EqualValues(t, 30, Preroll(pgs))
 	require.EqualValues(t, 10, Preroll(text))
 }
+
+// Two channels of one playback id share its generation counter: the player drops batches of a
+// lower generation than it last saw for that playback, so a channel made again (the session
+// reopened) must not start over at 1.
+func TestChannelsOfOnePlaybackShareTheirGenerations(t *testing.T) {
+	counter := new(atomic.Int64)
+	p := &fakeParser{metadata: textMetadata(), events: []*matroska.SubtitleEvent{textEvent(1, 1)}}
+	sink := &recordingSink{}
+	open := func() (io.ReadSeekCloser, error) { return newFakeReader(false), nil }
+	first := New(Options{PlaybackID: "pb", Parser: p, Sink: sink, Open: open, Generations: counter})
+	require.EqualValues(t, 1, first.Seek(0))
+	require.EqualValues(t, 2, first.Seek(0))
+	first.Close()
+	second := New(Options{PlaybackID: "pb", Parser: p, Sink: sink, Open: open, Generations: counter})
+	defer second.Close()
+	require.EqualValues(t, 3, second.Seek(0))
+	require.Eventually(t, func() bool { return len(sink.texts(3)) == 1 }, 5*time.Second, time.Millisecond)
+
+	alone := New(Options{PlaybackID: "other", Parser: p, Sink: sink, Open: open})
+	defer alone.Close()
+	require.EqualValues(t, 1, alone.Seek(0), "without a shared counter a channel counts from 1")
+}

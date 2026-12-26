@@ -41,6 +41,9 @@ const (
 	// of run-length data make a full-size bitmap, so a packet of thousands of tiny objects would
 	// otherwise allocate gigabytes.
 	MaxObjectsPerPacket = 16
+	// MaxObjectSegmentsPerPacket is the most object segments one packet may hold: a full-size
+	// object takes about 64 of them (64 KiB each), and a display set has at most two objects.
+	MaxObjectSegmentsPerPacket = 256
 )
 
 // ErrTooLarge is returned for an object or composition over the limits above.
@@ -72,6 +75,9 @@ type PgsObject struct {
 	Height   uint16
 	Data     []byte
 	Complete bool
+	// declared is the object's data length its first segment declared (without the 4 bytes of
+	// width and height): its segments may carry no more.
+	declared int
 }
 
 type PgsComposition struct {
@@ -127,6 +133,7 @@ func (d *PgsDecoder) DecodePacket(packet []byte) (image.Image, error) {
 	offset := 0
 	segmentCount := 0
 	decoded := 0
+	objectSegments := 0
 
 	// Process all segments in the packet
 	for offset < len(packet) {
@@ -151,6 +158,10 @@ func (d *PgsDecoder) DecodePacket(packet []byte) (image.Image, error) {
 		case SegPDS:
 			err = d.parsePDS(payload)
 		case SegODS:
+			objectSegments++
+			if objectSegments > MaxObjectSegmentsPerPacket {
+				return nil, fmt.Errorf("%w: over %d object segments in one packet", ErrTooLarge, MaxObjectSegmentsPerPacket)
+			}
 			img, err = d.parseODS(payload)
 			if img != nil {
 				resultImg = img
@@ -359,19 +370,24 @@ func (d *PgsDecoder) parseODS(data []byte) (image.Image, error) {
 		if err := checkObjectSize(width, height); err != nil {
 			return nil, err
 		}
-		if len(rleData) > MaxObjectDataBytes {
-			return nil, fmt.Errorf("%w: %d bytes of object data", ErrTooLarge, len(rleData))
+		// The declared length counts the 4 bytes of width and height. It bounds what the
+		// object's segments may carry, but sizes no buffer: the data grows as it arrives, so a
+		// crafted length (up to 16 MiB in a 14-byte segment) allocates nothing.
+		declared := int(dataLength) - 4
+		if declared > MaxObjectDataBytes {
+			return nil, fmt.Errorf("%w: %d bytes of object data declared", ErrTooLarge, declared)
 		}
-		// The declared length (which counts the 4 bytes of width and height) only sizes the
-		// buffer, and never past the limit: a crafted length must not allocate 16 MiB.
-		capacity := min(max(int(dataLength)-4, len(rleData)), MaxObjectDataBytes)
+		if declared < len(rleData) {
+			return nil, fmt.Errorf("%w: %d bytes of object data, %d declared", ErrMalformed, len(rleData), declared)
+		}
 		d.currentObject = &PgsObject{
 			ID:       objectID,
 			Version:  version,
 			Width:    width,
 			Height:   height,
-			Data:     make([]byte, 0, capacity),
+			Data:     make([]byte, 0, len(rleData)),
 			Complete: false,
+			declared: declared,
 		}
 		d.currentObject.Data = append(d.currentObject.Data, rleData...)
 		return nil, nil
@@ -386,9 +402,9 @@ func (d *PgsDecoder) parseODS(data []byte) (image.Image, error) {
 			return nil, nil
 		}
 		more := data[4:]
-		if len(obj.Data)+len(more) > MaxObjectDataBytes {
+		if len(obj.Data)+len(more) > obj.declared {
 			d.currentObject = nil
-			return nil, fmt.Errorf("%w: over %d bytes of object data", ErrTooLarge, MaxObjectDataBytes)
+			return nil, fmt.Errorf("%w: more object data than the %d bytes declared", ErrMalformed, obj.declared)
 		}
 		obj.Data = append(obj.Data, more...)
 		if sequenceFlag&0x40 == 0 {

@@ -405,6 +405,10 @@ func (sess *session) prepare(serverCtx, reqCtx context.Context, logger *zerolog.
 
 		sess.mu.Lock()
 		sess.preparing = nil
+		if errors.Is(err, ErrSourceExpired) && sess.failure == nil {
+			// Remembered before the waiters wake: they answer it instead of asking again.
+			sess.failure = ErrSourceExpired
+		}
 		close(done)
 		if err == nil && sess.failure != nil {
 			// Closed while asking: the cache must not outlive the session.
