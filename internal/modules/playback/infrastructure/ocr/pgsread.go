@@ -33,7 +33,7 @@ const maxTrackEvents = 20_000
 // before (plan §5.3 step 2). The decoder is the hardened internal/pgs one (caps on sizes and
 // objects); a malformed display set is skipped.
 func ReadTrack(ctx context.Context, r io.ReadSeeker, track uint8, from int64, emit func(ImageEvent) error) error {
-	if track == 0 || track > 64 {
+	if !domain.OCRTrackSupported(int64(track)) {
 		return fmt.Errorf("ocr: track %d", track)
 	}
 	events := 0

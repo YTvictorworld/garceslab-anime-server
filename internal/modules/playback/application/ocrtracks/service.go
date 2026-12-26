@@ -161,8 +161,8 @@ func jobKey(f domain.OCRFile, track int64) string { return fmt.Sprintf("%s/%d", 
 var (
 	// ErrRateLimited: the client asked too often (5 a minute, plan §8.4).
 	ErrRateLimited = errors.New("too many OCR requests")
-	// ErrTrackNumber: a track number over domain.OCRMaxTrack (the demuxer can't name it).
-	ErrTrackNumber = errors.New("the OCR can't read tracks numbered over 255")
+	// ErrTrackNumber: a track number over domain.OCRMaxTrack (the demuxer can't select it).
+	ErrTrackNumber = errors.New("the OCR can't read tracks numbered over 64")
 	// ErrRetryLater: the track failed lately and waits before it is tried again (RetryDelay), or
 	// failed MaxFailures times in a row and is given up.
 	ErrRetryLater = errors.New("this track's OCR failed lately; it is tried again later")

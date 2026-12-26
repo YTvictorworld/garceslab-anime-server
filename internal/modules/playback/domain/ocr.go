@@ -269,10 +269,10 @@ const (
 // French): an image track in one of them is worth recognising.
 func DefaultOCRTranslatable() []string { return []string{"en", "fr"} }
 
-// OCRMaxTrack is the highest track number the OCR reads: the Matroska demuxer's packets carry the
-// track number in one byte, so a larger one could never be matched (and must never be stored under
-// another number).
-const OCRMaxTrack = 255
+// OCRMaxTrack is the highest track number the OCR reads: the Matroska demuxer selects tracks with
+// a 64-bit mask (and its packets carry the number in one byte), so a larger one could never be
+// read (and must never be stored under another number).
+const OCRMaxTrack = 64
 
 // OCRTrackSupported reports whether the OCR can read this track number.
 func OCRTrackSupported(track int64) bool { return track > 0 && track <= OCRMaxTrack }

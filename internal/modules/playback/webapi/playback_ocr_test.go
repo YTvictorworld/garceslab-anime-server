@@ -45,7 +45,7 @@ func ocrHandler(t *testing.T) (*Handler, *[]string) {
 			if session != "s1" || client != "laptop" {
 				return "", playbacksession.ErrNotFound
 			}
-			if track > 255 {
+			if track > 64 {
 				return "", ocrtracks.ErrTrackNumber
 			}
 			requested = append(requested, session)
@@ -126,7 +126,7 @@ func TestOCRRequestLimits(t *testing.T) {
 	rec = do(t, h.HandleRequestOCR, http.MethodPost, "/api/v1/playback/ocr", "tv", `{"sessionId":"s1","track":3}`)
 	require.Equal(t, http.StatusNotFound, rec.Code, "another viewer's session")
 
-	rec = do(t, h.HandleRequestOCR, http.MethodPost, "/api/v1/playback/ocr", "laptop", `{"sessionId":"s1","track":257}`)
+	rec = do(t, h.HandleRequestOCR, http.MethodPost, "/api/v1/playback/ocr", "laptop", `{"sessionId":"s1","track":65}`)
 	require.Equal(t, http.StatusBadRequest, rec.Code, "a track number the OCR can't read")
 	require.Contains(t, rec.Body.String(), "OCR_TRACK")
 
@@ -136,7 +136,7 @@ func TestOCRRequestLimits(t *testing.T) {
 	rec = do(t, h.HandleRequestOCR, http.MethodPost, "/api/v1/playback/ocr", "laptop", `{"sessionId":"s1","track":3}`)
 	require.Equal(t, http.StatusTooManyRequests, rec.Code, "the sixth request in a minute")
 	require.Contains(t, rec.Body.String(), "OCR_RATE_LIMITED")
-	require.Len(t, *requested, 4, "the sixth didn't reach the OCR (track 257 was refused before being queued)")
+	require.Len(t, *requested, 4, "the sixth didn't reach the OCR (track 65 was refused before being queued)")
 }
 
 // A session's answer lists its file's OCR tracks next to the file's own subtitles.
