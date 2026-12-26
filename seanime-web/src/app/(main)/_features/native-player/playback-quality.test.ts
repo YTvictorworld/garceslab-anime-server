@@ -4,6 +4,8 @@ import {
     aboutMbps,
     chosenQuality,
     defaultQualityFor,
+    isOlderDecision,
+    playUrlRevision,
     isPlaybackSessionWatch,
     loadChosenQuality,
     chosenQualities,
@@ -199,5 +201,20 @@ describe("the person's choice is remembered by this browser, per place", () => {
         const throwing = { getItem: () => { throw new Error("denied") }, setItem: () => { throw new Error("denied") } }
         expect(loadChosenQuality(throwing, "away")).toBeNull()
         expect(() => saveChosenQuality(throwing, "away", "auto")).not.toThrow()
+    })
+})
+
+describe("an answer older than the player's decision is ignored", () => {
+    it("reads the link's revision", () => {
+        expect(playUrlRevision("/api/v1/playback/hls/s1/master.m3u8?token=t&r=3")).toBe(3)
+        expect(playUrlRevision("/api/v1/playback/hls/s1/master.m3u8?r=12&token=t")).toBe(12)
+        expect(playUrlRevision("/api/v1/playback/hls/s1/master.m3u8?token=t")).toBe(-1)
+    })
+
+    it("a 30 s check sent before a quality change and answered after it doesn't undo it", () => {
+        const afterPatch = { playUrl: "/x/master.m3u8?token=b&r=2" }
+        expect(isOlderDecision({ playUrl: "/x/master.m3u8?token=a&r=1" }, afterPatch)).toBe(true)
+        expect(isOlderDecision({ playUrl: "/x/master.m3u8?token=c&r=2" }, afterPatch)).toBe(false)
+        expect(isOlderDecision({ playUrl: "/x/master.m3u8?token=d&r=3" }, afterPatch)).toBe(false)
     })
 })

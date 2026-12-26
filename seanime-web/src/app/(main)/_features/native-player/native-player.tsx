@@ -38,6 +38,7 @@ import {
 } from "./native-player.atoms"
 import {
     chosenQuality,
+    isOlderDecision,
     isPlaybackSessionWatch,
     networkClass,
     type PlaybackQuality,
@@ -536,8 +537,11 @@ export function NativePlayer() {
                 if (!decision || stateRef.current.playbackInfo?.id !== sessionId) return
                 const session = stateRef.current.session
                 if (!session || session.switching) return
+                // An answer that left before a quality change and arrived after it is older: ignored.
+                if (isOlderDecision(decision, session.decision)) return
                 setState(draft => {
-                    if (draft.session && draft.playbackInfo?.id === sessionId && !draft.session.switching) {
+                    if (draft.session && draft.playbackInfo?.id === sessionId && !draft.session.switching
+                        && !isOlderDecision(decision, draft.session.decision)) {
                         draft.session.decision = decision
                     }
                     return

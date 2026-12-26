@@ -170,3 +170,17 @@ export function sessionStreamUrl(playUrl: string): string {
 export function isPlaybackSessionWatch(info: { mimeType?: string | null, streamUrl?: string | null }): boolean {
     return (info.mimeType ?? "").toLowerCase() === "application/vnd.apple.mpegurl" && (info.streamUrl ?? "").includes("/api/v1/playback/hls/")
 }
+
+/** A session link's revision (its "r" parameter: the server counts the session's reopenings); -1 when absent. */
+export function playUrlRevision(playUrl: string | null | undefined): number {
+    const m = (playUrl ?? "").match(/[?&]r=(\d+)(?:&|#|$)/)
+    return m ? Number(m[1]) : -1
+}
+
+/**
+ * Whether an answer about the session is older than the decision the player has: a 30 s check
+ * that took long can arrive after a quality change, and must not undo it.
+ */
+export function isOlderDecision(answer: { playUrl?: string | null }, current: { playUrl?: string | null }): boolean {
+    return playUrlRevision(answer.playUrl) < playUrlRevision(current.playUrl)
+}
