@@ -91444,10 +91444,10 @@
       {
         "name": "thermal",
         "jsonName": "thermal",
-        "goType": "domain.ThermalGuard",
-        "typescriptType": "SubTranslate_ThermalGuard",
-        "usedTypescriptType": "SubTranslate_ThermalGuard",
-        "usedStructName": "modules/subtranslate/domain.ThermalGuard",
+        "goType": "thermal.Guard",
+        "typescriptType": "Guard",
+        "usedTypescriptType": "Guard",
+        "usedStructName": "thermal.Guard",
         "required": false,
         "public": false,
         "comments": []
@@ -95328,119 +95328,6 @@
     ]
   },
   {
-    "filepath": "../internal/modules/subtranslate/domain/thermal.go",
-    "filename": "thermal.go",
-    "name": "ThermalLimits",
-    "formattedName": "SubTranslate_ThermalLimits",
-    "package": "modules/subtranslate/domain",
-    "fields": [
-      {
-        "name": "CPUPause",
-        "jsonName": "CPUPause",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "GPUPause",
-        "jsonName": "GPUPause",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "CPUResume",
-        "jsonName": "CPUResume",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "GPUResume",
-        "jsonName": "GPUResume",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ThermalLimits are when translation pauses and resumes (°C). The defaults come from the test",
-      " server's thermal benchmark: pause at a CPU of 82 °C or a GPU of 80 °C, resume once the CPU is",
-      " at 70 °C or less and the GPU at 65 °C or less."
-    ]
-  },
-  {
-    "filepath": "../internal/modules/subtranslate/domain/thermal.go",
-    "filename": "thermal.go",
-    "name": "ThermalGuard",
-    "formattedName": "SubTranslate_ThermalGuard",
-    "package": "modules/subtranslate/domain",
-    "fields": [
-      {
-        "name": "cpu",
-        "jsonName": "cpu",
-        "goType": "[]float64",
-        "typescriptType": "Array\u003cnumber\u003e",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "paused",
-        "jsonName": "paused",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ThermalGuard decides whether translation pauses because the machine runs hot, from the",
-      " median of the last readings of each sensor, with a gap between pausing and resuming. A sensor",
-      " that can't be read doesn't take part, and its history is dropped: with no valid data nothing",
-      " pauses (and a pause in progress ends)."
-    ]
-  },
-  {
-    "filepath": "../internal/modules/subtranslate/domain/thermal.go",
-    "filename": "thermal.go",
-    "name": "Reading",
-    "formattedName": "SubTranslate_Reading",
-    "package": "modules/subtranslate/domain",
-    "fields": [
-      {
-        "name": "C",
-        "jsonName": "C",
-        "goType": "float64",
-        "typescriptType": "number",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "OK",
-        "jsonName": "OK",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Reading is one sensor reading (OK false: it couldn't be read)."
-    ]
-  },
-  {
     "filepath": "../internal/modules/subtranslate/domain/timing/text.go",
     "filename": "text.go",
     "name": "TextMatch",
@@ -97086,88 +96973,6 @@
     ]
   },
   {
-    "filepath": "../internal/modules/subtranslate/infrastructure/thermal/thermal.go",
-    "filename": "thermal.go",
-    "name": "Config",
-    "formattedName": "SubTranslate_Config",
-    "package": "modules/subtranslate/infrastructure/thermal",
-    "fields": [
-      {
-        "name": "ThermalDir",
-        "jsonName": "ThermalDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HwmonDir",
-        "jsonName": "HwmonDir",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "GPUFile",
-        "jsonName": "GPUFile",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MaxAge",
-        "jsonName": "MaxAge",
-        "goType": "time.Duration",
-        "typescriptType": "Duration",
-        "usedTypescriptType": "Duration",
-        "usedStructName": "time.Duration",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Now",
-        "jsonName": "Now",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Config says where to read."
-    ]
-  },
-  {
-    "filepath": "../internal/modules/subtranslate/infrastructure/thermal/thermal.go",
-    "filename": "thermal.go",
-    "name": "Thermometer",
-    "formattedName": "SubTranslate_Thermometer",
-    "package": "modules/subtranslate/infrastructure/thermal",
-    "fields": [
-      {
-        "name": "c",
-        "jsonName": "c",
-        "goType": "Config",
-        "typescriptType": "SubTranslate_Config",
-        "usedTypescriptType": "SubTranslate_Config",
-        "usedStructName": "modules/subtranslate/infrastructure/thermal.Config",
-        "required": true,
-        "public": false,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " Thermometer implements the application's Thermometer."
-    ]
-  },
-  {
     "filepath": "../internal/modules/subtranslate/module.go",
     "filename": "module.go",
     "name": "Deps",
@@ -97308,6 +97113,17 @@
         "goType": "",
         "typescriptType": "any",
         "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Thermometer",
+        "jsonName": "Thermometer",
+        "goType": "application.Thermometer",
+        "typescriptType": "SubTranslate_Thermometer",
+        "usedTypescriptType": "SubTranslate_Thermometer",
+        "usedStructName": "modules/subtranslate/application.Thermometer",
+        "required": false,
         "public": true,
         "comments": []
       }
@@ -111341,6 +111157,285 @@
     ],
     "comments": [
       " DB is an open database file."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/thermal/guard.go",
+    "filename": "guard.go",
+    "name": "Limits",
+    "formattedName": "Limits",
+    "package": "thermal",
+    "fields": [
+      {
+        "name": "CPUPause",
+        "jsonName": "CPUPause",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPUPause",
+        "jsonName": "GPUPause",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CPUResume",
+        "jsonName": "CPUResume",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPUResume",
+        "jsonName": "GPUResume",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Limits are when work pauses and resumes (°C); each module has its own."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/thermal/guard.go",
+    "filename": "guard.go",
+    "name": "Guard",
+    "formattedName": "Guard",
+    "package": "thermal",
+    "fields": [
+      {
+        "name": "cpu",
+        "jsonName": "cpu",
+        "goType": "[]float64",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "paused",
+        "jsonName": "paused",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Guard decides whether work pauses because the machine runs hot, from the",
+      " median of the last readings of each sensor, with a gap between pausing and resuming. A sensor",
+      " that can't be read doesn't take part, and its history is dropped: with no valid data nothing",
+      " pauses (and a pause in progress ends)."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/thermal/guard.go",
+    "filename": "guard.go",
+    "name": "Reading",
+    "formattedName": "Reading",
+    "package": "thermal",
+    "fields": [
+      {
+        "name": "C",
+        "jsonName": "C",
+        "goType": "float64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OK",
+        "jsonName": "OK",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Reading is one sensor reading (OK false: it couldn't be read)."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/thermal/sensors.go",
+    "filename": "sensors.go",
+    "name": "Config",
+    "formattedName": "Config",
+    "package": "thermal",
+    "fields": [
+      {
+        "name": "ThermalDir",
+        "jsonName": "ThermalDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HwmonDir",
+        "jsonName": "HwmonDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "GPUFile",
+        "jsonName": "GPUFile",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxAge",
+        "jsonName": "MaxAge",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Now",
+        "jsonName": "Now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Config says where to read."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/thermal/sensors.go",
+    "filename": "sensors.go",
+    "name": "Thermometer",
+    "formattedName": "Thermometer",
+    "package": "thermal",
+    "fields": [
+      {
+        "name": "c",
+        "jsonName": "c",
+        "goType": "Config",
+        "typescriptType": "Config",
+        "usedTypescriptType": "Config",
+        "usedStructName": "thermal.Config",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Thermometer reads the sensors."
+    ]
+  },
+  {
+    "filepath": "../internal/shared/thermal/shared.go",
+    "filename": "shared.go",
+    "name": "Shared",
+    "formattedName": "Shared",
+    "package": "thermal",
+    "fields": [
+      {
+        "name": "sensors",
+        "jsonName": "sensors",
+        "goType": "Sensors",
+        "typescriptType": "Sensors",
+        "usedTypescriptType": "Sensors",
+        "usedStructName": "thermal.Sensors",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "interval",
+        "jsonName": "interval",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "at",
+        "jsonName": "at",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cpu",
+        "jsonName": "cpu",
+        "goType": "Reading",
+        "typescriptType": "Reading",
+        "usedTypescriptType": "Reading",
+        "usedStructName": "thermal.Reading",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "seq",
+        "jsonName": "seq",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Shared reads the sensors at most once per interval, whoever asks: subtitle translation and",
+      " video conversion each run their own guard on the same readings, and the sensors (a sysfs",
+      " walk and a file read) are read once. It is safe for concurrent use."
     ]
   },
   {

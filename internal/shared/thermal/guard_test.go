@@ -1,4 +1,4 @@
-package domain
+package thermal
 
 import "testing"
 
@@ -6,9 +6,9 @@ func r(c float64) Reading { return Reading{C: c, OK: true} }
 
 var none = Reading{}
 
-func TestThermalGuardIgnoresSpikes(t *testing.T) {
-	var g ThermalGuard
-	l := DefaultThermalLimits()
+func TestGuardIgnoresSpikes(t *testing.T) {
+	var g Guard
+	l := translationLimits()
 	// One reading of 95 °C between two of 60 °C (the CPU sensor's spikes) never pauses.
 	for _, c := range []float64{60, 95, 60, 61, 97, 60} {
 		if g.Add(r(c), r(55), l) {
@@ -22,9 +22,9 @@ func TestThermalGuardIgnoresSpikes(t *testing.T) {
 	}
 }
 
-func TestThermalGuardHysteresis(t *testing.T) {
-	var g ThermalGuard
-	l := DefaultThermalLimits()
+func TestGuardHysteresis(t *testing.T) {
+	var g Guard
+	l := translationLimits()
 	for i := 0; i < 3; i++ {
 		g.Add(r(60), r(81), l)
 	}
@@ -62,10 +62,10 @@ func TestThermalGuardHysteresis(t *testing.T) {
 	}
 }
 
-func TestThermalGuardWithoutSensors(t *testing.T) {
-	var g ThermalGuard
+func TestGuardWithoutSensors(t *testing.T) {
+	var g Guard
 	for i := 0; i < 10; i++ {
-		if g.Add(none, none, DefaultThermalLimits()) {
+		if g.Add(none, none, translationLimits()) {
 			t.Fatal("no readings, no pause")
 		}
 	}
@@ -76,8 +76,8 @@ func TestThermalGuardWithoutSensors(t *testing.T) {
 
 // Review: a sensor that stops answering during a pause must not hold it (nor show its last value).
 func TestThermalSensorLostDuringAPause(t *testing.T) {
-	var g ThermalGuard
-	l := DefaultThermalLimits()
+	var g Guard
+	l := translationLimits()
 	for i := 0; i < 3; i++ {
 		g.Add(r(60), r(85), l)
 	}
@@ -91,7 +91,7 @@ func TestThermalSensorLostDuringAPause(t *testing.T) {
 	if g.Paused() {
 		t.Fatal("the CPU is cool and the GPU unknown: resume")
 	}
-	var h ThermalGuard
+	var h Guard
 	for i := 0; i < 3; i++ {
 		h.Add(r(90), none, l)
 	}
@@ -101,4 +101,9 @@ func TestThermalSensorLostDuringAPause(t *testing.T) {
 	if h.Paused() {
 		t.Fatal("no valid data: no pause")
 	}
+}
+
+// translationLimits are subtitle translation's defaults, the limits these tests were written with.
+func translationLimits() Limits {
+	return Limits{CPUPause: 82, GPUPause: 80, CPUResume: 70, GPUResume: 65}
 }

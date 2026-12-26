@@ -23,6 +23,7 @@ import (
 	"seanime/internal/modules/releases"
 	releasescontracts "seanime/internal/modules/releases/contracts"
 	"seanime/internal/modules/security"
+	"seanime/internal/modules/subtranslate"
 	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/shared/eventbus"
@@ -55,6 +56,9 @@ func newSettingsStores() core.SettingsStores {
 // owns the logger, the configuration and the databases. It shrinks as core.App empties out and
 // goes away with it (refactor step S-19).
 func legacyDeps(app *core.App, bus *eventbus.Bus, guards *security.Guards) Deps {
+	// The server's one temperature reader, shared by subtitle translation and video conversion
+	// (#100: the sensors are read once for both).
+	thermometer := subtranslate.ThermometerFromEnv(os.Getenv)
 	// A playback session's links carry its own token, which the password check accepts (#100).
 	if m := playbackModuleOf(app); m != nil && guards != nil {
 		guards.SetPlaybackLinkCheck(m.PlaybackLinkAllowed)
@@ -78,7 +82,7 @@ func legacyDeps(app *core.App, bus *eventbus.Bus, guards *security.Guards) Deps 
 		PlaybackPorts:        playbackPorts(app, guards),
 		Extensions:           extensionsModuleOf(app),
 		ExtensionsPorts:      extensionsPorts(app, guards),
-		Subtranslate:         subtranslateDeps(app), // Garceslab Anime (subtranslate.go)
+		Subtranslate:         subtranslateDeps(app, thermometer), // Garceslab Anime (subtranslate.go)
 	}
 }
 
