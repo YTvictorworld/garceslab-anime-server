@@ -111,6 +111,11 @@ the playlist, the transcoder and the stream routes (#242), (e) the start as a st
   Cues index (`Source.Keyframes`, from `domain.SeekIndex.VideoCueTimes`), so no ffprobe reads a
   debrid file; `MediaInfoFromSource` gives the transcoder the file's description from its
   Matroska header.
+- `infrastructure/playtoken` (#100, step 10): the playback sessions' link signer. A random
+  secret made at each start (never the password or a constant, unlike the direct stream links'
+  signer), tokens bound to the session id, the viewer's client id and the URL prefix, valid at
+  most 12 h. `domain/network.go`: the default quality per network (original on the LAN, Auto on
+  the tailnet and the internet; the security module classifies the request).
 - `infrastructure/transcoder/sidechannel` (#100, step 9): subtitles while the server repackages
   or converts the video. HLS segments carry no subtitles, so a `Channel` reads the session's own
   file (a reader on its loopback source) with the Matroska parser and sends the same

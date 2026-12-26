@@ -70412,6 +70412,28 @@
     "comments": null
   },
   {
+    "filepath": "../internal/modules/playback/domain/network.go",
+    "filename": "network.go",
+    "name": "Network",
+    "formattedName": "Playback_Network",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"lan\"",
+        "\"tailnet\"",
+        "\"internet\""
+      ]
+    },
+    "comments": [
+      " Network is where the device connects from (plan #100, §4.2): the security module classifies",
+      " the request's address; playback only uses it for the default quality. It changes no access",
+      " rule (the tailnet still counts as home for access)."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/domain/preparenext.go",
     "filename": "preparenext.go",
     "name": "PrepareProgress",
@@ -74235,6 +74257,36 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/playtoken/signer.go",
+    "filename": "signer.go",
+    "name": "Signer",
+    "formattedName": "Playback_Signer",
+    "package": "modules/playback/infrastructure/playtoken",
+    "fields": [
+      {
+        "name": "secret",
+        "jsonName": "secret",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Signer signs and checks playback tokens with the server's per-start secret."
+    ]
   },
   {
     "filepath": "../internal/modules/playback/infrastructure/sqlite/settings.go",
@@ -87318,6 +87370,29 @@
     ],
     "comments": [
       " Handler is the security checks and the login routes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/security/webapi/network.go",
+    "filename": "network.go",
+    "name": "Network",
+    "formattedName": "Network",
+    "package": "modules/security/webapi",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"lan\"",
+        "\"tailnet\"",
+        "\"internet\""
+      ]
+    },
+    "comments": [
+      " Network is where a request comes from, for choices that differ at home and away (plan #100,",
+      " §4.2 and §12): the default playback quality is the original on the home network and Auto over",
+      " the tailnet and the internet. It changes no access rule: the tailnet still counts as home for",
+      " access (isTrustedLocalClient)."
     ]
   },
   {
