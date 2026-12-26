@@ -311,3 +311,11 @@ func TestOCRManyLinesInReverseOrderAreCheap(t *testing.T) {
 	require.Greater(t, n, 1000)
 	require.True(t, strings.HasPrefix(string(srt), "1\n00:00:01,000 --> "), "in time order: the earliest line first")
 }
+
+// Review LOW 5: a track numbered over 255 is refused, not stored.
+func TestOCRRefusesTrackNumbersOver255(t *testing.T) {
+	s, store, _ := newTestService(t, &fakeRecognizer{n: 1})
+	_, err := s.Enqueue(Job{File: file, Track: 257, Lang: "eng"}, "")
+	require.ErrorIs(t, err, ErrTrackNumber)
+	require.Empty(t, store.List(file))
+}

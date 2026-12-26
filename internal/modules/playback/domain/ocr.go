@@ -269,6 +269,14 @@ const (
 // French): an image track in one of them is worth recognising.
 func DefaultOCRTranslatable() []string { return []string{"en", "fr"} }
 
+// OCRMaxTrack is the highest track number the OCR reads: the Matroska demuxer's packets carry the
+// track number in one byte, so a larger one could never be matched (and must never be stored under
+// another number).
+const OCRMaxTrack = 255
+
+// OCRTrackSupported reports whether the OCR can read this track number.
+func OCRTrackSupported(track int64) bool { return track > 0 && track <= OCRMaxTrack }
+
 // NeedsOCR reports whether a file's subtitles call for OCR (plan §5.3 step 1): the chosen (or
 // preferred) subtitle track is an image track, and no text track is in a preferred or
 // translatable language. It returns the image track to recognise. Language tags compare across
@@ -301,7 +309,7 @@ func NeedsOCR(subs []SubtitleStream, preferred, translatable []string) (Subtitle
 		if s.Kind != SubtitleImage || s.Forced {
 			continue
 		}
-		if _, ok := OCRLanguage(s.Language); !ok {
+		if _, ok := OCRLanguage(s.Language); !ok || !OCRTrackSupported(s.Track) {
 			continue
 		}
 		if !inLangs(s.Language, preferred) && !inLangs(s.Language, translatable) {

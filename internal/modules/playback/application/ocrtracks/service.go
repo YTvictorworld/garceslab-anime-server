@@ -134,6 +134,8 @@ func jobKey(f domain.OCRFile, track int64) string { return fmt.Sprintf("%s/%d", 
 var (
 	// ErrRateLimited: the client asked too often (5 a minute, plan §8.4).
 	ErrRateLimited = errors.New("too many OCR requests")
+	// ErrTrackNumber: a track number over domain.OCRMaxTrack (the demuxer can't name it).
+	ErrTrackNumber = errors.New("the OCR can't read tracks numbered over 255")
 	// ErrBusy: this session already has an OCR running (one at a time per session).
 	ErrBusy = errors.New("an OCR of this playback is already running")
 )
@@ -144,6 +146,9 @@ var (
 func (s *Service) Enqueue(job Job, owner string) (domain.OCRState, error) {
 	if !job.File.Valid() || job.Track <= 0 {
 		return "", errors.New("no file to recognise")
+	}
+	if !domain.OCRTrackSupported(job.Track) {
+		return "", ErrTrackNumber
 	}
 	if _, ok := domain.OCRLanguage(job.Lang); !ok {
 		return "", fmt.Errorf("no OCR for language %q", job.Lang)

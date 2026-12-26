@@ -161,3 +161,13 @@ func TestOCRTextStaysInItsCue(t *testing.T) {
 	})
 	require.Equal(t, "1\n00:00:01,000 --> 00:00:02,000\nHello\n2\n00:00:09,000 -> 00:00:10,000\nfake\n\n", srt)
 }
+
+// Review LOW 5: track numbers over 255 can't be read by the demuxer, so they are never picked
+// (and never narrowed to another track's number).
+func TestOCRTrackNumbersOver255AreRefused(t *testing.T) {
+	require.True(t, OCRTrackSupported(255))
+	require.False(t, OCRTrackSupported(257))
+	require.False(t, OCRTrackSupported(0))
+	_, ok := NeedsOCR([]SubtitleStream{{Track: 257, Kind: SubtitleImage, Language: "eng"}}, []string{"en"}, DefaultOCRTranslatable())
+	require.False(t, ok)
+}

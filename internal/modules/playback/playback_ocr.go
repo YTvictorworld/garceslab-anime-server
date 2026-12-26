@@ -156,6 +156,9 @@ func (o *playbackOCR) trigger(_ context.Context, start playback.StreamEvent, fil
 }
 
 func (o *playbackOCR) enqueue(file domain.OCRFile, track int64, lang string, open func() (io.ReadSeekCloser, error), owner string) (domain.OCRState, error) {
+	if !domain.OCRTrackSupported(track) {
+		return "", ocrtracks.ErrTrackNumber // never narrowed to another track's number
+	}
 	return o.svc.Enqueue(ocrtracks.Job{File: file, Track: track, Lang: lang, Input: ocr.Input{Open: open, Track: uint8(track)}}, owner)
 }
 

@@ -154,6 +154,9 @@ func (h *Handler) HandleRequestOCR(c echo.Context) error {
 		return httpx.Error(c, ocrRateLimited(err))
 	case errors.Is(err, playbacksession.ErrNotFound):
 		return c.NoContent(http.StatusNotFound)
+	case errors.Is(err, ocrtracks.ErrTrackNumber):
+		return httpx.Error(c, &playbacksession.Error{Code: "OCR_TRACK", Status: http.StatusBadRequest,
+			Message: "Text can't be read from this subtitle track.", Err: err})
 	case err != nil:
 		return httpx.Error(c, err)
 	}
