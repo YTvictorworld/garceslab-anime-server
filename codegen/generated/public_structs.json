@@ -69687,6 +69687,262 @@
     "comments": []
   },
   {
+    "filepath": "../internal/modules/playback/domain/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "HLSSupport",
+    "formattedName": "Playback_HLSSupport",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"\"",
+        "\"native\"",
+        "\"mse\""
+      ]
+    },
+    "comments": [
+      " HLSSupport is how a client plays HLS."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "ClientProfile",
+    "formattedName": "Playback_ClientProfile",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Preset",
+        "jsonName": "Preset",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Model",
+        "jsonName": "Model",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Containers",
+        "jsonName": "Containers",
+        "goType": "[]Container",
+        "typescriptType": "Array\u003cPlayback_Container\u003e",
+        "usedTypescriptType": "Playback_Container",
+        "usedStructName": "modules/playback/domain.Container",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Video",
+        "jsonName": "Video",
+        "goType": "[]VideoSupport",
+        "typescriptType": "Array\u003cPlayback_VideoSupport\u003e",
+        "usedTypescriptType": "Playback_VideoSupport",
+        "usedStructName": "modules/playback/domain.VideoSupport",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Audio",
+        "jsonName": "Audio",
+        "goType": "[]AudioSupport",
+        "typescriptType": "Array\u003cPlayback_AudioSupport\u003e",
+        "usedTypescriptType": "Playback_AudioSupport",
+        "usedStructName": "modules/playback/domain.AudioSupport",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Subtitles",
+        "jsonName": "Subtitles",
+        "goType": "SubtitleSupport",
+        "typescriptType": "Playback_SubtitleSupport",
+        "usedTypescriptType": "Playback_SubtitleSupport",
+        "usedStructName": "modules/playback/domain.SubtitleSupport",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxHeight",
+        "jsonName": "MaxHeight",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BandwidthKbps",
+        "jsonName": "BandwidthKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HLS",
+        "jsonName": "HLS",
+        "goType": "HLSSupport",
+        "typescriptType": "Playback_HLSSupport",
+        "usedTypescriptType": "Playback_HLSSupport",
+        "usedStructName": "modules/playback/domain.HLSSupport",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SelectsAudioTrack",
+        "jsonName": "SelectsAudioTrack",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CopiesHEVCInTS",
+        "jsonName": "CopiesHEVCInTS",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ClientProfile is what a device plays. A missing entry means \"not supported\": a codec not",
+      " listed doesn't play, 0 channels means stereo, a bit depth of 0 means 8-bit."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "VideoSupport",
+    "formattedName": "Playback_VideoSupport",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Codec",
+        "jsonName": "Codec",
+        "goType": "VideoCodec",
+        "typescriptType": "Playback_VideoCodec",
+        "usedTypescriptType": "Playback_VideoCodec",
+        "usedStructName": "modules/playback/domain.VideoCodec",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profiles",
+        "jsonName": "Profiles",
+        "goType": "[]VideoProfile",
+        "typescriptType": "Array\u003cPlayback_VideoProfile\u003e",
+        "usedTypescriptType": "Playback_VideoProfile",
+        "usedStructName": "modules/playback/domain.VideoProfile",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxBitDepth",
+        "jsonName": "MaxBitDepth",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " VideoSupport is one video codec a device plays."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "AudioSupport",
+    "formattedName": "Playback_AudioSupport",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Codec",
+        "jsonName": "Codec",
+        "goType": "AudioCodec",
+        "typescriptType": "Playback_AudioCodec",
+        "usedTypescriptType": "Playback_AudioCodec",
+        "usedStructName": "modules/playback/domain.AudioCodec",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxChannels",
+        "jsonName": "MaxChannels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " AudioSupport is one audio codec a device plays."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "SubtitleSupport",
+    "formattedName": "Playback_SubtitleSupport",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Text",
+        "jsonName": "Text",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ASS",
+        "jsonName": "ASS",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Image",
+        "jsonName": "Image",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SubtitleSupport says which subtitle kinds the device draws itself."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/domain/codecprivate.go",
     "filename": "codecprivate.go",
     "name": "VideoProfile",
@@ -69855,6 +70111,305 @@
     "comments": [
       " SubtitleKind is how a subtitle track is drawn."
     ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/decide.go",
+    "filename": "decide.go",
+    "name": "Path",
+    "formattedName": "Playback_Path",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"direct\"",
+        "\"remux\"",
+        "\"audio\"",
+        "\"full\""
+      ]
+    },
+    "comments": [
+      " Path is how a stream is played."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/decide.go",
+    "filename": "decide.go",
+    "name": "StreamAction",
+    "formattedName": "Playback_StreamAction",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"copy\"",
+        "\"encode\"",
+        "\"none\""
+      ]
+    },
+    "comments": [
+      " StreamAction is what the server does with a stream."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/decide.go",
+    "filename": "decide.go",
+    "name": "Request",
+    "formattedName": "Playback_Request",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "AudioTrack",
+        "jsonName": "AudioTrack",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SubtitleTrack",
+        "jsonName": "SubtitleTrack",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Quality",
+        "jsonName": "Quality",
+        "goType": "Quality",
+        "typescriptType": "Playback_Quality",
+        "usedTypescriptType": "Playback_Quality",
+        "usedStructName": "modules/playback/domain.Quality",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Request is what the person chose."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/decide.go",
+    "filename": "decide.go",
+    "name": "Decision",
+    "formattedName": "Playback_Decision",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Path",
+        "jsonName": "Path",
+        "goType": "Path",
+        "typescriptType": "Playback_Path",
+        "usedTypescriptType": "Playback_Path",
+        "usedStructName": "modules/playback/domain.Path",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Quality",
+        "jsonName": "Quality",
+        "goType": "Quality",
+        "typescriptType": "Playback_Quality",
+        "usedTypescriptType": "Playback_Quality",
+        "usedStructName": "modules/playback/domain.Quality",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Qualities",
+        "jsonName": "Qualities",
+        "goType": "[]Quality",
+        "typescriptType": "Array\u003cPlayback_Quality\u003e",
+        "usedTypescriptType": "Playback_Quality",
+        "usedStructName": "modules/playback/domain.Quality",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Video",
+        "jsonName": "Video",
+        "goType": "VideoPlan",
+        "typescriptType": "Playback_VideoPlan",
+        "usedTypescriptType": "Playback_VideoPlan",
+        "usedStructName": "modules/playback/domain.VideoPlan",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Audio",
+        "jsonName": "Audio",
+        "goType": "AudioPlan",
+        "typescriptType": "Playback_AudioPlan",
+        "usedTypescriptType": "Playback_AudioPlan",
+        "usedStructName": "modules/playback/domain.AudioPlan",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Reasons",
+        "jsonName": "Reasons",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SourceBitrateKbps",
+        "jsonName": "SourceBitrateKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Decision is how the stream plays."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/decide.go",
+    "filename": "decide.go",
+    "name": "VideoPlan",
+    "formattedName": "Playback_VideoPlan",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Action",
+        "jsonName": "Action",
+        "goType": "StreamAction",
+        "typescriptType": "Playback_StreamAction",
+        "usedTypescriptType": "Playback_StreamAction",
+        "usedStructName": "modules/playback/domain.StreamAction",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Codec",
+        "jsonName": "Codec",
+        "goType": "VideoCodec",
+        "typescriptType": "Playback_VideoCodec",
+        "usedTypescriptType": "Playback_VideoCodec",
+        "usedStructName": "modules/playback/domain.VideoCodec",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Tiers",
+        "jsonName": "Tiers",
+        "goType": "[]Tier",
+        "typescriptType": "Array\u003cPlayback_Tier\u003e",
+        "usedTypescriptType": "Playback_Tier",
+        "usedStructName": "modules/playback/domain.Tier",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StartTier",
+        "jsonName": "StartTier",
+        "goType": "Quality",
+        "typescriptType": "Playback_Quality",
+        "usedTypescriptType": "Playback_Quality",
+        "usedStructName": "modules/playback/domain.Quality",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " VideoPlan is what happens to the video."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/decide.go",
+    "filename": "decide.go",
+    "name": "AudioPlan",
+    "formattedName": "Playback_AudioPlan",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Action",
+        "jsonName": "Action",
+        "goType": "StreamAction",
+        "typescriptType": "Playback_StreamAction",
+        "usedTypescriptType": "Playback_StreamAction",
+        "usedStructName": "modules/playback/domain.StreamAction",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Track",
+        "jsonName": "Track",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Codec",
+        "jsonName": "Codec",
+        "goType": "AudioCodec",
+        "typescriptType": "Playback_AudioCodec",
+        "usedTypescriptType": "Playback_AudioCodec",
+        "usedStructName": "modules/playback/domain.AudioCodec",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Channels",
+        "jsonName": "Channels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BitrateKbps",
+        "jsonName": "BitrateKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " AudioPlan is what happens to the chosen audio track."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/decide.go",
+    "filename": "decide.go",
+    "name": "Ladder",
+    "formattedName": "Playback_Ladder",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "[]Rung",
+      "typescriptType": "Array\u003cPlayback_Rung\u003e",
+      "declaredValues": null,
+      "usedStructName": "modules/playback/domain.Rung"
+    },
+    "comments": null
   },
   {
     "filepath": "../internal/modules/playback/domain/preparenext.go",
@@ -70062,6 +70617,88 @@
     },
     "comments": [
       " NextEpisodeState is whether episode N+1 can be prepared."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/quality.go",
+    "filename": "quality.go",
+    "name": "Quality",
+    "formattedName": "Playback_Quality",
+    "package": "modules/playback/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"original\"",
+        "\"1080p\"",
+        "\"720p\"",
+        "\"480p\"",
+        "\"auto\""
+      ]
+    },
+    "comments": [
+      " Quality is what the person picks in the player's quality menu."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/domain/quality.go",
+    "filename": "quality.go",
+    "name": "Tier",
+    "formattedName": "Playback_Tier",
+    "package": "modules/playback/domain",
+    "fields": [
+      {
+        "name": "Quality",
+        "jsonName": "Quality",
+        "goType": "Quality",
+        "typescriptType": "Playback_Quality",
+        "usedTypescriptType": "Playback_Quality",
+        "usedStructName": "modules/playback/domain.Quality",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Width",
+        "jsonName": "Width",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Height",
+        "jsonName": "Height",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VideoKbps",
+        "jsonName": "VideoKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxKbps",
+        "jsonName": "MaxKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Tier is one encoded output: the video is scaled to fit Width×Height (keeping its shape) and",
+      " encoded at VideoKbps, never above MaxKbps."
     ]
   },
   {

@@ -50,6 +50,13 @@ the playlist, the transcoder and the stream routes (#242), (e) the start as a st
   audio and subtitle tracks, bitrate, whether the Cues index the video densely enough to copy it
   and which subtitle tracks they index) from its Matroska header, which
   `infrastructure/matroska/source.go` maps (`SourceHeader`); never ffprobe over the network.
+  `clientprofile.go` holds what a device plays (`ClientProfile`; the TV's `lg-webos` preset is a
+  table on the server, a browser declares its own and `ResolveClientProfile` keeps only the names
+  the server knows), `quality.go` the quality menu (Original, 1080p, 720p, 480p, Auto) and its
+  encoded tiers, and `decide.go` the decision ladder: `DecidePath` tries the rungs direct →
+  remux → audio → full in order (a `Ladder` of `Rung` functions, so a rung can be added) and
+  returns the cheapest path with its reasons in plain words (`reasons.go`). It is not wired into
+  the stream start yet.
 - `application/debridstream`: the debrid stream start (was `internal/debrid/client`): `start_stream.go`,
   `cancel_stream.go`, `slots.go`, `language_wait.go`, the local download queue, the file previews.
   `start_run.go` records each start's steps in the domain's state machine. `ports.go` declares
@@ -183,7 +190,8 @@ aren't sent anywhere yet.
   auto-select's "metadata pending" candidates (#74).
 - The transcoder's routes (`internal/handlers/mediastream.go`) and the debrid settings and account
   torrent routes (`internal/handlers/debrid.go`) into `webapi/` with their access checks.
-- The per-device transcoding decision (#100) in `domain/`, behind the `Transcoder` port.
+- The per-device transcoding decision (#100): the pure decision is in `domain/` (`DecidePath`); the
+  use case that runs it at the stream start, behind the `Transcoder` port, is still to come.
 
 ## Routes moved from the legacy handlers
 
