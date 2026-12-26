@@ -3,8 +3,10 @@ package cassette
 import (
 	"context"
 	"os"
+	"runtime"
 	"testing"
 	"time"
+	"weak"
 
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
@@ -204,4 +206,27 @@ func TestSharedDiskBudget(t *testing.T) {
 		_, total := budget.usage(nil)
 		return total == 9000
 	}, 5*time.Second, 5*time.Millisecond)
+}
+
+// The budget lives as long as the server: it must keep no destroyed session alive (with its
+// pipelines, segment tables and keyframes). Before, a set of every forgotten session grew for
+// the whole uptime.
+func TestTheBudgetKeepsNoForgottenSession(t *testing.T) {
+	b := NewDiskBudget(0, 0)
+	refs := make([]weak.Pointer[Session], 0, 100)
+	for range 100 {
+		s := &Session{}
+		b.forgetSession(s)
+		refs = append(refs, weak.Make(s))
+	}
+	runtime.GC()
+	runtime.GC()
+	alive := 0
+	for _, r := range refs {
+		if r.Value() != nil {
+			alive++
+		}
+	}
+	require.Zero(t, alive, "forgotten sessions still referenced by the budget")
+	runtime.KeepAlive(b) // the budget itself lives on, as in the server
 }

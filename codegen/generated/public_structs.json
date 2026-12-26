@@ -75986,17 +75986,6 @@
         "required": true,
         "public": false,
         "comments": []
-      },
-      {
-        "name": "forgotten",
-        "jsonName": "forgotten",
-        "goType": "map[Session]__STRUCT__",
-        "inlineStructType": "map[Session]struct{\n}",
-        "typescriptType": "Record\u003cSession, { }\u003e",
-        "usedTypescriptType": "{ }",
-        "required": false,
-        "public": false,
-        "comments": []
       }
     ],
     "comments": [
@@ -77096,6 +77085,15 @@
         "usedTypescriptType": "Logger",
         "usedStructName": "zerolog.Logger",
         "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "diskForgotten",
+        "jsonName": "diskForgotten",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
         "public": false,
         "comments": []
       }

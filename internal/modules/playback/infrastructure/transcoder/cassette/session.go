@@ -68,6 +68,11 @@ type Session struct {
 	settings *Settings
 	governor *Governor
 	logger   *zerolog.Logger
+
+	// diskForgotten is set (under the disk budget's lock, and only read under it) once the
+	// session left the disk accounting: a segment listed afterwards isn't accounted. A flag on the
+	// session, not a set in the budget, so the budget keeps no destroyed session alive.
+	diskForgotten bool
 }
 
 // NewSession creates a transcode session and starts keyframe extraction

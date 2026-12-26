@@ -46,9 +46,6 @@ type DiskBudget struct {
 	byPath    map[string]*list.Element
 	used      map[*Session]int64
 	totalUsed int64
-	// forgotten are the sessions forgetSession dropped: a segment one of their ffmpeg lists late
-	// (after a Destroy that gave up waiting) isn't accounted again, or it would never be freed.
-	forgotten map[*Session]struct{}
 }
 
 // NewDiskBudget makes a budget with these caps (0: the defaults).
@@ -60,7 +57,7 @@ func NewDiskBudget(perSession, total int64) *DiskBudget {
 		total = DefaultTotalDiskCap
 	}
 	return &DiskBudget{perSession: perSession, total: total, order: list.New(),
-		byPath: map[string]*list.Element{}, used: map[*Session]int64{}, forgotten: map[*Session]struct{}{}}
+		byPath: map[string]*list.Element{}, used: map[*Session]int64{}}
 }
 
 // add records a segment p just finished, then removes the oldest segments past the caps.
@@ -71,7 +68,9 @@ func (b *DiskBudget) add(p *Pipeline, seg int32, path string) {
 	}
 	e := &diskEntry{session: p.session, reuse: p.reuseKey, seg: seg, path: path, size: info.Size()}
 	b.mu.Lock()
-	if _, gone := b.forgotten[e.session]; gone {
+	if e.session.diskForgotten {
+		// Its session was destroyed (a Destroy that gave up waiting for this ffmpeg): the
+		// segment isn't accounted again, or it would never be freed.
 		b.mu.Unlock()
 		return
 	}
@@ -124,7 +123,7 @@ func (b *DiskBudget) removeLocked(el *list.Element) {
 func (b *DiskBudget) forgetSession(s *Session) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	b.forgotten[s] = struct{}{}
+	s.diskForgotten = true
 	for el := b.order.Front(); el != nil; {
 		next := el.Next()
 		if el.Value.(*diskEntry).session == s {
