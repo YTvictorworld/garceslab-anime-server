@@ -237,6 +237,9 @@ flow can be tried; never use it on a real server.
 
 ## Settings
 
+<img src="../images/web-subtitle-translation-settings.webp" alt="Settings → Translation on the web: status, connection and model" width="49%"/>
+<img src="../images/web-subtitle-translation-settings-behaviour.webp" alt="Settings → Translation on the web: translation and playback options" width="49%"/>
+
 Server (Settings → Translation; stored in `subtranslate.db`): on/off, server URL and API key,
 model per preset, default variant (`es-419`), honorifics (kept), signs (simple), the TV's maximum
 wait before playing (10 s), source language order (English, French, Portuguese, Italian, German,
