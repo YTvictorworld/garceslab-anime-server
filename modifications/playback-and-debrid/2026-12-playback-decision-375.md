@@ -133,7 +133,7 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   `browser_start.go`), viewer sessions `application/viewersessions/viewersessions.go`, direct
   stream manager (new `infrastructure/directstream/hls_watch.go`, `ports.go`), transcoder
   repository (new `infrastructure/transcoder/playback_cassette.go`), `domain/startstream.go`,
-  `contracts/streams.go`, `module.go`, the security module's password check and
+  `contracts/streams.go`, new `contracts/clientprofile.go`, `module.go`, the security module's password check and
   `internal/host/legacy.go`, `mobile.go`): a start with `"playbackType": "browser"`, its
   capability profile and quality takes a viewer session, chooses its path once the link is ready
   (`choosing_path`), plays directly through Seanime's relay when it can, and otherwise plays a

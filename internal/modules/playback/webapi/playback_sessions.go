@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"seanime/internal/modules/playback/application/playbacksession"
+	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/modules/playback/domain"
 	"seanime/internal/shared/httpx"
 
@@ -219,33 +220,8 @@ func (h *Handler) HandlePlaybackHLS(c echo.Context) error {
 	return c.Blob(http.StatusOK, "application/vnd.apple.mpegurl", []byte(answer.Playlist))
 }
 
-// ClientProfileBody is the capability profile a browser sends with its start (plan §8.2).
-type ClientProfileBody struct {
-	Preset     string   `json:"preset"`
-	Model      string   `json:"model,omitempty"`
-	Containers []string `json:"containers,omitempty"`
-	Video      []struct {
-		Codec       string   `json:"codec"`
-		MaxBitDepth int      `json:"maxBitDepth"`
-		Profiles    []string `json:"profiles,omitempty"`
-	} `json:"video,omitempty"`
-	Audio []struct {
-		Codec       string `json:"codec"`
-		MaxChannels int    `json:"maxChannels"`
-	} `json:"audio,omitempty"`
-	Subtitles struct {
-		Text  bool `json:"text"`
-		ASS   bool `json:"ass"`
-		Image bool `json:"image"`
-	} `json:"subtitles"`
-	MaxHeight         int    `json:"maxHeight,omitempty"`
-	BandwidthKbps     int    `json:"bandwidthKbps,omitempty"`
-	HLS               string `json:"hls,omitempty"`
-	SelectsAudioTrack bool   `json:"selectsAudioTrack,omitempty"`
-}
-
-// toDomain maps the profile a client sent (the domain keeps only the names it knows).
-func (b *ClientProfileBody) toDomain() *domain.ClientProfile {
+// clientProfileToDomain maps the profile a client sent (the domain keeps only the names it knows).
+func clientProfileToDomain(b *playback.ClientProfileBody) *domain.ClientProfile {
 	if b == nil {
 		return nil
 	}

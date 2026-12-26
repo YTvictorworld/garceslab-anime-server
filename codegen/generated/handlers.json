@@ -4938,17 +4938,11 @@
         {
           "name": "ClientProfile",
           "jsonName": "clientProfile",
-          "goType": "ClientProfileBody",
-          "usedStructType": "ClientProfileBody",
-          "typescriptType": "Playback_ClientProfileBody",
+          "goType": "playback.ClientProfileBody",
+          "usedStructType": "modules/playback/contracts.ClientProfileBody",
+          "typescriptType": "DebridClient_ClientProfileBody",
           "required": false,
-          "descriptions": [
-            "#100: a \"browser\" start's capabilities and the quality it asks for (\"\": the",
-            "default for its network). Old clients send neither.",
-            "",
-            "#100: a \"browser\" start's capabilities and the quality it asks for (\"\": the",
-            "default for its network). Old clients send neither."
-          ]
+          "descriptions": []
         },
         {
           "name": "Quality",

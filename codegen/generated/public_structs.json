@@ -67898,6 +67898,223 @@
     ]
   },
   {
+    "filepath": "../internal/modules/playback/contracts/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "ClientProfileBody",
+    "formattedName": "DebridClient_ClientProfileBody",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "Preset",
+        "jsonName": "preset",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Model",
+        "jsonName": "model",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Containers",
+        "jsonName": "containers",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Video",
+        "jsonName": "video",
+        "goType": "[]ClientProfileVideo",
+        "typescriptType": "Array\u003cDebridClient_ClientProfileVideo\u003e",
+        "usedTypescriptType": "DebridClient_ClientProfileVideo",
+        "usedStructName": "modules/playback/contracts.ClientProfileVideo",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Audio",
+        "jsonName": "audio",
+        "goType": "[]ClientProfileAudio",
+        "typescriptType": "Array\u003cDebridClient_ClientProfileAudio\u003e",
+        "usedTypescriptType": "DebridClient_ClientProfileAudio",
+        "usedStructName": "modules/playback/contracts.ClientProfileAudio",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Subtitles",
+        "jsonName": "subtitles",
+        "goType": "ClientProfileSubtitles",
+        "typescriptType": "DebridClient_ClientProfileSubtitles",
+        "usedTypescriptType": "DebridClient_ClientProfileSubtitles",
+        "usedStructName": "modules/playback/contracts.ClientProfileSubtitles",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxHeight",
+        "jsonName": "maxHeight",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BandwidthKbps",
+        "jsonName": "bandwidthKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "HLS",
+        "jsonName": "hls",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SelectsAudioTrack",
+        "jsonName": "selectsAudioTrack",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ClientProfileBody is the capability profile a browser sends with its start (#100, plan §8.2):",
+      " what it plays as it is. The server keeps only the names it knows (domain.ResolveClientProfile)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "ClientProfileVideo",
+    "formattedName": "DebridClient_ClientProfileVideo",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "Codec",
+        "jsonName": "codec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxBitDepth",
+        "jsonName": "maxBitDepth",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Profiles",
+        "jsonName": "profiles",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ClientProfileVideo is one video codec a browser plays."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "ClientProfileAudio",
+    "formattedName": "DebridClient_ClientProfileAudio",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "Codec",
+        "jsonName": "codec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxChannels",
+        "jsonName": "maxChannels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ClientProfileAudio is one audio codec a browser plays."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/contracts/clientprofile.go",
+    "filename": "clientprofile.go",
+    "name": "ClientProfileSubtitles",
+    "formattedName": "DebridClient_ClientProfileSubtitles",
+    "package": "modules/playback/contracts",
+    "fields": [
+      {
+        "name": "Text",
+        "jsonName": "text",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ASS",
+        "jsonName": "ass",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Image",
+        "jsonName": "image",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ClientProfileSubtitles says which subtitles a browser draws."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/contracts/events.go",
     "filename": "events.go",
     "name": "StreamEvent",
@@ -81859,154 +82076,6 @@
     ],
     "comments": [
       " PlaybackSession is a playback session as its viewer sees it (plan §8.3)."
-    ]
-  },
-  {
-    "filepath": "../internal/modules/playback/webapi/playback_sessions.go",
-    "filename": "playback_sessions.go",
-    "name": "ClientProfileBody",
-    "formattedName": "Playback_ClientProfileBody",
-    "package": "modules/playback/webapi",
-    "fields": [
-      {
-        "name": "Preset",
-        "jsonName": "preset",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Model",
-        "jsonName": "model",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Containers",
-        "jsonName": "containers",
-        "goType": "[]string",
-        "typescriptType": "Array\u003cstring\u003e",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Video",
-        "jsonName": "video",
-        "goType": "[]__STRUCT__",
-        "inlineStructType": "[]struct{\nCodec string `json:\"codec\"`\nMaxBitDepth int `json:\"maxBitDepth\"`\nProfiles []string `json:\"profiles,omitempty\"`}",
-        "typescriptType": "Array\u003c{ codec: string; maxBitDepth: number; profiles: Array\u003cstring\u003e; }\u003e",
-        "usedTypescriptType": "{ codec: string; maxBitDepth: number; profiles: Array\u003cstring\u003e; }",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Audio",
-        "jsonName": "audio",
-        "goType": "[]__STRUCT__",
-        "inlineStructType": "[]struct{\nCodec string `json:\"codec\"`\nMaxChannels int `json:\"maxChannels\"`}",
-        "typescriptType": "Array\u003c{ codec: string; maxChannels: number; }\u003e",
-        "usedTypescriptType": "{ codec: string; maxChannels: number; }",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Subtitles",
-        "jsonName": "subtitles",
-        "goType": "Playback_ClientProfileBody_Subtitles",
-        "inlineStructType": "struct{\nText bool `json:\"text\"`\nASS bool `json:\"ass\"`\nImage bool `json:\"image\"`}",
-        "typescriptType": "Playback_ClientProfileBody_Subtitles",
-        "usedTypescriptType": "{ text: boolean; ass: boolean; image: boolean; }",
-        "usedStructName": "modules/playback/webapi.ClientProfileBody_Subtitles",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "MaxHeight",
-        "jsonName": "maxHeight",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "BandwidthKbps",
-        "jsonName": "bandwidthKbps",
-        "goType": "int",
-        "typescriptType": "number",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "HLS",
-        "jsonName": "hls",
-        "goType": "string",
-        "typescriptType": "string",
-        "required": false,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "SelectsAudioTrack",
-        "jsonName": "selectsAudioTrack",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": false,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ClientProfileBody is the capability profile a browser sends with its start (plan §8.2)."
-    ]
-  },
-  {
-    "filepath": "../internal/modules/playback/webapi/playback_sessions.go",
-    "filename": "playback_sessions.go",
-    "name": "ClientProfileBody_Subtitles",
-    "formattedName": "Playback_ClientProfileBody_Subtitles",
-    "package": "modules/playback/webapi",
-    "fields": [
-      {
-        "name": "Text",
-        "jsonName": "text",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "ASS",
-        "jsonName": "ass",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      },
-      {
-        "name": "Image",
-        "jsonName": "image",
-        "goType": "bool",
-        "typescriptType": "boolean",
-        "required": true,
-        "public": true,
-        "comments": []
-      }
-    ],
-    "comments": [
-      " ClientProfileBody is the capability profile a browser sends with its start (plan §8.2)."
     ]
   },
   {

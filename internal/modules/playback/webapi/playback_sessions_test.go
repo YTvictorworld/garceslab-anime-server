@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"seanime/internal/modules/playback/application/playbacksession"
+	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/modules/playback/domain"
 
 	"github.com/stretchr/testify/require"
@@ -13,12 +14,12 @@ import (
 
 // The profile a browser sends (plan §8.2) reaches the decision as the domain's profile.
 func TestClientProfileBody(t *testing.T) {
-	var b ClientProfileBody
+	var b playback.ClientProfileBody
 	require.NoError(t, json.Unmarshal([]byte(`{"preset":"browser","containers":["mkv","mp4","hls-ts"],
 		"video":[{"codec":"h264","maxBitDepth":8,"profiles":["main","high"]},{"codec":"hevc","maxBitDepth":10}],
 		"audio":[{"codec":"aac","maxChannels":6},{"codec":"opus","maxChannels":2}],
 		"subtitles":{"text":true,"ass":true,"image":true},"maxHeight":1080,"bandwidthKbps":3800,"hls":"mse"}`), &b))
-	p := b.toDomain()
+	p := clientProfileToDomain(&b)
 	require.Equal(t, domain.PresetBrowser, p.Preset)
 	require.Equal(t, []domain.Container{domain.ContainerMatroska, domain.ContainerMP4, domain.ContainerHLSTS}, p.Containers)
 	require.Equal(t, domain.VideoH264, p.Video[0].Codec)
@@ -31,7 +32,7 @@ func TestClientProfileBody(t *testing.T) {
 	resolved, err := domain.ResolveClientProfile(*p)
 	require.NoError(t, err)
 	require.True(t, resolved.PlaysHLS())
-	require.Nil(t, (*ClientProfileBody)(nil).toDomain(), "old clients send none")
+	require.Nil(t, clientProfileToDomain(nil), "old clients send none")
 }
 
 // A session's answer (plan §8.3): never null lists, the decision's plan and the file's tracks.

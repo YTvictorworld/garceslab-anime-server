@@ -8,6 +8,7 @@ DELETE /api/v1/library/local-files
 DELETE /api/v1/logs
 DELETE /api/v1/metadata-provider/filler
 DELETE /api/v1/metadata/parent
+DELETE /api/v1/playback/sessions/:id
 DELETE /api/v1/playlist
 GET /api/v1/anilist/cache-layer/status
 GET /api/v1/anilist/collection
@@ -74,6 +75,8 @@ GET /api/v1/memory/goroutine
 GET /api/v1/memory/profile
 GET /api/v1/memory/stats
 GET /api/v1/metadata/parent/:id
+GET /api/v1/playback/hls/:id/*
+GET /api/v1/playback/sessions/:id
 GET /api/v1/playlist/episodes/:id
 GET /api/v1/playlists
 GET /api/v1/proxy
@@ -102,6 +105,7 @@ PATCH /api/v1/library/local-file
 PATCH /api/v1/library/local-files
 PATCH /api/v1/library/local-files/super-update
 PATCH /api/v1/mediastream/settings
+PATCH /api/v1/playback/sessions/:id
 PATCH /api/v1/playlist
 PATCH /api/v1/settings
 PATCH /api/v1/settings/auto-downloader

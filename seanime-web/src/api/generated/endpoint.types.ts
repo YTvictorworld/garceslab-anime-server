@@ -16,6 +16,7 @@ import type {
     ChapterDownloader_DownloadID,
     Continuity_UpdateWatchHistoryItemOptions,
     DebridClient_CancelStreamOptions,
+    DebridClient_ClientProfileBody,
     DebridClient_StreamPlaybackType,
     Debrid_TorrentItem,
     HibikeTorrent_AnimeTorrent,
@@ -642,14 +643,7 @@ export type DebridStartStream_Variables = {
     playbackType: DebridClient_StreamPlaybackType
     clientId: string
     batchEpisodeFiles?: HibikeTorrent_BatchEpisodeFiles
-    /**
-     *  #100: a "browser" start's capabilities and the quality it asks for ("": the
-     *  default for its network). Old clients send neither.
-     *
-     *  #100: a "browser" start's capabilities and the quality it asks for ("": the
-     *  default for its network). Old clients send neither.
-     */
-    clientProfile?: Playback_ClientProfileBody
+    clientProfile?: DebridClient_ClientProfileBody
     quality?: string
 }
 

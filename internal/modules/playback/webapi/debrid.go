@@ -60,10 +60,8 @@ func (h *Handler) HandleDebridStartStream(c echo.Context) error {
 		PlaybackType      playback.StreamPlaybackType      `json:"playbackType"` // "default", "externalPlayerLink", "nativeplayer" or "browser"
 		ClientId          string                           `json:"clientId"`
 		BatchEpisodeFiles *hibiketorrent.BatchEpisodeFiles `json:"batchEpisodeFiles"`
-		// #100: a "browser" start's capabilities and the quality it asks for ("": the
-		// default for its network). Old clients send neither.
-		ClientProfile *ClientProfileBody `json:"clientProfile,omitempty"`
-		Quality       string             `json:"quality,omitempty"`
+		ClientProfile     *playback.ClientProfileBody      `json:"clientProfile,omitempty"` // #100: a "browser" start's capabilities (old clients send none)
+		Quality           string                           `json:"quality,omitempty"`       // #100: the quality it asks for ("": the default for its network)
 	}
 
 	var b body
@@ -91,7 +89,7 @@ func (h *Handler) HandleDebridStartStream(c echo.Context) error {
 		PlaybackType:      b.PlaybackType,
 		AutoSelect:        b.AutoSelect,
 		BatchEpisodeFiles: b.BatchEpisodeFiles,
-		ClientProfile:     b.ClientProfile.toDomain(),
+		ClientProfile:     clientProfileToDomain(b.ClientProfile),
 		Quality:           b.Quality,
 		Network:           h.requestNetwork(c),
 	}, h.device(c))

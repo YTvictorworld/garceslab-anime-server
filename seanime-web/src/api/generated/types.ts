@@ -3735,6 +3735,65 @@ export type DebridClient_CancelStreamOptions = {
 }
 
 /**
+ * - Filepath: internal/modules/playback/contracts/clientprofile.go
+ * - Filename: clientprofile.go
+ * - Package: modules/playback/contracts
+ * @description
+ *  ClientProfileAudio is one audio codec a browser plays.
+ */
+export type DebridClient_ClientProfileAudio = {
+    codec: string
+    maxChannels: number
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/clientprofile.go
+ * - Filename: clientprofile.go
+ * - Package: modules/playback/contracts
+ * @description
+ *  ClientProfileBody is the capability profile a browser sends with its start (#100, plan §8.2):
+ *  what it plays as it is. The server keeps only the names it knows (domain.ResolveClientProfile).
+ */
+export type DebridClient_ClientProfileBody = {
+    preset: string
+    model?: string
+    containers?: Array<string>
+    video?: Array<DebridClient_ClientProfileVideo>
+    audio?: Array<DebridClient_ClientProfileAudio>
+    subtitles: DebridClient_ClientProfileSubtitles
+    maxHeight?: number
+    bandwidthKbps?: number
+    hls?: string
+    selectsAudioTrack?: boolean
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/clientprofile.go
+ * - Filename: clientprofile.go
+ * - Package: modules/playback/contracts
+ * @description
+ *  ClientProfileSubtitles says which subtitles a browser draws.
+ */
+export type DebridClient_ClientProfileSubtitles = {
+    text: boolean
+    ass: boolean
+    image: boolean
+}
+
+/**
+ * - Filepath: internal/modules/playback/contracts/clientprofile.go
+ * - Filename: clientprofile.go
+ * - Package: modules/playback/contracts
+ * @description
+ *  ClientProfileVideo is one video codec a browser plays.
+ */
+export type DebridClient_ClientProfileVideo = {
+    codec: string
+    maxBitDepth: number
+    profiles?: Array<string>
+}
+
+/**
  * - Filepath: internal/modules/playback/contracts/streams.go
  * - Filename: streams.go
  * - Package: modules/playback/contracts
