@@ -28,7 +28,7 @@ import { checkBrowserPlayback, currentBrowserMediaEnv, playbackErrorMessage, san
 import { CodecFailures, decodeFailureEvidence, failingCodec, markCodecUnsupported, saveBandwidthKbps } from "./client-profile"
 import { getSubtitleEvents, isSubtitleBatchCurrent } from "./native-player-subtitles"
 import { backoffDelay, singleFlight } from "./single-flight"
-import { episodeKey, restartApplies } from "./stream-restart"
+import { episodeKey, restartApplies, runRestart } from "./stream-restart"
 import {
     NativePlayerBrowserPlayback,
     nativePlayer_openExternallyAtom,
@@ -590,6 +590,16 @@ export function NativePlayer() {
         pendingResumeRef.current = { key: episodeKey(info), currentTime: video?.currentTime ?? 0, paused: video?.paused ?? false }
     }
 
+    // A restart that was dropped (another start is still running) leaves the episode playing:
+    // the loading text shown for it goes.
+    function clearRestartLoading() {
+        pendingResumeRef.current = null
+        setState(draft => {
+            draft.loadingState = null
+            return
+        })
+    }
+
     // §9.3: another audio track during direct play in a browser that plays only one: the server
     // repackages the file with that track, and the episode continues where it was.
     const switchAudioTrack = React.useCallback((track: number) => {
@@ -600,7 +610,7 @@ export function NativePlayer() {
             draft.loadingState = "Switching the audio track..."
             return
         })
-        r.run({ audioTrack: track })
+        void runRestart(() => r.run({ audioTrack: track }), clearRestartLoading)
     }, [])
 
     const offersAudioSwitch = !__isElectronDesktop__ && restartApplies(restart, state.playbackInfo, !!state.session)
@@ -639,7 +649,14 @@ export function NativePlayer() {
             draft.loadingState = "This browser couldn't play the file as it is. Asking the server for another way..."
             return
         })
-        r.run(failed ? { withoutCodecs: [failed] } : {})
+        void runRestart(() => r.run(failed ? { withoutCodecs: [failed] } : {}), () => {
+            // Not started again: the error is shown as it would have been.
+            clearRestartLoading()
+            setState(draft => {
+                draft.playbackError = playbackErrorMessage(code)
+                return
+            })
+        })
         return true
     }
 

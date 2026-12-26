@@ -72,7 +72,8 @@ export type NativePlayerRestart = {
     mediaId: number
     episodeNumber: number
     /** withoutCodecs: codecs taken out of the capability profile for this start (in memory). */
-    run: (changes: { audioTrack?: number, withoutCodecs?: ProfileCodec[] }) => void
+    /** Resolves false when it was dropped (another start is still running). */
+    run: (changes: { audioTrack?: number, withoutCodecs?: ProfileCodec[] }) => Promise<boolean>
 }
 export const nativePlayer_restartStreamAtom = atom<NativePlayerRestart | null>(null)
 

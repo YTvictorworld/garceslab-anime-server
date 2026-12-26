@@ -12,7 +12,7 @@ import {
     saveStoredProfile,
     withoutCodec,
 } from "./client-profile"
-import { episodeKey, restartApplies, restartRequest } from "./stream-restart"
+import { episodeKey, restartApplies, restartRequest, runRestart } from "./stream-restart"
 import type { DebridClient_ClientProfileBody } from "@/api/generated/types"
 
 type Header = { mkvMetadata: { videoTracks: any[], audioTracks: any[] } }
@@ -143,5 +143,15 @@ describe("a codec is blamed only on evidence, and stored only after two episodes
         const flac = { kind: "audio", codec: "flac" }
         const first = { mediaId: 21, episodeNumber: 3, withoutCodecs: [flac], playbackType: "browser" }
         expect(restartRequest(first, { audioTrack: 4 })).toMatchObject({ withoutCodecs: [flac], audioTrack: 4, reuseRelease: true })
+    })
+})
+
+describe("a dropped restart", () => {
+    it("clears what was shown for it; a restart that ran doesn't", async () => {
+        let cleared = 0
+        expect(await runRestart(async () => false, () => cleared++)).toBe(false)
+        expect(cleared).toBe(1)
+        expect(await runRestart(async () => true, () => cleared++)).toBe(true)
+        expect(cleared).toBe(1)
     })
 })

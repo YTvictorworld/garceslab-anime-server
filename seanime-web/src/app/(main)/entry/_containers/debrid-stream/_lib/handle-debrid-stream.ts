@@ -91,7 +91,7 @@ export function useHandleStartDebridStream() {
                 episodeNumber: variables.episodeNumber,
                 // The same release and file (reuseRelease): an auto-selected episode isn't searched
                 // again, which could pick another release whose tracks differ.
-                run: changes => void startStream(restartRequest(variables, changes) as typeof variables, {}),
+                run: changes => startStream(restartRequest(variables, changes) as typeof variables, {}),
             })
         } else if (!(variables as { preload?: boolean }).preload) {
             setRestart(null)
