@@ -145,3 +145,14 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   `domain/startstream_test.go`, `webapi/playback_sessions_test.go`,
   `security/webapi/server_auth_playback_test.go` and, with real ffmpeg,
   `playbacksessions/fixtures_test.go`.
+- **Fixes from the review of step 10** (`application/playbacksession/`, `application/debridstream/`
+  `browser_start.go` and `start_stream.go`, `application/viewersessions/viewersessions.go`, new
+  `contracts/relay_claim.go`, `internal/modules/profiles/application/sessions/sessions.go`): a
+  session's patches run one after the other (no data race, no leaked converter session), a session
+  is complete before it is published, plain retryable codes for a request that raced with a patch
+  or a converter failure; a browser that plays directly takes Seanime's relayed lane (so a TV's
+  start through the relay is refused instead of replacing its stream, and two browsers can't both
+  play directly), and the registry counts a profile's lane and its own viewer session as one slot;
+  the start's viewer session id and relay claim reach the choice (the link step runs on its own
+  context). Tests in `playbacksession/service_test.go`, `debridstream/browser_start_test.go`,
+  `viewersessions/browser_slot_test.go`, `sessions/sessions_test.go`.

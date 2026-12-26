@@ -105,6 +105,12 @@ func (s *Service) Start(ctx context.Context, opts *playback.StartStreamOptions, 
 		// touches only this start, never a newer one on the same device.
 		sessionID = id
 		ctx = playback.WithViewerSession(ctx, sessionID, s.sessionState(opts.ClientId, sessionID))
+		if opts.PlaybackType == playback.PlaybackTypeBrowser {
+			// #100: when the browser plays the file directly it goes through the server's relay,
+			// which plays one stream at a time: it takes the relayed lane then, so a later start
+			// through the relay (another device) is refused instead of replacing its stream.
+			ctx = playback.WithRelayClaim(ctx, s.relayClaim(ctx, opts.ClientId))
+		}
 	} else {
 		release, err := s.acquireRelayedLane(ctx, opts.ClientId)
 		if err != nil {
@@ -225,6 +231,22 @@ func (s *Service) acquireRelayedLane(ctx context.Context, clientID string) (rele
 		viewers.Release(clientID, 0, 0, sessions.ReasonNewSession)
 	}
 	return release, nil
+}
+
+// relayClaim takes the relayed lane for a browser's start that plays directly, keeping its viewer
+// session (the registry doesn't count the lane of a profile that has a session as another slot).
+func (s *Service) relayClaim(ctx context.Context, clientID string) func() (func(), error) {
+	return func() (func(), error) {
+		lane := s.lane()
+		if lane == nil {
+			return func() {}, nil
+		}
+		release, err := lane.AcquireForStart(profiles.FromContext(ctx), clientID)
+		if err != nil {
+			return nil, err
+		}
+		return s.laneReleaser(clientID, release), nil
+	}
 }
 
 // laneReleaser returns what a failed relayed start calls: it frees the lane the start took (once;

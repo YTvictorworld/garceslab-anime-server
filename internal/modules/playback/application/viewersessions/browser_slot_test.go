@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	playback "seanime/internal/modules/playback/contracts"
+	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/profiles/contracts/sessions"
 
 	"github.com/stretchr/testify/require"
@@ -33,4 +34,35 @@ func TestBrowserStartTakesAViewerSession(t *testing.T) {
 	require.True(t, playback.PlaybackTypeBrowser.TakesViewerSession())
 	require.False(t, playback.PlaybackTypeBrowser.IsDirect(), "the server relays it: never treated as a link the client plays itself")
 	require.False(t, playback.PlaybackTypeNativePlayer.TakesViewerSession())
+}
+
+// A browser playing directly takes the relay's lane through its start's claim: another device's
+// start through the relay is then refused (PLAYBACK_BUSY) instead of replacing its stream, and a
+// second browser can't claim it too. Releasing the claim frees the lane.
+func TestBrowserDirectPlayClaimsTheRelayLane(t *testing.T) {
+	e := newFailedStartEnv(t)
+	e.reg.Release("tv-a", 0, 0, sessions.ReasonStopped)
+	e.reg.Release("tv-b", 0, 0, sessions.ReasonStopped)
+	require.NoError(t, e.svc.Start(e.carl, &playback.StartStreamOptions{ClientId: "laptop", MediaId: 30, EpisodeNumber: 1, PlaybackType: playback.PlaybackTypeBrowser}, "Browser"))
+	require.NoError(t, e.svc.Start(e.dana, &playback.StartStreamOptions{ClientId: "phone", MediaId: 31, EpisodeNumber: 1, PlaybackType: playback.PlaybackTypeBrowser}, "Browser"))
+	e.streams.mu.Lock()
+	claims := append([]func() (func(), error){}, e.streams.claims...)
+	e.streams.mu.Unlock()
+	require.Len(t, claims, 2)
+	require.NotNil(t, claims[0], "a browser's start can claim the relay")
+
+	release, err := claims[0]()
+	require.NoError(t, err)
+	require.True(t, e.laneBusy())
+	_, err = claims[1]()
+	require.ErrorIs(t, err, profiles.ErrPlaybackBusy, "a second browser can't play directly at the same time")
+
+	err = e.svc.Start(profiles.WithProfile(context.Background(), &profiles.Profile{ID: 5, Name: "Eve"}),
+		&playback.StartStreamOptions{ClientId: "tv-e", MediaId: 32, EpisodeNumber: 1, PlaybackType: playback.PlaybackTypeNativePlayer}, "TV")
+	require.ErrorIs(t, err, profiles.ErrPlaybackBusy, "the TV's relayed start doesn't replace the browser's stream")
+	_, ok := e.reg.Get("laptop")
+	require.True(t, ok, "the browser keeps its viewer session")
+
+	release()
+	require.False(t, e.laneBusy())
 }

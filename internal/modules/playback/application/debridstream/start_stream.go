@@ -284,6 +284,10 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		settle.Stop()
 	}
 
+	// What the request's context carries for a browser's choice (#100); the link step below runs
+	// on its own context.
+	browserStart := browserStartContext{relayClaim: playback.RelayClaim(ctx), viewerSessionID: playback.ViewerSessionID(ctx)}
+
 	// Save the current torrent item id
 	ctx, cancelCtx := context.WithCancel(context.Background())
 	if !slot.begin(torrentItemId, cancelCtx) {
@@ -684,7 +688,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				TorrentName: selectedTorrent.Name,
 				Message:     "",
 			})
-			direct, err := s.playInBrowser(ctx, run, opts, streamUrl, media)
+			direct, releaseRelay, err := s.playInBrowser(ctx, browserStart, run, opts, streamUrl, media)
 			if err != nil {
 				failedLate()
 				return
@@ -692,17 +696,20 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			if !direct {
 				break
 			}
-			// The browser plays the file as it is, through the server's relay (PR 1's path).
+			// The browser plays the file as it is, through the server's relay (PR 1's path), with
+			// the relay's lane it took.
 			if err := s.repository.directStreamManager.PlayDebridStream(ctx, filepath, PlayDebridStreamOptions{
 				StreamUrl: streamUrl, MediaId: media.ID, AnidbEpisode: opts.AniDBEpisode, Media: media,
 				Torrent: selectedTorrent, FileId: fileId, UserAgent: opts.UserAgent, ClientId: opts.ClientId,
 				OnFailed: func() {
 					run.move(domain.StartFailed, "the player couldn't load the file")
+					releaseRelay()
 					failedLate()
 				},
 			}); err != nil {
 				err = logging.RedactError(err)
 				run.move(domain.StartFailed, "the player couldn't prepare the stream: "+err.Error())
+				releaseRelay()
 				failedLate()
 				return
 			}

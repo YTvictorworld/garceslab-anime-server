@@ -337,6 +337,22 @@ func TestRelayedPlaybackTakesASlot(t *testing.T) {
 	require.NoError(t, err)
 }
 
+// A browser playing directly (#100) holds a viewer session and the relayed lane: one device, one
+// slot. A third profile still gets the last slot.
+func TestRelayedLaneOfAProfileWithASessionCountsOnce(t *testing.T) {
+	r, _, _, _ := newTestRegistry(t)
+	r.SetRelayedBusy(func() (int64, string, bool) { return 1, "Ana", true })
+	_, err := r.Acquire(req("laptop", 1, "Ana", 1, 1))
+	require.NoError(t, err)
+	_, err = r.Acquire(req("tv2", 2, "Bob", 1, 1))
+	require.NoError(t, err)
+	_, err = r.Acquire(req("tv3", 3, "Carl", 1, 1))
+	require.NoError(t, err, "Ana's lane and session are one slot")
+	_, err = r.Acquire(req("tv4", 4, "Dana", 1, 1))
+	var full *FullError
+	require.ErrorAs(t, err, &full)
+}
+
 func TestCapacityForTheRelayedLane(t *testing.T) {
 	r, _, _, _ := newTestRegistry(t)
 	_, _ = r.Acquire(req("tv1", 1, "Ana", 1, 1))

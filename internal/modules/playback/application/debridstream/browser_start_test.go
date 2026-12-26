@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	debrid "seanime/internal/modules/debrid/contracts"
+	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/modules/playback/domain"
 
 	"github.com/samber/mo"
@@ -56,18 +57,50 @@ func (f *fakeBrowserSessions) End(id, client string) {
 // runBrowserStart runs a "browser" start to its end and returns the player's calls, the start's
 // states and the choice the sessions got.
 func runBrowserStart(t *testing.T, sessions *fakeBrowserSessions, active string) ([]string, []domain.StartState, BrowserChoice) {
+	return runBrowserStartWith(t, sessions, active, nil, nil)
+}
+
+// fakeClaim is a relay claim that counts its claims and releases.
+type fakeClaim struct {
+	mu       sync.Mutex
+	err      error
+	claims   int
+	releases int
+}
+
+func (c *fakeClaim) claim() (func(), error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.claims++
+	if c.err != nil {
+		return nil, c.err
+	}
+	return func() { c.mu.Lock(); c.releases++; c.mu.Unlock() }, nil
+}
+
+func (c *fakeClaim) counts() (int, int) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.claims, c.releases
+}
+
+func runBrowserStartWith(t *testing.T, sessions *fakeBrowserSessions, active string, claim *fakeClaim, playErr error) ([]string, []domain.StartState, BrowserChoice) {
 	t.Helper()
 	var out strings.Builder
 	s := newFlowScenario(t, &out, "browser", nil)
 	s.repo.provider = mo.Some[debrid.Provider](s.flow)
-	player := &browserPlayer{fakePlayer: &fakePlayer{open: true}, activeClient: active}
+	player := &browserPlayer{fakePlayer: &fakePlayer{open: true, playErr: playErr}, activeClient: active}
 	s.player = player.fakePlayer
 	s.repo.directStreamManager = player
 	s.repo.browserSessions = sessions
 	rec := &runRecorder{}
 	s.repo.streamManager.onStartRun = rec.add
 	profile := domain.ClientProfile{Preset: domain.PresetBrowser, HLS: domain.HLSMSE}
-	s.start(&StartStreamOptions{MediaId: 1, EpisodeNumber: 1, AniDBEpisode: "1", Torrent: charTorrent("br"), FileId: "1",
+	ctx := playback.WithViewerSession(context.Background(), "vs-1", func() error { return nil })
+	if claim != nil {
+		ctx = playback.WithRelayClaim(ctx, claim.claim)
+	}
+	s.startCtx(ctx, &StartStreamOptions{MediaId: 1, EpisodeNumber: 1, AniDBEpisode: "1", Torrent: charTorrent("br"), FileId: "1",
 		ClientId: "laptop", PlaybackType: PlaybackTypeBrowser, ClientProfile: &profile, Quality: "720p", Network: "tailnet"})
 	s.settle("item-br")
 	close(s.provider.gate("item-br"))
@@ -99,6 +132,7 @@ func TestBrowserStartPlaysTheSession(t *testing.T) {
 	calls, states, choice := runBrowserStart(t, sessions, "")
 	require.Equal(t, []domain.StartState{domain.StartChoosingPath, domain.StartReady}, lastStates(states, 2))
 	require.Equal(t, "laptop", choice.ClientID)
+	require.Equal(t, "vs-1", choice.ViewerSessionID, "the request's viewer session reaches the choice")
 	require.Equal(t, "720p", choice.Quality)
 	require.Equal(t, "tailnet", choice.Network)
 	require.True(t, choice.AllowDirect)
@@ -134,4 +168,40 @@ func TestBrowserStartFailure(t *testing.T) {
 	calls, states, _ := runBrowserStart(t, sessions, "")
 	require.Equal(t, domain.StartFailed, states[len(states)-1])
 	require.Contains(t, strings.Join(calls, "\n"), "AbortOpening client=laptop err=This server can't convert video right now")
+}
+
+// The relay's lane: a browser may play directly only once its claim succeeds; it keeps the lane
+// when it plays directly, and gives it back when it is repackaged, when the choice fails, or when
+// the relay can't load the file.
+func TestBrowserStartClaimsTheRelay(t *testing.T) {
+	t.Run("claimed, plays directly: kept", func(t *testing.T) {
+		claim := &fakeClaim{}
+		_, _, choice := runBrowserStartWith(t, &fakeBrowserSessions{answer: BrowserChosen{Direct: true}}, "", claim, nil)
+		require.True(t, choice.AllowDirect)
+		c, r := claim.counts()
+		require.Equal(t, 1, c)
+		require.Zero(t, r)
+	})
+	t.Run("claimed, repackaged: released", func(t *testing.T) {
+		claim := &fakeClaim{}
+		runBrowserStartWith(t, &fakeBrowserSessions{answer: BrowserChosen{SessionID: "s", PlayURL: "/p"}}, "", claim, nil)
+		_, r := claim.counts()
+		require.Equal(t, 1, r)
+	})
+	t.Run("another device holds the lane: no direct play", func(t *testing.T) {
+		claim := &fakeClaim{err: errors.New("busy")}
+		_, _, choice := runBrowserStartWith(t, &fakeBrowserSessions{answer: BrowserChosen{SessionID: "s", PlayURL: "/p"}}, "", claim, nil)
+		require.False(t, choice.AllowDirect)
+	})
+	t.Run("the choice fails: released", func(t *testing.T) {
+		claim := &fakeClaim{}
+		runBrowserStartWith(t, &fakeBrowserSessions{err: errors.New("no")}, "", claim, nil)
+		_, r := claim.counts()
+		require.Equal(t, 1, r)
+	})
+	t.Run("the relay can't load the file: released", func(t *testing.T) {
+		claim := &fakeClaim{}
+		runBrowserStartWith(t, &fakeBrowserSessions{answer: BrowserChosen{Direct: true}}, "", claim, errors.New("no playback info"))
+		waitFor(t, "the release", func() bool { _, r := claim.counts(); return r == 1 })
+	})
 }
