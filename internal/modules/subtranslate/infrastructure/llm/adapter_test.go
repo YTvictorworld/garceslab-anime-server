@@ -122,3 +122,61 @@ func TestModelThatCouldNotStart(t *testing.T) {
 		}
 	}
 }
+
+// A real episode (Qwen3-4B through llama-server) ended 16 of 351 lines with `],[N,`: the model
+// forgot an item's closing quote, so the next item's start landed inside the text and its next
+// quote closed the string. The leftover must never reach the subtitle.
+func TestParseBatchReplyRunTogetherItems(t *testing.T) {
+	reply := `{"id":"b9","t":[` +
+		`[82,"¿Qué haces aquí⟦N⟧tan temprano en la mañana?],[83,"],[83,"Vine a verte."],` +
+		`[84,"¿Qué?],[85,"],[85,"¿Lo hiciste solo?],[86,"],[86,"Sí."],` +
+		`[90,"¡Buenos días!],[91,"],[91,"Hola."],` +
+		`[149,"¡Uf, uff, uff, uff, uff!],[150,"],[150,"Ya llegamos."]]}`
+	id, texts, _, err := ParseBatchReply(reply)
+	if err != nil || id != "b9" {
+		t.Fatalf("%s %v", id, err)
+	}
+	want := map[int]string{
+		82: "¿Qué haces aquí⟦N⟧tan temprano en la mañana?", 83: "Vine a verte.",
+		84: "¿Qué?", 85: "¿Lo hiciste solo?", 86: "Sí.",
+		90: "¡Buenos días!", 91: "Hola.",
+		149: "¡Uf, uff, uff, uff, uff!", 150: "Ya llegamos.",
+	}
+	for k, v := range want {
+		if texts[k] != v {
+			t.Errorf("id %d: %q, want %q", k, texts[k], v)
+		}
+	}
+	if len(texts) != len(want) {
+		t.Errorf("%d texts, want %d: %v", len(texts), len(want), texts)
+	}
+}
+
+// When the leftover doesn't name the next item (or there is none, or it sits in the middle of the
+// text), which text belongs to which line is not known: the item is left out (missing → the retry
+// ladder), never accepted with the leftover.
+func TestParseBatchReplyAmbiguousLeftoverIsDropped(t *testing.T) {
+	cases := map[string]string{
+		"wrong next id":  `{"id":"b1","t":[[84,"¿Qué?],[85,"],[86,"Sí."]]}`,
+		"last item":      `{"id":"b1","t":[[86,"Sí."],[84,"¡Buenos días!],[91,"]]}`,
+		"in the middle":  `{"id":"b1","t":[[84,"¿Qué?],[85,\"¿Lo hiciste solo?"],[85,"Sí."]]}`,
+		"empty head":     `{"id":"b1","t":[[84,"],[85,"],[85,"Sí."]]}`,
+		"closing quote":  `{"id":"b1","t":[[84,"¿Qué?\"]"],[85,"Sí."]]}`,
+		"reply key":      `{"id":"b1","t":[[84,"{\"id\":\"b1\""],[85,"Sí."]]}`,
+		"item start end": `{"id":"b1","t":[[84,"¿Qué? [85,"],[85,"Sí."]]}`,
+	}
+	for name, reply := range cases {
+		_, texts, _, err := ParseBatchReply(reply)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if got, ok := texts[84]; ok {
+			t.Errorf("%s: id 84 accepted as %q", name, got)
+		}
+		for k, v := range texts {
+			if strings.Contains(v, "],[") || strings.Contains(v, `"]`) {
+				t.Errorf("%s: id %d keeps format leftovers: %q", name, k, v)
+			}
+		}
+	}
+}

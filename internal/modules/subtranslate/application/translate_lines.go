@@ -450,6 +450,8 @@ func issueHint(code string) string {
 		return "keep the numbers of the source"
 	case translate.IssueNote:
 		return "no notes or explanations"
+	case translate.IssueFormat:
+		return "close each translation with its quote; never put the next item inside a translation"
 	case translate.IssueContext:
 		return "it repeated a context line instead of translating this one"
 	case translate.IssueRepeat:

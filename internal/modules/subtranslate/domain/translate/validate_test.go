@@ -35,3 +35,46 @@ func TestCheckLine(t *testing.T) {
 		t.Errorf("copied context: %v", got)
 	}
 }
+
+// The last guard: whatever path a translation came by, leftovers of the reply format are a
+// blocking issue (the strings are the ones a real episode ended with).
+func TestCheckLineRejectsFormatLeftovers(t *testing.T) {
+	pair, _ := lang.Default().NewPair("en", "es-419")
+	det := lang.NewDetector(pair)
+	cases := []struct{ src, out string }{
+		{"What are you doing here⟦N⟧so early in the morning?", "¿Qué haces aquí⟦N⟧tan temprano en la mañana?],[83,"},
+		{"What?", "¿Qué?],[85,"},
+		{"Did you do it alone?", "¿Lo hiciste solo?],[86,"},
+		{"Good morning!", "¡Buenos días!],[91,"},
+		{"Phew, phew, phew, phew, phew!", "¡Uf, uff, uff, uff, uff!],[150,"},
+	}
+	for _, c := range cases {
+		got := CheckLine(det, markers.Masked{Text: c.src}, c.out, nil, nil)
+		found := false
+		for _, is := range got {
+			found = found || is == IssueFormat
+		}
+		if !found {
+			t.Errorf("%q: %v, want %q", c.out, got, IssueFormat)
+		}
+	}
+	for _, s := range []string{
+		`¿Qué haces aquí\Ntan temprano en la mañana?],[83,`, `¿Qué?],[85,`, `¿Lo hiciste solo?],[86,`,
+		`¡Buenos días!],[91,`, `¡Uf, uff, uff, uff, uff!],[150,`, `¿Qué?"]`, `¿Qué? [85,"Sí`, `{"id":"b1"`,
+	} {
+		if !HasFormatDebris(s) {
+			t.Errorf("%q: format leftovers not seen", s)
+		}
+	}
+	for _, s := range []string{
+		"¡Buenos días!", `Dijo "ya voy", y se fue.`, "[Música]", "Son las 3, [risas] ¿sí?", "¿Qué? ¡No!", "Tengo 85, no 86.",
+	} {
+		if HasFormatDebris(s) {
+			t.Errorf("%q: a normal line taken for format leftovers", s)
+		}
+	}
+	// A source that has the same pattern (a line about code, say) may keep it.
+	if got := CheckLine(det, markers.Masked{Text: `Type "id": now`}, `Escribe "id": ahora`, nil, nil); len(got) != 0 {
+		t.Errorf("pattern also in the source: %v", got)
+	}
+}

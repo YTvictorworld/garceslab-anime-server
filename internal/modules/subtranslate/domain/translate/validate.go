@@ -24,12 +24,25 @@ const (
 	IssueContext      = "context"      // copied a context line
 	IssueRepeat       = "repeat"       // same text for several different lines (loop)
 	IssueGlossary     = "glossary"     // a glossary name of the source is missing
+	IssueFormat       = "format"       // leftovers of the reply's JSON format ("],[85,") in the text
 )
 
 func numberRe() *regexp.Regexp { return regexp.MustCompile(`\d+`) }
 func noteRe() *regexp.Regexp {
 	return regexp.MustCompile(`(?i)(\bnote\s*:|\(tl|\btl\s*:|\btranslator|\bn\.?\s?d\.?\s?t\b|\btraducci[oó]n\s*:)`)
 }
+
+// formatDebrisRe matches pieces of the batch reply's format ({"id":…,"t":[[id,"text"],…]}) that
+// never belong in a subtitle: an item separator "],[", the start of an item "[85," (at the end or
+// before a quote), the end of an item "\"]" before a separator, or one of the reply's keys.
+func formatDebrisRe() *regexp.Regexp {
+	return regexp.MustCompile(`\]\s*,\s*\[|\[\s*-?\d+\s*,\s*("|$)|"\s*\]\s*([,\]}]|$)|"(id|t|g)"\s*:`)
+}
+
+// HasFormatDebris reports whether a translation carries leftovers of the batch reply's format:
+// the model ran two items together (a missing closing quote) and the next item's start ended up
+// inside the text.
+func HasFormatDebris(s string) bool { return formatDebrisRe().MatchString(s) }
 
 // CheckLine runs the per-line checks. ctx holds the normalized plain context lines of the
 // batch (Normalize); names are the glossary's personal names and fixed terms: one that is in
@@ -65,6 +78,9 @@ func CheckLine(det *lang.Detector, src markers.Masked, out string, ctx map[strin
 			issues = append(issues, IssueNumbers)
 			break
 		}
+	}
+	if HasFormatDebris(plainOut) && !HasFormatDebris(plainSrc) {
+		issues = append(issues, IssueFormat)
 	}
 	if noteRe().MatchString(plainOut) && !noteRe().MatchString(plainSrc) {
 		issues = append(issues, IssueNote)

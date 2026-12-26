@@ -8,7 +8,10 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"regexp"
+	"strconv"
 	"strings"
+	"unicode"
 
 	"seanime/internal/modules/subtranslate/application"
 	"seanime/internal/modules/subtranslate/domain"
@@ -128,6 +131,12 @@ func BatchSchema(requestID string, ids []int, proposals bool) json.RawMessage {
 	return data
 }
 
+// runOnTailRe matches the start of the next item at the end of a text whose closing quote the
+// model forgot: `"],[85,` (quote optional, with or without the next item's opening quote).
+func runOnTailRe() *regexp.Regexp {
+	return regexp.MustCompile(`\s*"?\s*\]\s*,\s*\[\s*(\d+)\s*,\s*"?\s*$`)
+}
+
 // ParseBatchReply reads a batch answer, tolerating <think> blocks and code fences.
 func ParseBatchReply(content string) (string, map[int]string, []domain.GlossaryProposal, error) {
 	s := translate.StripThink(content)
@@ -150,7 +159,11 @@ func ParseBatchReply(content string) (string, map[int]string, []domain.GlossaryP
 	if err := json.Unmarshal([]byte(s), &reply); err != nil {
 		return "", nil, nil, fmt.Errorf("reply is not the expected JSON: %w", err)
 	}
-	out := make(map[int]string, len(reply.T))
+	type item struct {
+		id   int
+		text string
+	}
+	var items []item
 	for _, raw := range reply.T {
 		var pair []any
 		if err := json.Unmarshal(raw, &pair); err != nil || len(pair) != 2 {
@@ -159,9 +172,30 @@ func ParseBatchReply(content string) (string, map[int]string, []domain.GlossaryP
 		id, ok1 := pair[0].(float64)
 		text, ok2 := pair[1].(string)
 		if ok1 && ok2 {
-			if _, dup := out[int(id)]; !dup {
-				out[int(id)] = text
+			items = append(items, item{int(id), text})
+		}
+	}
+	out := make(map[int]string, len(items))
+	for i, it := range items {
+		text := it.text
+		// A model that forgets an item's closing quote writes the next item's start inside the
+		// text (`¿Qué?],[85,`) and its next quote closes the string; the next item still comes
+		// with its own text. When the leftover names exactly the next item's id, the text before
+		// it is the translation.
+		if m := runOnTailRe().FindStringSubmatchIndex(text); m != nil {
+			next, _ := strconv.Atoi(text[m[2]:m[3]])
+			head := strings.TrimRightFunc(text[:m[0]], unicode.IsSpace)
+			if i+1 < len(items) && items[i+1].id == next && strings.TrimSpace(head) != "" {
+				text = head
 			}
+		}
+		// Any other leftover of the format is a broken item: left out, so the line counts as
+		// missing and goes down the retry ladder instead of reaching the subtitle.
+		if translate.HasFormatDebris(text) {
+			continue
+		}
+		if _, dup := out[it.id]; !dup {
+			out[it.id] = text
 		}
 	}
 	var props []domain.GlossaryProposal
