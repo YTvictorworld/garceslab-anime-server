@@ -1,4 +1,4 @@
-import { useSeaQuery } from "@/api/client/requests"
+import { useSeaQuery, useServerQuery } from "@/api/client/requests"
 import { PatchPlaybackSession_Variables } from "@/api/generated/endpoint.types"
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
 import { Playback_ConversionStatus, Playback_OCRTrack, Playback_PlaybackSession } from "@/api/generated/types"
@@ -33,4 +33,16 @@ export function playbackRequestErrorText(error: unknown): string {
         if (typeof data?.error === "string" && data.error.trim()) return data.error.trim()
     }
     return error instanceof Error ? error.message : ""
+}
+
+/** The server's video conversion self-check, limit and temperatures, for the admin settings. */
+export function useGetConversionStatus(enabled = true) {
+    return useServerQuery<Playback_ConversionStatus>({
+        endpoint: E.GetConversionStatus.endpoint,
+        method: E.GetConversionStatus.methods[0],
+        queryKey: [E.GetConversionStatus.key],
+        enabled,
+        refetchInterval: 15_000,
+        muteError: true,
+    })
 }

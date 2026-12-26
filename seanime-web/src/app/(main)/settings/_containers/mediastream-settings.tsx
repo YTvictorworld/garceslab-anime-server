@@ -1,4 +1,11 @@
 import { useGetMediastreamSettings, useSaveMediastreamSettings } from "@/api/hooks/mediastream.hooks"
+import { useGetConversionStatus } from "@/api/hooks/playback_sessions.hooks"
+import {
+    conversionFormProblem,
+    conversionFormValues,
+    conversionSettingsToSave,
+    conversionStatusLines,
+} from "@/app/(main)/settings/_containers/video-conversion-settings"
 import { useWebsocketMessageListener } from "@/app/(main)/_hooks/handle-websockets.ts"
 import { useServerStatus } from "@/app/(main)/_hooks/use-server-status"
 import { useMediastreamActiveOnDevice } from "@/app/(main)/mediastream/_lib/mediastream.atoms"
@@ -9,6 +16,7 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner"
 import { WSEvents } from "@/lib/server/ws-events.ts"
 import React from "react"
 import { UseFormReturn } from "react-hook-form"
+import { toast } from "sonner"
 import { LuTabletSmartphone } from "react-icons/lu"
 
 const mediastreamSchema = defineSchema(({ z }) => z.object({
@@ -23,6 +31,12 @@ const mediastreamSchema = defineSchema(({ z }) => z.object({
     ffmpegPath: z.string().min(0),
     ffprobePath: z.string().min(0),
     transcodeHwAccelCustomSettings: z.string().min(0),
+    // Garceslab Anime (#100 §4.4): video conversion for debrid streams in the browser.
+    maxSimultaneousConversions: z.number().min(0).max(32),
+    conversionCpuPause: z.number().min(40).max(105),
+    conversionGpuPause: z.number().min(40).max(105),
+    conversionCpuResume: z.number().min(40).max(105),
+    conversionGpuResume: z.number().min(40).max(105),
 }))
 
 const MEDIASTREAM_HW_ACCEL_OPTIONS = [
@@ -62,6 +76,8 @@ export function MediastreamSettings(props: MediastreamSettingsProps) {
 
     const { activeOnDevice, setActiveOnDevice } = useMediastreamActiveOnDevice()
 
+    const { data: conversionStatus, refetch: refetchConversionStatus } = useGetConversionStatus()
+
     useWebsocketMessageListener({
         type: WSEvents.SETTINGS_CHANGED,
         onMessage: () => {
@@ -86,11 +102,17 @@ export function MediastreamSettings(props: MediastreamSettingsProps) {
                 schema={mediastreamSchema}
                 mRef={formRef}
                 onSubmit={data => {
+                    const problem = conversionFormProblem(conversionFormValues(data))
+                    if (problem) {
+                        toast.error(problem)
+                        return
+                    }
                     if (settings) {
                         mutate({
                                 settings: {
                                     ...settings,
                                     ...data,
+                                    ...conversionSettingsToSave(data, settings),
                                     preTranscodeLibraryDir: "",
                                     preTranscodeEnabled: false,
                                     transcodeThreads: 0,
@@ -99,6 +121,7 @@ export function MediastreamSettings(props: MediastreamSettingsProps) {
                             {
                                 onSuccess: () => {
                                     formRef.current?.reset(formRef.current.getValues())
+                                    void refetchConversionStatus()
                                 },
                             },
                         )
@@ -115,6 +138,7 @@ export function MediastreamSettings(props: MediastreamSettingsProps) {
                     directPlayOnly: settings?.directPlayOnly ?? false,
                     ffmpegPath: settings?.ffmpegPath || "",
                     ffprobePath: settings?.ffprobePath || "",
+                    ...conversionFormValues(settings),
                     transcodeHwAccelCustomSettings: settings?.transcodeHwAccelCustomSettings || "{\n	\"name\": \"\",\n	\"decodeFlags\": [\n		\"-hwaccel\", \"\",\n		\"-hwaccel_output_format\", \"\",\n	],\n	\"encodeFlags\": [\n		\"-c:v\", \"\",\n		\"-preset\", \"\",\n		\"-pix_fmt\", \"yuv420p\",\n	],\n	\"scaleFilter\": \"scale=%d:%d\"\n}",
                 }}
                 stackClass="space-y-8"
@@ -161,6 +185,52 @@ export function MediastreamSettings(props: MediastreamSettingsProps) {
                          />
                          )}
                          </SettingsCard> */}
+
+                        <SettingsCard
+                            title="Video conversion (debrid streams in the browser)"
+                            description="Lower qualities (1080p, 720p, 480p, Auto) for watching away from home, converted on the NVIDIA graphics card. Changes apply to the next conversion, without a restart."
+                        >
+                            {conversionStatusLines(conversionStatus).map((line, i) => (
+                                <p key={i} className={i === 0 ? "font-medium" : "text-sm text-[--muted]"} data-testid="video-conversion-status">{line}</p>
+                            ))}
+                            <Field.Number
+                                name="maxSimultaneousConversions"
+                                label="Videos converted at once"
+                                min={0}
+                                max={32}
+                                help={conversionStatus?.guide || "0 turns video conversion off. Each conversion uses about 300 MB of the graphics card's memory; subtitle translation shares the card."}
+                            />
+                            <div className="flex gap-3 items-start">
+                                <Field.Number
+                                    name="conversionCpuPause"
+                                    label="Stop at CPU (°C)"
+                                    min={40}
+                                    max={105}
+                                    help="No new conversion starts at this processor temperature."
+                                />
+                                <Field.Number
+                                    name="conversionCpuResume"
+                                    label="Start again at CPU (°C)"
+                                    min={40}
+                                    max={105}
+                                />
+                            </div>
+                            <div className="flex gap-3 items-start">
+                                <Field.Number
+                                    name="conversionGpuPause"
+                                    label="Stop at GPU (°C)"
+                                    min={40}
+                                    max={105}
+                                    help="No new conversion starts at this graphics card temperature."
+                                />
+                                <Field.Number
+                                    name="conversionGpuResume"
+                                    label="Start again at GPU (°C)"
+                                    min={40}
+                                    max={105}
+                                />
+                            </div>
+                        </SettingsCard>
 
                         <SettingsCard title="Direct Play">
 

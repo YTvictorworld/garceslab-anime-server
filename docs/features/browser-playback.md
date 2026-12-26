@@ -107,6 +107,22 @@ the browser now lets the server decide how it plays on this browser, and the pla
 streams with the connection limited to 3.8 and 8 Mbps; the server's answers about the playback
 were simulated, since the development machine has no GPU.)
 
+### The admin's settings
+
+**Settings → Transcoding / Direct Play → Video conversion (debrid streams in the browser)** shows
+the server's self-check ("Video conversion: ready (NVIDIA GeForce RTX 3060, driver …)", or why
+not), how many conversions run now against the limit, and the temperatures the heat guard reads.
+It sets **Videos converted at once** (default 2, 0 turns conversion off, at most 32) and the
+temperatures at which no new conversion starts and at which they start again (CPU 85/75 °C, GPU
+82/72 °C by default). A setting never changed stays unset, so it follows the server's default;
+values the server would refuse are explained before saving. Changes apply to the next conversion,
+without a restart.
+
+![Before: no video conversion section](../images/video-conversion-settings-before.webp)
+![After: the Video conversion section](../images/video-conversion-settings-after.webp)
+
+(The status in the screenshot is simulated: the development machine has no GPU.)
+
 ### How it works
 
 1. A debrid start in a browser with "Play in the browser" asks for the playback type `browser`

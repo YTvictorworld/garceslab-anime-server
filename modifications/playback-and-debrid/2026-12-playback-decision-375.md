@@ -277,3 +277,8 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   sources (`playback/contracts/ocr.go`, `subtranslate/infrastructure/ocrsource/`, its `module.go`,
   `internal/host/subtranslate.go`). Tests listed in
   `docs/features/image-subtitle-ocr.md`.
+- **The video conversion settings in the web** (step 16; Seanime's
+  `settings/_containers/mediastream-settings.tsx`, new `video-conversion-settings.ts` and its test,
+  `api/hooks/playback_sessions.hooks.ts`): the Transcoding page gets a "Video conversion" section
+  with the server's self-check, the slots in use, the temperatures, the limit and the four heat
+  temperatures (saved with the mediastream settings; untouched defaults stay unset).
