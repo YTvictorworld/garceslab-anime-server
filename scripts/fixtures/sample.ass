@@ -1,0 +1,19 @@
+[Script Info]
+; Hand-written for the generated test videos (scripts/fixtures/make-transcode-fixtures.sh).
+Title: Garceslab Anime test subtitles
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Go,48,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,3,1,2,40,40,40,1
+Style: Sign,Go,40,&H0000FFFF,&H000000FF,&H000000C0,&H00000000,-1,0,0,0,100,100,0,-8,1,2,0,8,40,40,40,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.50,0:00:02.50,Default,,0,0,0,,The quick brown fox jumps over the lazy dog.
+Dialogue: 1,0:00:01.00,0:00:04.00,Sign,,0,0,0,,{\pos(640,80)}WELCOME TO THE FESTIVAL
+Dialogue: 0,0:00:03.00,0:00:05.50,Default,,0,0,0,,{\i1}Pack my box{\i0} with five dozen liquor jugs!

@@ -40,6 +40,8 @@ test/providers.json
 test/db.json
 test/config.json
 test/config.toml
+# Generated test videos (scripts/fixtures/make-transcode-fixtures.sh)
+test/fixtures/media/
 whats-new.md
 
 mock_data.json
@@ -95,6 +97,7 @@ internal/modules/extensions/application/extensionrepo/goja_plugin_test
 !scripts/links-check_test.sh
 !scripts/modifications-index.sh
 !scripts/modifications-index_test.sh
+!scripts/fixtures/make-transcode-fixtures.sh
 !.github/scripts/*.sh
 
 seanime-web-tr/

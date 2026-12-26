@@ -314,7 +314,7 @@ export function MpvCoreTimeRange({
         if (!safeDuration || !timeRangeElement) return
 
         let clientX: number
-        if (event instanceof TouchEvent && event.touches.length > 0) {
+        if (typeof TouchEvent !== "undefined" && event instanceof TouchEvent && event.touches.length > 0) {
             clientX = event.touches[0].clientX
         } else if (event instanceof MouseEvent) {
             clientX = event.clientX

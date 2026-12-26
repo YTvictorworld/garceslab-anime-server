@@ -3,6 +3,7 @@ import { defineSchema, Field, Form } from "@/components/ui/form"
 import { Modal } from "@/components/ui/modal"
 import { useAtom } from "jotai"
 import { sha256 } from "js-sha256"
+import { pageUrl } from "@/lib/server/same-origin"
 import React, { useState } from "react"
 
 export function ServerAuth() {
@@ -29,7 +30,8 @@ export function ServerAuth() {
                     const hash = sha256(data.password)
                     setAuthToken(hash)
                     React.startTransition(() => {
-                        window.location.href = "/"
+                        // Always back to this server's own home page (#373).
+                        window.location.assign(pageUrl("/"))
                         setLoading(false)
                     })
                 }}

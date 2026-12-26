@@ -71,6 +71,9 @@ func initRoutes(app *core.App, e *echo.Echo, mods routeModules) {
 	e.Use(lecho.Middleware(lecho.Config{
 		Logger: lechoLogger,
 		Skipper: func(c echo.Context) bool {
+			if isWebPageRequest(c.Request().Method, c.Request().URL.Path) {
+				return true
+			}
 			path := c.Request().URL.RequestURI()
 			if filepath.Ext(c.Request().URL.Path) == ".txt" ||
 				filepath.Ext(c.Request().URL.Path) == ".png" ||
@@ -121,6 +124,18 @@ func initRoutes(app *core.App, e *echo.Echo, mods routeModules) {
 	if mods.Root != nil {
 		mods.Root(e)
 	}
+}
+
+// isWebPageRequest reports whether a request asks for a page of the web interface: a GET or HEAD
+// outside /api and /events. The embedded web's static middleware (core.NewEchoApp) runs before
+// the request logger: a page that isn't a file (/public/auth, /settings…) goes down the chain,
+// the router answers 404, and the static middleware then serves index.html. The logger saw that
+// 404 and wrote "ERR status=200 error=code=404" for every page load (#373); pages aren't logged.
+func isWebPageRequest(method, path string) bool {
+	if method != http.MethodGet && method != http.MethodHead {
+		return false
+	}
+	return path != "/api" && !strings.HasPrefix(path, "/api/") && path != "/events"
 }
 
 func headMethodMiddleware(next echo.HandlerFunc) echo.HandlerFunc {

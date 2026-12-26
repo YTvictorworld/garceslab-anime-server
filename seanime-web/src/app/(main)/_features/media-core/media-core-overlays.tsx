@@ -26,8 +26,9 @@ export function MediaCoreErrorOverlay(props: {
     playbackError: string | null
     isMiniPlayer: boolean
     onClose?: () => void
+    actions?: React.ReactNode
 }) {
-    const { playbackError, isMiniPlayer, onClose } = props
+    const { playbackError, isMiniPlayer, onClose, actions } = props
     if (!playbackError) return null
 
     return (
@@ -49,11 +50,12 @@ export function MediaCoreErrorOverlay(props: {
                 >
                     {playbackError || "An error occurred while playing the stream. Please try again later."}
                 </p>
-                {onClose && (
-                    <div className="mt-6">
-                        <Button intent="warning-subtle" size={isMiniPlayer ? "sm" : "md"} onClick={onClose}>
+                {(onClose || actions) && (
+                    <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+                        {actions}
+                        {onClose && <Button intent="warning-subtle" size={isMiniPlayer ? "sm" : "md"} onClick={onClose}>
                             Close Player
-                        </Button>
+                        </Button>}
                     </div>
                 )}
             </div>

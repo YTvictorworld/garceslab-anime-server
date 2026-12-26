@@ -43,6 +43,7 @@ jobs:
             Go (vet, test, govulncheck)
             Go (race detector)
             Web (build, audit)
+            Media fixtures (generated test videos)
             Secrets (gitleaks)
             Docker image (build only, no push)
         run: bash .github/scripts/pr-ready.sh
