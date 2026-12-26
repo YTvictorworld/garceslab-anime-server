@@ -77,7 +77,7 @@ Working on the code: generated types, tests and dependencies.
 | Page | What it covers |
 |---|---|
 | [Codegen: the generated API types](development/codegen.md) | The generated API types of the web and the TV: running codegen, how type names are chosen (by import path for `internal/modules`), adding a module, regenerating the AniList client, the "Stable codegen" CI check |
-| [Dependencies and updates](development/dependencies.md) | Dependabot updates, and the chromedp v0.24 migration of the extensions' `ChromeDP` API with its tests |
+| [Dependencies and updates](development/dependencies.md) | Dependabot updates, the chromedp v0.24 migration of the extensions' `ChromeDP` API with its tests, and the image's pinned jellyfin-ffmpeg (NVIDIA driver needs) |
 | [Generated test videos](development/test-videos.md) | Small generated test videos for every format the server and the players handle (H.264, Hi10p, HEVC, AC-3, E-AC-3, DTS, TrueHD, FLAC 5.1, ASS, SRT, PGS, no seek index), how to make them, the test that checks them and the web's copy of their headers |
 | [Go tests](development/testing.md) | Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, characterization tests of startup, settings and playback, the playlist / media player flake (#10), custom sources during an extension reload (#72), SQLite "disk I/O error (5898)" under load (#162), panics in playback background goroutines (#336) |
 

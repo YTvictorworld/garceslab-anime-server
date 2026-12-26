@@ -1,7 +1,7 @@
 # Playing any stream on any device: the playback decision (#375)
 
 Date: 2026-12
-Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/modules/playback/README.md`, `internal/modules/playback/contracts/matroska/metadata.go`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/playback/infrastructure/matroska/source.go`, `internal/modules/playback/domain/`, `internal/modules/playback/infrastructure/transcoder/cassette/`, `internal/modules/playback/infrastructure/loopback/`, `internal/util/http/filestream.go`, `internal/shared/logging/redact_error.go`, `internal/pgs/pgs.go`, `internal/modules/playback/infrastructure/transcoder/sidechannel/`, `internal/modules/security/`, `internal/modules/playback/infrastructure/playtoken/`, `internal/modules/playback/infrastructure/transcoder/videofile/`, `internal/modules/playback/application/`, `internal/modules/playback/infrastructure/directstream/`, `internal/modules/playback/infrastructure/playbacksessions/`, `internal/modules/playback/webapi/`, `internal/modules/playback/contracts/streams.go`, `internal/modules/playback/module.go`, `internal/host/`
+Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/modules/playback/README.md`, `internal/modules/playback/contracts/matroska/metadata.go`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/playback/infrastructure/matroska/source.go`, `internal/modules/playback/domain/`, `internal/modules/playback/infrastructure/transcoder/cassette/`, `internal/modules/playback/infrastructure/loopback/`, `internal/util/http/filestream.go`, `internal/shared/logging/redact_error.go`, `internal/pgs/pgs.go`, `internal/modules/playback/infrastructure/transcoder/sidechannel/`, `internal/modules/security/`, `internal/modules/playback/infrastructure/playtoken/`, `internal/modules/playback/infrastructure/transcoder/videofile/`, `internal/modules/playback/application/`, `internal/modules/playback/infrastructure/directstream/`, `internal/modules/playback/infrastructure/playbacksessions/`, `internal/modules/playback/webapi/`, `internal/modules/playback/contracts/streams.go`, `internal/modules/playback/module.go`, `internal/host/`, `Dockerfile`, `.github/workflows/ci.yml`, `scripts/image-smoke.sh`
 
 ## 2026-12 (playback: describing a file and choosing how it plays on each device, #375)
 
@@ -145,3 +145,14 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   `domain/startstream_test.go`, `webapi/playback_sessions_test.go`,
   `security/webapi/server_auth_playback_test.go` and, with real ffmpeg,
   `playbacksessions/fixtures_test.go`.
+- **The server image runs on Debian with a video converter that can use the GPU**
+  (`Dockerfile`, new `scripts/image-smoke.sh`, `.github/workflows/ci.yml`,
+  `docs/development/dependencies.md`, `docs/getting-started/self-hosting-webos.md`): the runtime
+  moves from Alpine to `debian:trixie-slim` (NVIDIA's driver libraries need glibc) and Alpine's
+  ffmpeg is replaced by jellyfin-ffmpeg 8.1.3-2, pinned by version and sha256 per architecture,
+  whose NVENC needs API 12.0 (driver 520.56.06 or newer), so it opens on the mini PC's driver 595;
+  `/usr/bin/ffmpeg` and `/usr/bin/ffprobe` link to it, so the settings' paths don't change. Same
+  user, folders, healthcheck and command; the image grows from 230 MB to 447 MB (step 11 of the
+  plan). Checked by the image smoke test in CI's Docker job (the Matroska demuxer, HLS and
+  MPEG-TS muxers, AAC, libx264, `h264_nvenc`, `scale_cuda`, uid 1000); NVENC itself is opened
+  on the GPU machine.
