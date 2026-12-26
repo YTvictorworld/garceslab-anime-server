@@ -188,3 +188,13 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   budget keeps no reference to ended sessions; a browser's start chooses first and takes the
   relayed lane only when it plays directly. Tests in `viewersessions/browser_slot_test.go`,
   `cassette/disk_test.go`, `debridstream/browser_start_test.go`.
+- **Video is converted on the GPU only** (Seanime's cassette: new `encoder.go`,
+  `encode_source.go`; `session.go`, `pipeline.go`, `source.go`, `quality.go`, `playlist.go`,
+  `settings.go`, `cassette.go`; `.github/workflows/ci.yml`): a converted session encodes with
+  NVENC (NVDEC and `scale_cuda` when the GPU can decode the source, CPU decoding for Hi10p) on
+  fixed 4 s segments; libx264 only when `GARCESLAB_VIDEO_ENCODER=x264` (CI, development). Seanime's
+  local files' transcoder fell back to libx264 without a hardware encoder; it now offers only the
+  original copied as it is and refuses the lower qualities (its characterization golden changes
+  accordingly). Step 12 of the plan. Tests in `cassette/encoder_test.go` (NVENC argument
+  goldens), `encode_source_test.go`, `encoded_tiers_fixtures_test.go` (libx264, CI) and
+  `encoded_tiers_nvenc_test.go` (`nvenc` tag, the GPU machine).

@@ -1,6 +1,7 @@
 package cassette
 
 import (
+	"context"
 	"errors"
 
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
@@ -42,6 +43,33 @@ type Source struct {
 	// its video copied whatever the codec (the caller checked the device plays it from HLS), and
 	// the audio sent as the plan says.
 	Copy *CopyPlan
+	// Encode, when set, makes a converted session (the converted path, plan #100 §4): its video
+	// encoded by Encode.Encoder at each of Encode.Tiers, on fixed SegmentSeconds segments (give
+	// FixedKeyframes as Keyframes).
+	Encode *EncodePlan
+}
+
+// EncodePlan says how a converted session encodes.
+type EncodePlan struct {
+	Encoder VideoEncoder
+	Input   EncodeInput
+	// Tiers are the outputs, best first (their Quality names the playlist: "1080p", "original").
+	Tiers []EncodeTier
+	// Audio is as CopyPlan.Audio.
+	Audio map[int32]AudioTranscodeDecision
+	// BeforeProcess, when set, runs before each ffmpeg of the session starts (the conversion
+	// budget's video-memory check, §4.4); an error stops that ffmpeg from starting.
+	BeforeProcess func(ctx context.Context) error
+}
+
+// tier returns the plan's tier of quality q.
+func (p *EncodePlan) tier(q Quality) (EncodeTier, bool) {
+	for _, t := range p.Tiers {
+		if t.Quality == q {
+			return t, true
+		}
+	}
+	return EncodeTier{}, false
 }
 
 // CopyPlan says how a copy session sends its audio.
@@ -87,6 +115,16 @@ func loopbackEnv(input string) []string { return videofile.LoopbackSafeEnv(input
 // ladderFor is the session's quality ladder: a copy session's is the original quality alone,
 // copied.
 func ladderFor(src Source) []QualityLadderEntry {
+	if src.Encode != nil {
+		out := make([]QualityLadderEntry, 0, len(src.Encode.Tiers))
+		for _, t := range src.Encode.Tiers {
+			out = append(out, QualityLadderEntry{
+				Quality: t.Quality, Width: int32(t.Width), Height: int32(t.Height), NeedsTranscode: true,
+				AvgBitrate: uint32(t.VideoKbps) * 1000, MaxBitrate: uint32(t.MaxKbps) * 1000,
+			})
+		}
+		return out
+	}
 	if src.Copy == nil {
 		return BuildQualityLadder(src.MediaInfo)
 	}

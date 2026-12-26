@@ -56,12 +56,12 @@ DecideAudioTranscode(flac, 8 ch) = {Copy:false Codec:aac Bitrate:384k Channels:8
 DecideAudioTranscode(ac3, 0 ch) = {Copy:false Codec:aac Bitrate:128k Channels:2}
 == ladders and master playlists
 -- h264 1080p, 8 Mbps, two audio tracks
-ladder: {Quality:original Width:1920 Height:1080 NeedsTranscode:false OriginalCanTransmux:true}
-ladder: {Quality:240p Width:426 Height:240 NeedsTranscode:true OriginalCanTransmux:false}
-ladder: {Quality:360p Width:640 Height:360 NeedsTranscode:true OriginalCanTransmux:false}
-ladder: {Quality:480p Width:854 Height:480 NeedsTranscode:true OriginalCanTransmux:false}
-ladder: {Quality:720p Width:1280 Height:720 NeedsTranscode:true OriginalCanTransmux:false}
-ladder: {Quality:1080p Width:1920 Height:1080 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:original Width:1920 Height:1080 NeedsTranscode:false OriginalCanTransmux:true AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:240p Width:426 Height:240 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:360p Width:640 Height:360 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:480p Width:854 Height:480 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:720p Width:1280 Height:720 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:1080p Width:1920 Height:1080 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
 master (no token):
 #EXTM3U
 #EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=8000000,BANDWIDTH=8000000,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
@@ -97,12 +97,12 @@ master (token):
 #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="eng",NAME="eng",CHANNELS="2",URI="./audio/1/index.m3u8?token=tok"
 
 -- hevc 10-bit 1080p, unknown bitrate, untitled audio
-ladder: {Quality:original Width:1920 Height:1080 NeedsTranscode:true OriginalCanTransmux:false}
-ladder: {Quality:240p Width:426 Height:240 NeedsTranscode:true OriginalCanTransmux:false}
-ladder: {Quality:360p Width:640 Height:360 NeedsTranscode:true OriginalCanTransmux:false}
-ladder: {Quality:480p Width:854 Height:480 NeedsTranscode:true OriginalCanTransmux:false}
-ladder: {Quality:720p Width:1280 Height:720 NeedsTranscode:true OriginalCanTransmux:false}
-ladder: {Quality:1080p Width:1920 Height:1080 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:original Width:1920 Height:1080 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:240p Width:426 Height:240 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:360p Width:640 Height:360 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:480p Width:854 Height:480 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:720p Width:1280 Height:720 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:1080p Width:1920 Height:1080 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
 master (no token):
 #EXTM3U
 #EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=0,BANDWIDTH=0,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
@@ -136,10 +136,10 @@ master (token):
 #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Audio 0",CHANNELS="2",URI="./audio/0/index.m3u8?token=tok"
 
 -- h264 baseline 720p, 1.5 Mbps (low bitrate skips tiers)
-ladder: {Quality:original Width:1280 Height:720 NeedsTranscode:false OriginalCanTransmux:true}
-ladder: {Quality:240p Width:426 Height:240 NeedsTranscode:true OriginalCanTransmux:false}
-ladder: {Quality:360p Width:640 Height:360 NeedsTranscode:true OriginalCanTransmux:false}
-ladder: {Quality:480p Width:854 Height:480 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:original Width:1280 Height:720 NeedsTranscode:false OriginalCanTransmux:true AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:240p Width:426 Height:240 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:360p Width:640 Height:360 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:480p Width:854 Height:480 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
 master (no token):
 #EXTM3U
 #EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=1500000,BANDWIDTH=1500000,RESOLUTION=1280x720,CODECS="avc1.42E01E,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE
@@ -165,10 +165,10 @@ master (token):
 #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="jpn",NAME="jpn",CHANNELS="6",URI="./audio/2/index.m3u8?token=tok"
 
 -- anamorphic 4:3 480p without mime codec
-ladder: {Quality:original Width:720 Height:480 NeedsTranscode:true OriginalCanTransmux:false}
-ladder: {Quality:240p Width:360 Height:240 NeedsTranscode:true OriginalCanTransmux:false}
-ladder: {Quality:360p Width:540 Height:360 NeedsTranscode:true OriginalCanTransmux:false}
-ladder: {Quality:480p Width:720 Height:480 NeedsTranscode:true OriginalCanTransmux:false}
+ladder: {Quality:original Width:720 Height:480 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:240p Width:360 Height:240 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:360p Width:540 Height:360 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
+ladder: {Quality:480p Width:720 Height:480 NeedsTranscode:true OriginalCanTransmux:false AvgBitrate:0 MaxBitrate:0}
 master (no token):
 #EXTM3U
 #EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=4000000,BANDWIDTH=4000000,RESOLUTION=720x480,CODECS="avc1.640028,mp4a.40.2",AUDIO="audio",CLOSED-CAPTIONS=NONE

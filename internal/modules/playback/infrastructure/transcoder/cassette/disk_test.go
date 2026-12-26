@@ -29,7 +29,7 @@ done`)
 func newCappedCassette(t *testing.T, perSession, total int64) *Cassette {
 	t.Helper()
 	logger := zerolog.Nop()
-	c, err := New(&NewCassetteOptions{Logger: &logger, HwAccelKind: "cpu", TempOutDir: t.TempDir(),
+	c, err := New(&NewCassetteOptions{Logger: &logger, HwAccelKind: "cpu", AllowCPUVideoEncoding: true, TempOutDir: t.TempDir(),
 		FfmpegPath: sizedFfmpeg(t), FfprobePath: writeScript(t, "ffprobe", sixKeyframes),
 		SessionDiskCap: perSession, TotalDiskCap: total})
 	require.NoError(t, err)
@@ -188,7 +188,7 @@ func TestSharedDiskBudget(t *testing.T) {
 	budget := NewDiskBudget(1<<30, 9500)
 	logger := zerolog.Nop()
 	mk := func() *Cassette {
-		c, err := New(&NewCassetteOptions{Logger: &logger, HwAccelKind: "cpu", TempOutDir: t.TempDir(),
+		c, err := New(&NewCassetteOptions{Logger: &logger, HwAccelKind: "cpu", AllowCPUVideoEncoding: true, TempOutDir: t.TempDir(),
 			FfmpegPath: sizedFfmpeg(t), FfprobePath: writeScript(t, "ffprobe", sixKeyframes), DiskBudget: budget})
 		require.NoError(t, err)
 		t.Cleanup(c.Destroy)

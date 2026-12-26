@@ -75772,6 +75772,15 @@
         "comments": []
       },
       {
+        "name": "AllowCPUVideoEncoding",
+        "jsonName": "AllowCPUVideoEncoding",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "DiskBudget",
         "jsonName": "DiskBudget",
         "goType": "DiskBudget",
@@ -75993,6 +76002,114 @@
       " ones past the caps. One budget is shared by every converter of the server (the local files'",
       " transcoder and the playback sessions' converter, NewCassetteOptions.DiskBudget), so the total",
       " cap holds for the server, not per converter."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/encoder.go",
+    "filename": "encoder.go",
+    "name": "EncodeInput",
+    "formattedName": "EncodeInput",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Codec",
+        "jsonName": "Codec",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BitDepth",
+        "jsonName": "BitDepth",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Width",
+        "jsonName": "Width",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Height",
+        "jsonName": "Height",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " EncodeInput describes the video being converted."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/encoder.go",
+    "filename": "encoder.go",
+    "name": "EncodeTier",
+    "formattedName": "EncodeTier",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Quality",
+        "jsonName": "Quality",
+        "goType": "Quality",
+        "typescriptType": "Quality",
+        "usedTypescriptType": "Quality",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.Quality",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Width",
+        "jsonName": "Width",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Height",
+        "jsonName": "Height",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VideoKbps",
+        "jsonName": "VideoKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxKbps",
+        "jsonName": "MaxKbps",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " EncodeTier is one converted output: the video scaled to fit Width×Height, keeping its shape,",
+      " never above its own size, at VideoKbps (peak MaxKbps)."
     ]
   },
   {
@@ -76542,6 +76659,24 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "inputArgs",
+        "jsonName": "inputArgs",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "beforeStart",
+        "jsonName": "beforeStart",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
@@ -76656,6 +76791,24 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "InputArgs",
+        "jsonName": "InputArgs",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BeforeStart",
+        "jsonName": "BeforeStart",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -76739,6 +76892,24 @@
         "jsonName": "OriginalCanTransmux",
         "goType": "bool",
         "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "AvgBitrate",
+        "jsonName": "AvgBitrate",
+        "goType": "uint32",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxBitrate",
+        "jsonName": "MaxBitrate",
+        "goType": "uint32",
+        "typescriptType": "number",
         "required": true,
         "public": true,
         "comments": []
@@ -76894,6 +77065,17 @@
         "typescriptType": "CopyPlan",
         "usedTypescriptType": "CopyPlan",
         "usedStructName": "modules/playback/infrastructure/transcoder/cassette.CopyPlan",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "encode",
+        "jsonName": "encode",
+        "goType": "EncodePlan",
+        "typescriptType": "EncodePlan",
+        "usedTypescriptType": "EncodePlan",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.EncodePlan",
         "required": false,
         "public": false,
         "comments": []
@@ -77225,6 +77407,15 @@
         "comments": []
       },
       {
+        "name": "cpuEncodingAllowed",
+        "jsonName": "cpuEncodingAllowed",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "disk",
         "jsonName": "disk",
         "goType": "DiskBudget",
@@ -77366,10 +77557,86 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Encode",
+        "jsonName": "Encode",
+        "goType": "EncodePlan",
+        "typescriptType": "EncodePlan",
+        "usedTypescriptType": "EncodePlan",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.EncodePlan",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
       " Source is what a session transcodes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/source.go",
+    "filename": "source.go",
+    "name": "EncodePlan",
+    "formattedName": "EncodePlan",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Encoder",
+        "jsonName": "Encoder",
+        "goType": "VideoEncoder",
+        "typescriptType": "VideoEncoder",
+        "usedTypescriptType": "VideoEncoder",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.VideoEncoder",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Input",
+        "jsonName": "Input",
+        "goType": "EncodeInput",
+        "typescriptType": "EncodeInput",
+        "usedTypescriptType": "EncodeInput",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.EncodeInput",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Tiers",
+        "jsonName": "Tiers",
+        "goType": "[]EncodeTier",
+        "typescriptType": "Array\u003cEncodeTier\u003e",
+        "usedTypescriptType": "EncodeTier",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.EncodeTier",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Audio",
+        "jsonName": "Audio",
+        "goType": "map[int32]AudioTranscodeDecision",
+        "typescriptType": "Record\u003cnumber, AudioTranscodeDecision\u003e",
+        "usedTypescriptType": "AudioTranscodeDecision",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.AudioTranscodeDecision",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "BeforeProcess",
+        "jsonName": "BeforeProcess",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " EncodePlan says how a converted session encodes."
     ]
   },
   {

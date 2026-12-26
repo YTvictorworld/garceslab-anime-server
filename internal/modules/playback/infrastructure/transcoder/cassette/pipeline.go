@@ -98,6 +98,11 @@ type Pipeline struct {
 
 	// outPathFmt returns the output path pattern for a given encoder ID.
 	outPathFmt func(encoderID int) string
+
+	// inputArgs, when set (a converted session's), replace the hardware profile's decode flags
+	// before -i; beforeStart runs before each ffmpeg starts (the conversion budget's check).
+	inputArgs   []string
+	beforeStart func(ctx context.Context) error
 }
 
 // PipelineConfig configures a new pipeline
@@ -115,6 +120,11 @@ type PipelineConfig struct {
 	ReuseKey string
 	// Previous is the dropped pipeline of the same quality or audio track, if any.
 	Previous *Pipeline
+	// InputArgs, when not nil, are the decode options before -i instead of the hardware
+	// profile's (a converted session: its encoder decides, per source).
+	InputArgs []string
+	// BeforeStart, when set, runs before each ffmpeg of the pipeline starts; an error stops it.
+	BeforeStart func(ctx context.Context) error
 }
 
 // NewPipeline creates a pipeline and initializes its segment table
@@ -129,22 +139,24 @@ func NewPipeline(cfg PipelineConfig) *Pipeline {
 	segments := NewSegmentTable(0)
 
 	p := &Pipeline{
-		kind:       cfg.Kind,
-		label:      cfg.Label,
-		session:    cfg.Session,
-		segments:   segments,
-		velocity:   NewVelocityEstimator(30 * time.Second),
-		heads:      make([]head, 0, 4),
-		killCh:     make(chan struct{}),
-		reuseKey:   cfg.ReuseKey,
-		stopped:    make(chan struct{}),
-		settings:   cfg.Settings,
-		governor:   cfg.Governor,
-		logger:     cfg.Logger,
-		ctx:        ctx,
-		cancel:     cancel,
-		buildArgs:  cfg.BuildArgs,
-		outPathFmt: cfg.OutPathFmt,
+		kind:        cfg.Kind,
+		label:       cfg.Label,
+		session:     cfg.Session,
+		segments:    segments,
+		velocity:    NewVelocityEstimator(30 * time.Second),
+		heads:       make([]head, 0, 4),
+		killCh:      make(chan struct{}),
+		reuseKey:    cfg.ReuseKey,
+		stopped:     make(chan struct{}),
+		settings:    cfg.Settings,
+		governor:    cfg.Governor,
+		logger:      cfg.Logger,
+		ctx:         ctx,
+		cancel:      cancel,
+		buildArgs:   cfg.BuildArgs,
+		outPathFmt:  cfg.OutPathFmt,
+		inputArgs:   cfg.InputArgs,
+		beforeStart: cfg.BeforeStart,
 	}
 
 	cfg.Session.Keyframes.Follow(func(keyframes []float64) {
@@ -455,6 +467,12 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	if err := p.waitPrevious(ctx); err != nil {
 		return err
 	}
+	if p.beforeStart != nil {
+		// Before the governor's slot: a wait for video memory must not hold one.
+		if err := p.beforeStart(ctx); err != nil {
+			return err
+		}
+	}
 
 	length, isDone := p.session.Keyframes.Length()
 	end := min(start+100, length)
@@ -589,7 +607,11 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	}
 
 	args := []string{"-nostats", "-hide_banner", "-loglevel", "warning"}
-	args = append(args, p.settings.HwAccel.DecodeFlags...)
+	if p.inputArgs != nil {
+		args = append(args, p.inputArgs...)
+	} else {
+		args = append(args, p.settings.HwAccel.DecodeFlags...)
+	}
 
 	if startRef != 0 {
 		if p.kind == VideoKind {

@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
 	"seanime/internal/util"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -28,7 +29,9 @@ type Session struct {
 	Input  string
 	Remote bool
 	// copy is the copy plan of a copy session (nil otherwise).
-	copy      *CopyPlan
+	copy *CopyPlan
+	// encode is the plan of a converted session (nil otherwise).
+	encode    *EncodePlan
 	Out       string
 	Keyframes *KeyframeIndex
 	Info      *videofile.MediaInfo
@@ -89,6 +92,7 @@ func NewSession(
 		Input:  src.Input,
 		Remote: src.Remote,
 		copy:   src.Copy,
+		encode: src.Encode,
 		Out:    filepath.Join(settings.StreamDir, src.Hash),
 		id:     newSessionID(),
 		videos: make(map[Quality]*Pipeline),
@@ -112,6 +116,18 @@ func NewSession(
 		close(s.ready)
 		return s
 	}
+	if src.Copy == nil && src.Encode == nil && !settings.cpuEncodingAllowed && cpuEncodes(settings.HwAccel) {
+		// No hardware encoder: the local files' transcoder offers only the original copied as it
+		// is (video is never encoded on the CPU, plan #100 §4.5).
+		kept := s.Ladder[:0:0]
+		for _, e := range s.Ladder {
+			if e.Quality == Original && e.OriginalCanTransmux {
+				kept = append(kept, e)
+			}
+		}
+		s.Ladder = kept
+	}
+
 	if len(src.Keyframes) > 0 {
 		// The keyframes are known (the file's Cues): nothing to extract.
 		s.Keyframes = completeKeyframeIndex(src.Hash, src.Keyframes)
@@ -249,6 +265,14 @@ func (s *Session) getVideoPipeline(q Quality) (*Pipeline, error) {
 	if s.copy != nil && q != Original {
 		return nil, fmt.Errorf("cassette: a copy session only has the original quality, not %s", q)
 	}
+	if s.encode != nil {
+		return s.newEncodedPipelineLocked(q)
+	}
+	if !s.settings.cpuEncodingAllowed && cpuEncodes(s.settings.HwAccel) && !s.originalTransmuxes(q) {
+		// Video is never encoded on the CPU (plan #100 §4.5): the local files' transcoder
+		// only repackages without a GPU encoder.
+		return nil, ErrCPUEncodingDisabled
+	}
 
 	// Check if this quality can transmux.
 	canTransmux := false
@@ -348,6 +372,65 @@ func (s *Session) getVideoPipeline(q Quality) (*Pipeline, error) {
 	return p, nil
 }
 
+// cpuEncodes reports whether a hardware profile encodes on the CPU: the "disabled" profile
+// (libx264), or a custom one whose encoder is a software one.
+func cpuEncodes(hw HwAccelProfile) bool {
+	if hw.Name == "disabled" {
+		return true
+	}
+	for _, f := range hw.EncodeFlags {
+		if strings.HasPrefix(f, "libx26") || strings.HasPrefix(f, "libsvtav1") || strings.HasPrefix(f, "libaom") || strings.HasPrefix(f, "libvpx") {
+			return true
+		}
+	}
+	return false
+}
+
+// originalTransmuxes reports whether quality q is the original copied as it is.
+func (s *Session) originalTransmuxes(q Quality) bool {
+	if q != Original {
+		return false
+	}
+	for _, e := range s.Ladder {
+		if e.Quality == Original {
+			return e.OriginalCanTransmux
+		}
+	}
+	return false
+}
+
+// newEncodedPipelineLocked makes the pipeline of a converted session's tier q (videosMu held):
+// the plan's encoder decides how the input is decoded and how the tier is encoded; the budget's
+// check runs before each of its ffmpeg.
+func (s *Session) newEncodedPipelineLocked(q Quality) (*Pipeline, error) {
+	tier, ok := s.encode.tier(q)
+	if !ok {
+		return nil, fmt.Errorf("cassette: this converted session has no %s quality", q)
+	}
+	input, output := s.encode.Encoder.Args(s.encode.Input, tier)
+	gen := s.generation.Add(1)
+	outFmt := func(eid int) string {
+		return filepath.Join(s.Out, fmt.Sprintf("segment-%s-s%s-g%d-%d-%%d.ts", q, s.id, gen, eid))
+	}
+	p := NewPipeline(PipelineConfig{
+		Kind:        VideoKind,
+		Label:       fmt.Sprintf("video (%s, %s)", q, s.encode.Encoder.Name()),
+		Session:     s,
+		Settings:    s.settings,
+		Governor:    s.governor,
+		Logger:      s.logger,
+		BuildArgs:   func(string) []string { return output },
+		InputArgs:   input,
+		BeforeStart: s.encode.BeforeProcess,
+		OutPathFmt:  outFmt,
+		ReuseKey:    "video " + string(q),
+		Previous:    s.droppedVideos[q],
+	})
+	delete(s.droppedVideos, q)
+	s.videos[q] = p
+	return p, nil
+}
+
 // audio pipeline factory
 
 // getAudioPipeline creates or retrieves an audio pipeline.
@@ -384,6 +467,11 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 	}
 	if s.copy != nil {
 		if planned, ok := s.copy.Audio[idx]; ok {
+			decision = planned
+		}
+	}
+	if s.encode != nil {
+		if planned, ok := s.encode.Audio[idx]; ok {
 			decision = planned
 		}
 	}

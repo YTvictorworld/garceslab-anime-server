@@ -33,10 +33,17 @@ type NewCassetteOptions struct {
 	// keep (0: DefaultSessionDiskCap and DefaultTotalDiskCap).
 	SessionDiskCap int64
 	TotalDiskCap   int64
+	// AllowCPUVideoEncoding lets the local files' transcoder encode video with libx264 when it has
+	// no hardware encoder (tests; otherwise only GARCESLAB_VIDEO_ENCODER=x264 allows it).
+	AllowCPUVideoEncoding bool
 	// DiskBudget, when set, is the budget this converter shares with the server's other ones
 	// (the caps above are then the budget's, not these).
 	DiskBudget *DiskBudget
 }
+
+// ErrCPUEncodingDisabled is a quality that would encode video on the CPU: the server never does
+// (plan #100 §4.5); only the original copied as it is plays without a GPU encoder.
+var ErrCPUEncodingDisabled = errors.New("cassette: this server converts video only on the GPU")
 
 // ErrDestroyed is returned by a transcoder (or one of its sessions) after Destroy: a request that
 // still holds it gets an error and starts nothing (the player asks again and gets the current one).
@@ -102,6 +109,8 @@ func New(opts *NewCassetteOptions) (*Cassette, error) {
 			FfprobePath: opts.FfprobePath,
 			FFprobe:     opts.FFprobe,
 			disk:        diskBudgetFor(opts),
+
+			cpuEncodingAllowed: opts.AllowCPUVideoEncoding || CPUEncodingAllowed(os.Getenv),
 		},
 		keyframes: newKeyframeCache(ctx),
 	}

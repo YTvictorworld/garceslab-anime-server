@@ -31,7 +31,13 @@ func GenerateMasterPlaylist(info *videofile.MediaInfo, ladder []QualityLadderEnt
 	for _, entry := range ladder {
 		b.WriteString("#EXT-X-STREAM-INF:")
 
-		if entry.Quality == Original {
+		if entry.AvgBitrate > 0 {
+			// A converted tier's own rates and size.
+			fmt.Fprintf(&b, "AVERAGE-BANDWIDTH=%d,", entry.AvgBitrate)
+			fmt.Fprintf(&b, "BANDWIDTH=%d,", max(entry.MaxBitrate, entry.AvgBitrate))
+			fmt.Fprintf(&b, "RESOLUTION=%dx%d,", entry.Width, entry.Height)
+			fmt.Fprintf(&b, "CODECS=\"%s,mp4a.40.2\",", transcodedCodec)
+		} else if entry.Quality == Original {
 			// use actual source properties
 			avg, peak := EffectiveBitrate(Original, info.Video.Bitrate)
 			fmt.Fprintf(&b, "AVERAGE-BANDWIDTH=%d,", avg)

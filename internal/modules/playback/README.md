@@ -135,6 +135,14 @@ the playlist, the transcoder and the stream routes (#242), (e) the start as a st
   Routes in `webapi/playback_sessions.go` (`/api/v1/playback/sessions/{id}`, `/api/v1/playback/hls/{id}/…`
   with the session's token, which the password check accepts for these paths only); adapters in
   `infrastructure/playbacksessions`; wiring in `playback_sessions.go`.
+- The converted path's encoder (#100, step 12, `cassette/encoder.go`, `encode_source.go`):
+  `VideoEncoder` with `NVENC()` (decoded and scaled on the GPU, `-hwaccel cuda` + `scale_cuda`,
+  except H.264 10-bit, which NVDEC can't decode: decoded on the CPU, then `hwupload_cuda`) and
+  `X264()` (libx264, only with `GARCESLAB_VIDEO_ENCODER=x264`, for CI and development); fixed 4 s
+  segments with a keyframe forced on each boundary; `EncodeSource` builds a converted session
+  from a `full` decision, its tiers fitted to the source's shape, a check before each ffmpeg (the
+  budget's video memory). The local files' transcoder never encodes on the CPU any more: without
+  a hardware encoder it offers only the original copied as it is (`ErrCPUEncodingDisabled`).
 - `infrastructure/playtoken` (#100, step 10): the playback sessions' link signer. A random
   secret made at each start (never the password or a constant, unlike the direct stream links'
   signer), tokens bound to the session id, the viewer's client id and the URL prefix, valid at
