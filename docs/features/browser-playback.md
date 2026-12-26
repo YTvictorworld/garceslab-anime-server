@@ -3,10 +3,15 @@
 
 Since #372 (the first step of #100), a web browser plays torrent and debrid episodes **in the
 page**, with the same player as the desktop app: subtitles (ASS with the file's fonts, SRT, PGS),
-the audio menu, seeking. Before, a browser always fell back to "open in an external player". The
-server doesn't convert anything yet: the browser plays the file **as it is**, so it only works when
-the browser can decode the release's video and audio. Repackaging and audio conversion on the
-server come next (#100, PR 2).
+the audio menu, seeking. Before, a browser always fell back to "open in an external player".
+
+A **torrent** episode plays **as it is**, so it works when the browser can decode the release's
+video and audio. A **debrid** episode (since #100 PR 2) plays as it is when it can, and otherwise
+the server **repackages** it, **converts its audio**, or **converts its video** to a lower quality
+on the GPU, with a quality menu for watching away from home ([below](#lower-qualities-and-auto-debrid-streams-100-pr-2)).
+Image subtitles also become text tracks ([Image subtitles to text](image-subtitle-ocr.md)). The
+owner's side (the graphics card, the conversion limit, heat) is in
+[Video conversion and subtitle recognition](../getting-started/video-conversion.md).
 
 ## What the person using the app sees
 
@@ -116,7 +121,7 @@ It sets **Videos converted at once** (default 2, 0 turns conversion off, at most
 temperatures at which no new conversion starts and at which they start again (CPU 85/75 °C, GPU
 82/72 °C by default). A setting never changed stays unset, so it follows the server's default;
 values the server would refuse are explained before saving. Changes apply to the next conversion,
-without a restart.
+without a restart. More in the [owner's guide](../getting-started/video-conversion.md).
 
 ![Before: no video conversion section](../images/video-conversion-settings-before.webp)
 ![After: the Video conversion section](../images/video-conversion-settings-after.webp)

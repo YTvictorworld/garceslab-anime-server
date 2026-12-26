@@ -18,13 +18,22 @@ or French text track.
   `{sessionId, track}` (the session must be the caller's, the track an image track of its own
   file; one running OCR per session, at most 5 requests a minute per client, more get `429` with
   `retryable`).
-- A file already recognised is never recognised again; a failed one is tried again when asked.
+- A file already recognised is never recognised again, and its header isn't read again; nor is the
+  header of a file whose header showed no OCR is needed (remembered in memory).
+- A track that **fails** keeps what it recognised and waits before another try: 1 h, then 6 h,
+  then 24 h; after 4 failures in a row it is given up (the on-demand route answers `409
+  OCR_RETRY_LATER` meanwhile). A track cut short by a server stop or crash is marked failed at the
+  next start and tried again (it doesn't count as a failure), and half-written files are removed.
+- Only image tracks numbered 1 to 64 (the demuxer selects tracks with a 64-bit mask); others are
+  never picked (`400 OCR_TRACK` on demand).
 
 ## How it works
 
 1. **Read** the image track's display sets with the Matroska demuxer, starting at the cluster
    where the viewer is, then the part before (a background read paced at 6 MB/s, through its own
-   ranged reader of the link).
+   ranged reader of the link). The cluster is found by its ID followed by a valid size and its
+   Timestamp element; a false match is skipped for the next one, and after 8 the track is read
+   from the file's start.
 2. **Decode** with the hardened `internal/pgs` decoder (caps on sizes and objects, fuzzed).
 3. **Skip signs**: a display set with several objects, entirely in the upper half of the screen,
    or with text that isn't white/grey or yellow is skipped; recognising decorated, rotated or
@@ -36,7 +45,9 @@ or French text track.
    thread (`OMP_THREAD_LIMIT=1`), `nice 10`, 10 s per image, output capped at 1 MB.
 6. **Keep** the lines whose words' mean confidence is 60 or more; drop the rest rather than show
    them wrong. Write an SRT (a line from the upper part of the screen gets the `{\an8}` position
-   tag), saved every 10 lines while it works so the first lines are there within seconds.
+   tag; blank lines inside a line are collapsed and a recognised `-->` becomes `->`, so text can't
+   make fake cues), sorted by time, saved every 5 s while it works so the first lines are there
+   within seconds. A track keeps at most 10,000 lines and 2 MB of text.
 7. **Store** the track: a row in seanime.db's `ocr_tracks` (owner `playback`, version 3) and the
    SRT in `<data>/playback-ocr/`, keyed by the file (provider, release hash, file id) and the track
    number. The folder is capped at 256 MB: past it the least recently read finished tracks go.

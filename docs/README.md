@@ -21,6 +21,7 @@ Setting up the server and the TV app.
 |---|---|
 | [Configuration](getting-started/configuration.md) | Every environment variable Garceslab Anime adds, with defaults |
 | [Self-hosting Garceslab Anime with an LG webOS TV](getting-started/self-hosting-webos.md) | Docker Compose, server password, installing the TV app, first run, profiles, PINs, optional AniList import, troubleshooting |
+| [Video conversion, lower qualities and subtitle recognition: the owner's guide](getting-started/video-conversion.md) | Setting up the server for browser playback away from home: the NVIDIA card in compose.yaml, the Video conversion settings (limit and heat), what runs on the CPU and the GPU and when it stops for heat, disk use, OCR of image subtitles with Tesseract, the log lines and messages, and how to check each part |
 
 <!-- END GENERATED INDEX: getting-started -->
 
@@ -48,7 +49,7 @@ What Garceslab Anime adds to Seanime, and how each feature behaves.
 | [Automatic subtitle translation: implementation plan](features/subtitle-translation-implementation.md) | How the subtitle translation plan (with its six addenda) maps onto the module architecture: the subtranslate module, its database, the events from playback and library, "prepare the next episode" (#76), the steps and their tests |
 | [Automatic Spanish subtitles](features/subtitle-translation.md) | Spanish subtitles translated on your own server by a local language model when a file has none: how it works, running the GPU container, settings, the API for the TV, privacy and limits |
 | [Search as you type (title index)](features/title-search.md) | Search as you type with the local title index (anime-offline-database, ODbL) |
-| [Watching any stream in the browser and on the TV: the plan](features/transcoder-implementation.md) | Implementation plan for issue #100, the whole design: device profiles, a direct / remux / audio / full decision ladder, lower qualities (1080p, 720p, 480p, Auto) converted on the GPU for slow connections, an owner-set limit of simultaneous conversions shared with translation, device-aware auto-select ranking, OCR of image subtitles into text; browser direct play (PR 1) is done |
+| [Watching any stream in the browser and on the TV: the plan](features/transcoder-implementation.md) | Implementation plan for issue #100, the whole design: device profiles, a direct / remux / audio / full decision ladder, lower qualities (1080p, 720p, 480p, Auto) converted on the GPU for slow connections, an owner-set limit of simultaneous conversions shared with translation, device-aware auto-select ranking, OCR of image subtitles into text; PR 1 and PR 2 (the server and the browser) are done, the TV (PR 3) is next |
 | [TV app updates (optional)](features/tv-updates.md) | Optional TV app updates confirmed from the web or the TV: the updater URL and token, the server and updater APIs, the playback check, security |
 
 <!-- END GENERATED INDEX: features -->

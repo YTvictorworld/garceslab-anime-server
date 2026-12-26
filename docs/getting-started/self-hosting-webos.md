@@ -98,8 +98,10 @@ To give it the card, add to the service in `compose.yaml`:
       NVIDIA_DRIVER_CAPABILITIES: "compute,video,utility"
 ```
 
-(merge the `environment` line with the existing ones). To check that the container can use the
-card, see [jellyfin-ffmpeg](../development/dependencies.md#jellyfin-ffmpeg-the-images-ffmpeg).
+(merge the `environment` line with the existing ones). The card gives browsers lower qualities
+(1080p, 720p, 480p, Auto) for watching away from home; how to check it, the limit of
+simultaneous conversions and the heat limits are in
+[Video conversion and subtitle recognition](video-conversion.md).
 
 ### Set a server password
 

@@ -1,7 +1,16 @@
 # Watching any stream in the browser and on the TV: the plan
-<!-- summary: Implementation plan for issue #100, the whole design: device profiles, a direct / remux / audio / full decision ladder, lower qualities (1080p, 720p, 480p, Auto) converted on the GPU for slow connections, an owner-set limit of simultaneous conversions shared with translation, device-aware auto-select ranking, OCR of image subtitles into text; browser direct play (PR 1) is done -->
+<!-- summary: Implementation plan for issue #100, the whole design: device profiles, a direct / remux / audio / full decision ladder, lower qualities (1080p, 720p, 480p, Auto) converted on the GPU for slow connections, an owner-set limit of simultaneous conversions shared with translation, device-aware auto-select ranking, OCR of image subtitles into text; PR 1 and PR 2 (the server and the browser) are done, the TV (PR 3) is next -->
 
-> **Status: plan; PR 1 done.** Issue #100. Base: `main` at `015c47a20`. This is the plan for the
+> **Status: PR 1 and PR 2 done (PR 2 waits for the owner's test-server run); PR 3 (the TV) is
+> next.** How it works now, for the people using it and for the owner:
+> [Watching in the browser](browser-playback.md) (paths, quality menu, Auto),
+> [Image subtitles to text](image-subtitle-ocr.md),
+> [Subtitle-aware auto-select](subtitle-autoselect.md) (device ranking),
+> [Video conversion and subtitle recognition](../getting-started/video-conversion.md) (the GPU,
+> the limit, heat, OCR). Where the build differs from this plan, the PR's "Decisions for the
+> owner" list says so (and the pages' "Differences from the plan").
+>
+> Issue #100. Base: `main` at `015c47a20`. This is the plan for the
 > **whole** of #100, the design the owner adopted on 2026-12-12 (refactor plan §8.8,
 > "★ 2.ª PRIORIDAD", points 1–8), with the later owner decisions applied: no burned subtitles
 > (image subtitles become text by OCR) and auto-select ranks instead of excluding (both
@@ -10,7 +19,7 @@
 > | PR | What | State |
 > |---|---|---|
 > | PR 1 (#373) | Generated test videos; the browser plays torrent and debrid streams **as they are** ([Watching in the browser](browser-playback.md), [Generated test videos](../development/test-videos.md)) | **Done**, merged 2026-12-25 |
-> | PR 2 | The server side of #100 in **one piece**: decision ladder, repackaging, audio conversion, video conversion and lower qualities on the GPU, the web's quality menu, auto-select ranking, OCR | Planned (section 14) |
+> | PR 2 (#376) | The server side of #100 in **one piece**: decision ladder, repackaging, audio conversion, video conversion and lower qualities on the GPU, the web's quality menu, auto-select ranking, OCR | **Done** (steps 3–16), waiting for the test-server run |
 > | PR 3 | The TV, after PR 2 | Planned |
 >
 > **Blocked on #368:** the base `015c47a20` has no `subtranslate` module yet. Step 12 (the
