@@ -277,9 +277,9 @@ func TestFailedSessionDoesNotForgetANewerOne(t *testing.T) {
 	ki.release(nil)
 	ready.entries.Store("newerhash", ki)
 	logger := zerolog.Nop()
-	newer := NewSession(testMediaPath, "newerhash", info, &c.settings, c.governor, ready, &logger)
+	newer := NewSession(FileSource(testMediaPath, "newerhash", info), &c.settings, c.governor, ready, &logger)
 	require.NoError(t, newer.WaitReady(context.Background()))
-	c.sessions.Store(testMediaPath, newer)
+	c.sessions.Store(fileKey(testMediaPath), newer)
 
 	openGate(t, fifo) // the old session's ffprobe fails now
 	select {

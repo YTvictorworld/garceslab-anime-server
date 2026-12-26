@@ -37,7 +37,7 @@ var ErrDestroyed = errors.New("cassette: the transcoder was restarted, try again
 // Cassette is the top-level transcoding orchestrator.
 // it manages sessions, client tracking, and resource allocation.
 type Cassette struct {
-	sessions   sync.Map // map[string]*Session keyed by file path.
+	sessions   sync.Map // map[SessionKey]*Session
 	sessionsMu sync.Mutex
 	// destroyed is set by Destroy (guarded by sessionsMu): no session is created after it.
 	destroyed bool
@@ -156,25 +156,30 @@ func (c *Cassette) Destroy() {
 
 // session management
 
-// getSession returns the file's session once its keyframes are ready. The wait ends with the
-// request (ctx). A session whose keyframes could not be read is forgotten and stopped, so the next
-// request starts a new one (and a new extraction).
+// getSession returns the session of a local file (the local-file routes' key: its path).
 func (c *Cassette) getSession(
 	ctx context.Context,
 	filePath, hash string,
 	mediaInfo *videofile.MediaInfo,
 ) (*Session, error) {
+	return c.sessionFor(ctx, FileSource(filePath, hash, mediaInfo))
+}
+
+// sessionFor returns the source's session once its keyframes are ready. The wait ends with the
+// request (ctx). A session whose keyframes could not be read is forgotten and stopped, so the next
+// request starts a new one (and a new extraction).
+func (c *Cassette) sessionFor(ctx context.Context, src Source) (*Session, error) {
 	c.sessionsMu.Lock()
 	if c.destroyed {
 		c.sessionsMu.Unlock()
 		return nil, ErrDestroyed
 	}
 	var s *Session
-	if v, ok := c.sessions.Load(filePath); ok {
+	if v, ok := c.sessions.Load(src.Key); ok {
 		s = v.(*Session)
 	} else {
-		s = NewSession(filePath, hash, mediaInfo, &c.settings, c.governor, c.keyframes, c.logger)
-		c.sessions.Store(filePath, s)
+		s = NewSession(src, &c.settings, c.governor, c.keyframes, c.logger)
+		c.sessions.Store(src.Key, s)
 	}
 	c.sessionsMu.Unlock()
 
@@ -185,7 +190,7 @@ func (c *Cassette) getSession(
 		}
 		// Forget the failed session (not a newer one stored meanwhile): the next request tries
 		// again. Stop the pipelines it may have started before its keyframes failed.
-		if c.sessions.CompareAndDelete(filePath, s) {
+		if c.sessions.CompareAndDelete(src.Key, s) {
 			s.shutdown()
 		}
 		return nil, err
@@ -193,9 +198,14 @@ func (c *Cassette) getSession(
 	return s, nil
 }
 
-// getSessionByPath returns the session for a path
+// getSessionByPath returns the session of a local file.
 func (c *Cassette) getSessionByPath(filePath string) *Session {
-	v, ok := c.sessions.Load(filePath)
+	return c.lookupSession(fileKey(filePath))
+}
+
+// lookupSession returns the session with this key (nil if there is none).
+func (c *Cassette) lookupSession(key SessionKey) *Session {
+	v, ok := c.sessions.Load(key)
 	if !ok {
 		return nil
 	}
@@ -203,12 +213,28 @@ func (c *Cassette) getSessionByPath(filePath string) *Session {
 }
 
 // destroySession removes and destroys a session
-func (c *Cassette) destroySession(filePath string) {
-	v, ok := c.sessions.LoadAndDelete(filePath)
+func (c *Cassette) destroySession(key SessionKey) {
+	v, ok := c.sessions.LoadAndDelete(key)
 	if !ok {
 		return
 	}
 	v.(*Session).Destroy()
+}
+
+// CloseSession ends one session: its ffmpeg processes stop and its segments are removed. The
+// other sessions go on. It reports whether there was such a session.
+func (c *Cassette) CloseSession(key SessionKey) bool {
+	v, ok := c.sessions.LoadAndDelete(key)
+	if !ok {
+		return false
+	}
+	v.(*Session).Destroy()
+	return true
+}
+
+// HasSession reports whether a session with this key is open.
+func (c *Cassette) HasSession(key SessionKey) bool {
+	return c.lookupSession(key) != nil
 }
 
 // public api
@@ -222,6 +248,69 @@ func (c *Cassette) sendClientInfo(info ClientInfo) {
 	}
 }
 
+// SessionMaster returns the hls master playlist of the source's session.
+func (c *Cassette) SessionMaster(ctx context.Context, src Source, client, token string) (string, error) {
+	start := time.Now()
+	s, err := c.sessionFor(ctx, src)
+	if err != nil {
+		return "", err
+	}
+	c.sendClientInfo(ClientInfo{
+		Client: client, Session: src.Key,
+		Quality: nil, Audio: -1, Head: -1,
+	})
+	c.logger.Trace().Dur("elapsed", time.Since(start)).Msg("cassette: GetMaster")
+	return s.GetMaster(token), nil
+}
+
+// SessionVideoIndex returns the hls variant playlist for a video quality (fetching a variant is
+// just a probe).
+func (c *Cassette) SessionVideoIndex(ctx context.Context, src Source, quality Quality, token string) (string, error) {
+	s, err := c.sessionFor(ctx, src)
+	if err != nil {
+		return "", err
+	}
+	return s.GetVideoIndex(quality, token)
+}
+
+// SessionAudioIndex returns the hls variant playlist for an audio track.
+func (c *Cassette) SessionAudioIndex(ctx context.Context, src Source, audio int32, token string) (string, error) {
+	s, err := c.sessionFor(ctx, src)
+	if err != nil {
+		return "", err
+	}
+	return s.GetAudioIndex(audio, token)
+}
+
+// SessionVideoSegment returns the path to a transcoded video segment file.
+func (c *Cassette) SessionVideoSegment(ctx context.Context, src Source, quality Quality, segment int32, client string) (string, error) {
+	s, err := c.sessionFor(ctx, src)
+	if err != nil {
+		return "", err
+	}
+	c.sendClientInfo(ClientInfo{
+		Client: client, Session: src.Key,
+		Quality: &quality, Audio: -1, Head: segment,
+	})
+	return s.GetVideoSegment(ctx, quality, segment)
+}
+
+// SessionAudioSegment returns the path to a transcoded audio segment file.
+func (c *Cassette) SessionAudioSegment(ctx context.Context, src Source, audio, segment int32, client string) (string, error) {
+	s, err := c.sessionFor(ctx, src)
+	if err != nil {
+		return "", err
+	}
+	c.sendClientInfo(ClientInfo{
+		Client: client, Session: src.Key,
+		Quality: nil, Audio: audio, Head: segment,
+	})
+	return s.GetAudioSegment(ctx, audio, segment)
+}
+
+// The local-file adapter: the transcoder's routes for local files name the file, and its path is
+// the session's key (FileSource).
+
 // GetMaster returns the hls master playlist
 func (c *Cassette) GetMaster(
 	ctx context.Context,
@@ -230,21 +319,10 @@ func (c *Cassette) GetMaster(
 	client string,
 	token string,
 ) (string, error) {
-	start := time.Now()
-	s, err := c.getSession(ctx, filePath, hash, mediaInfo)
-	if err != nil {
-		return "", err
-	}
-	c.sendClientInfo(ClientInfo{
-		Client: client, Path: filePath,
-		Quality: nil, Audio: -1, Head: -1,
-	})
-	c.logger.Trace().Dur("elapsed", time.Since(start)).Msg("cassette: GetMaster")
-	return s.GetMaster(token), nil
+	return c.SessionMaster(ctx, FileSource(filePath, hash, mediaInfo), client, token)
 }
 
 // GetVideoIndex returns the hls variant playlist for video quality.
-// fetching a variant is just a probe.
 func (c *Cassette) GetVideoIndex(
 	ctx context.Context,
 	filePath, hash string,
@@ -253,11 +331,7 @@ func (c *Cassette) GetVideoIndex(
 	client string,
 	token string,
 ) (string, error) {
-	s, err := c.getSession(ctx, filePath, hash, mediaInfo)
-	if err != nil {
-		return "", err
-	}
-	return s.GetVideoIndex(quality, token)
+	return c.SessionVideoIndex(ctx, FileSource(filePath, hash, mediaInfo), quality, token)
 }
 
 // GetAudioIndex returns the hls variant playlist for an audio track.
@@ -269,11 +343,7 @@ func (c *Cassette) GetAudioIndex(
 	client string,
 	token string,
 ) (string, error) {
-	s, err := c.getSession(ctx, filePath, hash, mediaInfo)
-	if err != nil {
-		return "", err
-	}
-	return s.GetAudioIndex(audio, token)
+	return c.SessionAudioIndex(ctx, FileSource(filePath, hash, mediaInfo), audio, token)
 }
 
 // GetVideoSegment returns the path to a transcoded video segment file.
@@ -285,15 +355,7 @@ func (c *Cassette) GetVideoSegment(
 	segment int32,
 	client string,
 ) (string, error) {
-	s, err := c.getSession(ctx, filePath, hash, mediaInfo)
-	if err != nil {
-		return "", err
-	}
-	c.sendClientInfo(ClientInfo{
-		Client: client, Path: filePath,
-		Quality: &quality, Audio: -1, Head: segment,
-	})
-	return s.GetVideoSegment(ctx, quality, segment)
+	return c.SessionVideoSegment(ctx, FileSource(filePath, hash, mediaInfo), quality, segment, client)
 }
 
 // GetAudioSegment returns the path to a transcoded audio segment file.
@@ -304,13 +366,5 @@ func (c *Cassette) GetAudioSegment(
 	audio, segment int32,
 	client string,
 ) (string, error) {
-	s, err := c.getSession(ctx, filePath, hash, mediaInfo)
-	if err != nil {
-		return "", err
-	}
-	c.sendClientInfo(ClientInfo{
-		Client: client, Path: filePath,
-		Quality: nil, Audio: audio, Head: segment,
-	})
-	return s.GetAudioSegment(ctx, audio, segment)
+	return c.SessionAudioSegment(ctx, FileSource(filePath, hash, mediaInfo), audio, segment, client)
 }

@@ -74245,7 +74245,7 @@
         "required": false,
         "public": false,
         "comments": [
-          " map[string]*Session keyed by file path."
+          " map[SessionKey]*Session"
         ]
       },
       {
@@ -75202,8 +75202,19 @@
         "comments": []
       },
       {
-        "name": "Path",
-        "jsonName": "Path",
+        "name": "Key",
+        "jsonName": "Key",
+        "goType": "SessionKey",
+        "typescriptType": "SessionKey",
+        "usedTypescriptType": "SessionKey",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.SessionKey",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Input",
+        "jsonName": "Input",
         "goType": "string",
         "typescriptType": "string",
         "required": true,
@@ -75566,6 +75577,76 @@
     ]
   },
   {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/source.go",
+    "filename": "source.go",
+    "name": "SessionKey",
+    "formattedName": "SessionKey",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": []
+    },
+    "comments": [
+      " SessionKey names a transcode session. Several people can each have their own session at once",
+      " (plan #100, step 5): a session is found by its key, not by the one file being played, and",
+      " ending one doesn't touch the others."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/source.go",
+    "filename": "source.go",
+    "name": "Source",
+    "formattedName": "Source",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Key",
+        "jsonName": "Key",
+        "goType": "SessionKey",
+        "typescriptType": "SessionKey",
+        "usedTypescriptType": "SessionKey",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.SessionKey",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Input",
+        "jsonName": "Input",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Hash",
+        "jsonName": "Hash",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MediaInfo",
+        "jsonName": "MediaInfo",
+        "goType": "videofile.MediaInfo",
+        "typescriptType": "MediaInfo",
+        "usedTypescriptType": "MediaInfo",
+        "usedStructName": "modules/playback/infrastructure/transcoder/videofile.MediaInfo",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Source is what a session transcodes."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/tracker.go",
     "filename": "tracker.go",
     "name": "ClientInfo",
@@ -75582,10 +75663,12 @@
         "comments": []
       },
       {
-        "name": "Path",
-        "jsonName": "Path",
-        "goType": "string",
-        "typescriptType": "string",
+        "name": "Session",
+        "jsonName": "Session",
+        "goType": "SessionKey",
+        "typescriptType": "SessionKey",
+        "usedTypescriptType": "SessionKey",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.SessionKey",
         "required": true,
         "public": true,
         "comments": []
@@ -75659,8 +75742,8 @@
       {
         "name": "lastUsage",
         "jsonName": "lastUsage",
-        "goType": "map[string]time.Time",
-        "typescriptType": "Record\u003cstring, string\u003e",
+        "goType": "map[SessionKey]time.Time",
+        "typescriptType": "Record\u003cSessionKey, string\u003e",
         "usedStructName": "time.Time",
         "required": false,
         "public": false,
@@ -75669,25 +75752,25 @@
       {
         "name": "qualityActive",
         "jsonName": "qualityActive",
-        "goType": "map[string]map[Quality]time.Time",
-        "typescriptType": "Record\u003cstring, Record\u003cQuality, string\u003e\u003e",
+        "goType": "map[SessionKey]map[Quality]time.Time",
+        "typescriptType": "Record\u003cSessionKey, Record\u003cQuality, string\u003e\u003e",
         "usedStructName": "time.Time",
         "required": false,
         "public": false,
         "comments": [
-          " path -\u003e quality -\u003e last used"
+          " session -\u003e quality -\u003e last used"
         ]
       },
       {
         "name": "audioActive",
         "jsonName": "audioActive",
-        "goType": "map[string]map[int32]time.Time",
-        "typescriptType": "Record\u003cstring, Record\u003cnumber, string\u003e\u003e",
+        "goType": "map[SessionKey]map[int32]time.Time",
+        "typescriptType": "Record\u003cSessionKey, Record\u003cnumber, string\u003e\u003e",
         "usedStructName": "time.Time",
         "required": false,
         "public": false,
         "comments": [
-          " path -\u003e audio  -\u003e last used"
+          " session -\u003e audio  -\u003e last used"
         ]
       },
       {

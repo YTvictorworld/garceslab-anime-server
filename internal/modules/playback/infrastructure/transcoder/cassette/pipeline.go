@@ -603,7 +603,7 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 
 	args = append(args,
 		"-sn", "-dn",
-		"-i", p.session.Path,
+		"-i", p.session.Input,
 		"-map_metadata", "-1", // ?
 		"-map_chapters", "-1", // ?
 		"-start_at_zero",

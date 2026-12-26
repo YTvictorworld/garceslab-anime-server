@@ -242,7 +242,7 @@ func TestNewSessionOfTheSameFileSharesNoFileWithAStuckOldOne(t *testing.T) {
 	stuck := pipelineOf(old, false)
 	require.NotNil(t, stuck)
 	// The old session is forgotten and stopped without removing its folder, like a failed one.
-	require.True(t, c.sessions.CompareAndDelete(testMediaPath, old))
+	require.True(t, c.sessions.CompareAndDelete(fileKey(testMediaPath), old))
 	old.shutdown()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

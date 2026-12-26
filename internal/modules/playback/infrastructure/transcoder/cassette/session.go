@@ -23,7 +23,9 @@ type Session struct {
 	// err is set if initialization fails (written before ready is closed).
 	err error
 
-	Path      string
+	// Key names the session; Input is what its ffmpeg reads.
+	Key       SessionKey
+	Input     string
 	Out       string
 	Keyframes *KeyframeIndex
 	Info      *videofile.MediaInfo
@@ -67,8 +69,7 @@ type Session struct {
 
 // NewSession creates a transcode session and starts keyframe extraction
 func NewSession(
-	path, hash string,
-	info *videofile.MediaInfo,
+	src Source,
 	settings *Settings,
 	governor *Governor,
 	keyframes *keyframeCache,
@@ -76,8 +77,9 @@ func NewSession(
 ) *Session {
 	s := &Session{
 		ready:  make(chan struct{}),
-		Path:   path,
-		Out:    filepath.Join(settings.StreamDir, hash),
+		Key:    src.Key,
+		Input:  src.Input,
+		Out:    filepath.Join(settings.StreamDir, src.Hash),
 		id:     newSessionID(),
 		videos: make(map[Quality]*Pipeline),
 		audios: make(map[int32]*Pipeline),
@@ -85,8 +87,8 @@ func NewSession(
 		droppedVideos: make(map[Quality]*Pipeline),
 		droppedAudios: make(map[int32]*Pipeline),
 		finished:      make(map[string]map[int32]string),
-		Info:          info,
-		Ladder:        BuildQualityLadder(info),
+		Info:          src.MediaInfo,
+		Ladder:        BuildQualityLadder(src.MediaInfo),
 		settings:      settings,
 		governor:      governor,
 		logger:        logger,
@@ -101,10 +103,10 @@ func NewSession(
 		})
 		runHook(settings.hooks.sessionInit)
 		duration := 0.0
-		if info != nil {
-			duration = float64(info.Duration)
+		if src.MediaInfo != nil {
+			duration = float64(src.MediaInfo.Duration)
 		}
-		s.Keyframes, s.err = keyframes.getOrExtractKeyframes(path, hash, duration, settings, logger)
+		s.Keyframes, s.err = keyframes.getOrExtractKeyframes(src.Input, src.Hash, duration, settings, logger)
 	}()
 
 	if len(s.Ladder) > 0 {
@@ -216,7 +218,7 @@ func (s *Session) getVideoPipeline(q Quality) (*Pipeline, error) {
 		return p, nil
 	}
 
-	s.logger.Trace().Str("file", filepath.Base(s.Path)).Str("quality", string(q)).
+	s.logger.Trace().Str("session", string(s.Key)).Str("quality", string(q)).
 		Msg("cassette: creating video pipeline")
 
 	// Check if this quality can transmux.
@@ -331,7 +333,7 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 		return p, nil
 	}
 
-	s.logger.Trace().Str("file", filepath.Base(s.Path)).Int32("audio", idx).
+	s.logger.Trace().Str("session", string(s.Key)).Int32("audio", idx).
 		Msg("cassette: creating audio pipeline")
 
 	// Get source audio info.
@@ -480,14 +482,14 @@ func (s *Session) Kill() <-chan struct{} {
 // Destroy stops everything and removes the output directory, once the pipelines have stopped or
 // after sessionStopLimit (a stuck ffmpeg must not keep its session's cleanup waiting forever).
 func (s *Session) Destroy() {
-	s.logger.Debug().Str("path", s.Path).Msg("cassette: destroying session")
+	s.logger.Debug().Str("session", string(s.Key)).Msg("cassette: destroying session")
 	stopped := s.shutdown()
 	limit := time.NewTimer(sessionStopLimit)
 	defer limit.Stop()
 	select {
 	case <-stopped:
 	case <-limit.C:
-		s.logger.Warn().Str("path", s.Path).Msg("cassette: an ffmpeg didn't exit, removing the session's files anyway")
+		s.logger.Warn().Str("session", string(s.Key)).Msg("cassette: an ffmpeg didn't exit, removing the session's files anyway")
 	}
 	_ = os.RemoveAll(s.Out)
 }

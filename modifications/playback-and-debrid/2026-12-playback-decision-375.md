@@ -1,7 +1,7 @@
 # Playing any stream on any device: the playback decision (#375)
 
 Date: 2026-12
-Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/modules/playback/README.md`, `internal/modules/playback/contracts/matroska/metadata.go`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/playback/infrastructure/matroska/source.go`, `internal/modules/playback/domain/`
+Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/modules/playback/README.md`, `internal/modules/playback/contracts/matroska/metadata.go`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/playback/infrastructure/matroska/source.go`, `internal/modules/playback/domain/`, `internal/modules/playback/infrastructure/transcoder/cassette/`
 
 ## 2026-12 (playback: describing a file and choosing how it plays on each device, #375)
 
@@ -23,3 +23,13 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   full, which returns the cheapest path that plays, with reasons in plain words (step 4 of the
   plan). Not wired into the stream start yet: Seanime's behaviour doesn't change. Tests in
   `domain/clientprofile_test.go`, `quality_test.go`, `decide_test.go`.
+- **The HLS transcoder's sessions are found by a key, not by the one file being played**
+  (`infrastructure/transcoder/cassette/`: `cassette.go`, `session.go`, `tracker.go`,
+  `pipeline.go`, new `source.go`; the module's `README.md`): Seanime's cassette kept one session
+  per file path, and its client tracker followed paths. A session now has a key and a source
+  (what ffmpeg reads, the folder its segments go to); `CloseSession` ends one session and leaves
+  the others running, so several people can each be repackaged or converted at once (step 5 of
+  the plan). The local-file routes behave as before: their key is the file's path
+  (`FileSource`), through the same path-based methods. Tests in
+  `cassette/multi_session_test.go` (run with `-race -count=20`); the existing cassette tests are
+  unchanged apart from the session map's key.

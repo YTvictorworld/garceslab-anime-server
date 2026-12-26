@@ -88,8 +88,12 @@ the playlist, the transcoder and the stream routes (#242), (e) the start as a st
   (was `internal/mediastream`): direct play and HLS transcoding of local files, the extracted
   subtitles and fonts, behind the `Transcoder` port. `cassette/` is the HLS transcoder (sessions,
   ffmpeg pipelines, the quality ladder, hardware acceleration profiles) and `videofile/` reads the
-  media information with ffprobe. `contracts.go` (in both) gives the contract's types their old
-  names. The transcoding settings are cached in a `settings.Store` (`core.SettingsStores.Mediastream`,
+  media information with ffprobe. cassette's sessions are found by a key (`SessionKey`,
+  `cassette/source.go`; `Source` says what ffmpeg reads and names the session's folder), so
+  several people can each have their own session and `CloseSession` ends one without touching
+  the others (#100, step 5); the local-file routes keep one session per file path through
+  `FileSource` and the path-based methods. `contracts.go` (in both) gives the contract's types
+  their old names. The transcoding settings are cached in a `settings.Store` (`core.SettingsStores.Mediastream`,
   `db.Database.MediastreamSettingsStore`) that host creates; the transcoder keeps its own copy.
 - `infrastructure/matroska` (package `mkvparser`, imported as `mkvparser`): the Matroska parser
   (was `internal/mkvparser`); `contracts.go` gives the contract's types their old names.
