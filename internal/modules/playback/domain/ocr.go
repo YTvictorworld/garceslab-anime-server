@@ -201,7 +201,7 @@ func FormatSRT(cues []OCRCue) string {
 	var b strings.Builder
 	n := 0
 	for _, c := range cues {
-		if strings.TrimSpace(c.Text) == "" || c.End <= c.Start {
+		if srtText(c.Text) == "" || c.End <= c.Start {
 			continue
 		}
 		var cue strings.Builder
@@ -209,7 +209,7 @@ func FormatSRT(cues []OCRCue) string {
 		if c.Top {
 			cue.WriteString(`{\an8}`)
 		}
-		cue.WriteString(c.Text)
+		cue.WriteString(srtText(c.Text))
 		cue.WriteString("\n\n")
 		if n >= OCRMaxCues || b.Len()+cue.Len() > OCRMaxSRTBytes {
 			break // a track's text has a size limit
@@ -218,6 +218,19 @@ func FormatSRT(cues []OCRCue) string {
 		b.WriteString(cue.String())
 	}
 	return b.String()
+}
+
+// srtText makes recognised text safe inside one SRT cue: no blank line (which would end the cue
+// and let the rest read as another cue) and no "-->" (which would read as a timing line).
+func srtText(text string) string {
+	text = strings.ReplaceAll(text, "\r", "")
+	var lines []string
+	for _, l := range strings.Split(text, "\n") {
+		if l = strings.TrimSpace(l); l != "" {
+			lines = append(lines, strings.ReplaceAll(l, "-->", "->"))
+		}
+	}
+	return strings.Join(lines, "\n")
 }
 
 // OCRMaxCues and OCRMaxSRTBytes cap an OCR track: more lines than any episode or film has, and a

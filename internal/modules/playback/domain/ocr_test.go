@@ -151,3 +151,13 @@ func TestOCRTrackCaps(t *testing.T) {
 	require.LessOrEqual(t, len(srt), OCRMaxSRTBytes)
 	require.Equal(t, 1, strings.Count(srt, " --> "))
 }
+
+// Review LOW 7: recognised text can't make fake cues: blank lines inside a cue are collapsed and
+// "-->" is neutralised.
+func TestOCRTextStaysInItsCue(t *testing.T) {
+	srt := FormatSRT([]OCRCue{
+		{Start: time.Second, End: 2 * time.Second, Text: "Hello\n\n\n2\n00:00:09,000 --> 00:00:10,000\nfake"},
+		{Start: 3 * time.Second, End: 4 * time.Second, Text: " \n\r\n"},
+	})
+	require.Equal(t, "1\n00:00:01,000 --> 00:00:02,000\nHello\n2\n00:00:09,000 -> 00:00:10,000\nfake\n\n", srt)
+}
