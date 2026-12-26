@@ -115,6 +115,7 @@ read -r _ || true`)
 // Without a GPU encoder the local files' transcoder never encodes on the CPU: it offers only the
 // original copied as it is, and a lower quality is refused (plan #100 §4.5).
 func TestLocalTranscoderNeverEncodesOnTheCPU(t *testing.T) {
+	t.Setenv(EnvVideoEncoder, "") // a GARCESLAB_VIDEO_ENCODER=x264 in the shell would allow it
 	logger := zerolog.Nop()
 	c, err := New(&NewCassetteOptions{Logger: &logger, HwAccelKind: "cpu", TempOutDir: t.TempDir(),
 		FfmpegPath: wholeFileFfmpeg(t), FfprobePath: writeScript(t, "ffprobe", sixKeyframes)})
