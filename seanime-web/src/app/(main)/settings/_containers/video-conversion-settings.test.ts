@@ -1,6 +1,7 @@
 import type { Playback_ConversionStatus } from "@/api/generated/types"
 import { describe, expect, it } from "vitest"
-import { conversionFormProblem, conversionFormValues, conversionLimitHelp, conversionSettingsToSave, conversionStatusLines } from "./video-conversion-settings"
+import { z } from "zod"
+import { conversionFormProblem, conversionFormValues, conversionLimitHelp, conversionSchemaFields, conversionSettingsToSave, conversionStatusLines } from "./video-conversion-settings"
 
 const status: Playback_ConversionStatus = {
     ready: true, message: "Video conversion: ready (NVIDIA GeForce RTX 3050 Laptop GPU, driver 595.71.05)", encoder: "nvenc", gpu: "NVIDIA GeForce RTX 3050 Laptop GPU",
@@ -29,6 +30,16 @@ describe("the video conversion settings", () => {
         expect(conversionFormProblem({ ...conversionFormValues({}), maxSimultaneousConversions: 40 })).toContain("between 0 and 32")
         expect(conversionFormProblem({ ...conversionFormValues({}), conversionGpuPause: 120 })).toContain("40 and 105")
         expect(conversionFormProblem({ ...conversionFormValues({}), conversionCpuResume: 85 })).toContain("start again must be under")
+        // whole numbers only (the server stores integers)
+        expect(conversionFormProblem({ ...conversionFormValues({}), maxSimultaneousConversions: 1.5 })).toBe("Use a whole number of conversions, like 2.")
+        expect(conversionFormProblem({ ...conversionFormValues({}), conversionGpuPause: 80.5 })).toBe("Use whole degrees for the temperatures, like 85.")
+    })
+
+    it("the form takes whole numbers only, with a plain message", () => {
+        const form = z.object(conversionSchemaFields)
+        expect(form.safeParse(conversionFormValues({})).success).toBe(true)
+        expect(form.safeParse({ ...conversionFormValues({}), maxSimultaneousConversions: 1.5 }).error?.issues[0].message).toBe("Use a whole number, like 2.")
+        expect(form.safeParse({ ...conversionFormValues({}), conversionGpuPause: 80.5 }).error?.issues[0].message).toBe("Use whole degrees, like 85.")
     })
 
     it("says what 0 does, then the server's guide", () => {

@@ -3,6 +3,7 @@
 // starts again, plus the server's self-check. Pure (video-conversion-settings.test.ts).
 
 import type { Models_MediastreamSettings, Playback_ConversionStatus } from "@/api/generated/types"
+import { z } from "zod"
 
 /** The server's defaults (playbacksession.Default*): an unset setting means these. */
 export const CONVERSION_DEFAULTS = {
@@ -46,6 +47,10 @@ export function conversionSettingsToSave(form: Partial<ConversionForm>, saved: P
 
 /** The plain-words problem with the values (null: they can be saved); the server checks the same. */
 export function conversionFormProblem(f: ConversionForm): string | null {
+    if (!Number.isInteger(f.maxSimultaneousConversions)) return "Use a whole number of conversions, like 2."
+    for (const k of ["conversionCpuPause", "conversionGpuPause", "conversionCpuResume", "conversionGpuResume"] as const) {
+        if (!Number.isInteger(f[k])) return "Use whole degrees for the temperatures, like 85."
+    }
     if (f.maxSimultaneousConversions < 0 || f.maxSimultaneousConversions > 32) return "The number of simultaneous conversions must be between 0 and 32."
     for (const k of ["conversionCpuPause", "conversionGpuPause", "conversionCpuResume", "conversionGpuResume"] as const) {
         if (f[k] < 40 || f[k] > 105) return "Conversion temperatures must be between 40 and 105 °C."
@@ -73,4 +78,15 @@ export function conversionStatusLines(s: Playback_ConversionStatus | null | unde
 /** The hint under the limit: what 0 does, then the server's guide for its card. */
 export function conversionLimitHelp(s: Playback_ConversionStatus | null | undefined): string {
     return ["0 turns video conversion off.", s?.guide].filter(Boolean).join(" ")
+}
+
+const wholeDegrees = () => z.number().int("Use whole degrees, like 85.").min(40).max(105)
+
+/** The settings form's fields for these settings: whole numbers in the server's bounds. */
+export const conversionSchemaFields = {
+    maxSimultaneousConversions: z.number().int("Use a whole number, like 2.").min(0).max(32),
+    conversionCpuPause: wholeDegrees(),
+    conversionGpuPause: wholeDegrees(),
+    conversionCpuResume: wholeDegrees(),
+    conversionGpuResume: wholeDegrees(),
 }

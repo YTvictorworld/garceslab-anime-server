@@ -4,6 +4,7 @@ import {
     conversionFormProblem,
     conversionFormValues,
     conversionLimitHelp,
+    conversionSchemaFields,
     conversionSettingsToSave,
     conversionStatusLines,
 } from "@/app/(main)/settings/_containers/video-conversion-settings"
@@ -33,11 +34,7 @@ const mediastreamSchema = defineSchema(({ z }) => z.object({
     ffprobePath: z.string().min(0),
     transcodeHwAccelCustomSettings: z.string().min(0),
     // Garceslab Anime (#100 §4.4): video conversion for debrid streams in the browser.
-    maxSimultaneousConversions: z.number().min(0).max(32),
-    conversionCpuPause: z.number().min(40).max(105),
-    conversionGpuPause: z.number().min(40).max(105),
-    conversionCpuResume: z.number().min(40).max(105),
-    conversionGpuResume: z.number().min(40).max(105),
+    ...conversionSchemaFields,
 }))
 
 const MEDIASTREAM_HW_ACCEL_OPTIONS = [
