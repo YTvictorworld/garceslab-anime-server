@@ -29,7 +29,7 @@ func (p *panicLinkProvider) GetTorrentStreamUrl(context.Context, debrid.StreamTo
 // start-failed hook.
 func TestPanicInTheLinkStepAnswersAnAwaitedStartWithAFailure(t *testing.T) {
 	a := startAwaited(t, "panic in the link step", "sess-panic", directOpts("pn1"), nil, func(s *flowScenario) {
-		s.repo.provider = mo.Some[debrid.Provider](&panicLinkProvider{flowProvider: s.flow})
+		s.repo.setProv(mo.Some[debrid.Provider](&panicLinkProvider{flowProvider: s.flow}))
 	})
 
 	err := a.answer(t)

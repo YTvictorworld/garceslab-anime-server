@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	contractsettings "seanime/internal/modules/profiles/contracts/settings"
 	"seanime/internal/modules/profiles/infrastructure/store"
 
 	"github.com/stretchr/testify/assert"
@@ -221,4 +222,45 @@ func TestPlayerPrefsTimeZone(t *testing.T) {
 	data, err := json.Marshal(got)
 	require.NoError(t, err)
 	assert.Contains(t, string(data), `"timeZone":""`)
+}
+
+// The subtitle translation and "prepare the next episode" preferences (Garceslab Anime) follow
+// the profile; the choices are checked against their allowed values, a refused patch keeps the
+// previous value, and a profile saved before them reads them as nil (the server's defaults).
+func TestPlayerPrefsTranslation(t *testing.T) {
+	s, ana, bruno := newPlayerTestStore(t)
+	ctx := context.Background()
+
+	// Old data (a profile with only older fields) keeps them and reads the new one as nil.
+	_, err := s.PatchPlayerPrefs(ctx, bruno, patchOf(t, `{"tv": {"preferredSubtitleLanguages": "spa"}}`))
+	require.NoError(t, err)
+	b, err := s.PlayerPrefs(ctx, bruno)
+	require.NoError(t, err)
+	assert.Equal(t, "spa", *b.TV.PreferredSubtitleLanguages)
+	assert.Nil(t, b.TV.AutoTranslateSubtitles)
+
+	got, err := s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"autoTranslateSubtitles": false}}`))
+	require.NoError(t, err)
+	assert.False(t, *got.TV.AutoTranslateSubtitles)
+
+	// The retired per-profile translation keys (now server settings) are accepted and dropped,
+	// so an older client is not refused.
+	got, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"translationTarget": "es-ES", "translationPreset": "calidad",
+		"translationGapFallback": "none", "autoSyncSubtitles": true, "prepareNextEpisode": false, "subtitleFontSize": 40}}`))
+	require.NoError(t, err)
+	assert.False(t, *got.TV.AutoTranslateSubtitles, "the profile's choice stays")
+	assert.Equal(t, 40, *got.TV.SubtitleFontSize)
+	raw, err := json.Marshal(got)
+	require.NoError(t, err)
+	for _, k := range contractsettings.RetiredTVKeys() {
+		assert.NotContains(t, string(raw), k)
+	}
+
+	for _, bad := range []string{
+		`{"tv": {"autoTranslateSubtitles": "yes"}}`,
+		`{"tv": {"somethingElse": 1}}`,
+	} {
+		_, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, bad))
+		assert.ErrorIs(t, err, ErrInvalidSetting, bad)
+	}
 }

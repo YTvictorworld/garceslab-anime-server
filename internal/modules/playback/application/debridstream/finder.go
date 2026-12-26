@@ -47,7 +47,7 @@ func (r *Repository) findBestTorrent(ctx context.Context, provider debrid.Provid
 
 	profile, found := db_bridge.FindAutoSelectProfileCtx(ctx, r.db) // profiles-hook: the requesting profile
 	if !found {
-		resolution := r.settings.StreamPreferredResolution
+		resolution := r.sett().StreamPreferredResolution
 		if resolution == "" {
 			resolution = "1080p"
 		}

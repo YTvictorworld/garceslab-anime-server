@@ -1,0 +1,94 @@
+package application
+
+import (
+	"context"
+	"time"
+
+	"seanime/internal/modules/subtranslate/domain"
+)
+
+// ThermalEvery is how often the temperatures are read (the guard takes the median of the last
+// three readings).
+const ThermalEvery = 5 * time.Second
+
+func (s *Service) thermalLoop(ctx context.Context) {
+	for {
+		s.CheckTemperatures()
+		select {
+		case <-ctx.Done():
+			return
+		case <-s.d.Clock.After(ThermalEvery):
+		}
+	}
+}
+
+// CheckTemperatures reads the sensors once and updates the thermal guard: translation pauses
+// while the medians are over the limits (it never starts a new chunk; the ones running finish)
+// and resumes once both are under the resume limits. When no sensor can be read, nothing pauses
+// and the log says so once.
+func (s *Service) CheckTemperatures() {
+	if s.d.Thermometer == nil {
+		return
+	}
+	read := func(f func() (float64, error)) domain.Reading {
+		c, err := f()
+		if err != nil || c <= 0 || c > 150 {
+			return domain.Reading{}
+		}
+		return domain.Reading{C: c, OK: true}
+	}
+	cpu, gpu := read(s.d.Thermometer.CPU), read(s.d.Thermometer.GPU)
+	st, _, _ := s.current()
+	s.mu.Lock()
+	was := s.thermal.Paused()
+	now := s.thermal.Add(cpu, gpu, st.thermalLimits())
+	warn := !cpu.OK && !gpu.OK && !s.thermalWarned
+	if warn {
+		s.thermalWarned = true
+	}
+	cm, cok, gm, gok := s.thermal.Medians()
+	s.mu.Unlock()
+	if warn {
+		s.d.Log.Warn().Msg("subtranslate: the CPU and GPU temperatures can't be read; translation won't pause when the machine runs hot (see the docs, \"Thermal guard\")")
+	}
+	if was != now {
+		ev := s.d.Log.Info()
+		if cok {
+			ev = ev.Float64("cpuC", cm)
+		}
+		if gok {
+			ev = ev.Float64("gpuC", gm)
+		}
+		if now {
+			ev.Msg("subtranslate: the machine runs hot, translation paused")
+		} else {
+			ev.Msg("subtranslate: the machine cooled down, translation resumes")
+		}
+		s.poke()
+	}
+}
+
+// ThermalPaused reports whether the thermal guard holds translation now.
+func (s *Service) ThermalPaused() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.thermal.Paused()
+}
+
+// thermalLimits are the settings' limits (0: the defaults).
+func (s StoredSettings) thermalLimits() domain.ThermalLimits {
+	l := domain.DefaultThermalLimits()
+	if s.ThermalCPUPause > 0 {
+		l.CPUPause = float64(s.ThermalCPUPause)
+	}
+	if s.ThermalGPUPause > 0 {
+		l.GPUPause = float64(s.ThermalGPUPause)
+	}
+	if s.ThermalCPUResume > 0 {
+		l.CPUResume = float64(s.ThermalCPUResume)
+	}
+	if s.ThermalGPUResume > 0 {
+		l.GPUResume = float64(s.ThermalGPUResume)
+	}
+	return l
+}

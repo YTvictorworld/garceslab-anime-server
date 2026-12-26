@@ -45,6 +45,10 @@ type (
 		MediaTitle    string                      `json:"mediaTitle"`
 		Torrent       *hibiketorrent.AnimeTorrent `json:"torrent,omitempty"`
 		FileId        string                      `json:"fileId,omitempty"`
+		// SubtitleTranslation is the file's automatic subtitle translation state
+		// (subtranslate.JobStatus; Garceslab Anime), left out when the server has none or it
+		// didn't answer in time.
+		SubtitleTranslation any `json:"subtitleTranslation,omitempty"`
 	}
 )
 

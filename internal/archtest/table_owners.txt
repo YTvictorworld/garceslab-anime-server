@@ -90,4 +90,11 @@ profiles.db watch_history library
 # cache, PLAN §8.8. Only a cache: deleting the file is safe.
 catalog-cache.db catalog_cache catalog
 
-# subtranslate.db (new, PLAN §4.7 bis): subtitle_jobs and the rest arrive with the module.
+# subtranslate.db (internal/modules/subtranslate/infrastructure/sqlite): the subtitle translation
+# module's own file (jobs, who waits for them, glossary, translation memory, airing queue, settings).
+subtranslate.db airing_watch subtranslate
+subtranslate.db subtitle_glossary subtranslate
+subtranslate.db subtitle_job_requests subtranslate
+subtranslate.db subtitle_jobs subtranslate
+subtranslate.db subtitle_tm subtranslate
+subtranslate.db subtranslate_settings subtranslate

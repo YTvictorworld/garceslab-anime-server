@@ -7795,6 +7795,926 @@
     }
   },
   {
+    "name": "HandleGetSubtitleTranslationStatus",
+    "trimmedName": "GetSubtitleTranslationStatus",
+    "comments": [
+      "HandleGetSubtitleTranslationStatus",
+      "",
+      "\t@summary returns the subtitle translation state of a file, without starting anything.",
+      "\t@desc state is disabled, offline, has-spanish, no-source, none, queued, extracting, translating, ready, failed or cancelled; with a job, the generated track (number 90001, title, header).",
+      "\t@route /api/v1/subtranslate/status [GET]",
+      "\t@param provider - string - true - \"debrid service id\"",
+      "\t@param infoHash - string - true - \"release info hash\"",
+      "\t@param fileId - string - true - \"file id in the release\"",
+      "\t@param filePath - string - false - \"file path in the release\"",
+      "\t@param mediaId - int - false - \"AniList id\"",
+      "\t@param episode - int - false - \"episode number\"",
+      "\t@returns subtranslate.JobStatus",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "returns the subtitle translation state of a file, without starting anything.",
+      "descriptions": [
+        "state is disabled, offline, has-spanish, no-source, none, queued, extracting, translating, ready, failed or cancelled; with a job, the generated track (number 90001, title, header)."
+      ],
+      "endpoint": "/api/v1/subtranslate/status",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "provider",
+          "jsonName": "provider",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "debrid service id"
+          ]
+        },
+        {
+          "name": "infoHash",
+          "jsonName": "infoHash",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "release info hash"
+          ]
+        },
+        {
+          "name": "fileId",
+          "jsonName": "fileId",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "file id in the release"
+          ]
+        },
+        {
+          "name": "filePath",
+          "jsonName": "filePath",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": [
+            "file path in the release"
+          ]
+        },
+        {
+          "name": "mediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": [
+            "AniList id"
+          ]
+        },
+        {
+          "name": "episode",
+          "jsonName": "episode",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": [
+            "episode number"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "modules/subtranslate/contracts.JobStatus",
+      "returnGoType": "modules/subtranslate/contracts.JobStatus",
+      "returnTypescriptType": "SubTranslate_JobStatus"
+    }
+  },
+  {
+    "name": "HandleCreateSubtitleTranslationJob",
+    "trimmedName": "CreateSubtitleTranslationJob",
+    "comments": [
+      "HandleCreateSubtitleTranslationJob",
+      "",
+      "\t@summary starts (or joins) the translation of a file: \"Translate now\".",
+      "\t@desc 409 HAS_SPANISH when the file has Spanish subtitles, 422 NO_SOURCE when it has no text subtitles, 503 OFFLINE when the translation server is down, 403 DISABLED when the service is off.",
+      "\t@route /api/v1/subtranslate/jobs [POST]",
+      "\t@returns subtranslate.JobStatus",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "starts (or joins) the translation of a file: \"Translate now\".",
+      "descriptions": [
+        "409 HAS_SPANISH when the file has Spanish subtitles, 422 NO_SOURCE when it has no text subtitles, 503 OFFLINE when the translation server is down, 403 DISABLED when the service is off."
+      ],
+      "endpoint": "/api/v1/subtranslate/jobs",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "MediaID",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Episode",
+          "jsonName": "episode",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Provider",
+          "jsonName": "provider",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "InfoHash",
+          "jsonName": "infoHash",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "FileID",
+          "jsonName": "fileId",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "FilePath",
+          "jsonName": "filePath",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Reason",
+          "jsonName": "reason",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Position",
+          "jsonName": "position",
+          "goType": "float64",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Preset",
+          "jsonName": "preset",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/subtranslate/contracts.JobStatus",
+      "returnGoType": "modules/subtranslate/contracts.JobStatus",
+      "returnTypescriptType": "SubTranslate_JobStatus"
+    }
+  },
+  {
+    "name": "HandleListSubtitleTranslationJobs",
+    "trimmedName": "ListSubtitleTranslationJobs",
+    "comments": [
+      "HandleListSubtitleTranslationJobs",
+      "",
+      "\t@summary lists the translations (newest first), optionally by status (comma separated).",
+      "\t@route /api/v1/subtranslate/jobs [GET]",
+      "\t@param status - string - false - \"queued,extracting,translating,done,failed,cancelled\"",
+      "\t@param mediaId - int - false - \"only this anime\"",
+      "\t@returns []subtranslate.Job",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "lists the translations (newest first), optionally by status (comma separated).",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/jobs",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "status",
+          "jsonName": "status",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": [
+            "queued,extracting,translating,done,failed,cancelled"
+          ]
+        },
+        {
+          "name": "mediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": [
+            "only this anime"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "[]modules/subtranslate/contracts.Job",
+      "returnGoType": "modules/subtranslate/contracts.Job",
+      "returnTypescriptType": "Array\u003cSubTranslate_Job\u003e"
+    }
+  },
+  {
+    "name": "HandleGetSubtitleTranslationJob",
+    "trimmedName": "GetSubtitleTranslationJob",
+    "comments": [
+      "HandleGetSubtitleTranslationJob",
+      "",
+      "\t@summary returns a translation's state for the asking device.",
+      "\t@route /api/v1/subtranslate/jobs/{id} [GET]",
+      "\t@param id - string - true - \"translation id\"",
+      "\t@returns subtranslate.JobStatus",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "returns a translation's state for the asking device.",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/jobs/{id}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "translation id"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "modules/subtranslate/contracts.JobStatus",
+      "returnGoType": "modules/subtranslate/contracts.JobStatus",
+      "returnTypescriptType": "SubTranslate_JobStatus"
+    }
+  },
+  {
+    "name": "HandleGetSubtitleTranslationLines",
+    "trimmedName": "GetSubtitleTranslationLines",
+    "comments": [
+      "HandleGetSubtitleTranslationLines",
+      "",
+      "\t@summary returns the generated track's lines changed after seq (since=0: the whole track).",
+      "\t@desc Lines not translated yet come as the original line in italics, semi-transparent (\"pending\": true), unless gap=none.",
+      "\t@route /api/v1/subtranslate/jobs/{id}/lines [GET]",
+      "\t@param id - string - true - \"translation id\"",
+      "\t@param since - int - false - \"last seq the device has\"",
+      "\t@param gap - string - false - \"source (default) or none\"",
+      "\t@returns subtranslate.Lines",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "returns the generated track's lines changed after seq (since=0: the whole track).",
+      "descriptions": [
+        "Lines not translated yet come as the original line in italics, semi-transparent (\"pending\": true), unless gap=none."
+      ],
+      "endpoint": "/api/v1/subtranslate/jobs/{id}/lines",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "translation id"
+          ]
+        },
+        {
+          "name": "since",
+          "jsonName": "since",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": [
+            "last seq the device has"
+          ]
+        },
+        {
+          "name": "gap",
+          "jsonName": "gap",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": [
+            "source (default) or none"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "modules/subtranslate/contracts.Lines",
+      "returnGoType": "modules/subtranslate/contracts.Lines",
+      "returnTypescriptType": "SubTranslate_Lines"
+    }
+  },
+  {
+    "name": "HandleGetSubtitleTranslationFile",
+    "trimmedName": "GetSubtitleTranslationFile",
+    "comments": [
+      "HandleGetSubtitleTranslationFile",
+      "",
+      "\t@summary downloads the translated subtitles (.ass or .srt); while it runs, what is ready so far.",
+      "\t@route /api/v1/subtranslate/jobs/{id}/file [GET]",
+      "\t@param id - string - true - \"translation id\"",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "downloads the translated subtitles (.ass or .srt); while it runs, what is ready so far.",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/jobs/{id}/file",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "translation id"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleSetSubtitleTranslationPosition",
+    "trimmedName": "SetSubtitleTranslationPosition",
+    "comments": [
+      "HandleSetSubtitleTranslationPosition",
+      "",
+      "\t@summary tells the server where the device is (on a seek or a pause), so that part is translated first.",
+      "\t@route /api/v1/subtranslate/jobs/{id}/position [POST]",
+      "\t@param id - string - true - \"translation id\"",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "tells the server where the device is (on a seek or a pause), so that part is translated first.",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/jobs/{id}/position",
+      "methods": [
+        "POST"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "translation id"
+          ]
+        }
+      ],
+      "bodyFields": [
+        {
+          "name": "Position",
+          "jsonName": "position",
+          "goType": "float64",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Paused",
+          "jsonName": "paused",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleRetrySubtitleTranslationJob",
+    "trimmedName": "RetrySubtitleTranslationJob",
+    "comments": [
+      "HandleRetrySubtitleTranslationJob",
+      "",
+      "\t@summary translates again the lines that stayed in the original language, or the whole file with another quality preset.",
+      "\t@route /api/v1/subtranslate/jobs/{id}/retry [POST]",
+      "\t@param id - string - true - \"translation id\"",
+      "\t@returns subtranslate.JobStatus",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "translates again the lines that stayed in the original language, or the whole file with another quality preset.",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/jobs/{id}/retry",
+      "methods": [
+        "POST"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "translation id"
+          ]
+        }
+      ],
+      "bodyFields": [
+        {
+          "name": "Preset",
+          "jsonName": "preset",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/subtranslate/contracts.JobStatus",
+      "returnGoType": "modules/subtranslate/contracts.JobStatus",
+      "returnTypescriptType": "SubTranslate_JobStatus"
+    }
+  },
+  {
+    "name": "HandleCancelSubtitleTranslationJob",
+    "trimmedName": "CancelSubtitleTranslationJob",
+    "comments": [
+      "HandleCancelSubtitleTranslationJob",
+      "",
+      "\t@summary stops a translation (the lines already translated are kept).",
+      "\t@route /api/v1/subtranslate/jobs/{id}/cancel [POST]",
+      "\t@param id - string - true - \"translation id\"",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "stops a translation (the lines already translated are kept).",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/jobs/{id}/cancel",
+      "methods": [
+        "POST"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "translation id"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleDeleteSubtitleTranslationJob",
+    "trimmedName": "DeleteSubtitleTranslationJob",
+    "comments": [
+      "HandleDeleteSubtitleTranslationJob",
+      "",
+      "\t@summary deletes a translation and its files.",
+      "\t@route /api/v1/subtranslate/jobs/{id} [DELETE]",
+      "\t@param id - string - true - \"translation id\"",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "deletes a translation and its files.",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/jobs/{id}",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "translation id"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetSubtitleTranslationSettings",
+    "trimmedName": "GetSubtitleTranslationSettings",
+    "comments": [
+      "HandleGetSubtitleTranslationSettings",
+      "",
+      "\t@summary returns the server's translation settings (the API key only as \"configured\").",
+      "\t@route /api/v1/subtranslate/settings [GET]",
+      "\t@returns subtranslate.Settings",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "returns the server's translation settings (the API key only as \"configured\").",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/settings",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/subtranslate/contracts.Settings",
+      "returnGoType": "modules/subtranslate/contracts.Settings",
+      "returnTypescriptType": "SubTranslate_Settings"
+    }
+  },
+  {
+    "name": "HandleSaveSubtitleTranslationSettings",
+    "trimmedName": "SaveSubtitleTranslationSettings",
+    "comments": [
+      "HandleSaveSubtitleTranslationSettings",
+      "",
+      "\t@summary changes the server's translation settings. A new server URL without a new key drops the saved key.",
+      "\t@route /api/v1/subtranslate/settings [PATCH]",
+      "\t@returns subtranslate.Settings",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "changes the server's translation settings. A new server URL without a new key drops the saved key.",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/settings",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/subtranslate/contracts.Settings",
+      "returnGoType": "modules/subtranslate/contracts.Settings",
+      "returnTypescriptType": "SubTranslate_Settings"
+    }
+  },
+  {
+    "name": "HandleGetSubtitleTranslationInfo",
+    "trimmedName": "GetSubtitleTranslationInfo",
+    "comments": [
+      "HandleGetSubtitleTranslationInfo",
+      "",
+      "\t@summary returns the translation service's live state: online, models, queue, saved translations.",
+      "\t@route /api/v1/subtranslate/info [GET]",
+      "\t@returns subtranslate.ServiceInfo",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "returns the translation service's live state: online, models, queue, saved translations.",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/info",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/subtranslate/contracts.ServiceInfo",
+      "returnGoType": "modules/subtranslate/contracts.ServiceInfo",
+      "returnTypescriptType": "SubTranslate_ServiceInfo"
+    }
+  },
+  {
+    "name": "HandleTestSubtitleTranslationServer",
+    "trimmedName": "TestSubtitleTranslationServer",
+    "comments": [
+      "HandleTestSubtitleTranslationServer",
+      "",
+      "\t@summary checks the translation server and translates one sample line.",
+      "\t@route /api/v1/subtranslate/test [POST]",
+      "\t@returns subtranslate.TestResult",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "checks the translation server and translates one sample line.",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/test",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/subtranslate/contracts.TestResult",
+      "returnGoType": "modules/subtranslate/contracts.TestResult",
+      "returnTypescriptType": "SubTranslate_TestResult"
+    }
+  },
+  {
+    "name": "HandleGetSubtitleTranslationGlossary",
+    "trimmedName": "GetSubtitleTranslationGlossary",
+    "comments": [
+      "HandleGetSubtitleTranslationGlossary",
+      "",
+      "\t@summary returns an anime's translation glossary (0: the global one).",
+      "\t@route /api/v1/subtranslate/glossary/{mediaId} [GET]",
+      "\t@param mediaId - int - true - \"AniList id, 0 for the global glossary\"",
+      "\t@returns []subtranslate.GlossaryEntry",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "returns an anime's translation glossary (0: the global one).",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/glossary/{mediaId}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "mediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "AniList id, 0 for the global glossary"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "[]modules/subtranslate/contracts.GlossaryEntry",
+      "returnGoType": "modules/subtranslate/contracts.GlossaryEntry",
+      "returnTypescriptType": "Array\u003cSubTranslate_GlossaryEntry\u003e"
+    }
+  },
+  {
+    "name": "HandleSaveSubtitleTranslationGlossary",
+    "trimmedName": "SaveSubtitleTranslationGlossary",
+    "comments": [
+      "HandleSaveSubtitleTranslationGlossary",
+      "",
+      "\t@summary replaces an anime's translation glossary; locked entries always win.",
+      "\t@route /api/v1/subtranslate/glossary/{mediaId} [PUT]",
+      "\t@param mediaId - int - true - \"AniList id, 0 for the global glossary\"",
+      "\t@returns []subtranslate.GlossaryEntry",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "replaces an anime's translation glossary; locked entries always win.",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/glossary/{mediaId}",
+      "methods": [
+        "PUT"
+      ],
+      "params": [
+        {
+          "name": "mediaId",
+          "jsonName": "mediaId",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "AniList id, 0 for the global glossary"
+          ]
+        }
+      ],
+      "bodyFields": [
+        {
+          "name": "Entries",
+          "jsonName": "entries",
+          "goType": "[]subtranslate.GlossaryEntry",
+          "usedStructType": "modules/subtranslate/contracts.GlossaryEntry",
+          "typescriptType": "Array\u003cSubTranslate_GlossaryEntry\u003e",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "[]modules/subtranslate/contracts.GlossaryEntry",
+      "returnGoType": "modules/subtranslate/contracts.GlossaryEntry",
+      "returnTypescriptType": "Array\u003cSubTranslate_GlossaryEntry\u003e"
+    }
+  },
+  {
+    "name": "HandleListSubtitleTranslationAiring",
+    "trimmedName": "ListSubtitleTranslationAiring",
+    "comments": [
+      "HandleListSubtitleTranslationAiring",
+      "",
+      "\t@summary lists the episodes waiting to air that will be translated as soon as they come out (the asking profile's; all=true for every profile).",
+      "\t@route /api/v1/subtranslate/airing [GET]",
+      "\t@param all - bool - false - \"every profile\"",
+      "\t@returns []subtranslate.AiringEntry",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "lists the episodes waiting to air that will be translated as soon as they come out (the asking profile's; all=true for every profile).",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/airing",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "all",
+          "jsonName": "all",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": false,
+          "descriptions": [
+            "every profile"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "[]modules/subtranslate/contracts.AiringEntry",
+      "returnGoType": "modules/subtranslate/contracts.AiringEntry",
+      "returnTypescriptType": "Array\u003cSubTranslate_AiringEntry\u003e"
+    }
+  },
+  {
+    "name": "HandleCheckSubtitleTranslationAiring",
+    "trimmedName": "CheckSubtitleTranslationAiring",
+    "comments": [
+      "HandleCheckSubtitleTranslationAiring",
+      "",
+      "\t@summary checks a waiting episode now (\"Check now\").",
+      "\t@route /api/v1/subtranslate/airing/{id}/check [POST]",
+      "\t@param id - int - true - \"entry id\"",
+      "\t@returns subtranslate.AiringEntry",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "checks a waiting episode now (\"Check now\").",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/airing/{id}/check",
+      "methods": [
+        "POST"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "entry id"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "modules/subtranslate/contracts.AiringEntry",
+      "returnGoType": "modules/subtranslate/contracts.AiringEntry",
+      "returnTypescriptType": "SubTranslate_AiringEntry"
+    }
+  },
+  {
+    "name": "HandleCancelSubtitleTranslationAiring",
+    "trimmedName": "CancelSubtitleTranslationAiring",
+    "comments": [
+      "HandleCancelSubtitleTranslationAiring",
+      "",
+      "\t@summary stops waiting for an episode.",
+      "\t@route /api/v1/subtranslate/airing/{id}/cancel [POST]",
+      "\t@param id - int - true - \"entry id\"",
+      "\t@returns bool",
+      ""
+    ],
+    "filepath": "internal/modules/subtranslate/webapi/subtranslate.go",
+    "filename": "subtranslate.go",
+    "api": {
+      "summary": "stops waiting for an episode.",
+      "descriptions": [],
+      "endpoint": "/api/v1/subtranslate/airing/{id}/cancel",
+      "methods": [
+        "POST"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "int",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": [
+            "entry id"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
     "name": "HandleGetDocs",
     "trimmedName": "GetDocs",
     "comments": [

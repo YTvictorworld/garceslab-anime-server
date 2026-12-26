@@ -44,6 +44,8 @@ What Garceslab Anime adds to Seanime, and how each feature behaves.
 | [Profiles](features/profiles.md) | "Who's watching?", avatars, PINs, per-profile data and player preferences, AniList import and JSON export, Recent changes |
 | [Release search requests and rate limits](features/release-search-requests.md) | How the server shares one search request between resolutions, devices and profiles, caches empty results, pauses after a rate limit, and the SEARCH_RATE_LIMITED error clients get |
 | [Subtitle-aware auto-select](features/subtitle-autoselect.md) | Auto-select that never plays another show with the same name (a live action) and prefers releases with the profile's subtitle language (probed tracks and hints in release names, releases TorBox hasn't cached yet); finding the episode file in season-named and single-file debrid releases; track codecs and the `trackprobe-stats` report |
+| [Automatic subtitle translation: implementation plan](features/subtitle-translation-implementation.md) | How the subtitle translation plan (with its six addenda) maps onto the module architecture: the subtranslate module, its database, the events from playback and library, "prepare the next episode" (#76), the steps and their tests |
+| [Automatic Spanish subtitles](features/subtitle-translation.md) | Spanish subtitles translated on your own server by a local language model when a file has none: how it works, running the GPU container, settings, the API for the TV, privacy and limits |
 | [Search as you type (title index)](features/title-search.md) | Search as you type with the local title index (anime-offline-database, ODbL) |
 | [Watching any stream in the browser and on the TV: the plan](features/transcoder-implementation.md) | Implementation plan for issue #100, the whole design: device profiles, a direct / remux / audio / full decision ladder, lower qualities (1080p, 720p, 480p, Auto) converted on the GPU for slow connections, an owner-set limit of simultaneous conversions shared with translation, device-aware auto-select ranking, OCR of image subtitles into text; browser direct play (PR 1) is done |
 | [TV app updates (optional)](features/tv-updates.md) | Optional TV app updates confirmed from the web or the TV: the updater URL and token, the server and updater APIs, the playback check, security |
@@ -125,8 +127,8 @@ Versions and how a release is cut.
 
 - **1.0 release:** prebuilt server images on GHCR and the `.ipk` on the TV repository's
   GitHub Releases, each built from a git tag ([how](releases/releasing.md)).
-- **Self-hosted subtitle translation (planned):** an optional service that runs on your own
-  server and translates a release's subtitles into the profile's language when no release has
-  them, so nothing is sent to a third-party translation service. It is not designed in detail
-  yet and will get its own doc here when work starts.
+- **Self-hosted subtitle translation (in progress):** Spanish subtitles made on your own server
+  by a local language model when a file has none; nothing is sent to a third-party service
+  ([the feature](features/subtitle-translation.md), [the implementation plan](features/subtitle-translation-implementation.md)).
+  The TV app's part comes in its own pull request.
 - **Own app id for the TV app** (it still installs as `app.seanime.tenji`).

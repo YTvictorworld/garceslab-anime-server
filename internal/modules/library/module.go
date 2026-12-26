@@ -27,6 +27,7 @@ import (
 	"seanime/internal/modules/library/webapi"
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/profiles/metadata"
+	"seanime/internal/shared/eventbus"
 	"seanime/internal/shared/sqlitex"
 	"seanime/internal/util/filecache"
 
@@ -101,12 +102,13 @@ func NewProfileHistory(db *sqlitex.DB) continuity.HistoryStore {
 // Legacy code builds it through core.NewApp (internal/host passes this function), because the
 // players that record the history are built there.
 // hooks is the server's hook manager (refactor step S-18b (d)).
-func NewContinuity(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database, hooks hook.Manager) continuity.Manager {
+func NewContinuity(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database, hooks hook.Manager, bus *eventbus.Bus) continuity.Manager {
 	return appcontinuity.NewManager(&appcontinuity.NewManagerOptions{
 		FileCacher:  fileCacher,
 		Logger:      logger,
 		Database:    database,
 		HookManager: hooks,
+		Bus:         bus, // Garceslab Anime: the episode progress events
 	})
 }
 

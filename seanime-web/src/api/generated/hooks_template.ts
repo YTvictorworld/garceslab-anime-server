@@ -3134,6 +3134,201 @@
 // }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// subtranslate
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// export function useGetSubtitleTranslationStatus(provider: string, infoHash: string, fileId: string, filePath: string, mediaId: number, episode: number) {
+//     return useServerQuery<SubTranslate_JobStatus>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationStatus.endpoint.replace("{provider}", String(provider)).replace("{infoHash}", String(infoHash)).replace("{fileId}", String(fileId)).replace("{filePath}", String(filePath)).replace("{mediaId}", String(mediaId)).replace("{episode}", String(episode)),
+//         method: API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationStatus.methods[0],
+//         queryKey: [API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationStatus.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useCreateSubtitleTranslationJob() {
+//     return useServerMutation<SubTranslate_JobStatus, CreateSubtitleTranslationJob_Variables>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.CreateSubtitleTranslationJob.endpoint,
+//         method: API_ENDPOINTS.SUBTRANSLATE.CreateSubtitleTranslationJob.methods[0],
+//         mutationKey: [API_ENDPOINTS.SUBTRANSLATE.CreateSubtitleTranslationJob.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function useListSubtitleTranslationJobs(status: string, mediaId: number) {
+//     return useServerQuery<Array<SubTranslate_Job>>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.ListSubtitleTranslationJobs.endpoint.replace("{status}", String(status)).replace("{mediaId}", String(mediaId)),
+//         method: API_ENDPOINTS.SUBTRANSLATE.ListSubtitleTranslationJobs.methods[0],
+//         queryKey: [API_ENDPOINTS.SUBTRANSLATE.ListSubtitleTranslationJobs.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useGetSubtitleTranslationJob(id: string) {
+//     return useServerQuery<SubTranslate_JobStatus>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationJob.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationJob.methods[0],
+//         queryKey: [API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationJob.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useGetSubtitleTranslationLines(id: string, since: number, gap: string) {
+//     return useServerQuery<SubTranslate_Lines>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationLines.endpoint.replace("{id}", String(id)).replace("{since}", String(since)).replace("{gap}", String(gap)),
+//         method: API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationLines.methods[0],
+//         queryKey: [API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationLines.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useGetSubtitleTranslationFile(id: string) {
+//     return useServerQuery<boolean>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationFile.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationFile.methods[0],
+//         queryKey: [API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationFile.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useSetSubtitleTranslationPosition(id: string) {
+//     return useServerMutation<boolean, SetSubtitleTranslationPosition_Variables>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.SetSubtitleTranslationPosition.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.SUBTRANSLATE.SetSubtitleTranslationPosition.methods[0],
+//         mutationKey: [API_ENDPOINTS.SUBTRANSLATE.SetSubtitleTranslationPosition.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function useRetrySubtitleTranslationJob(id: string) {
+//     return useServerMutation<SubTranslate_JobStatus, RetrySubtitleTranslationJob_Variables>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.RetrySubtitleTranslationJob.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.SUBTRANSLATE.RetrySubtitleTranslationJob.methods[0],
+//         mutationKey: [API_ENDPOINTS.SUBTRANSLATE.RetrySubtitleTranslationJob.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function useCancelSubtitleTranslationJob(id: string) {
+//     return useServerMutation<boolean>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.CancelSubtitleTranslationJob.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.SUBTRANSLATE.CancelSubtitleTranslationJob.methods[0],
+//         mutationKey: [API_ENDPOINTS.SUBTRANSLATE.CancelSubtitleTranslationJob.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function useDeleteSubtitleTranslationJob(id: string) {
+//     return useServerMutation<boolean>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.DeleteSubtitleTranslationJob.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.SUBTRANSLATE.DeleteSubtitleTranslationJob.methods[0],
+//         mutationKey: [API_ENDPOINTS.SUBTRANSLATE.DeleteSubtitleTranslationJob.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function useGetSubtitleTranslationSettings() {
+//     return useServerQuery<SubTranslate_Settings>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationSettings.endpoint,
+//         method: API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationSettings.methods[0],
+//         queryKey: [API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationSettings.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useSaveSubtitleTranslationSettings() {
+//     return useServerMutation<SubTranslate_Settings>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.SaveSubtitleTranslationSettings.endpoint,
+//         method: API_ENDPOINTS.SUBTRANSLATE.SaveSubtitleTranslationSettings.methods[0],
+//         mutationKey: [API_ENDPOINTS.SUBTRANSLATE.SaveSubtitleTranslationSettings.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function useGetSubtitleTranslationInfo() {
+//     return useServerQuery<SubTranslate_ServiceInfo>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationInfo.endpoint,
+//         method: API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationInfo.methods[0],
+//         queryKey: [API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationInfo.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useTestSubtitleTranslationServer() {
+//     return useServerMutation<SubTranslate_TestResult>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.TestSubtitleTranslationServer.endpoint,
+//         method: API_ENDPOINTS.SUBTRANSLATE.TestSubtitleTranslationServer.methods[0],
+//         mutationKey: [API_ENDPOINTS.SUBTRANSLATE.TestSubtitleTranslationServer.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function useGetSubtitleTranslationGlossary(mediaId: number) {
+//     return useServerQuery<Array<SubTranslate_GlossaryEntry>>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationGlossary.endpoint.replace("{mediaId}", String(mediaId)),
+//         method: API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationGlossary.methods[0],
+//         queryKey: [API_ENDPOINTS.SUBTRANSLATE.GetSubtitleTranslationGlossary.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useSaveSubtitleTranslationGlossary(mediaId: number) {
+//     return useServerMutation<Array<SubTranslate_GlossaryEntry>, SaveSubtitleTranslationGlossary_Variables>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.SaveSubtitleTranslationGlossary.endpoint.replace("{mediaId}", String(mediaId)),
+//         method: API_ENDPOINTS.SUBTRANSLATE.SaveSubtitleTranslationGlossary.methods[0],
+//         mutationKey: [API_ENDPOINTS.SUBTRANSLATE.SaveSubtitleTranslationGlossary.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function useListSubtitleTranslationAiring(all: boolean) {
+//     return useServerQuery<Array<SubTranslate_AiringEntry>>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.ListSubtitleTranslationAiring.endpoint.replace("{all}", String(all)),
+//         method: API_ENDPOINTS.SUBTRANSLATE.ListSubtitleTranslationAiring.methods[0],
+//         queryKey: [API_ENDPOINTS.SUBTRANSLATE.ListSubtitleTranslationAiring.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useCheckSubtitleTranslationAiring(id: number) {
+//     return useServerMutation<SubTranslate_AiringEntry>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.CheckSubtitleTranslationAiring.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.SUBTRANSLATE.CheckSubtitleTranslationAiring.methods[0],
+//         mutationKey: [API_ENDPOINTS.SUBTRANSLATE.CheckSubtitleTranslationAiring.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function useCancelSubtitleTranslationAiring(id: number) {
+//     return useServerMutation<boolean>({
+//         endpoint: API_ENDPOINTS.SUBTRANSLATE.CancelSubtitleTranslationAiring.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.SUBTRANSLATE.CancelSubtitleTranslationAiring.methods[0],
+//         mutationKey: [API_ENDPOINTS.SUBTRANSLATE.CancelSubtitleTranslationAiring.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // theme
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

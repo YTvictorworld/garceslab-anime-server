@@ -39,6 +39,9 @@ type tunables struct {
 	pendingFilesNoDataLimit time.Duration
 	// rename moves a downloaded file or folder (os.Rename).
 	rename func(oldpath, newpath string) error
+	// subtitleStatus bounds the wait for the translation state of the external player link
+	// (subtitleStatusTimeout).
+	subtitleStatus time.Duration
 }
 
 const defaultDownloadAttempts = 3
@@ -98,4 +101,11 @@ func (t tunables) renamePath(oldpath, newpath string) error {
 		return t.rename(oldpath, newpath)
 	}
 	return os.Rename(oldpath, newpath)
+}
+
+func (t tunables) subtitleStatusTimeout() time.Duration {
+	if t.subtitleStatus > 0 {
+		return t.subtitleStatus
+	}
+	return subtitleStatusTimeout
 }

@@ -74,6 +74,7 @@ func legacyDeps(app *core.App, bus *eventbus.Bus, guards *security.Guards) Deps 
 		PlaybackPorts:        playbackPorts(app, guards),
 		Extensions:           extensionsModuleOf(app),
 		ExtensionsPorts:      extensionsPorts(app, guards),
+		Subtranslate:         subtranslateDeps(app), // Garceslab Anime (subtranslate.go)
 	}
 }
 
@@ -177,8 +178,8 @@ func catalogCacheOf(app *core.App) *catalog.Cache {
 // newContinuity builds the library module's watch history manager (refactor step S-17c).
 // core.NewApp calls it with its file cache, logger and database when it builds the players that
 // record the watch history, which are still legacy code.
-func newContinuity(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database, hooks hook.Manager) continuity.Manager {
-	return library.NewContinuity(fileCacher, logger, database, hooks)
+func newContinuity(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database, hooks hook.Manager, bus *eventbus.Bus) continuity.Manager {
+	return library.NewContinuity(fileCacher, logger, database, hooks, bus)
 }
 
 // newReleases builds the releases module's services (refactor step S-14). core.NewApp calls it
@@ -236,6 +237,7 @@ func newPlayback(deps core.PlaybackDeps) *core.PlaybackParts {
 		Viewers:                deps.Viewers,
 		Lane:                   deps.Lane,
 		HookManager:            deps.HookManager,
+		Bus:                    deps.Bus,
 	})
 	return &core.PlaybackParts{
 		DebridClient:             m.DebridClient(),
@@ -377,5 +379,14 @@ func playbackPorts(app *core.App, guards *security.Guards) playback.Ports {
 			lfs, _, err := db_bridge.GetLocalFiles(app.Database)
 			return lfs, err
 		},
+		// Garceslab Anime (#76): the profile's "prepare the next episode" preference (on when unset).
 	}
+}
+
+// profileSettingsOf returns the per-profile settings store (nil: none).
+func profileSettingsOf(app *core.App) playerPrefsReader {
+	if app.ProfilesParts == nil || app.ProfilesParts.Settings == nil {
+		return nil
+	}
+	return app.ProfilesParts.Settings
 }

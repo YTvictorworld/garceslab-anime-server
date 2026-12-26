@@ -29,7 +29,7 @@ import (
 func TestModuleConstructors(t *testing.T) {
 	cacher, err := filecache.NewCacher(filepath.Join(t.TempDir(), "cache"))
 	require.NoError(t, err)
-	m := NewContinuity(cacher, util.NewLogger(), nil, nil)
+	m := NewContinuity(cacher, util.NewLogger(), nil, nil, nil)
 	m.SetSettings(&continuity.Settings{WatchContinuityEnabled: true})
 	require.NoError(t, m.UpdateWatchHistoryItem(&continuity.UpdateWatchHistoryItemOptions{MediaId: 1, EpisodeNumber: 2, CurrentTime: 50, Duration: 100}))
 	require.True(t, m.GetWatchHistoryItem(1).Found, "the file cache history works without profiles")

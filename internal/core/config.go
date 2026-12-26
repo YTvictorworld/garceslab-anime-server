@@ -129,8 +129,9 @@ type ConfigOptions struct {
 	DebridProviders func(logger *zerolog.Logger, database *db.Database, dummyEnabled bool) debrid.ProviderFactory
 	// NewContinuity builds the library module's watch history manager ("continue watching",
 	// refactor step S-17c) with the app's file cache, logger and database. nil: the app has no
-	// continuity manager (mobile/).
-	NewContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database, hooks hook.Manager) continuity.Manager
+	// continuity manager (mobile/). Garceslab Anime: bus is the server's event bus (the episode
+	// progress events).
+	NewContinuity func(fileCacher *filecache.Cacher, logger *zerolog.Logger, database *db.Database, hooks hook.Manager, bus *eventbus.Bus) continuity.Manager
 	// OpenProfiles opens profiles.db and builds the profiles module on it (refactor step S-12;
 	// internal/host passes it). nil: the app has no profiles (mobile/).
 	OpenProfiles OpenProfilesFunc
@@ -280,6 +281,9 @@ type PlaybackDeps struct {
 	Lane    func() profiles.PlaybackLane
 	// HookManager is the server's hook manager (refactor step S-18b (d)).
 	HookManager hook.Manager
+	// Bus is the server's event bus (Garceslab Anime: the stream events and "prepare the next
+	// episode").
+	Bus *eventbus.Bus
 }
 
 // PlaybackParts are the playback module's parts core uses: the debrid client through the

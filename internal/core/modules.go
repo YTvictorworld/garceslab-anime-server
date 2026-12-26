@@ -67,7 +67,7 @@ func (a *App) initModulesOnce() {
 
 	// The library module's watch history manager (refactor step S-17c), built by internal/host.
 	if a.newContinuity != nil {
-		a.ContinuityManager = a.newContinuity(a.FileCacher, a.Logger, a.Database, a.HookManager)
+		a.ContinuityManager = a.newContinuity(a.FileCacher, a.Logger, a.Database, a.HookManager, a.eventBus) // Garceslab Anime: the bus for the episode progress events
 	}
 
 	// +---------------------+
@@ -125,6 +125,7 @@ func (a *App) initModulesOnce() {
 			Viewers:            a.ViewerSessions,
 			Lane:               a.playbackLane,
 			HookManager:        a.HookManager,
+			Bus:                a.eventBus, // Garceslab Anime
 		})
 		a.VideoCore = a.playbackParts.VideoCore
 		a.MediacoreCoordinator = a.playbackParts.Coordinator

@@ -21,10 +21,12 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	"seanime/internal/modules/extensions/contracts/hook"
+	library "seanime/internal/modules/library/contracts"
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/modules/playback/application/debridstream"
 	"seanime/internal/modules/playback/application/manualtracking"
 	"seanime/internal/modules/playback/application/playlist"
+	"seanime/internal/modules/playback/application/preparenext"
 	"seanime/internal/modules/playback/application/viewersessions"
 	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/modules/playback/infrastructure/directstream"
@@ -36,12 +38,15 @@ import (
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/profiles/contracts/sessions"
 	releases "seanime/internal/modules/releases/contracts"
+	subtranslate "seanime/internal/modules/subtranslate/contracts"
 	"seanime/internal/player"
 	"seanime/internal/releases/localfile"
+	"seanime/internal/shared/eventbus"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
 	"seanime/internal/util/filecache"
+	"sync/atomic"
 	"time"
 
 	"github.com/labstack/echo/v4"
@@ -84,6 +89,12 @@ type Deps struct {
 	// HookManager is the server's hook manager (the extensions module's, refactor step S-18b
 	// (d)): the module's plugin hooks run on it.
 	HookManager hook.Manager
+	// Bus is the server's event bus (Garceslab Anime, subtitle translation and #76): the stream
+	// starts publish on it and "prepare the next episode" listens to the episode progress (nil:
+	// neither).
+	Bus *eventbus.Bus
+	// Getenv reads SEANIME_PREPARE_NEXT_EPISODE (nil: os.Getenv).
+	Getenv func(string) string
 }
 
 // Module is the playback module. Its routes are the per-device manual tracking, the debrid stream
@@ -105,6 +116,12 @@ type Module struct {
 	deps Deps
 	// shutdownTimeout bounds how long Close waits for the media core's work to end (#279).
 	shutdownTimeout time.Duration
+	// prepareNext is "prepare the next episode" (#76, prepare_next.go); progressSub its
+	// subscription to the episode progress (Start/Stop).
+	prepareNext    *preparenext.Service
+	prepareEnabled atomic.Pointer[func(ctx context.Context, profileID int64) bool]
+	progressSub    *eventbus.Subscription[library.EpisodeProgressEvent]
+	progressDone   chan struct{}
 }
 
 // defaultShutdownTimeout: what Close waits for normally ends in milliseconds (a watch history
@@ -138,10 +155,24 @@ type Ports struct {
 	StrictFilesystemPathGuard func(c echo.Context, path string) error
 	// LocalFiles returns the library's local files.
 	LocalFiles func() ([]*localfile.LocalFile, error)
+	// SubtitleStatus returns a file's automatic subtitle translation state for the external
+	// player link (the subtitle translation module's Service.StreamStatus; nil: left out).
+	SubtitleStatus func(ctx context.Context, req subtranslate.FileRequest) subtranslate.JobStatus
+	// PrepareNextEnabled reports whether a profile prepares the next episode (its player
+	// preference; nil: on).
+	PrepareNextEnabled func(ctx context.Context, profileID int64) bool
 }
 
 // SetPorts sets the ports of the module's routes; call it before Routes.
 func (m *Module) SetPorts(ports Ports) {
+	if ports.SubtitleStatus != nil {
+		m.debridClient.SetSubtitleStatus(ports.SubtitleStatus)
+	} else {
+		m.debridClient.SetSubtitleStatus(nil)
+	}
+	if ports.PrepareNextEnabled != nil {
+		m.prepareEnabled.Store(&ports.PrepareNextEnabled)
+	}
 	tracking := manualtracking.New(manualtracking.Ports{
 		Viewers:           ports.Viewers,
 		AnimeCollection:   ports.AnimeCollection,
@@ -186,11 +217,15 @@ func (m *Module) Routes(v1 *echo.Group) {
 	}
 }
 
-// Start does nothing: the players work on request.
-func (m *Module) Start(context.Context) error { return nil }
+// Start listens to the episode progress for "prepare the next episode" (prepare_next.go); the
+// players work on request.
+func (m *Module) Start(context.Context) error { return m.startPrepareNext() }
 
-// Stop does nothing: core stops the media core on shutdown (Close), as before.
-func (m *Module) Stop(context.Context) error { return nil }
+// Stop ends "prepare the next episode"; core stops the media core on shutdown (Close), as before.
+func (m *Module) Stop(context.Context) error {
+	m.stopPrepareNext()
+	return nil
+}
 
 // New builds the module from its Deps, in the order core built the players before: the video
 // core, the native player on it, the media core with the video core as its only backend (the
@@ -248,8 +283,9 @@ func New(deps Deps) *Module {
 		Providers:           deps.Providers,
 		TrackProbeCacheDir:  deps.TrackProbeCacheDir,
 		Releases:            deps.Releases,
+		Bus:                 deps.Bus,
 	})
-	return &Module{
+	m := &Module{
 		deps:            deps,
 		shutdownTimeout: defaultShutdownTimeout,
 		videoCore:       vc,
@@ -272,8 +308,17 @@ func New(deps Deps) *Module {
 				return deps.TorrentRepository.ResolveMagnetLink(t)
 			},
 			Logger: deps.Logger,
+			// Garceslab Anime: the subtitle translation stops counting the device as a viewer.
+			OnStopped: func(clientID string, profileID int64) {
+				if deps.Bus != nil {
+					eventbus.Publish(deps.Bus, eventbus.NewTopic[playback.StreamStoppedEvent](playback.StreamStoppedTopic),
+						playback.StreamStoppedEvent{ClientID: clientID, ProfileID: profileID})
+				}
+			},
 		}),
 	}
+	m.prepareNext = newPrepareNext(m, deps)
+	return m
 }
 
 // StartPlaylists builds the playlist manager, which listens to the clients' playlist events on its

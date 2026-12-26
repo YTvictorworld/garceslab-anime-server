@@ -13,7 +13,9 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/modules/playback/domain"
+	profiles "seanime/internal/modules/profiles/contracts"
 	releases "seanime/internal/modules/releases/contracts"
+	subtranslate "seanime/internal/modules/subtranslate/contracts"
 	"seanime/internal/shared/logging"
 	"seanime/internal/shared/parking"
 	"seanime/internal/util"
@@ -141,6 +143,11 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		slot.mu.Unlock()
 		s.notifyDirect(slot, DirectStreamResolving)
 	}
+	// Garceslab Anime: the subtitle translation warms its model up meanwhile (stream_events.go).
+	profileID := profiles.IDFromContext(ctx)
+	s.repository.publishStream(playback.StreamResolvingTopic, playback.StreamEvent{
+		ClientID: opts.ClientId, ProfileID: profileID, MediaID: opts.MediaId, Episode: opts.EpisodeNumber,
+	})
 
 	episodeNumber := opts.EpisodeNumber
 	aniDbEpisode := strconv.Itoa(episodeNumber)
@@ -177,7 +184,8 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		if findBest == nil {
 			findBest = s.repository.findBestTorrent
 		}
-		pt, err := findBest(ctx, provider, media, opts.EpisodeNumber, onProgress)
+		// Garceslab Anime (#76): the release prepared ahead for this profile's episode, else the search.
+		pt, err := s.findOrTakePrepared(ctx, findBest, provider, opts.MediaId, media, opts.EpisodeNumber, onProgress)
 		if err != nil {
 			shown := clientError(err) // #272, no service name: shown to the client
 			if opts.PlaybackType == PlaybackTypeNativePlayer {
@@ -606,6 +614,13 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 
 		slot.setStreamURL(streamUrl)
 		s.notifyDirect(slot, DirectStreamReady)
+		// Garceslab Anime: which file the device plays (never the link), for the subtitle translation.
+		fileEvent := playback.StreamEvent{
+			ClientID: opts.ClientId, ProfileID: profileID, Provider: provider.GetSettings().ID,
+			InfoHash: selectedTorrent.InfoHash, FileID: fileId, FilePath: filepath,
+			MediaID: opts.MediaId, Episode: opts.EpisodeNumber,
+		}
+		s.repository.publishStream(playback.StreamReadyTopic, fileEvent)
 
 		switch playbackType {
 		case PlaybackTypeNone:
@@ -647,6 +662,12 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				MediaTitle:    media.GetPreferredTitle(),
 				Torrent:       selectedTorrent,
 				FileId:        fileId,
+				// Garceslab Anime: the file's subtitle translation state (bounded wait).
+				SubtitleTranslation: s.repository.subtitleTranslation(ctx, subtranslate.FileRequest{
+					ProfileID: profileID, ClientID: opts.ClientId, Provider: fileEvent.Provider,
+					InfoHash: fileEvent.InfoHash, FileID: fileId, FilePath: filepath,
+					MediaID: opts.MediaId, Episode: opts.EpisodeNumber, Position: -1,
+				}),
 			}, true) // Garceslab Anime: never log the debrid link
 
 			// Signal to the client that the torrent has started playing (remove loading status)

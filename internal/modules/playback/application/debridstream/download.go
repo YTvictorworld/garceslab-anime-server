@@ -35,7 +35,7 @@ func (r *Repository) launchDownloadLoop(ctx context.Context) {
 				// Destroy the loop
 				return
 			case <-time.After(time.Minute * 1):
-				provider, found := r.provider.Get()
+				provider, found := r.prov().Get()
 				if !found {
 					continue
 				}

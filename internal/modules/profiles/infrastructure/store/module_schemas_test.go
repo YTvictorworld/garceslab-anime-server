@@ -133,7 +133,7 @@ func TestModuleSchemasOnANewFileMatchTheOldList(t *testing.T) {
 
 	assert.Equal(t, strings.Join(schemaOf(t, old), "\n\n"), strings.Join(schemaOf(t, fresh), "\n\n"))
 	assert.Equal(t, store.LatestVersion(), legacyVersion(t, fresh))
-	assert.Equal(t, map[string]int{"profiles": 1, "library": 1, "catalog": 1}, moduleVersions(t, fresh))
+	assert.Equal(t, map[string]int{"profiles": 2, "library": 1, "catalog": 1}, moduleVersions(t, fresh))
 	fixture(t, fresh)
 	checkIntegrity(t, fresh)
 }
@@ -150,7 +150,7 @@ func TestModuleSchemasAdoptAFileFromTheOldList(t *testing.T) {
 	assert.Equal(t, schemaBefore, schemaOf(t, db))
 	assert.Equal(t, rowsBefore, rowCounts(t, db))
 	assert.Equal(t, store.LatestVersion(), legacyVersion(t, db))
-	assert.Equal(t, map[string]int{"profiles": 1, "library": 1, "catalog": 1}, moduleVersions(t, db))
+	assert.Equal(t, map[string]int{"profiles": 2, "library": 1, "catalog": 1}, moduleVersions(t, db))
 	checkIntegrity(t, db)
 
 	migrateModules(t, db)
@@ -158,7 +158,7 @@ func TestModuleSchemasAdoptAFileFromTheOldList(t *testing.T) {
 	assert.Equal(t, rowsBefore, rowCounts(t, db))
 	var n int
 	require.NoError(t, db.Raw("SELECT COUNT(*) FROM schema_versions").Scan(&n).Error)
-	assert.Equal(t, 3, n, "one row per module, not one more")
+	assert.Equal(t, 4, n, "one row per module version (profiles 1 and 2, library, catalog), not one more")
 }
 
 // A file from before phase 4 (old version 1) gets the old version 2 step first, exactly as an old
@@ -197,4 +197,27 @@ func TestAnOlderBuildOpensANewFile(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, store.LatestVersion(), v)
 	assert.Equal(t, before, schemaOf(t, st.DB()))
+}
+
+// Version 2 drops the per-profile translation choices that became server settings; only
+// autoTranslateSubtitles stays, and rows without them are not touched.
+func TestRetiredTranslationPrefsAreDropped(t *testing.T) {
+	db := openFile(t, filepath.Join(t.TempDir(), "p.db"))
+	migrateModules(t, db)
+	now := 1
+	require.NoError(t, db.Exec(`INSERT INTO profiles(name, avatar_id, created_at, updated_at) VALUES ('Ana','a',1,1), ('Bruno','b',1,1)`).Error)
+	old := `{"player":{"tv":{"autoTranslateSubtitles":false,"translationTarget":"es-ES","translationPreset":"calidad","translationGapFallback":"none","autoSyncSubtitles":true,"prepareNextEpisode":false,"subtitleFontSize":40}}}`
+	untouched := `{"player": {"tv": {"subtitleFontSize": 30}}}`
+	require.NoError(t, db.Exec(`INSERT INTO profile_settings(profile_id, value, updated_at) VALUES (1, ?, ?), (2, ?, ?)`, old, now, untouched, now).Error)
+	require.NoError(t, db.Exec(`DELETE FROM schema_versions WHERE module = 'profiles' AND version = 2`).Error)
+	migrateModules(t, db)
+	var a, b string
+	require.NoError(t, db.Raw(`SELECT value FROM profile_settings WHERE profile_id = 1`).Scan(&a).Error)
+	require.NoError(t, db.Raw(`SELECT value FROM profile_settings WHERE profile_id = 2`).Scan(&b).Error)
+	for _, k := range []string{"translationTarget", "translationPreset", "translationGapFallback", "autoSyncSubtitles", "prepareNextEpisode"} {
+		assert.NotContains(t, a, k)
+	}
+	assert.Contains(t, a, `"autoTranslateSubtitles":false`)
+	assert.Contains(t, a, `"subtitleFontSize":40`)
+	assert.Equal(t, untouched, b, "a row without them stays byte for byte the same")
 }
