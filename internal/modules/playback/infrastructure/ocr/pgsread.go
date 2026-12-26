@@ -37,20 +37,46 @@ func ReadTrack(ctx context.Context, r io.ReadSeeker, track uint8, from int64, em
 		return fmt.Errorf("ocr: track %d", track)
 	}
 	events := 0
-	if from > 0 {
-		cluster, err := findCluster(r, from)
-		if err == nil {
-			if err := readTrackRange(ctx, r, track, cluster, -1, &events, emit); err != nil {
-				return err
-			}
-			return readTrackRange(ctx, r, track, 0, cluster, &events, emit)
+	return readTrackFrom(r, from, func(start, stop int64) error {
+		return readTrackRange(ctx, r, track, start, stop, &events, emit)
+	}, func() int { return events })
+}
+
+// clusterTries is how many Cluster IDs found after the viewer's position are tried before the
+// track is read from the file's start: the 4 bytes can appear inside other data.
+const clusterTries = 8
+
+// readTrackFrom reads from the first real cluster at or after from, then the part before; a
+// match that isn't a cluster (the demuxer can't start there, or reading fails before any
+// display set) is skipped for the next one, and after clusterTries, or none, the whole file is
+// read from its start.
+func readTrackFrom(r io.ReadSeeker, from int64, read func(start, stop int64) error, events func() int) error {
+	pos := from
+	for try := 0; from > 0 && try < clusterTries; try++ {
+		cluster, err := findCluster(r, pos)
+		if errors.Is(err, io.EOF) {
+			break
 		}
-		if !errors.Is(err, io.EOF) {
+		if err != nil {
 			return err
 		}
+		before := events()
+		err = read(cluster, -1)
+		if err != nil && (errors.Is(err, errNotACluster) || events() == before) && !errors.Is(err, context.Canceled) &&
+			!errors.Is(err, context.DeadlineExceeded) {
+			pos = cluster + 1 // not a cluster after all
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		return read(0, cluster)
 	}
-	return readTrackRange(ctx, r, track, 0, -1, &events, emit)
+	return read(0, -1)
 }
+
+// errNotACluster: the demuxer couldn't start at a position.
+var errNotACluster = errors.New("ocr: the file can't be read from this position")
 
 // readTrackRange reads the track's display sets from byte start (0: the file's start, else a
 // cluster) up to byte stop (-1: the end).
@@ -60,6 +86,9 @@ func readTrackRange(ctx context.Context, r io.ReadSeeker, track uint8, start, st
 	}
 	demuxer, err := matroska.NewDemuxer(r, matroska.IDSegmentInfo)
 	if err != nil {
+		if start > 0 {
+			return fmt.Errorf("%w: %v", errNotACluster, err)
+		}
 		return fmt.Errorf("ocr: open the file: %w", err)
 	}
 	defer demuxer.Close()
@@ -132,6 +161,28 @@ func readTrackRange(ctx context.Context, r io.ReadSeeker, track uint8, start, st
 // clusterID is the Matroska Cluster element's ID.
 const clusterID = "\x1F\x43\xB6\x75"
 
+// looksLikeCluster checks what follows a Cluster ID: a valid element size, then the cluster's
+// Timestamp element (ID 0xE7, which muxers write first). Bytes not seen yet (at the end of a
+// read) pass; the demuxer has the last word.
+func looksLikeCluster(after []byte) bool {
+	if len(after) == 0 {
+		return true
+	}
+	first := after[0]
+	if first == 0 {
+		return false // no size can start with 0x00
+	}
+	n := 1
+	for first&0x80 == 0 {
+		first <<= 1
+		n++
+	}
+	if len(after) <= n {
+		return true
+	}
+	return after[n] == 0xE7
+}
+
 // findCluster returns the position of the first Cluster element at or after byte from (io.EOF:
 // none). It reads at most 32 MiB.
 func findCluster(r io.ReadSeeker, from int64) (int64, error) {
@@ -151,7 +202,8 @@ func findCluster(r io.ReadSeeker, from int64) (int64, error) {
 		}
 		data := buf[:carry+n]
 		for i := 0; i+len(clusterID) <= len(data); i++ {
-			if data[i] == clusterID[0] && data[i+1] == clusterID[1] && data[i+2] == clusterID[2] && data[i+3] == clusterID[3] {
+			if data[i] == clusterID[0] && data[i+1] == clusterID[1] && data[i+2] == clusterID[2] && data[i+3] == clusterID[3] &&
+				looksLikeCluster(data[i+len(clusterID):]) {
 				return pos - int64(carry) + int64(i), nil
 			}
 		}

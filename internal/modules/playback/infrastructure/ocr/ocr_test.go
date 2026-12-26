@@ -3,6 +3,7 @@ package ocr
 import (
 	"bytes"
 	"context"
+	"errors"
 	"image"
 	"image/color"
 	"image/png"
@@ -130,9 +131,10 @@ printf 'level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidt
 
 // The track is read from the cluster where the viewer is: the search finds the next Cluster.
 func TestFindCluster(t *testing.T) {
+	real := clusterID + "\x88\xE7" // size, then the Timestamp element
 	data := make([]byte, 600_000)
-	copy(data[300_000:], clusterID)
-	copy(data[520_123:], clusterID)
+	copy(data[300_000:], real)
+	copy(data[520_123:], real)
 	r := bytes.NewReader(data)
 	pos, err := findCluster(r, 10)
 	require.NoError(t, err)
@@ -144,7 +146,7 @@ func TestFindCluster(t *testing.T) {
 	require.ErrorIs(t, err, io.EOF)
 	// A Cluster ID split across two reads is still found.
 	split := make([]byte, 600_000)
-	copy(split[256<<10-2:], clusterID)
+	copy(split[256<<10-2:], real)
 	pos, err = findCluster(bytes.NewReader(split), 0)
 	require.NoError(t, err)
 	require.EqualValues(t, 256<<10-2, pos)
@@ -164,4 +166,42 @@ func TestPacedReader(t *testing.T) {
 	_, _ = r.Read(make([]byte, 10))
 	_, err = r.Read(make([]byte, 10))
 	require.ErrorIs(t, err, context.Canceled)
+}
+
+// Review LOW 8: the Cluster ID can appear inside other data. A match whose size and first child
+// don't look like a cluster's is skipped; one the demuxer can't start at is skipped for the next;
+// after that the track is read from the file's start.
+func TestClusterFalseMatches(t *testing.T) {
+	data := make([]byte, 100_000)
+	copy(data[10_000:], clusterID+"\x00\x00")     // no size starts with 0x00
+	copy(data[20_000:], clusterID+"\x88\x42")     // not followed by a Timestamp
+	copy(data[30_000:], clusterID+"\x88\xE7\x81") // looks like a cluster
+	pos, err := findCluster(bytes.NewReader(data), 1)
+	require.NoError(t, err)
+	require.EqualValues(t, 30_000, pos)
+
+	copy(data[40_000:], clusterID+"\x88\xE7\x81")
+	var reads [][2]int64
+	events := 0
+	err = readTrackFrom(bytes.NewReader(data), 1, func(start, stop int64) error {
+		reads = append(reads, [2]int64{start, stop})
+		if start == 30_000 {
+			return errNotACluster // a false match the demuxer refuses
+		}
+		events++
+		return nil
+	}, func() int { return events })
+	require.NoError(t, err)
+	require.Equal(t, [][2]int64{{30_000, -1}, {40_000, -1}, {0, 40_000}}, reads, "the next match, then the part before it")
+
+	reads = nil
+	err = readTrackFrom(bytes.NewReader(data), 1, func(start, stop int64) error {
+		reads = append(reads, [2]int64{start, stop})
+		if start > 0 {
+			return errors.New("ocr: read the track: corrupt") // fails before any display set
+		}
+		return nil
+	}, func() int { return 0 })
+	require.NoError(t, err)
+	require.Equal(t, [][2]int64{{30_000, -1}, {40_000, -1}, {0, -1}}, reads, "every match failed: the whole file from its start")
 }
