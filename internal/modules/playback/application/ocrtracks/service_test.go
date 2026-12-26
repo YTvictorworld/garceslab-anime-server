@@ -59,7 +59,11 @@ func (m *memStore) SetState(r Record) error {
 func (m *memStore) ReadSRT(f domain.OCRFile, track int64) ([]byte, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	return m.srt[jobKey(f, track)], nil
+	b, ok := m.srt[jobKey(f, track)]
+	if !ok {
+		return nil, ErrNoText
+	}
+	return b, nil
 }
 func (m *memStore) Touch(domain.OCRFile, int64) {}
 
@@ -318,4 +322,19 @@ func TestOCRRefusesTrackNumbersOver255(t *testing.T) {
 	_, err := s.Enqueue(Job{File: file, Track: 257, Lang: "eng"}, "")
 	require.ErrorIs(t, err, ErrTrackNumber)
 	require.Empty(t, store.List(file))
+}
+
+// Review LOW 4: a track whose text went (removed under the folder's cap between reading its row
+// and its file) is not found, never an empty "ready" track; one still working has no text yet.
+func TestOCRTrackWithoutItsTextIsNotFound(t *testing.T) {
+	s, store, _ := newTestService(t, &fakeRecognizer{})
+	require.NoError(t, store.SetState(Record{File: file, Track: 4, Lang: "eng", State: domain.OCRReady}))
+	_, _, err := s.SRT(file, 4)
+	require.ErrorIs(t, err, ErrNotFound)
+
+	require.NoError(t, store.SetState(Record{File: file, Track: 5, Lang: "eng", State: domain.OCRWorking}))
+	b, st, err := s.SRT(file, 5)
+	require.NoError(t, err)
+	require.Empty(t, b)
+	require.Equal(t, domain.OCRWorking, st)
 }

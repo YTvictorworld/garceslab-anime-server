@@ -147,7 +147,7 @@ func (s *OCRStore) Save(r ocrtracks.Record, srt []byte) error {
 func (s *OCRStore) ReadSRT(file domain.OCRFile, track int64) ([]byte, error) {
 	b, err := os.ReadFile(s.path(file.Key(), track))
 	if errors.Is(err, os.ErrNotExist) {
-		return []byte{}, nil // nothing recognised yet
+		return nil, ocrtracks.ErrNoText
 	}
 	return b, err
 }

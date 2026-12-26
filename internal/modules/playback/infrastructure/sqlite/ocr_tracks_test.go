@@ -36,9 +36,8 @@ func TestOCRStore(t *testing.T) {
 	r, ok := s.Get(ocrFile, 4)
 	require.True(t, ok)
 	require.Equal(t, domain.OCRWorking, r.State)
-	srt, err := s.ReadSRT(ocrFile, 4)
-	require.NoError(t, err)
-	require.Empty(t, srt, "nothing recognised yet")
+	_, err := s.ReadSRT(ocrFile, 4)
+	require.ErrorIs(t, err, ocrtracks.ErrNoText, "nothing recognised yet")
 
 	text := []byte("1\n00:00:01,000 --> 00:00:02,000\nHello\n\n")
 	require.NoError(t, s.Save(ocrtracks.Record{File: ocrFile, Track: 4, Lang: "eng", State: domain.OCRReady,
@@ -49,7 +48,7 @@ func TestOCRStore(t *testing.T) {
 	require.Equal(t, ocrtracks.Stats{Kept: 1, Dropped: 2, Skipped: 3}, r.Stats)
 	require.EqualValues(t, len(text), r.Bytes)
 	require.Equal(t, ocrFile.Key(), r.File.Key())
-	srt, err = s.ReadSRT(ocrFile, 4)
+	srt, err := s.ReadSRT(ocrFile, 4)
 	require.NoError(t, err)
 	require.Equal(t, text, srt)
 	entries, _ := os.ReadDir(dir)
@@ -83,7 +82,6 @@ func TestOCRStoreSizeCap(t *testing.T) {
 		_, ok := s.Get(ocrFile, keep)
 		require.True(t, ok, "track %d", keep)
 	}
-	srt, err := s.ReadSRT(ocrFile, 3)
-	require.NoError(t, err)
-	require.Empty(t, srt, "its file too")
+	_, err := s.ReadSRT(ocrFile, 3)
+	require.ErrorIs(t, err, ocrtracks.ErrNoText, "its file too")
 }

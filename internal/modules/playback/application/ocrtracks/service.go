@@ -71,6 +71,7 @@ type Store interface {
 	List(file domain.OCRFile) []Record
 	Save(r Record, srt []byte) error
 	SetState(r Record) error
+	// ReadSRT returns a track's text, ErrNoText when there is none.
 	ReadSRT(file domain.OCRFile, track int64) ([]byte, error)
 	Touch(file domain.OCRFile, track int64)
 }
@@ -216,6 +217,14 @@ func (s *Service) SRT(file domain.OCRFile, track int64) ([]byte, domain.OCRState
 		return nil, "", ErrNotFound
 	}
 	b, err := s.opts.Store.ReadSRT(file, track)
+	if errors.Is(err, ErrNoText) {
+		if rec.State == domain.OCRWorking {
+			return []byte{}, rec.State, nil // nothing recognised yet
+		}
+		// The text went (removed under the folder's cap since the row was read): never an
+		// empty "ready" track.
+		return nil, "", ErrNotFound
+	}
 	if err != nil {
 		return nil, rec.State, err
 	}
@@ -225,6 +234,9 @@ func (s *Service) SRT(file domain.OCRFile, track int64) ([]byte, domain.OCRState
 
 // ErrNotFound: no OCR track for this file and track.
 var ErrNotFound = errors.New("no such OCR track")
+
+// ErrNoText: the store has no text for a track (Store.ReadSRT).
+var ErrNoText = errors.New("no OCR text stored for this track")
 
 func (s *Service) changed(f domain.OCRFile, track int64, st domain.OCRState) {
 	if s.opts.Changed != nil {
