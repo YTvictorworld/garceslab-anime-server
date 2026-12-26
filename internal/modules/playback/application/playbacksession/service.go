@@ -67,6 +67,9 @@ type session struct {
 	subtitles       SubtitleChannel
 	generations     *atomic.Int64
 	lastUsed        time.Time
+	// patchMu runs the session's patches one after the other (held for a whole Patch; never
+	// taken under Service.mu).
+	patchMu sync.Mutex
 }
 
 // New makes the service and starts its idle check (Close stops it).
@@ -159,18 +162,29 @@ func (s *Service) Choose(ctx context.Context, req ChooseRequest) (Choice, error)
 		src.Close()
 		return Choice{}, conversionUnavailable(firstReason(d))
 	}
+	// The session is complete (its side channel too) before anyone else can see it: an end that
+	// comes right after it is published (its viewer's session ended) closes everything it has.
+	sess.subtitles = s.opts.Subtitles.Start(req.ClientID, id, src, sess.generations)
 	s.mu.Lock()
-	if s.closed {
+	if s.closed || ctx.Err() != nil {
+		// The server stops, or the start was cancelled (its viewer session ended) meanwhile.
 		s.mu.Unlock()
+		sess.subtitles.Close()
 		s.opts.Transcoder.Close(sess.key)
 		src.Close()
 		return Choice{}, sessionEnded()
 	}
 	s.sessions[id] = sess
 	s.mu.Unlock()
-	sess.subtitles = s.opts.Subtitles.Start(req.ClientID, id, src, sess.generations)
 	sess.subtitles.Seek(0)
-	view := s.view(sess)
+	s.mu.Lock()
+	if s.sessions[id] != sess {
+		// Ended right after it was published: don't hand the player a link that no longer works.
+		s.mu.Unlock()
+		return Choice{}, sessionEnded()
+	}
+	view := s.viewLocked(sess)
+	s.mu.Unlock()
 	return Choice{Decision: d, Notice: notice, Metadata: src.Metadata(), Session: &view}, nil
 }
 
@@ -217,48 +231,55 @@ type PatchRequest struct {
 }
 
 // Patch decides again for the same file and device: the session is reopened on the converter
-// when the plan changes (a new playUrl). It stays a repackaged session.
+// under a new key when the plan changes (a new playUrl). It stays a repackaged session. Patches of
+// one session run one after the other: each reads the request the previous one installed, and
+// closes exactly the key it replaces.
 func (s *Service) Patch(ctx context.Context, id, clientID string, p PatchRequest) (View, error) {
 	sess, err := s.own(id, clientID)
 	if err != nil {
 		return View{}, err
 	}
-	req := sess.request
+	sess.patchMu.Lock()
+	defer sess.patchMu.Unlock()
+
+	s.mu.Lock()
+	if s.sessions[id] != sess {
+		s.mu.Unlock()
+		return View{}, sessionEnded()
+	}
+	req, network, profile, desc, input := sess.request, sess.network, sess.profile, sess.desc, sess.source.Input()
+	oldKey := sess.key
+	newKey := sessionKey(id, sess.rev+1)
+	s.mu.Unlock()
+
 	if p.AudioTrack != nil {
 		req.AudioTrack = *p.AudioTrack
 	}
 	if p.Quality != nil {
-		q, ok := domain.ParseQuality(*p.Quality, sess.network)
+		q, ok := domain.ParseQuality(*p.Quality, network)
 		if !ok {
 			return View{}, badRequest(fmt.Sprintf("Unknown quality %q.", *p.Quality), domain.ErrUnknownQuality)
 		}
 		req.Quality = q
 	}
-	d, notice, err := s.decide(sess.desc, sess.profile, req, false)
+	d, notice, err := s.decide(desc, profile, req, false)
 	if err != nil {
 		return View{}, err
 	}
-	s.log(id, clientID, sess.profile, sess.network, sess.desc, d, notice)
+	s.log(id, clientID, profile, network, desc, d, notice)
 
-	s.mu.Lock()
-	if s.sessions[id] != sess {
-		s.mu.Unlock()
-		return View{}, sessionEnded()
-	}
-	oldKey := sess.key
-	sess.rev++
-	newKey := sessionKey(id, sess.rev)
-	s.mu.Unlock()
-
-	if err := s.opts.Transcoder.Open(newKey, sess.source.Input(), sess.desc, d); err != nil {
+	if err := s.opts.Transcoder.Open(newKey, input, desc, d); err != nil {
 		return View{}, conversionUnavailable(firstReason(d))
 	}
 	s.mu.Lock()
 	if s.sessions[id] != sess {
+		// Ended meanwhile: end() closed the key it saw (the old one); the new one is this
+		// Patch's to close.
 		s.mu.Unlock()
 		s.opts.Transcoder.Close(newKey)
 		return View{}, sessionEnded()
 	}
+	sess.rev++
 	sess.key, sess.request, sess.decision, sess.notice = newKey, req, d, notice
 	sess.lastUsed = s.opts.Now()
 	view := s.viewLocked(sess)
@@ -375,15 +396,29 @@ func (s *Service) Serve(ctx context.Context, r HLSRequest) (HLSAnswer, error) {
 	s.mu.Unlock()
 
 	answer, err := s.serve(ctx, key, r.Token, r.Rest)
-	if err != nil && !errors.Is(err, ErrNotFound) {
-		if f := src.Failure(); f != nil {
-			return HLSAnswer{}, sourceError(f)
+	if err == nil || errors.Is(err, ErrNotFound) {
+		return answer, err
+	}
+	if f := src.Failure(); f != nil {
+		return HLSAnswer{}, sourceError(f)
+	}
+	if errors.Is(err, ErrSessionEnded) {
+		s.mu.Lock()
+		alive := s.sessions[r.SessionID] == sess
+		changed := alive && sess.key != key
+		s.mu.Unlock()
+		if changed {
+			// A patch reopened the session under a new key while this request was on its way.
+			return HLSAnswer{}, playbackChanged(err)
 		}
-		if errors.Is(err, ErrSessionEnded) {
+		if !alive {
 			return HLSAnswer{}, sessionEnded()
 		}
 	}
-	return answer, err
+	if ctx.Err() != nil {
+		return HLSAnswer{}, ctx.Err()
+	}
+	return HLSAnswer{}, segmentFailed(err)
 }
 
 func (s *Service) serve(ctx context.Context, key, token, rest string) (HLSAnswer, error) {
@@ -523,12 +558,6 @@ func (s *Service) own(id, clientID string) (*session, error) {
 	}
 	sess.lastUsed = s.opts.Now()
 	return sess, nil
-}
-
-func (s *Service) view(sess *session) View {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.viewLocked(sess)
 }
 
 func (s *Service) viewLocked(sess *session) View {

@@ -14,6 +14,8 @@ const (
 	CodeSessionEnded          = "SESSION_ENDED"
 	CodeConversionUnavailable = "CONVERSION_UNAVAILABLE"
 	CodeBadRequest            = "PLAYBACK_BAD_REQUEST"
+	CodePlaybackChanged       = "PLAYBACK_CHANGED"
+	CodeSegmentFailed         = "SEGMENT_FAILED"
 )
 
 var (
@@ -68,4 +70,18 @@ func conversionUnavailable(reason string) *Error {
 
 func badRequest(msg string, err error) *Error {
 	return &Error{Code: CodeBadRequest, Status: http.StatusBadRequest, Message: msg, Err: err}
+}
+
+// playbackChanged answers a request that raced with a patch (the session's new link replaces it):
+// asking again with the new link works.
+func playbackChanged(err error) *Error {
+	return &Error{Code: CodePlaybackChanged, Status: http.StatusConflict, Retryable: true,
+		Message: "This playback just changed. Trying again.", Err: err}
+}
+
+// segmentFailed answers any other failure of the converter in plain words; its own text (which
+// may name files or ffmpeg's output) is kept for errors.Is and never written to the client.
+func segmentFailed(err error) *Error {
+	return &Error{Code: CodeSegmentFailed, Status: http.StatusInternalServerError, Retryable: true,
+		Message: "The server couldn't prepare this part of the episode. Try again.", Err: err}
 }

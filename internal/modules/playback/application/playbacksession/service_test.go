@@ -64,11 +64,13 @@ func (f *fakeSources) last() *fakeSource {
 }
 
 type fakeTranscoder struct {
-	mu      sync.Mutex
-	open    map[string]domain.Decision
-	closed  []string
-	openErr error
-	segErr  error
+	mu        sync.Mutex
+	open      map[string]domain.Decision
+	closed    []string
+	openErr   error
+	segErr    error
+	openDelay time.Duration
+	onSegment func(key string) error
 }
 
 func newFakeTranscoder() *fakeTranscoder { return &fakeTranscoder{open: map[string]domain.Decision{}} }
@@ -76,6 +78,9 @@ func newFakeTranscoder() *fakeTranscoder { return &fakeTranscoder{open: map[stri
 func (f *fakeTranscoder) Open(key, input string, _ domain.Source, d domain.Decision) error {
 	if f.openErr != nil {
 		return f.openErr
+	}
+	if f.openDelay > 0 {
+		time.Sleep(f.openDelay)
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -101,6 +106,11 @@ func (f *fakeTranscoder) AudioIndex(_ context.Context, key string, a int32, toke
 	return fmt.Sprintf("#EXTM3U audio %d", a), nil
 }
 func (f *fakeTranscoder) VideoSegment(_ context.Context, key, q string, seg int32) (string, error) {
+	if f.onSegment != nil {
+		if err := f.onSegment(key); err != nil {
+			return "", err
+		}
+	}
 	if f.segErr != nil {
 		return "", f.segErr
 	}
@@ -463,4 +473,126 @@ func TestSegmentNumber(t *testing.T) {
 		_, ok := segmentNumber(name)
 		require.False(t, ok, name)
 	}
+}
+
+func (f *fakeTranscoder) openKeys() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var keys []string
+	for k := range f.open {
+		keys = append(keys, k)
+	}
+	return keys
+}
+
+// Concurrent patches of one session run one after the other: no data race on the session's
+// request, each closes the key it replaced, and once the session ends no converter key is left
+// open. Before, two patches could both close the same old key and leak another (run with -race).
+func TestConcurrentPatches(t *testing.T) {
+	h := newHarness(t, h264(domain.AudioStream{Codec: domain.AudioEAC3, Channels: 6, Default: true},
+		domain.AudioStream{Codec: domain.AudioAAC, Channels: 2}))
+	c, err := choose(t, h, "", domain.NetworkLAN, true)
+	require.NoError(t, err)
+	id := c.Session.SessionID
+	h.tc.openDelay = 2 * time.Millisecond
+	var wg sync.WaitGroup
+	for i := range 20 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			track := int64(2 + i%2)
+			_, _ = h.svc.Patch(context.Background(), id, "laptop", PatchRequest{AudioTrack: &track})
+		}()
+	}
+	wg.Wait()
+	require.Len(t, h.tc.openKeys(), 1, "exactly the session's current key is open")
+	v, err := h.svc.Get(id, "laptop")
+	require.NoError(t, err)
+	require.Contains(t, v.PlayURL, "&r=20")
+	require.NoError(t, h.svc.Delete(id, "laptop"))
+	require.Empty(t, h.tc.openKeys(), "nothing is left open after the session ends")
+}
+
+// A session whose viewer ends while it is being chosen never leaves its side channel or its
+// converter key open, and Choose never hands out a link of an ended session (run with -race).
+func TestChooseRacingWithTheViewersEnd(t *testing.T) {
+	for range 50 {
+		h := newHarness(t, h264(domain.AudioStream{Codec: domain.AudioEAC3, Channels: 6, Default: true}))
+		stop := make(chan struct{})
+		var wg sync.WaitGroup
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for {
+				select {
+				case <-stop:
+					return
+				default:
+					h.svc.EndForClient("laptop")
+				}
+			}
+		}()
+		c, err := choose(t, h, "", domain.NetworkLAN, true)
+		close(stop)
+		wg.Wait()
+		if err != nil {
+			require.Empty(t, h.tc.openKeys())
+			for _, ch := range h.subs.channels {
+				ch.mu.Lock()
+				require.True(t, ch.closed, "the side channel of an ended session is closed")
+				ch.mu.Unlock()
+			}
+			continue
+		}
+		h.svc.EndForClient("laptop")
+		require.False(t, h.svc.Has("laptop", c.Session.SessionID))
+		require.Empty(t, h.tc.openKeys())
+		for _, ch := range h.subs.channels {
+			ch.mu.Lock()
+			require.True(t, ch.closed)
+			ch.mu.Unlock()
+		}
+	}
+}
+
+// A segment request that raced with a patch (its key was replaced) gets a retryable answer, not
+// "this playback ended"; any other converter failure is a plain message without its raw text.
+func TestServeAnswersDuringAPatchAndOnFailures(t *testing.T) {
+	h := newHarness(t, h264(domain.AudioStream{Codec: domain.AudioEAC3, Channels: 6, Default: true},
+		domain.AudioStream{Codec: domain.AudioAAC, Channels: 2}))
+	c, err := choose(t, h, "", domain.NetworkLAN, true)
+	require.NoError(t, err)
+	id := c.Session.SessionID
+	tok := tokenOf(t, c.Session.PlayURL)
+	segment := func() error {
+		_, err := h.svc.Serve(context.Background(), HLSRequest{SessionID: id, ClientID: "laptop", Token: tok,
+			Path: HLSPrefix + id + "/original/segment-4.ts", Rest: "original/segment-4.ts"})
+		return err
+	}
+	once := sync.Once{}
+	h.tc.onSegment = func(key string) error {
+		var patched bool
+		once.Do(func() {
+			track := int64(3)
+			_, perr := h.svc.Patch(context.Background(), id, "laptop", PatchRequest{AudioTrack: &track})
+			require.NoError(t, perr)
+			patched = true
+		})
+		if patched {
+			return ErrSessionEnded // the converter closed the old key under this request
+		}
+		return nil
+	}
+	var coded *Error
+	require.ErrorAs(t, segment(), &coded)
+	require.Equal(t, CodePlaybackChanged, coded.Code)
+	require.True(t, coded.Retryable)
+	require.NoError(t, segment(), "the next request uses the new key")
+
+	h.tc.onSegment = nil
+	h.tc.segErr = errors.New("ffmpeg exited: /tmp/streams/abc/segment-original-4.ts: No space left")
+	require.ErrorAs(t, segment(), &coded)
+	require.Equal(t, CodeSegmentFailed, coded.Code)
+	require.True(t, coded.Retryable)
+	require.NotContains(t, coded.Message, "/tmp")
 }
