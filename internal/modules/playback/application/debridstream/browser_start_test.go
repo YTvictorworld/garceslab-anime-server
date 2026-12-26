@@ -46,6 +46,9 @@ func (f *fakeBrowserSessions) Choose(_ context.Context, c BrowserChoice) (Browse
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.choices = append(f.choices, c)
+	if f.answer.Direct && !c.AllowDirect {
+		return BrowserChosen{SessionID: "s-repackaged", PlayURL: "/repackaged"}, f.err
+	}
 	return f.answer, f.err
 }
 func (f *fakeBrowserSessions) End(id, client string) {
@@ -114,7 +117,7 @@ func runBrowserStartWith(t *testing.T, sessions *fakeBrowserSessions, active str
 	}
 	sessions.mu.Lock()
 	defer sessions.mu.Unlock()
-	require.Len(t, sessions.choices, 1)
+	require.NotEmpty(t, sessions.choices)
 	return player.all(), states, sessions.choices[0]
 }
 
@@ -170,34 +173,41 @@ func TestBrowserStartFailure(t *testing.T) {
 	require.Contains(t, strings.Join(calls, "\n"), "AbortOpening client=laptop err=This server can't convert video right now")
 }
 
-// The relay's lane: a browser may play directly only once its claim succeeds; it keeps the lane
-// when it plays directly, and gives it back when it is repackaged, when the choice fails, or when
-// the relay can't load the file.
+// The relay's lane: the choice is made first, and only a direct choice takes the lane (a
+// repackaged start never blocks another device's relayed start while it chooses). If the claim
+// fails, the file is repackaged; the lane is given back when the relay can't load the file.
 func TestBrowserStartClaimsTheRelay(t *testing.T) {
-	t.Run("claimed, plays directly: kept", func(t *testing.T) {
+	t.Run("direct: claimed and kept", func(t *testing.T) {
 		claim := &fakeClaim{}
-		_, _, choice := runBrowserStartWith(t, &fakeBrowserSessions{answer: BrowserChosen{Direct: true}}, "", claim, nil)
+		calls, _, choice := runBrowserStartWith(t, &fakeBrowserSessions{answer: BrowserChosen{Direct: true}}, "", claim, nil)
 		require.True(t, choice.AllowDirect)
 		c, r := claim.counts()
 		require.Equal(t, 1, c)
 		require.Zero(t, r)
+		require.Contains(t, strings.Join(calls, "\n"), "PlayDebridStream")
 	})
-	t.Run("claimed, repackaged: released", func(t *testing.T) {
+	t.Run("repackaged: the lane is never taken", func(t *testing.T) {
 		claim := &fakeClaim{}
 		runBrowserStartWith(t, &fakeBrowserSessions{answer: BrowserChosen{SessionID: "s", PlayURL: "/p"}}, "", claim, nil)
-		_, r := claim.counts()
-		require.Equal(t, 1, r)
+		c, _ := claim.counts()
+		require.Zero(t, c)
 	})
-	t.Run("another device holds the lane: no direct play", func(t *testing.T) {
+	t.Run("another device took the lane: repackaged", func(t *testing.T) {
 		claim := &fakeClaim{err: errors.New("busy")}
-		_, _, choice := runBrowserStartWith(t, &fakeBrowserSessions{answer: BrowserChosen{SessionID: "s", PlayURL: "/p"}}, "", claim, nil)
-		require.False(t, choice.AllowDirect)
+		sessions := &fakeBrowserSessions{answer: BrowserChosen{Direct: true}}
+		calls, _, _ := runBrowserStartWith(t, sessions, "", claim, nil)
+		sessions.mu.Lock()
+		require.Len(t, sessions.choices, 2)
+		require.False(t, sessions.choices[1].AllowDirect)
+		sessions.mu.Unlock()
+		joined := strings.Join(calls, "\n")
+		require.Contains(t, joined, "WatchHLS client=laptop session=s-repackaged")
+		require.NotContains(t, joined, "PlayDebridStream")
 	})
-	t.Run("the choice fails: released", func(t *testing.T) {
+	t.Run("the relay serves another device: no direct choice", func(t *testing.T) {
 		claim := &fakeClaim{}
-		runBrowserStartWith(t, &fakeBrowserSessions{err: errors.New("no")}, "", claim, nil)
-		_, r := claim.counts()
-		require.Equal(t, 1, r)
+		_, _, choice := runBrowserStartWith(t, &fakeBrowserSessions{answer: BrowserChosen{SessionID: "s", PlayURL: "/p"}}, "tv", claim, nil)
+		require.False(t, choice.AllowDirect)
 	})
 	t.Run("the relay can't load the file: released", func(t *testing.T) {
 		claim := &fakeClaim{}

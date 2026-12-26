@@ -40,32 +40,31 @@ func (s *StreamManager) playInBrowser(ctx context.Context, bs browserStartContex
 	if opts.ClientProfile != nil {
 		profile = *opts.ClientProfile
 	}
-	// The relay plays one stream at a time: the start may play directly only once it holds the
-	// relay's lane (taken atomically, so two starts can't both get it, and a later start through
-	// the relay is refused instead of replacing this one), and while the relay serves no other
-	// device. Otherwise the file is repackaged.
-	allowDirect := false
-	if claim := bs.relayClaim; claim != nil {
-		if release, err := claim(); err == nil {
-			releaseRelay, allowDirect = release, true
+	// The relay plays one stream at a time. The choice is made first (most browser starts are
+	// repackaged and never need the relay); only a direct choice then takes the relay's lane,
+	// atomically, so two starts can't both get it and a later start through the relay is refused
+	// instead of replacing this one. If another device took it meanwhile, the file is repackaged.
+	active, busy := player.ActiveClient()
+	choose := func(allowDirect bool) (BrowserChosen, error) {
+		return sessions.Choose(ctx, BrowserChoice{
+			ClientID:        opts.ClientId,
+			ViewerSessionID: bs.viewerSessionID,
+			Link:            link,
+			Profile:         profile,
+			Quality:         opts.Quality,
+			Network:         opts.Network,
+			AllowDirect:     allowDirect,
+		})
+	}
+	choice, err := choose(!busy || active == opts.ClientId)
+	if err == nil && choice.Direct && bs.relayClaim != nil {
+		if release, claimErr := bs.relayClaim(); claimErr == nil {
+			releaseRelay = release
+		} else {
+			choice, err = choose(false)
 		}
-	} else {
-		allowDirect = true // no lane to take (no profiles): the relay's own state decides
 	}
-	if active, busy := player.ActiveClient(); busy && active != opts.ClientId {
-		allowDirect = false
-	}
-	choice, err := sessions.Choose(ctx, BrowserChoice{
-		ClientID:        opts.ClientId,
-		ViewerSessionID: bs.viewerSessionID,
-		Link:            link,
-		Profile:         profile,
-		Quality:         opts.Quality,
-		Network:         opts.Network,
-		AllowDirect:     allowDirect,
-	})
 	if err != nil {
-		releaseRelay()
 		run.move(domain.StartFailed, err.Error())
 		player.AbortOpening(opts.ClientId, err)
 		return false, func() {}, err
@@ -77,7 +76,6 @@ func (s *StreamManager) playInBrowser(ctx context.Context, bs browserStartContex
 		})
 		return true, releaseRelay, nil
 	}
-	releaseRelay() // repackaged: the relay isn't used
 	if err := player.WatchHLS(WatchHLSOptions{
 		ClientID: opts.ClientId, SessionID: choice.SessionID, PlayURL: choice.PlayURL,
 		Media: media, AnidbEpisode: opts.AniDBEpisode, Metadata: choice.Metadata,

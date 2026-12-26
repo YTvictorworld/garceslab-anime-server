@@ -180,3 +180,11 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   plan). Checked by the image smoke test in CI's Docker job (the Matroska demuxer, HLS and
   MPEG-TS muxers, AAC, libx264, `h264_nvenc`, `scale_cuda`, uid 1000); NVENC itself is opened
   on the GPU machine.
+- **Fixes from the re-review of step 10** (`application/viewersessions/viewersessions.go`,
+  `internal/modules/profiles/application/sessions/sessions.go` reverted to its rule before #100,
+  Seanime's cassette `disk.go` and `session.go`, `application/debridstream/browser_start.go`): the
+  relayed lane counts as a slot of its own unless the very client that holds a viewer session
+  took it for a browser's direct play (one profile on two devices takes two slots); the disk
+  budget keeps no reference to ended sessions; a browser's start chooses first and takes the
+  relayed lane only when it plays directly. Tests in `viewersessions/browser_slot_test.go`,
+  `cassette/disk_test.go`, `debridstream/browser_start_test.go`.
