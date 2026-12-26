@@ -24,6 +24,7 @@ import {
     VideoCoreSettingTextInput,
 } from "@/app/(main)/_features/video-core/video-core-menu"
 import { videoCorePreferencesModalAtom } from "@/app/(main)/_features/video-core/video-core-preferences"
+import { VideoCorePlaybackQualityOptions, VideoCorePlaybackQualitySubmenus } from "@/app/(main)/_features/video-core/video-core-playback-quality"
 import {
     vc_autoNextAtom,
     vc_autoPlayVideoAtom,
@@ -345,6 +346,7 @@ export function VideoCoreSettingsMenu() {
             >
                 <VideoCoreMenuSectionBody>
                     <VideoCoreMenuTitle>Settings</VideoCoreMenuTitle>
+                    <VideoCorePlaybackQualityOptions />
                     <VideoCoreMenuOption title="Playback Speed" icon={MdSpeed} value={`${(playbackRate).toFixed(2)}x`} />
                     <VideoCoreMenuOption title="Volume Boost" icon={LuVolume2} value={formatVolumeBoost(volumeBoost)} />
                     <VideoCoreMenuOption title="Auto Play" icon={IoCaretForwardCircleOutline} value={autoPlay ? "On" : "Off"} />
@@ -369,6 +371,7 @@ export function VideoCoreSettingsMenu() {
                     <VideoCoreMenuOption title="Preferences" icon={LuSettings2} onClick={() => setKeybindingsModelOpen(true)} />
                 </VideoCoreMenuSectionBody>
                 <VideoCoreMenuSubmenuBody>
+                    <VideoCorePlaybackQualitySubmenus />
                     <VideoCoreMenuOption title="Subtitle Styles" icon={MdOutlineSubtitles}>
                         <p className="text-sm text-[--muted] mb-2">Subtitle customization will not override ASS/SSA tracks that contain multiple
                                                                    styles.</p>

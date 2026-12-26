@@ -228,3 +228,18 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   encoder named (ffmpeg's default is libx264), is refused unless `GARCESLAB_VIDEO_ENCODER=x264`.
   Tests `TestCPUEncodersAreRecognisedByAnAllowList` and the custom-profile cases of
   `TestLocalTranscoderNeverEncodesOnTheCPU` (both fail on the previous check).
+- **The browser's quality menu** (step 13; Seanime's web player: `video-core/video-core.tsx`,
+  `video-core-hls.ts`, `video-core-settings-menu.tsx`, `video-core-resolution-menu.tsx`,
+  `video-core-audio-menu.tsx`, `native-player/native-player.tsx`, `native-player.atoms.ts`, the
+  debrid start `entry/_containers/debrid-stream/_lib/handle-debrid-stream.ts`; new
+  `native-player/client-profile.ts`, `client-profile-env.ts`, `playback-quality.ts`,
+  `video-core/video-core-playback-quality.tsx`, `api/hooks/playback_sessions.hooks.ts`): debrid
+  starts in a browser ask for the `browser` playback type with the browser's capability profile
+  and its remembered quality; a playback session's HLS stream plays without the browser check,
+  with Settings → Quality (Auto, Original, 1080p, 720p, 480p; "Auto (720p)") and Settings →
+  Playback info, the step-down notices, the 30 s session check (keep-alive, and Auto moving to a
+  converted tier when a slot frees), the position kept across a quality change (VideoCore restores
+  the position when a playback's stream address changes), the HLS audio renditions in the audio
+  menu, and the player's own HLS quality button hidden for a session. Tests in
+  `client-profile.test.ts`, `playback-quality.test.ts`, `stream-playback-type.test.ts`,
+  `server-error-messages.test.ts`.

@@ -32,9 +32,11 @@ export function VideoCoreAudioMenu() {
     const hlsAudioTracks = useAtomValue(vc_hlsAudioTracks)
     const hlsCurrentAudioTrack = useAtomValue(vc_hlsCurrentAudioTrack)
 
-    // Determine which audio tracks to use
-    const audioTracks = mkvAudioTracks || (hlsAudioTracks.length > 0 ? hlsAudioTracks : null)
-    const isHls = !mkvAudioTracks && hlsAudioTracks.length > 0
+    // Determine which audio tracks to use. Garceslab Anime (#100): a playback session lists every
+    // audio track of the file as an HLS rendition, so every track can be chosen in any browser.
+    const isPlaybackSession = !!state.session && !!state.playbackInfo
+    const isHls = (isPlaybackSession || !mkvAudioTracks) && hlsAudioTracks.length > 0
+    const audioTracks = isHls ? hlsAudioTracks : (mkvAudioTracks || null)
     // Garceslab Anime (#100): in a browser, the tracks it can't decode, and whether it can switch
     // audio tracks at all (Chrome and Edge can't without a flag: they play one track).
     const browserPlayback = !isHls && state.playbackInfo ? state.browserPlayback : null

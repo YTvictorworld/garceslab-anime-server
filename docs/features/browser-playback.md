@@ -1,5 +1,5 @@
 # Watching torrent and debrid streams in the browser
-<!-- summary: The browser plays torrent and debrid streams in the page when it can play the release as it is (no conversion), checks first and explains when it can't, under the server's existing access rules (the tailnet counts as home); which formats play in Chrome, Edge and Firefox -->
+<!-- summary: The browser plays torrent and debrid streams in the page: as they are when it can, and for debrid streams repackaged or converted by the server with a quality menu (Original, 1080p, 720p, 480p, Auto; Auto away from home); checks first and explains when it can't, under the server's existing access rules (the tailnet counts as home); which formats play in Chrome, Edge and Firefox -->
 
 Since #372 (the first step of #100), a web browser plays torrent and debrid episodes **in the
 page**, with the same player as the desktop app: subtitles (ASS with the file's fonts, SRT, PGS),
@@ -53,6 +53,71 @@ message for a DTS release:
 ![PGS image subtitles](../images/browser-playback-pgs.webp)
 ![The audio menu in a browser that plays one track](../images/browser-playback-audio-menu.webp)
 ![The message for a release whose audio the browser can't play](../images/browser-playback-cant-play.webp)
+
+## Lower qualities and Auto (debrid streams, #100 PR 2)
+
+Away from home the connection to the server is often slower than a release needs (about 3.8
+Mbps from outside against about 8.8 Mbps for a typical 1080p release), so a **debrid** stream in
+the browser now lets the server decide how it plays on this browser, and the player gets a
+**quality menu**. Torrent streams and the desktop app are unchanged.
+
+- **Settings → Quality** in the player: **Auto, Original, 1080p, 720p, 480p**, only the ones the
+  episode offers (never above the release's own size: a 720p release offers 720p and 480p).
+  Original shows the release's bitrate next to it ("about 9 Mbps"), so it is clear why it may
+  stall away from home. Picking one asks the server for a new decision and the episode continues
+  from the same moment.
+- **Auto** lets the player switch between the converted qualities by the measured speed of the
+  connection; the menu shows the one playing now, "Auto (720p)".
+- **Where it starts:** on **Original at home** (the LAN) and on **Auto away from home** (the
+  tailnet and the internet). A quality the person picks is remembered by the browser and asked for
+  on the next episode.
+- **When the server can't convert right now** it plays the original if this browser can, and says
+  why in a short message over the player that also stays in the menu and in **Settings → Playback
+  info**: "The server is converting other videos right now, so this plays at the original
+  quality.", "The server is too hot to convert video right now, so this plays at the original
+  quality." or "This server can't make lower qualities right now." On Auto the player checks every
+  30 seconds and moves to a converted quality once the server has a free conversion slot. When the
+  original can't play here either, the start waits up to 60 s for a slot ("Waiting for the server
+  to free a conversion slot (1 ahead)") and then shows a plain error.
+- **Settings → Playback info** shows the quality, the notice and why the server plays it this way
+  (for example "Auto quality chosen; the server converts the video").
+- **Audio tracks:** a repackaged or converted episode lists every audio track of the file, so the
+  audio menu switches tracks in Chrome and Firefox too.
+- **The TV** has no quality menu: it is at home and plays the original.
+
+![Settings with the Quality entry, on Auto](../images/browser-quality-settings-menu.webp)
+![The quality menu on Auto, playing the 720p quality](../images/browser-quality-menu-auto.webp)
+![The quality menu when the server has no free conversion slot](../images/browser-quality-menu-notice.webp)
+![Playback info](../images/browser-playback-info.webp)
+
+(Screenshots: the web built from this branch, in Chromium at 1920×1080, playing generated test
+streams with the connection limited to 3.8 and 8 Mbps; the server's answers about the playback
+were simulated, since the development machine has no GPU.)
+
+### How it works
+
+1. A debrid start in a browser with "Play in the browser" asks for the playback type `browser`
+   (`chooseDebridStreamPlaybackType` in `entry/_lib/stream-playback-type.ts`) and sends the
+   browser's **capability profile** and, when the person chose one before, the **quality**
+   (`_features/native-player/client-profile.ts`, `client-profile-env.ts`). The profile asks
+   MediaCapabilities (`media-source`, only "supported and smooth" counts) about H.264 up to High 10,
+   HEVC Main and Main 10, AV1, and AAC, Opus, FLAC, AC-3, E-AC-3 and MP3 in stereo and 5.1, with
+   `canPlayType` as the fallback; a browser that opens Matroska itself is also asked about each
+   codec inside Matroska (Firefox plays FLAC in MP4 but not in MKV). It is kept for a day; the
+   last speed hls.js measured to this server goes with it as the bandwidth hint.
+2. The server plays the file directly (PR 1's path, with the same check in the browser) or opens a
+   **playback session** (repackaged, audio converted or video converted). For a session the player
+   gets an HLS stream (`/api/v1/playback/hls/{id}/master.m3u8`), skips the browser check and reads
+   the session (`GET /api/v1/playback/sessions/{id}`): the qualities, the notice, the reasons
+   (`native-player.tsx`, `playback-quality.ts`).
+3. A quality change is `PATCH /api/v1/playback/sessions/{id}` with `{quality}`; the answer has the
+   new stream address, and the player reloads it at the same position. Every 30 s the player asks
+   for the session again: it keeps a paused session alive (the server ends one nobody asked
+   anything of for 60 s) and, on Auto stepped down to the original, it asks for Auto again once
+   `GET /api/v1/playback/conversion` says a slot is free and the server isn't too hot.
+4. The quality menu is an entry of the player's settings menu
+   (`video-core/video-core-playback-quality.tsx`); the player's own HLS quality button is hidden
+   for a session, since the quality is chosen on the server.
 
 ## Which releases play directly
 
@@ -150,6 +215,11 @@ password is set); the debrid link stays on the server, as for the desktop app
 
 ## Tests
 
+- Web (vitest), the quality menu (#100 PR 2): `client-profile.test.ts` (the profile from fake
+  Chrome, Firefox, an older Chromium, Edge and Safari; "supported and smooth"; kept for a day),
+  `playback-quality.test.ts` (the menu's entries and labels, Original at home and Auto away, the
+  remembered choice, the notices, when Auto asks again), `stream-playback-type.test.ts` (debrid
+  starts ask for `browser`), `server-error-messages.test.ts` (the playback error codes).
 - Web (vitest): `browser-playback.test.ts` runs the check against the real headers of the generated
   test videos with fake browsers modelled on the measurements above (Chrome, Firefox, an older
   Chromium, Edge with the extensions, Safari), the messages, the advice (TV or external player), and

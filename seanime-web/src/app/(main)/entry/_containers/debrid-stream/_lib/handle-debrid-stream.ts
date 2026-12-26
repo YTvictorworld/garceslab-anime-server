@@ -8,7 +8,8 @@ import {
 import { __debridStream_currentSessionAutoSelectAtom } from "@/app/(main)/entry/_containers/debrid-stream/debrid-stream-page"
 import { __debridstream_stateAtom } from "@/app/(main)/entry/_containers/torrent-stream/playback-play-pill"
 import { ForcePlaybackMethod, useForcePlaybackMethod } from "@/app/(main)/entry/_lib/handle-play-media"
-import { chooseStreamPlaybackType, streamsUseBuiltInPlayer } from "@/app/(main)/entry/_lib/stream-playback-type"
+import { chooseDebridStreamPlaybackType, streamsUseBuiltInPlayer } from "@/app/(main)/entry/_lib/stream-playback-type"
+import { browserStartOptions } from "@/app/(main)/_features/native-player/client-profile-env"
 import { nativePlayer_openExternallyAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
 import { clientIdAtom } from "@/app/websocket-provider"
 import { logger } from "@/lib/helpers/debug"
@@ -50,9 +51,10 @@ export function useHandleStartDebridStream() {
     const { resetForcePlaybackMethod, getForcePlaybackMethod } = useForcePlaybackMethod()
 
     // Garceslab Anime: the choice is shared with the other stream hook (stream-playback-type.ts);
-    // in a browser, "Play in the browser" plays through the server's direct stream (#100).
+    // in a browser, "Play in the browser" lets the server choose how it plays here ("browser",
+    // with the browser's capability profile and quality, #100).
     const getPlaybackType = React.useCallback((forcePlaybackMethod?: ForcePlaybackMethod) => {
-        return chooseStreamPlaybackType({
+        return chooseDebridStreamPlaybackType({
             isElectronDesktop: __isElectronDesktop__,
             electronUsesBuiltInPlayer: electronPlaybackMethod === ElectronPlaybackMethod.NativePlayer,
             streamingChoice: torrentStreamingPlayback,
@@ -66,12 +68,28 @@ export function useHandleStartDebridStream() {
     const setOpenExternally = useSetAtom(nativePlayer_openExternallyAtom)
     const rememberOpenExternally = (variables: Parameters<typeof mutate>[0]) => {
         if ((variables as { preload?: boolean }).preload) return // only prepared, not shown
-        if (__isElectronDesktop__ || variables.playbackType !== "nativeplayer" || !externalPlayerLink?.length) {
+        if (__isElectronDesktop__ || (variables.playbackType !== "nativeplayer" && variables.playbackType !== "browser") || !externalPlayerLink?.length) {
             setOpenExternally(null)
             return
         }
-        const { preload: _preload, ...rest } = variables as typeof variables & { preload?: boolean }
+        const { preload: _preload, clientProfile: _profile, quality: _quality, ...rest } = variables as typeof variables & { preload?: boolean }
         setOpenExternally({ run: () => mutate({ ...rest, playbackType: "externalPlayerLink" } as typeof variables) })
+    }
+
+    // A "browser" start carries what this browser plays and the quality chosen last (#100). Reading
+    // the browser's capabilities can't fail the start: without them the server assumes little.
+    const startStream = async (variables: Parameters<typeof mutate>[0], options: Parameters<typeof mutate>[1]) => {
+        let sent = variables
+        if (variables.playbackType === "browser") {
+            try {
+                sent = { ...variables, ...(await browserStartOptions()) }
+            }
+            catch (err) {
+                logger("DEBRID STREAM SELECTION").warning("Couldn't read this browser's capabilities", err)
+            }
+        }
+        rememberOpenExternally(sent)
+        mutate(sent, options)
     }
 
     const handleStreamSelection = (params: DebridStreamSelectionProps) => {
@@ -89,8 +107,7 @@ export function useHandleStartDebridStream() {
             autoSelect: false,
             batchEpisodeFiles: params.batchEpisodeFiles,
         }
-        rememberOpenExternally(variables)
-        mutate(variables, {
+        void startStream(variables, {
             onSuccess: () => {
             },
             onError: () => {
@@ -113,8 +130,7 @@ export function useHandleStartDebridStream() {
             clientId: clientId || "",
             autoSelect: true,
         }
-        rememberOpenExternally(variables)
-        mutate(variables, {
+        void startStream(variables, {
             onSuccess: () => {
             },
             onError: () => {

@@ -1,6 +1,7 @@
-import { NativePlayer_PlaybackInfo } from "@/api/generated/types"
+import { NativePlayer_PlaybackInfo, Playback_PlaybackSession } from "@/api/generated/types"
 import { atom } from "jotai"
 import { atomWithImmer } from "jotai-immer"
+import type { PlaybackQuality } from "./playback-quality"
 
 /** What the browser's "can it play this release?" check found (#100), for the audio menu. */
 export type NativePlayerBrowserPlayback = {
@@ -11,6 +12,19 @@ export type NativePlayerBrowserPlayback = {
     canSwitchAudioTracks: boolean
 }
 
+/**
+ * A playback session (#100): the server repackages or converts the episode and the browser plays
+ * its HLS stream. Set when the "watch" event is one; null for a file played as it is.
+ */
+export type NativePlayerSession = {
+    /** The server's decision (quality, offered qualities, reasons, notice, network). */
+    decision: Playback_PlaybackSession
+    /** The quality this player asked for (the person's choice, else the network's default). */
+    requested: PlaybackQuality
+    /** A new quality was asked for and the answer hasn't come yet. */
+    switching: boolean
+}
+
 export type NativePlayerState = {
     active: boolean
     playbackInfo: NativePlayer_PlaybackInfo | null
@@ -18,6 +32,10 @@ export type NativePlayerState = {
     loadingState: string | null
     /** Set in a browser once the check passed; null on the desktop app. */
     browserPlayback?: NativePlayerBrowserPlayback | null
+    /** The playback session being played (#100), null otherwise. */
+    session?: NativePlayerSession | null
+    /** Where a reloaded stream continues (a quality change keeps the position). */
+    initialState?: { currentTime: number, paused: boolean } | null
 }
 
 export const nativePlayer_initialState: NativePlayerState = {
@@ -26,6 +44,8 @@ export const nativePlayer_initialState: NativePlayerState = {
     playbackError: null,
     loadingState: null,
     browserPlayback: null,
+    session: null,
+    initialState: null,
 }
 
 export const nativePlayer_stateAtom = atomWithImmer<NativePlayerState>(nativePlayer_initialState)
@@ -36,3 +56,6 @@ export const nativePlayer_stateAtom = atomWithImmer<NativePlayerState>(nativePla
  * "Open in external player" button under a "can't play this here" message.
  */
 export const nativePlayer_openExternallyAtom = atom<{ run: () => void } | null>(null)
+
+/** The quality menu's action (set by the browser's player while it plays a playback session). */
+export const nativePlayer_selectQualityAtom = atom<((quality: PlaybackQuality) => void) | null>(null)

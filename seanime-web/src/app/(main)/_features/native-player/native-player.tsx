@@ -1,4 +1,5 @@
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
+import { playbackRequestErrorText, usePlaybackSessionRequests } from "@/api/hooks/playback_sessions.hooks"
 import {
     MKVParser_SubtitleEvent,
     NativePlayer_PlaybackInfo,
@@ -8,6 +9,7 @@ import {
 import { vc_subtitleManager } from "@/app/(main)/_features/video-core/video-core"
 import { VideoCore } from "@/app/(main)/_features/video-core/video-core"
 import { vc_miniPlayer } from "@/app/(main)/_features/video-core/video-core-atoms"
+import { vc_hlsBandwidthKbps } from "@/app/(main)/_features/video-core/video-core-hls"
 import { vc_videoElement } from "@/app/(main)/_features/video-core/video-core-atoms"
 import { VideoCoreLifecycleState } from "@/app/(main)/_features/video-core/video-core.atoms"
 import { clientIdAtom } from "@/app/websocket-provider"
@@ -17,19 +19,50 @@ import { WSEvents } from "@/lib/server/ws-events"
 import { isChromiumBased } from "@/lib/utils/browser-detection"
 import { __isElectronDesktop__ } from "@/types/constants"
 import { useQueryClient } from "@tanstack/react-query"
-import { useAtom, useAtomValue } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import React from "react"
 import { toast } from "sonner"
 import { useWebsocketMessageListener, useWebsocketSender } from "../../_hooks/handle-websockets"
 import { useSkipData } from "../video-core/_lib/aniskip"
 import { checkBrowserPlayback, currentBrowserMediaEnv, playbackErrorMessage, sanitizeServerError } from "./browser-playback"
+import { saveBandwidthKbps } from "./client-profile"
 import { getSubtitleEvents, isSubtitleBatchCurrent } from "./native-player-subtitles"
-import { NativePlayerBrowserPlayback, nativePlayer_openExternallyAtom, nativePlayer_stateAtom } from "./native-player.atoms"
+import {
+    NativePlayerBrowserPlayback,
+    nativePlayer_openExternallyAtom,
+    nativePlayer_selectQualityAtom,
+    nativePlayer_stateAtom,
+} from "./native-player.atoms"
+import {
+    chosenQuality,
+    isPlaybackSessionWatch,
+    loadChosenQuality,
+    type PlaybackQuality,
+    requestedQuality,
+    saveChosenQuality,
+    sessionStreamUrl,
+    shouldRetryAuto,
+    steppedDown,
+} from "./playback-quality"
 
 const log = logger("NATIVE PLAYER")
 
 // minimum interval between subtitle event flushes
 const SUBTITLE_FLUSH_INTERVAL_MS = 300
+
+// A playback session is asked about every 30 s: it keeps it alive while paused (the server ends
+// one nobody asked anything of for 60 s) and, on Auto stepped down to the original, tells when a
+// conversion slot is free again (plan §4.4).
+const SESSION_CHECK_INTERVAL_MS = 30_000
+
+function browserStorage(): Storage | null {
+    try {
+        return typeof window !== "undefined" ? window.localStorage : null
+    }
+    catch {
+        return null
+    }
+}
 
 export function NativePlayer() {
     const qc = useQueryClient()
@@ -45,6 +78,17 @@ export function NativePlayer() {
     // The playback whose "can this browser play it?" check is running (#100); a newer event
     // drops the result of an older check.
     const pendingCheckRef = React.useRef<string | null>(null)
+
+    // Playback sessions (#100): the decision, the quality menu, the 30 s check.
+    const sessionRequests = usePlaybackSessionRequests()
+    const sessionRequestsRef = React.useRef(sessionRequests)
+    sessionRequestsRef.current = sessionRequests
+    const stateRef = React.useRef(state)
+    stateRef.current = state
+    const videoElementRef = React.useRef(videoElement)
+    videoElementRef.current = videoElement
+    const setSelectQuality = useSetAtom(nativePlayer_selectQualityAtom)
+    const bandwidthKbps = useAtomValue(vc_hlsBandwidthKbps)
 
     // AniSkip
     const { data: aniSkipData } = useSkipData(state?.playbackInfo?.media?.idMal, state?.playbackInfo?.episode?.progressNumber ?? -1)
@@ -175,6 +219,8 @@ export function NativePlayer() {
                         draft.loadingState = payload as string
                         draft.playbackInfo = null
                         draft.playbackError = null
+                        draft.session = null
+                        draft.initialState = null
                         return
                     })
                     if (!_preserveMiniPlayerRef.current) {
@@ -194,6 +240,8 @@ export function NativePlayer() {
                             draft.loadingState = null
                             draft.playbackInfo = null
                             draft.playbackError = null
+                            draft.session = null
+                            draft.initialState = null
                             return
                         })
                         break
@@ -204,6 +252,8 @@ export function NativePlayer() {
                         draft.loadingState = "An error occurred while loading the stream: " + reason
                         draft.playbackError = reason
                         draft.playbackInfo = null
+                        draft.session = null
+                        draft.initialState = null
                         return
                     })
                     setTimeout(() => {
@@ -220,6 +270,14 @@ export function NativePlayer() {
                     log.info("Watch event received", { id: playbackInfo.id, streamType: playbackInfo.streamType, mimeType: playbackInfo.mimeType })
                     if (__isElectronDesktop__) {
                         applyWatch(playbackInfo, null)
+                        break
+                    }
+                    // A playback session (#100): the server already chose how this browser plays
+                    // it (repackaged or converted), so there's nothing to check here.
+                    if (isPlaybackSessionWatch(playbackInfo)) {
+                        pendingCheckRef.current = null
+                        applyWatch(playbackInfo, null)
+                        loadSessionDecision(playbackInfo.id)
                         break
                     }
                     // In a browser, first check that it can play the release as it is (#100).
@@ -319,6 +377,8 @@ export function NativePlayer() {
             draft.loadingState = null
             draft.playbackError = null
             draft.browserPlayback = browserPlayback
+            draft.session = null
+            draft.initialState = null
             return
         })
         if (!_preserveMiniPlayerRef.current) {
@@ -337,6 +397,8 @@ export function NativePlayer() {
             draft.loadingState = null
             draft.playbackError = message
             draft.browserPlayback = null
+            draft.session = null
+            draft.initialState = null
             return
         })
         setMiniPlayer(false)
@@ -355,6 +417,133 @@ export function NativePlayer() {
             },
         })
     }
+
+    //
+    // Playback sessions (#100)
+    //
+
+    // The session's decision (offered qualities, notice, reasons): the menu and the 30 s check
+    // start once it's here. A failed read is tried again a few times.
+    function loadSessionDecision(sessionId: string, attempt = 0) {
+        sessionRequestsRef.current.get(sessionId).then(decision => {
+            if (!decision || stateRef.current.playbackInfo?.id !== sessionId) return
+            const requested = requestedQuality(loadChosenQuality(browserStorage()), decision.network)
+            setState(draft => {
+                if (draft.playbackInfo?.id !== sessionId) return
+                draft.session = { decision, requested, switching: false }
+                return
+            })
+            // The step-down notices show over the player and stay in "Playback info".
+            if (decision.notice) toast.info(decision.notice, { duration: 8000 })
+        }).catch(err => {
+            log.warning("Couldn't read the playback session", sanitizeServerError(playbackRequestErrorText(err)))
+            if (attempt < 3) {
+                window.setTimeout(() => {
+                    if (stateRef.current.playbackInfo?.id === sessionId && !stateRef.current.session) loadSessionDecision(sessionId, attempt + 1)
+                }, 2000 * (attempt + 1))
+            }
+        })
+    }
+
+    // Asks the server for another quality (PATCH): the stream continues from the same position
+    // at its new address. automatic: the 30 s check on Auto, not the person.
+    async function changeSessionQuality(quality: PlaybackQuality, automatic: boolean) {
+        const current = stateRef.current
+        const sessionId = current.playbackInfo?.id
+        const session = current.session
+        if (!sessionId || !session || session.switching) return
+        const previous = session.requested
+        setState(draft => {
+            if (draft.session && draft.playbackInfo?.id === sessionId) {
+                draft.session.switching = true
+                draft.session.requested = quality
+            }
+            return
+        })
+        try {
+            const decision = await sessionRequestsRef.current.patch(sessionId, { quality })
+            if (!decision || stateRef.current.playbackInfo?.id !== sessionId) return
+            const video = videoElementRef.current
+            const position = { currentTime: video?.currentTime ?? 0, paused: video?.paused ?? false }
+            setState(draft => {
+                if (!draft.playbackInfo || draft.playbackInfo.id !== sessionId) return
+                draft.session = { decision, requested: quality, switching: false }
+                if (decision.playUrl) {
+                    const url = sessionStreamUrl(decision.playUrl)
+                    if (url !== draft.playbackInfo.streamUrl) {
+                        draft.playbackInfo.streamUrl = url
+                        draft.initialState = position
+                    }
+                }
+                return
+            })
+            if (decision.notice && (!automatic || !steppedDown(decision, quality))) toast.info(decision.notice, { duration: 8000 })
+        }
+        catch (err) {
+            setState(draft => {
+                if (draft.session && draft.playbackInfo?.id === sessionId) {
+                    draft.session.switching = false
+                    draft.session.requested = previous
+                }
+                return
+            })
+            if (!automatic) {
+                toast.error(sanitizeServerError(playbackRequestErrorText(err)) || "The quality couldn't be changed. Try again.")
+            }
+        }
+    }
+
+    // The quality menu: the person's choice is remembered by this browser.
+    const selectQuality = React.useCallback((quality: PlaybackQuality) => {
+        const session = stateRef.current.session
+        if (!session || session.switching) return
+        saveChosenQuality(browserStorage(), quality)
+        if (quality === chosenQuality(session.decision, session.requested) && !steppedDown(session.decision, session.requested)) {
+            return
+        }
+        void changeSessionQuality(quality, false)
+    }, [])
+
+    React.useEffect(() => {
+        setSelectQuality(() => selectQuality)
+        return () => setSelectQuality(null)
+    }, [selectQuality])
+
+    // Every 30 s: keep the session alive, refresh its decision and, on Auto stepped down to the
+    // original, move to a converted tier once the server has a free conversion slot.
+    const sessionId = state.session ? state.playbackInfo?.id ?? null : null
+    React.useEffect(() => {
+        if (!sessionId) return
+        const timer = window.setInterval(async () => {
+            try {
+                const decision = await sessionRequestsRef.current.get(sessionId)
+                if (!decision || stateRef.current.playbackInfo?.id !== sessionId) return
+                const session = stateRef.current.session
+                if (!session || session.switching) return
+                setState(draft => {
+                    if (draft.session && draft.playbackInfo?.id === sessionId && !draft.session.switching) {
+                        draft.session.decision = decision
+                    }
+                    return
+                })
+                if (session.requested === "auto" && steppedDown(decision, "auto")) {
+                    const status = await sessionRequestsRef.current.conversionStatus()
+                    if (shouldRetryAuto(decision, "auto", status)) {
+                        await changeSessionQuality("auto", true)
+                    }
+                }
+            }
+            catch (err) {
+                log.warning("Playback session check failed", sanitizeServerError(playbackRequestErrorText(err)))
+            }
+        }, SESSION_CHECK_INTERVAL_MS)
+        return () => window.clearInterval(timer)
+    }, [sessionId])
+
+    // hls.js's estimate of the speed to this server: the next start's bandwidth hint.
+    React.useEffect(() => {
+        if (bandwidthKbps > 0) saveBandwidthKbps(browserStorage(), bandwidthKbps)
+    }, [bandwidthKbps])
 
     // A media element error in a browser, in plain words (the browser's own text is technical).
     function handleVideoError(error: string) {
@@ -393,6 +582,8 @@ export function NativePlayer() {
             draft.playbackError = null
             draft.loadingState = "Ending stream..."
             draft.browserPlayback = null
+            draft.session = null
+            draft.initialState = null
             return
         })
 
@@ -433,7 +624,8 @@ export function NativePlayer() {
                 media: state.playbackInfo.media,
                 episode: state.playbackInfo.episode,
                 localFile: state.playbackInfo.localFile,
-                streamType: "native",
+                streamType: isPlaybackSessionWatch(state.playbackInfo) ? "hls" : "native",
+                initialState: state.initialState ?? undefined,
             } : null,
         }
     }, [state])
