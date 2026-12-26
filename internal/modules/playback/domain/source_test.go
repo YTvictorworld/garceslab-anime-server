@@ -47,7 +47,7 @@ func TestDescribeSource_Hi10pRelease(t *testing.T) {
 	require.Equal(t, ContainerMatroska, s.Container)
 	require.Equal(t, 8800, s.BitrateKbps)
 	require.Equal(t, &VideoStream{Track: 1, Codec: VideoH264, Profile: ProfileH264High10, BitDepth: 10,
-		Width: 1920, Height: 1080, FrameRate: s.Video.FrameRate}, s.Video)
+		Width: 1920, Height: 1080, FrameRate: s.Video.FrameRate, CodecString: "avc1.6e000d"}, s.Video)
 	require.InDelta(t, 23.976, s.Video.FrameRate, 0.001)
 	require.Equal(t, []AudioStream{
 		{Track: 2, Codec: AudioFLAC, Channels: 6, Language: "jpn", Default: true},
@@ -58,6 +58,9 @@ func TestDescribeSource_Hi10pRelease(t *testing.T) {
 		{Track: 5, Kind: SubtitleText, CodecID: "S_TEXT/UTF8", Language: "spa", Forced: true},
 		{Track: 6, Kind: SubtitleImage, CodecID: "S_HDMV/PGS", Language: "eng"},
 	}, s.Subtitles)
+	requireCueTimes(t, s.Seek)
+	require.Equal(t, 5*time.Second, s.Seek.VideoCueTimes[1])
+	s.Seek.VideoCueTimes = nil
 	require.Equal(t, SeekIndex{VideoKeyframes: true, VideoCues: 288, LongestVideoGap: 5 * time.Second,
 		SubtitleTracks: []int64{6}}, s.Seek)
 
@@ -114,9 +117,32 @@ func TestDescribeSource_SeekIndex(t *testing.T) {
 				Tracks:   []HeaderTrack{video, {Number: 2, Type: HeaderTrackAudio, CodecID: "A_AAC"}, sub},
 				Cues:     c.cues,
 			})
+			requireCueTimes(t, s.Seek)
+			s.Seek.VideoCueTimes = nil
 			require.Equal(t, c.want, s.Seek)
 		})
 	}
+}
+
+// requireCueTimes checks the video cue times: sorted, without repeats, one per counted cue.
+func requireCueTimes(t *testing.T, idx SeekIndex) {
+	t.Helper()
+	require.Len(t, idx.VideoCueTimes, idx.VideoCues)
+	for i := 1; i < len(idx.VideoCueTimes); i++ {
+		require.Less(t, idx.VideoCueTimes[i-1], idx.VideoCueTimes[i])
+	}
+}
+
+func TestDescribeSource_CueTimes(t *testing.T) {
+	s := DescribeSource(SourceHeader{
+		Duration: 10 * time.Second,
+		Tracks:   []HeaderTrack{{Number: 1, Type: HeaderTrackVideo, CodecID: "V_MPEG4/ISO/AVC"}},
+		Cues: []HeaderCue{{Time: 4 * time.Second, Track: 1}, {Time: 0, Track: 1}, {Time: 4 * time.Second, Track: 0},
+			{Time: 2 * time.Second, Track: 1}, {Time: 6 * time.Second, Track: 2}},
+	})
+	require.Equal(t, []time.Duration{0, 2 * time.Second, 4 * time.Second}, s.Seek.VideoCueTimes,
+		"sorted, the repeat of 4 s dropped, the other track's cue left out")
+	require.Equal(t, 3, s.Seek.VideoCues)
 }
 
 func TestDescribeSource_Edges(t *testing.T) {

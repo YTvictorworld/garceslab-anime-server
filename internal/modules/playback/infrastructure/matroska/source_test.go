@@ -53,6 +53,9 @@ func TestSourceHeader_CommittedFixtures(t *testing.T) {
 		{Track: 4, Kind: domain.SubtitleASS, CodecID: "S_TEXT/ASS", Language: "es", Name: "Español (ASS)", Default: true},
 		{Track: 5, Kind: domain.SubtitleText, CodecID: "S_TEXT/UTF8", Language: "en", Name: "English (SRT)", Default: true},
 	}, s.Subtitles)
+	require.Len(t, s.Seek.VideoCueTimes, 30)
+	require.Equal(t, 58*time.Second, s.Seek.VideoCueTimes[29], "a cue every 2 s")
+	s.Seek.VideoCueTimes = nil
 	require.Equal(t, domain.SeekIndex{VideoKeyframes: true, VideoCues: 30, LongestVideoGap: 2023 * time.Millisecond,
 		SubtitleTracks: []int64{4, 5}}, s.Seek)
 

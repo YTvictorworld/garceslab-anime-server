@@ -104,6 +104,13 @@ the playlist, the transcoder and the stream routes (#242), (e) the start as a st
   remembered (`Failure`: `ErrSourceExpired`, the API's `SOURCE_EXPIRED`). The debrid link never
   reaches ffmpeg, and neither it nor the secret reaches a log line or an answer. A cassette
   `Source` with `Remote` set gives ffmpeg reconnect options and protocol and format whitelists.
+  The upstream is read in chunks (8 MiB), so a reader that stops leaves little downloaded.
+- The repackaging paths (#100, step 7): `cassette.CopySource` turns a remux or audio decision
+  into a copy session (`Source.Copy`: the original quality only, its video copied; the audio
+  copied or converted as the decision says) whose segments start on the keyframes the file's
+  Cues index (`Source.Keyframes`, from `domain.SeekIndex.VideoCueTimes`), so no ffprobe reads a
+  debrid file; `MediaInfoFromSource` gives the transcoder the file's description from its
+  Matroska header.
 - `infrastructure/matroska` (package `mkvparser`, imported as `mkvparser`): the Matroska parser
   (was `internal/mkvparser`); `contracts.go` gives the contract's types their old names.
 - `webapi/playback_manager.go`: `POST /api/v1/playback-manager/sync-current-progress` and

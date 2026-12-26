@@ -45,3 +45,12 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   names its input), which also hides a `k=` query value now (step 6 of the plan). Tests in
   `loopback/server_test.go`, `cassette/remote_input_test.go`,
   `internal/shared/logging/redact_playback_test.go`.
+- **Repackaging debrid streams, seeking without downloading the whole file** (Seanime's
+  cassette: `session.go`, `source.go`, new `copy_source.go`; `domain/source.go`, new
+  `domain/codecstring.go`; `.github/workflows/ci.yml`, `docs/development/test-videos.md`): a
+  cassette session can be given its keyframes (the file's Cues) instead of reading them with
+  ffprobe over the whole file, and be a copy session (only the original quality, the video
+  copied whatever its codec, the audio as planned); `CopySource` builds one from a remux or audio
+  decision (step 7 of the plan). The loopback source reads the upstream in 8 MiB chunks, so a
+  seek downloads little. Tests in `cassette/copy_source_test.go` and, with real ffmpeg on the
+  generated test videos, `cassette/copy_paths_fixtures_test.go` (CI's Media fixtures job).

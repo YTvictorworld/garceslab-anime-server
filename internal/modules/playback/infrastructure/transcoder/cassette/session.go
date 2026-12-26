@@ -24,9 +24,11 @@ type Session struct {
 	err error
 
 	// Key names the session; Input is what its ffmpeg reads.
-	Key       SessionKey
-	Input     string
-	Remote    bool
+	Key    SessionKey
+	Input  string
+	Remote bool
+	// copy is the copy plan of a copy session (nil otherwise).
+	copy      *CopyPlan
 	Out       string
 	Keyframes *KeyframeIndex
 	Info      *videofile.MediaInfo
@@ -81,6 +83,7 @@ func NewSession(
 		Key:    src.Key,
 		Input:  src.Input,
 		Remote: src.Remote,
+		copy:   src.Copy,
 		Out:    filepath.Join(settings.StreamDir, src.Hash),
 		id:     newSessionID(),
 		videos: make(map[Quality]*Pipeline),
@@ -90,10 +93,17 @@ func NewSession(
 		droppedAudios: make(map[int32]*Pipeline),
 		finished:      make(map[string]map[int32]string),
 		Info:          src.MediaInfo,
-		Ladder:        BuildQualityLadder(src.MediaInfo),
+		Ladder:        ladderFor(src),
 		settings:      settings,
 		governor:      governor,
 		logger:        logger,
+	}
+
+	if len(src.Keyframes) > 0 {
+		// The keyframes are known (the file's Cues): nothing to extract.
+		s.Keyframes = completeKeyframeIndex(src.Hash, src.Keyframes)
+		close(s.ready)
+		return s
 	}
 
 	go func() {
@@ -222,6 +232,10 @@ func (s *Session) getVideoPipeline(q Quality) (*Pipeline, error) {
 
 	s.logger.Trace().Str("session", string(s.Key)).Str("quality", string(q)).
 		Msg("cassette: creating video pipeline")
+
+	if s.copy != nil && q != Original {
+		return nil, fmt.Errorf("cassette: a copy session only has the original quality, not %s", q)
+	}
 
 	// Check if this quality can transmux.
 	canTransmux := false
@@ -354,6 +368,11 @@ func (s *Session) getAudioPipeline(idx int32) (*Pipeline, error) {
 	}
 	if srcAudio != nil {
 		decision = DecideAudioTranscode(srcAudio)
+	}
+	if s.copy != nil {
+		if planned, ok := s.copy.Audio[idx]; ok {
+			decision = planned
+		}
 	}
 
 	if decision.Copy {

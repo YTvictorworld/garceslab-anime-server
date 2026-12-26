@@ -71099,6 +71099,15 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "CodecString",
+        "jsonName": "CodecString",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -71280,6 +71289,17 @@
         "jsonName": "LongestVideoGap",
         "goType": "time.Duration",
         "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VideoCueTimes",
+        "jsonName": "VideoCueTimes",
+        "goType": "[]time.Duration",
+        "typescriptType": "Array\u003cDuration\u003e",
         "usedTypescriptType": "Duration",
         "usedStructName": "time.Duration",
         "required": false,
@@ -75414,6 +75434,17 @@
         "comments": []
       },
       {
+        "name": "copy",
+        "jsonName": "copy",
+        "goType": "CopyPlan",
+        "typescriptType": "CopyPlan",
+        "usedTypescriptType": "CopyPlan",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.CopyPlan",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "Out",
         "jsonName": "Out",
         "goType": "string",
@@ -75841,10 +75872,53 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Keyframes",
+        "jsonName": "Keyframes",
+        "goType": "[]float64",
+        "typescriptType": "Array\u003cnumber\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Copy",
+        "jsonName": "Copy",
+        "goType": "CopyPlan",
+        "typescriptType": "CopyPlan",
+        "usedTypescriptType": "CopyPlan",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.CopyPlan",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
       " Source is what a session transcodes."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/transcoder/cassette/source.go",
+    "filename": "source.go",
+    "name": "CopyPlan",
+    "formattedName": "CopyPlan",
+    "package": "modules/playback/infrastructure/transcoder/cassette",
+    "fields": [
+      {
+        "name": "Audio",
+        "jsonName": "Audio",
+        "goType": "map[int32]AudioTranscodeDecision",
+        "typescriptType": "Record\u003cnumber, AudioTranscodeDecision\u003e",
+        "usedTypescriptType": "AudioTranscodeDecision",
+        "usedStructName": "modules/playback/infrastructure/transcoder/cassette.AudioTranscodeDecision",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " CopyPlan says how a copy session sends its audio."
     ]
   },
   {

@@ -115,6 +115,10 @@ jobs:
         env:
           MEDIA_FIXTURES: "1"
         run: go test -count=1 -run 'TestGeneratedFixtures' -v ./internal/modules/playback/infrastructure/matroska/
+      - name: Repackage the test videos with ffmpeg (copy paths of #100)
+        env:
+          MEDIA_FIXTURES: "1"
+        run: go test -count=1 -run 'TestCopyPaths' -v ./internal/modules/playback/infrastructure/transcoder/cassette/
 
   web:
     name: Web (build, audit)

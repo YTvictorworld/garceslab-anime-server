@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"slices"
 	"sort"
 	"time"
 )
@@ -92,6 +93,8 @@ type VideoStream struct {
 	Width, Height int
 	// FrameRate in frames per second; 0 when the header doesn't say.
 	FrameRate float64
+	// CodecString is the RFC 6381 codec string ("avc1.640028"); "" when unknown.
+	CodecString string
 }
 
 // AudioStream describes an audio track.
@@ -125,6 +128,9 @@ type SeekIndex struct {
 	// LongestVideoGap is the longest gap between two video cues (including from the start and
 	// to the end when the duration is known).
 	LongestVideoGap time.Duration
+	// VideoCueTimes are the indexed video keyframes, in order and without repeats: where copied
+	// HLS segments start.
+	VideoCueTimes []time.Duration
 	// SubtitleTracks lists the subtitle tracks the Cues index (recent mkvmerge versions write
 	// cues for them): their image subtitles can be read with ranged requests (plan §5.3).
 	SubtitleTracks []int64
@@ -178,6 +184,7 @@ func describeVideo(t HeaderTrack) *VideoStream {
 		Width:  t.Width,
 		Height: t.Height,
 	}
+	v.CodecString = CodecString(v.Codec, t.CodecPrivate)
 	if f, err := ParseCodecPrivate(v.Codec, t.CodecPrivate); err == nil {
 		v.Profile = f.Profile
 		v.BitDepth = f.BitDepth
@@ -210,11 +217,13 @@ func describeSeekIndex(h SourceHeader, s Source) SeekIndex {
 		}
 	}
 
-	idx.VideoCues = len(videoTimes)
 	if len(videoTimes) == 0 {
 		return idx
 	}
 	sort.Slice(videoTimes, func(i, j int) bool { return videoTimes[i] < videoTimes[j] })
+	videoTimes = slices.Compact(videoTimes)
+	idx.VideoCues = len(videoTimes)
+	idx.VideoCueTimes = videoTimes
 	gap := videoTimes[0] // from the start
 	for i := 1; i < len(videoTimes); i++ {
 		gap = max(gap, videoTimes[i]-videoTimes[i-1])

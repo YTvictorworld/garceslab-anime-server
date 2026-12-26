@@ -22,6 +22,21 @@ type Source struct {
 	// debrid stream, plan #100 step 6): ffmpeg then reconnects after a dropped connection and
 	// may only use HTTP over TCP and the video container formats.
 	Remote bool
+	// Keyframes, when set, are the video's keyframe times in seconds (from the file's Cues),
+	// first at 0: the session's segments start on them, and no ffprobe reads the file to find
+	// them (a whole download for a remote file).
+	Keyframes []float64
+	// Copy, when set, makes a copy session (the repackaging paths): only the original quality,
+	// its video copied whatever the codec (the caller checked the device plays it from HLS), and
+	// the audio sent as the plan says.
+	Copy *CopyPlan
+}
+
+// CopyPlan says how a copy session sends its audio.
+type CopyPlan struct {
+	// Audio holds, per audio stream index (ffmpeg's a:N), whether it is copied or converted;
+	// a stream not listed is copied when it is AAC and converted to AAC otherwise.
+	Audio map[int32]AudioTranscodeDecision
 }
 
 // fileKey is the session key of a local file: one session per file path, as before sessions had
@@ -51,4 +66,29 @@ func remoteInputArgs(remote bool) []string {
 		"-protocol_whitelist", "http,tcp",
 		"-format_whitelist", "matroska,webm,mov,mp4,m4a,3gp,3g2,mj2",
 	}
+}
+
+// ladderFor is the session's quality ladder: a copy session's is the original quality alone,
+// copied.
+func ladderFor(src Source) []QualityLadderEntry {
+	if src.Copy == nil {
+		return BuildQualityLadder(src.MediaInfo)
+	}
+	if src.MediaInfo == nil || src.MediaInfo.Video == nil {
+		return nil
+	}
+	return []QualityLadderEntry{{
+		Quality:             Original,
+		Width:               int32(src.MediaInfo.Video.Width),
+		Height:              int32(src.MediaInfo.Video.Height),
+		OriginalCanTransmux: true,
+	}}
+}
+
+// completeKeyframeIndex is a finished index of known keyframes.
+func completeKeyframeIndex(hash string, keyframes []float64) *KeyframeIndex {
+	ki := &KeyframeIndex{Sha: hash, Keyframes: append([]float64(nil), keyframes...), IsDone: true}
+	ki.ready.Add(1)
+	ki.release(nil)
+	return ki
 }
