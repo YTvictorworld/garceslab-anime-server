@@ -55,7 +55,9 @@ on the probed header: the start sends the device's capability profile (a browser
 the TV and old clients, which get the TV preset). The probe reads only the header, so it doesn't
 know the file's seek index: a file is assumed seekable enough to be repackaged, and one without a
 usable index is found at the start, which then converts it. Probing stops early only at a
-candidate with the first preferred language **that plays here without a conversion**.
+candidate with the first preferred language **that plays here without a conversion**; a
+first-language file that needs a conversion (or whose fit is unknown) doesn't end the search
+within the base budget, but no extra candidates are probed for it.
 
 The auto-select profile's **"require language"** and **"require codec"** no longer drop the
 releases whose name doesn't show them: those rank after the ones that do. Explicitly excluded
@@ -492,8 +494,8 @@ live-action episode of the 2026-11-29 bug is such a v2 entry). A v3 entry withou
 `durationMs` is not read again: its header simply has no length.
 
 A **v1, v2 or v3 entry has no video track**: `Cache.Get` returns it with `Tracks.VideoUnknown`
-set, and its file ranks as "fit unknown" (between the files that play here and those that need
-a conversion) until it is probed again; it isn't probed again for that alone.
+set; when the device ranking needs its fit, its header is read again and the v4 result replaces
+it (as the same-work check does for the length).
 - Torrent streams are not probed (that would need data from peers).
 
 ## Finding the episode file

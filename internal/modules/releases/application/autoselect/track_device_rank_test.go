@@ -124,3 +124,58 @@ func TestDeviceRank_WithoutADevice(t *testing.T) {
 	assert.Equal(t, "aaa", pf.run(s, o).OriginalTorrent.InfoHash)
 	assert.Equal(t, 1, linker.callCount(), "the first preferred language ends the search, as before")
 }
+
+// memCache is a probe cache in memory that counts its writes.
+type memCache struct {
+	entries map[string]*releases.Tracks
+	puts    int
+}
+
+func (m *memCache) Get(key string) (*releases.Tracks, bool) { t, ok := m.entries[key]; return t, ok }
+func (m *memCache) Put(key string, t *releases.Tracks) error {
+	m.entries[key] = t
+	m.puts++
+	return nil
+}
+
+// A cache entry older than v4 (no video track) is read again when the ranking needs the device
+// fit, and the new result replaces it (step 14 review). Before, such hits stayed "fit unknown" for
+// their whole 180-day life: they never ended the search early.
+func TestDeviceRank_OldCacheEntriesAreProbedAgain(t *testing.T) {
+	pf := newProbeFixture([2]string{"aaa", "[Erai-raws] Show - 01 [1080p].mkv"})
+	o, linker := deviceOptions(t, pf, map[string]string{"aaa": "h264-spa.mkv"}, false)
+	key := "fake|aaa|/aaa/ep01.mkv"
+	old := *fileTracks["h264-spa.mkv"]
+	old.Video, old.VideoUnknown = nil, true
+	cache := &memCache{entries: map[string]*releases.Tracks{key: &old}}
+	o.Cache = cache
+	s, logs := newLoggedAutoSelect()
+	require.Equal(t, "aaa", pf.run(s, o).OriginalTorrent.InfoHash)
+	assert.Equal(t, 1, linker.callCount(), "the header is read again")
+	assert.Equal(t, 1, cache.puts, "and replaces the old entry")
+	assert.NotNil(t, cache.entries[key].Video)
+	assert.Contains(t, logs.String(), "plays as it is")
+
+	// Without device ranking the old entry is enough, as before.
+	o.Fit = nil
+	cache.entries[key] = &old
+	_ = pf.run(s, o)
+	assert.Equal(t, 1, linker.callCount(), "no device ranking: the cache hit is used")
+}
+
+// A confirmed first-language release that needs a conversion doesn't end the search within the
+// base budget, but no extra candidates are probed for it (step 14 review): when nothing plays here
+// (HEVC only in a browser without HEVC) the search doesn't always run its extension too.
+func TestDeviceRank_NoExtensionWhenTheLanguageWasFound(t *testing.T) {
+	pf := newProbeFixture(
+		[2]string{"aaa", "[Judas] Show - 01 [1080p][HEVC].mkv"},
+		[2]string{"bbb", "[Other] Show - 01 [1080p][HEVC].mkv"},
+		[2]string{"ccc", "[Third] Show - 01 [1080p][HEVC].mkv"},
+	)
+	o, linker := deviceOptions(t, pf, map[string]string{"aaa": "hevc-spa.mkv", "bbb": "hevc-spa.mkv", "ccc": "hevc-spa.mkv"}, false)
+	o.TopN = 1
+	o.ExtraCandidates = 2
+	s, _ := newLoggedAutoSelect()
+	assert.Equal(t, "aaa", pf.run(s, o).OriginalTorrent.InfoHash)
+	assert.Equal(t, 1, linker.callCount(), "the base budget's one candidate, no extension")
+}

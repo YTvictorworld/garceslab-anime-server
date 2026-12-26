@@ -694,6 +694,18 @@ func (s *AutoSelect) preferTracks(
 		}
 		return false
 	}
+	// hasTopAnyGroup is hasTop without the device condition: a candidate with the first preferred
+	// language that needs a conversion (or whose fit is unknown) doesn't end the search within the
+	// base budget, but no extension is started for it (#100): "nothing plays here" cases (HEVC only
+	// in Firefox, Hi10p only on the TV) don't always probe the extra candidates too.
+	hasTopAnyGroup := func() bool {
+		for i := 0; i < started; i++ {
+			if finished[i] && list[i].confirmed() && list[i].score.value >= top.value && list[i].sameWork(idc) {
+				return true
+			}
+		}
+		return false
+	}
 	launch := func(i int, parent context.Context) {
 		pc := list[i]
 		total := min(len(list), topN)
@@ -728,7 +740,7 @@ func (s *AutoSelect) preferTracks(
 				// Only while nothing has the first preferred language, and
 				// never after the base budget.
 				switch {
-				case hasTop():
+				case hasTop(), hasTopAnyGroup():
 					canStart = false
 				case time.Since(start) >= budget:
 					stopReason = "budget spent"
@@ -994,6 +1006,18 @@ func (s *AutoSelect) preferTracks(
 	return result
 }
 
+// mustProbeAgain tells whether a cache hit lacks what this auto-select needs, so the header is
+// read again and the new result replaces the entry: the length (an entry older than v3) when the
+// "same work?" check needs it, the video track (older than v4, #100) when the device ranking does.
+// Without the second, such hits stayed "fit unknown" for their whole TTL, never ended the search
+// early, and every auto-select probed its full budget.
+func mustProbeAgain(tr *trackprobe.Tracks, o *TrackProbeOptions, idc *identityCheck) bool {
+	if tr.NotMatroska {
+		return false
+	}
+	return (tr.DurationUnknown && idc.lengthCheck()) || (tr.VideoUnknown && o.Fit != nil)
+}
+
 // probeFuncs returns the header reader and the episode-file finder of the options (the defaults
 // unless a test set them).
 func (s *AutoSelect) probeFuncs(media *anilist.CompleteAnime, episodeNumber int, o *TrackProbeOptions, debridClient debrid.Provider) (
@@ -1094,7 +1118,7 @@ func (s *AutoSelect) probeCandidate(
 	filePath := debridFilePath(pc.res)
 	key := trackprobe.Key(o.ProviderID, t.InfoHash, filePath)
 	idc := o.identity
-	if tr, ok := o.cacheGet(key); ok && !(tr.DurationUnknown && !tr.NotMatroska && idc.lengthCheck()) {
+	if tr, ok := o.cacheGet(key); ok && !mustProbeAgain(tr, o, idc) {
 		pc.tracks, pc.probed = tr, true
 		if tr.NotMatroska || tr.DurationUnknown {
 			idc.noteProbeFailed(t.InfoHash)
