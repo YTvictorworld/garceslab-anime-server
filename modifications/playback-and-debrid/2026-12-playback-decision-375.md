@@ -1,7 +1,7 @@
 # Playing any stream on any device: the playback decision (#375)
 
 Date: 2026-12
-Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/modules/playback/README.md`, `internal/modules/playback/contracts/matroska/metadata.go`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/playback/infrastructure/matroska/source.go`, `internal/modules/playback/domain/`, `internal/modules/playback/infrastructure/transcoder/cassette/`
+Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/modules/playback/README.md`, `internal/modules/playback/contracts/matroska/metadata.go`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/playback/infrastructure/matroska/source.go`, `internal/modules/playback/domain/`, `internal/modules/playback/infrastructure/transcoder/cassette/`, `internal/modules/playback/infrastructure/loopback/`, `internal/util/http/filestream.go`, `internal/shared/logging/redact_error.go`
 
 ## 2026-12 (playback: describing a file and choosing how it plays on each device, #375)
 
@@ -33,3 +33,15 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   (`FileSource`), through the same path-based methods. Tests in
   `cassette/multi_session_test.go` (run with `-race -count=20`); the existing cassette tests are
   unchanged apart from the session map's key.
+- **ffmpeg reads debrid files through the server's own loopback source** (new
+  `infrastructure/loopback/`; `internal/util/http/filestream.go`,
+  `internal/shared/logging/redact_error.go`, `infrastructure/transcoder/cassette/` `source.go`,
+  `session.go`, `pipeline.go`, `keyframe.go`): a listener bound to `127.0.0.1` that serves a
+  session's debrid file to ffmpeg with ranged requests, a per-session secret and a check of the
+  connection's own address, through Seanime's file cache (`FileStream.CachedUntil` is new: what
+  is downloaded is served from disk and only the rest is fetched); an expired link is remembered
+  as `SOURCE_EXPIRED`. Seanime's cassette now gives a remote input reconnect options and protocol
+  and format whitelists, and its ffmpeg and ffprobe error text goes through `RedactText` (ffmpeg
+  names its input), which also hides a `k=` query value now (step 6 of the plan). Tests in
+  `loopback/server_test.go`, `cassette/remote_input_test.go`,
+  `internal/shared/logging/redact_playback_test.go`.

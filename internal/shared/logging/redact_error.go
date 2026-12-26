@@ -34,6 +34,9 @@ var (
 	secretNames = `token|access_token|refresh_token|api[_-]?key|apitoken|api_token|auth|authorization|secret|client_secret|password|passkey`
 	// "token=…" outside a URL; the value stops at "&", a space, a quote or closing punctuation.
 	secretParamPattern = regexp.MustCompile(`(?i)(^|[^A-Za-z0-9])(` + secretNames + `)=[^&\s"'<>)\],;]+`)
+	// "?k=…" or "&k=…": the per-session secret of the server's loopback source (#100), a
+	// one-letter name, so only as a query parameter.
+	loopbackKeyPattern = regexp.MustCompile(`([?&])(k)=[^&\s"'<>)\],;]+`)
 	// "token%3D…": a parameter URL-encoded inside another value; the value stops at "%26" (an
 	// encoded "&"). The prefix stands for \b, which "%3Ftoken" doesn't have.
 	encodedSecretParamPattern = regexp.MustCompile(`(?i)(^|[^A-Za-z0-9_]|%[0-9A-Fa-f]{2})(` + secretNames +
@@ -108,6 +111,7 @@ func redactText(text string) string {
 	})
 	text = secretHeaderPattern.ReplaceAllString(text, "${1}${2}: "+Hidden)
 	text = secretParamPattern.ReplaceAllString(text, "${1}${2}="+Hidden)
+	text = loopbackKeyPattern.ReplaceAllString(text, "${1}${2}="+Hidden)
 	text = encodedSecretParamPattern.ReplaceAllString(text, "${1}${2}${3}"+Hidden)
 	text = schemeTokenPattern.ReplaceAllStringFunc(text, func(m string) string {
 		sub := schemeTokenPattern.FindStringSubmatch(m)

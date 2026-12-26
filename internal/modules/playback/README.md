@@ -95,6 +95,15 @@ the playlist, the transcoder and the stream routes (#242), (e) the start as a st
   `FileSource` and the path-based methods. `contracts.go` (in both) gives the contract's types
   their old names. The transcoding settings are cached in a `settings.Store` (`core.SettingsStores.Mediastream`,
   `db.Database.MediastreamSettingsStore`) that host creates; the transcoder keeps its own copy.
+- `infrastructure/loopback`: where the server's own ffmpeg reads a debrid file (#100, step 6):
+  a listener of its own on `127.0.0.1` and a random port (not the server's router), answering
+  `/source/<sessionId>?k=<secret>` only to connections from this machine (their address, never a
+  header) with the session's secret. The bytes come from the session's `Upstream`
+  (`HTTPUpstream`: ranged GETs that wait on 429/5xx as `Retry-After` says, a few times) through a
+  file cache, so what one ffmpeg downloaded is served to the next from disk; a 403/410 is
+  remembered (`Failure`: `ErrSourceExpired`, the API's `SOURCE_EXPIRED`). The debrid link never
+  reaches ffmpeg, and neither it nor the secret reaches a log line or an answer. A cassette
+  `Source` with `Remote` set gives ffmpeg reconnect options and protocol and format whitelists.
 - `infrastructure/matroska` (package `mkvparser`, imported as `mkvparser`): the Matroska parser
   (was `internal/mkvparser`); `contracts.go` gives the contract's types their old names.
 - `webapi/playback_manager.go`: `POST /api/v1/playback-manager/sync-current-progress` and

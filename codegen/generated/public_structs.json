@@ -72732,6 +72732,189 @@
     ]
   },
   {
+    "filepath": "../internal/modules/playback/infrastructure/loopback/server.go",
+    "filename": "server.go",
+    "name": "Server",
+    "formattedName": "Playback_Server",
+    "package": "modules/playback/infrastructure/loopback",
+    "fields": [
+      {
+        "name": "ln",
+        "jsonName": "ln",
+        "goType": "net.Listener",
+        "typescriptType": "Listener",
+        "usedTypescriptType": "Listener",
+        "usedStructName": "net.Listener",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "srv",
+        "jsonName": "srv",
+        "goType": "http.Server",
+        "typescriptType": "Server",
+        "usedTypescriptType": "Server",
+        "usedStructName": "http.Server",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "chunk",
+        "jsonName": "chunk",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "logger",
+        "jsonName": "logger",
+        "goType": "zerolog.Logger",
+        "typescriptType": "Logger",
+        "usedTypescriptType": "Logger",
+        "usedStructName": "zerolog.Logger",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ctx",
+        "jsonName": "ctx",
+        "goType": "context.Context",
+        "typescriptType": "Context",
+        "usedTypescriptType": "Context",
+        "usedStructName": "context.Context",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "cancel",
+        "jsonName": "cancel",
+        "goType": "context.CancelFunc",
+        "typescriptType": "CancelFunc",
+        "usedTypescriptType": "CancelFunc",
+        "usedStructName": "context.CancelFunc",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "sessions",
+        "jsonName": "sessions",
+        "goType": "map[string]session",
+        "typescriptType": "Record\u003cstring, Playback_session\u003e",
+        "usedTypescriptType": "Playback_session",
+        "usedStructName": "modules/playback/infrastructure/loopback.session",
+        "required": false,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Server is the loopback listener."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/loopback/upstream.go",
+    "filename": "upstream.go",
+    "name": "HTTPUpstream",
+    "formattedName": "Playback_HTTPUpstream",
+    "package": "modules/playback/infrastructure/loopback",
+    "fields": [
+      {
+        "name": "url",
+        "jsonName": "url",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "client",
+        "jsonName": "client",
+        "goType": "http.Client",
+        "typescriptType": "Client",
+        "usedTypescriptType": "Client",
+        "usedStructName": "http.Client",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "headers",
+        "jsonName": "headers",
+        "goType": "http.Header",
+        "typescriptType": "Header",
+        "usedTypescriptType": "Header",
+        "usedStructName": "http.Header",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "Attempts",
+        "jsonName": "Attempts",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "MaxWait",
+        "jsonName": "MaxWait",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Backoff",
+        "jsonName": "Backoff",
+        "goType": "time.Duration",
+        "typescriptType": "Duration",
+        "usedTypescriptType": "Duration",
+        "usedStructName": "time.Duration",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "sleep",
+        "jsonName": "sleep",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " HTTPUpstream reads a file with ranged GET requests. Its errors never contain the URL (a",
+      " debrid link carries the account's key): they are ErrSourceExpired or ErrSourceUnreadable",
+      " with the HTTP status or a generic cause."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/infrastructure/matroska/mkvparser.go",
     "filename": "mkvparser.go",
     "name": "MetadataParser",
@@ -75222,6 +75405,15 @@
         "comments": []
       },
       {
+        "name": "Remote",
+        "jsonName": "Remote",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "Out",
         "jsonName": "Out",
         "goType": "string",
@@ -75638,6 +75830,15 @@
         "usedTypescriptType": "MediaInfo",
         "usedStructName": "modules/playback/infrastructure/transcoder/videofile.MediaInfo",
         "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Remote",
+        "jsonName": "Remote",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
         "public": true,
         "comments": []
       }

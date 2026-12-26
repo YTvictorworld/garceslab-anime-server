@@ -18,6 +18,10 @@ type Source struct {
 	// unique per file key, and a remote stream's session uses its own random id.
 	Hash      string
 	MediaInfo *videofile.MediaInfo
+	// Remote is true when Input is a URL read over HTTP (the server's loopback source of a
+	// debrid stream, plan #100 step 6): ffmpeg then reconnects after a dropped connection and
+	// may only use HTTP over TCP and the video container formats.
+	Remote bool
 }
 
 // fileKey is the session key of a local file: one session per file path, as before sessions had
@@ -30,4 +34,21 @@ func fileKey(path string) SessionKey {
 // per file path) use it.
 func FileSource(path, hash string, info *videofile.MediaInfo) Source {
 	return Source{Key: fileKey(path), Input: path, Hash: hash, MediaInfo: info}
+}
+
+// remoteInputArgs are ffmpeg's input options for a remote source: reconnect after a dropped
+// connection (the loopback source answers ranged requests, so ffmpeg resumes where it was), and
+// accept only HTTP over TCP and the video container formats, so a crafted file can't make ffmpeg
+// open another protocol or a playlist.
+func remoteInputArgs(remote bool) []string {
+	if !remote {
+		return nil
+	}
+	return []string{
+		"-reconnect", "1",
+		"-reconnect_on_network_error", "1",
+		"-reconnect_delay_max", "5",
+		"-protocol_whitelist", "http,tcp",
+		"-format_whitelist", "matroska,webm,mov,mp4,m4a,3gp,3g2,mj2",
+	}
 }

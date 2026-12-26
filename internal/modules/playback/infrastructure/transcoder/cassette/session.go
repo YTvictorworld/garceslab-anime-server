@@ -26,6 +26,7 @@ type Session struct {
 	// Key names the session; Input is what its ffmpeg reads.
 	Key       SessionKey
 	Input     string
+	Remote    bool
 	Out       string
 	Keyframes *KeyframeIndex
 	Info      *videofile.MediaInfo
@@ -79,6 +80,7 @@ func NewSession(
 		ready:  make(chan struct{}),
 		Key:    src.Key,
 		Input:  src.Input,
+		Remote: src.Remote,
 		Out:    filepath.Join(settings.StreamDir, src.Hash),
 		id:     newSessionID(),
 		videos: make(map[Quality]*Pipeline),

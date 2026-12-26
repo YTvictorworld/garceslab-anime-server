@@ -184,6 +184,23 @@ func (fs *FileStream) isRangeAvailable(start, end int64) bool {
 	return false
 }
 
+// CachedUntil returns the last byte of the downloaded piece that holds offset, and whether one
+// does (Garceslab Anime, #100: the server's loopback source serves what is already downloaded
+// and fetches only the rest).
+func (fs *FileStream) CachedUntil(offset int64) (int64, bool) {
+	fs.mu.Lock()
+	defer fs.mu.Unlock()
+	if fs.closed {
+		return 0, false
+	}
+	for _, p := range fs.pieces {
+		if p.start <= offset && p.end >= offset {
+			return p.end, true
+		}
+	}
+	return 0, false
+}
+
 // NewReader creates a new FileStreamReader for concurrent reading
 func (fs *FileStream) NewReader() (FileStreamReader, error) {
 	fs.mu.Lock()

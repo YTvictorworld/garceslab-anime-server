@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"seanime/internal/shared/logging"
 	"seanime/internal/util"
 	"strings"
 	"sync"
@@ -601,8 +602,9 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 		args = append(args, "-to", fmt.Sprintf("%.6f", endRef))
 	}
 
+	args = append(args, "-sn", "-dn")
+	args = append(args, remoteInputArgs(p.session.Remote)...)
 	args = append(args,
-		"-sn", "-dn",
 		"-i", p.session.Input,
 		"-map_metadata", "-1", // ?
 		"-map_chapters", "-1", // ?
@@ -818,7 +820,7 @@ func (p *Pipeline) reapProcess(
 		p.logger.Trace().Int("eid", encoderID).Msg("cassette: ffmpeg process killed intentionally")
 	case err != nil:
 		p.logger.Error().Int("eid", encoderID).
-			Err(fmt.Errorf("%s: %s", err, stderr.String())).
+			Err(fmt.Errorf("%s: %s", err, logging.RedactText(stderr.String()))). // ffmpeg names its input: a URL with a secret for a remote source
 			Msg("cassette: ffmpeg process failed")
 	default:
 		p.logger.Trace().Int("eid", encoderID).Str("pipeline", p.label).
