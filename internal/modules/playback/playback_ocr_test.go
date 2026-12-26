@@ -8,6 +8,7 @@ package playback
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -159,4 +160,50 @@ func TestOCRTriggerSkipsSettledFiles(t *testing.T) {
 
 	o.markNoOCR(domain.OCRFile{Provider: "x", InfoHash: "y", FileID: "z"})
 	require.LessOrEqual(t, len(o.noOCR), noOCRMax)
+}
+
+type failingRecognizer struct{}
+
+func (failingRecognizer) Run(context.Context, ocrtracks.Job, func(context.Context) error, func([]domain.OCRCue, ocrtracks.Stats)) error {
+	return errors.New("the link expired")
+}
+
+// Review LOW 6: a start kept for the "ready" event is forgotten when its track fails too, not
+// only when it becomes ready.
+func TestOCRStartIsForgottenWhenItsTrackFails(t *testing.T) {
+	dir := t.TempDir()
+	handle, err := sqlitex.Open(filepath.Join(dir, "seanime.db"), sqlitex.Options{})
+	require.NoError(t, err)
+	defer handle.Close()
+	require.NoError(t, handle.Gorm().AutoMigrate(&playbacksqlite.OcrTrack{}))
+	logger := zerolog.Nop()
+	o := &playbackOCR{engine: &ocr.Tesseract{}, logger: &logger, available: map[string]error{}, starts: map[string]playback.StreamEvent{}}
+	failed := make(chan struct{}, 1)
+	o.svc = ocrtracks.New(ocrtracks.Options{
+		Store:      playbacksqlite.NewOCRStore(handle.Gorm(), filepath.Join(dir, "playback-ocr"), 0),
+		Recognizer: failingRecognizer{},
+		Changed: func(f domain.OCRFile, track int64, st domain.OCRState) {
+			o.stateChanged(f, track, st)
+			if st == domain.OCRFailed {
+				failed <- struct{}{}
+			}
+		},
+	})
+	o.svc.Start()
+	defer o.svc.Close()
+
+	file := domain.OCRFile{Provider: "torbox", InfoHash: "abc", FileID: "1"}
+	o.startsMu.Lock()
+	o.starts[file.Key()] = playback.StreamEvent{ClientID: "tv"}
+	o.startsMu.Unlock()
+	_, err = o.enqueue(file, 3, "eng", nil, "")
+	require.NoError(t, err)
+	select {
+	case <-failed:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the track didn't fail")
+	}
+	o.startsMu.Lock()
+	defer o.startsMu.Unlock()
+	require.Empty(t, o.starts)
 }

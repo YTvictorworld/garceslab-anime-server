@@ -82,9 +82,7 @@ func newPlaybackOCR(deps Deps) *playbackOCR {
 				ws.SendEvent(events.PlaybackOCR, map[string]any{"fileKey": f.Key(), "track": track,
 					"id": domain.OCRTrackID(track), "state": st})
 			}
-			if st == domain.OCRReady {
-				o.announceReady(f, track)
-			}
+			o.stateChanged(f, track, st)
 		},
 		Logger: ocrLogger{logger},
 	})
@@ -105,6 +103,23 @@ func (o *playbackOCR) ready(lang string) bool {
 		}
 	}
 	return err == nil
+}
+
+// stateChanged follows a track's state: a ready one is announced, a failed one is forgotten (its
+// start is no longer kept for the ready event).
+func (o *playbackOCR) stateChanged(f domain.OCRFile, track int64, st domain.OCRState) {
+	switch st {
+	case domain.OCRReady:
+		o.announceReady(f, track)
+	case domain.OCRFailed:
+		o.forgetStart(f)
+	}
+}
+
+func (o *playbackOCR) forgetStart(f domain.OCRFile) {
+	o.startsMu.Lock()
+	delete(o.starts, f.Key())
+	o.startsMu.Unlock()
 }
 
 // announceReady tells the other modules (the translation) that a track is ready, with the start
@@ -156,7 +171,11 @@ func (o *playbackOCR) trigger(_ context.Context, start playback.StreamEvent, fil
 		o.starts[file.Key()] = start
 		o.startsMu.Unlock()
 		open := func() (io.ReadSeekCloser, error) { return httputil.NewLazyHttpReadSeekerFromURLWithHeaders(link, nil) }
-		_, _ = o.enqueue(file, sub.Track, lang, open, "")
+		// Not queued (refused, waiting after a failure, or already ready): nothing will announce
+		// it, so its start isn't kept.
+		if st, err := o.enqueue(file, sub.Track, lang, open, ""); err != nil || st != domain.OCRWorking {
+			o.forgetStart(file)
+		}
 	}()
 }
 
