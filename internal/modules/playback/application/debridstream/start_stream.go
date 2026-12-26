@@ -188,7 +188,8 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			findBest = s.repository.findBestTorrent
 		}
 		// Garceslab Anime (#76): the release prepared ahead for this profile's episode, else the search.
-		pt, err := s.findOrTakePrepared(ctx, findBest, provider, opts.MediaId, media, opts.EpisodeNumber, onProgress)
+		// #100: the auto-select ranks the releases by how they play on this device.
+		pt, err := s.findOrTakePrepared(withDeviceProfile(ctx, opts.ClientProfile), findBest, provider, opts.MediaId, media, opts.EpisodeNumber, onProgress)
 		if err != nil {
 			shown := clientError(err) // #272, no service name: shown to the client
 			s.abortPlayer(opts, shown)

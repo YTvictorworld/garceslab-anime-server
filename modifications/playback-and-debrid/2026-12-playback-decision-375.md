@@ -252,3 +252,15 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   failed (taken out of the stored capability profile; once per episode), at the same position.
   Tests `TestChooseAnotherAudioTrackRepackages`, `TestChooseRequestOfAStart`, the browser start
   test, `stream-restart.test.ts`.
+- **Auto-select ranks releases for the device and never drops one for its codecs or subtitle
+  language** (step 14; Seanime's auto-select `comparison.go`; the Garceslab track probe and
+  subtitle-aware step `trackprobe/probe.go`, `cache.go`, `autoselect/track_select.go`, the
+  releases contract `trackprobe.go`; new `releases/domain/device_rank.go`,
+  `playback/application/debridstream/device_rank.go`): the probe also keeps the video track and
+  the audio channels (cache v4); the start's device profile (the TV preset without one) runs the
+  start's ladder on each probed file, and the candidates rank by plays-here (direct, repackaged)
+  then subtitles (preferred drawn as it is, translatable text, other text, image for OCR, none),
+  then the ones that need conversion; probing stops only at the first preferred language that
+  plays here; "require language" and "require codec" rank instead of dropping. Tests in
+  `releases/domain/device_rank_test.go`, `track_device_rank_test.go`, the trackprobe cache and
+  probe tests, `debridstream/device_rank_test.go`, `autoselect_test.go`.

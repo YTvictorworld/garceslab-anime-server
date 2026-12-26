@@ -52,7 +52,7 @@ parked right after: `internal/parked/scanner`).
 - `application/availability`: the episode availability monitor (package `availability`).
 - `domain`: rules without I/O. `AbsoluteEpisodeAt` maps a file named by season and episode
   (`S04E07`) to the absolute episode of an absolutely-numbered entry from the episode metadata's
-  positions (#150); the file hydrator uses it for a release's files.
+  positions (#150); the file hydrator uses it for a release's files. `device_rank.go` holds the auto-select's device-aware ranking (#100, plan §6): plays-here group, subtitle level, then the ones that need conversion; `autoselect/track_select.go` applies it with the fit the caller's `TrackProbeOptions.Fit` gives (the playback decision ladder).
 
 ## What changed inside, and why
 

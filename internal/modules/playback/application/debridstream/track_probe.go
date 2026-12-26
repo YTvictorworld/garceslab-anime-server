@@ -90,7 +90,7 @@ func (r *Repository) trackProbeOptions(ctx context.Context, provider debrid.Prov
 		// pick's length (autoselect/identity.go), so the options are returned anyway.
 		r.logger.Debug().Msg("debridstream: No subtitle or dub language preference, not checking subtitle tracks")
 	}
-	return &releases.TrackProbeOptions{
+	o := &releases.TrackProbeOptions{
 		Preference: pref,
 		Linker:     linker,
 		ProviderID: provider.GetSettings().ID,
@@ -101,4 +101,7 @@ func (r *Repository) trackProbeOptions(ctx context.Context, provider debrid.Prov
 		// that isn't ready yet" (default: start instantly).
 		WaitForLanguage: profile.WaitsForLanguage(),
 	}
+	// #100 (plan §6): the candidates are ranked by how they play on the starting device.
+	rankForDevice(ctx, o)
+	return o
 }

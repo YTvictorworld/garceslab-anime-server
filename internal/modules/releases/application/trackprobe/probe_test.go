@@ -117,6 +117,22 @@ func TestProbeURL_MultiSub(t *testing.T) {
 	assert.Equal(t, "en, es, pt, fr, de, it, ar, ru", LanguageSummary(tr.Subtitles))
 }
 
+// The first video track (codec, CodecPrivate, size) and the audio channels are kept for the
+// device-aware ranking (#100, cache v4): the fixtures are 64×36 H.264 with mono AAC.
+func TestProbeURL_VideoAndChannels(t *testing.T) {
+	srv := serveFixture(t, "eng-fre.mkv")
+	tr, _, err := ProbeURL(context.Background(), srv.URL+"/eng-fre.mkv", Options{})
+	require.NoError(t, err)
+	require.NotNil(t, tr.Video)
+	assert.Equal(t, "V_MPEG4/ISO/AVC", tr.Video.CodecID)
+	assert.Equal(t, 64, tr.Video.Width)
+	assert.Equal(t, 36, tr.Video.Height)
+	require.NotEmpty(t, tr.Video.CodecPrivate)
+	assert.EqualValues(t, 1, tr.Video.CodecPrivate[0], "an avcC record (version 1)")
+	require.NotEmpty(t, tr.Audio)
+	assert.Equal(t, 1, tr.Audio[0].Channels)
+}
+
 // The Segment Info's duration comes with the tracks (the fixtures are 1 s long, multisub.mkv
 // from the TV repo 10 s).
 func TestProbeURL_Duration(t *testing.T) {

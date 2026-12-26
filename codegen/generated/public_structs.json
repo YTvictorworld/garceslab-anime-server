@@ -89582,6 +89582,61 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Channels",
+        "jsonName": "channels",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": []
+  },
+  {
+    "filepath": "../internal/modules/releases/contracts/trackprobe.go",
+    "filename": "trackprobe.go",
+    "name": "VideoTrack",
+    "formattedName": "VideoTrack",
+    "package": "modules/releases/contracts",
+    "fields": [
+      {
+        "name": "CodecID",
+        "jsonName": "codecId",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CodecPrivate",
+        "jsonName": "codecPrivate",
+        "goType": "string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Width",
+        "jsonName": "width",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Height",
+        "jsonName": "height",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -89635,6 +89690,26 @@
       },
       {
         "name": "DurationUnknown",
+        "jsonName": "",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Video",
+        "jsonName": "video",
+        "goType": "VideoTrack",
+        "typescriptType": "VideoTrack",
+        "usedTypescriptType": "VideoTrack",
+        "usedStructName": "modules/releases/contracts.VideoTrack",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "VideoUnknown",
         "jsonName": "",
         "goType": "bool",
         "typescriptType": "boolean",
@@ -89856,10 +89931,183 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Fit",
+        "jsonName": "Fit",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DrawsImageSubtitles",
+        "jsonName": "DrawsImageSubtitles",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Translatable",
+        "jsonName": "Translatable",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
       " TrackProbeOptions turn on the subtitle-aware step of a debrid auto-select."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/releases/contracts/trackprobe.go",
+    "filename": "trackprobe.go",
+    "name": "PlaybackFit",
+    "formattedName": "PlaybackFit",
+    "package": "modules/releases/contracts",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"\"",
+        "\"direct\"",
+        "\"repackaged\"",
+        "\"converted\""
+      ]
+    },
+    "comments": [
+      " PlaybackFit is how a file plays on the requesting device."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/releases/domain/device_rank.go",
+    "filename": "device_rank.go",
+    "name": "Fit",
+    "formattedName": "Releases_Fit",
+    "package": "modules/releases/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "string",
+      "typescriptType": "string",
+      "declaredValues": [
+        "\"\"",
+        "\"direct\"",
+        "\"repackaged\"",
+        "\"converted\""
+      ]
+    },
+    "comments": [
+      " Fit is how a file plays on the requesting device (the playback decision with quality",
+      " \"original\"): \"direct\", \"repackaged\" (remux or audio conversion), \"converted\" (video",
+      " conversion), or \"\" when unknown."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/releases/domain/device_rank.go",
+    "filename": "device_rank.go",
+    "name": "Group",
+    "formattedName": "Releases_Group",
+    "package": "modules/releases/domain",
+    "fields": [],
+    "aliasOf": {
+      "goType": "int",
+      "typescriptType": "number",
+      "declaredValues": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "comments": [
+      " Group is a candidate's playback group: lower ranks first."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/releases/domain/device_rank.go",
+    "filename": "device_rank.go",
+    "name": "SubtitleTrack",
+    "formattedName": "Releases_SubtitleTrack",
+    "package": "modules/releases/domain",
+    "fields": [
+      {
+        "name": "Languages",
+        "jsonName": "Languages",
+        "goType": "[]string",
+        "typescriptType": "Array\u003cstring\u003e",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Text",
+        "jsonName": "Text",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Full",
+        "jsonName": "Full",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SubtitleTrack is what the ranking needs of a subtitle track."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/releases/domain/device_rank.go",
+    "filename": "device_rank.go",
+    "name": "Rank",
+    "formattedName": "Releases_Rank",
+    "package": "modules/releases/domain",
+    "fields": [
+      {
+        "name": "Group",
+        "jsonName": "Group",
+        "goType": "Group",
+        "typescriptType": "Releases_Group",
+        "usedTypescriptType": "Releases_Group",
+        "usedStructName": "modules/releases/domain.Group",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Subtitles",
+        "jsonName": "Subtitles",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Fit",
+        "jsonName": "Fit",
+        "goType": "Fit",
+        "typescriptType": "Releases_Fit",
+        "usedTypescriptType": "Releases_Fit",
+        "usedStructName": "modules/releases/domain.Fit",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Rank is what the device-aware rules compare of a candidate."
     ]
   },
   {
