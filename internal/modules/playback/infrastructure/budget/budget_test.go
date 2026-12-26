@@ -130,6 +130,68 @@ func TestQueue(t *testing.T) {
 	require.ErrorIs(t, <-errs, playbacksession.ErrConversionBusy)
 }
 
+// Queue positions go out from their own goroutines: an older one arriving after a newer one is
+// dropped, and none arrives once the wait ended (granted, given up). Before, "2 ahead" could show
+// after "0 ahead", or after the conversion started.
+func TestQueuePositionsArriveInOrder(t *testing.T) {
+	var got []int
+	w := &waiter{onQueue: func(n int) { got = append(got, n) }}
+	w.tell(1, 2)
+	w.tell(3, 0)
+	w.tell(2, 1) // late
+	require.Equal(t, []int{2, 0}, got)
+	w.done.Store(true)
+	w.tell(4, 0)
+	require.Equal(t, []int{2, 0}, got, "nothing after the wait ended")
+
+	// Through the budget: whatever the goroutines' order, the positions told never go up, and
+	// nothing is told after the slot was granted.
+	for range 50 {
+		h := newHarness(1)
+		ctx := context.Background()
+		rel, err := h.b.Acquire(ctx, "a", false, nil)
+		require.NoError(t, err)
+		var mu sync.Mutex
+		told := map[string][]int{}
+		granted := map[string]bool{}
+		afterGrant := false
+		ids := []string{"b", "c", "d", "e"}
+		releases := make(chan func(), len(ids))
+		for _, id := range ids {
+			go func() {
+				r, err := h.b.Acquire(ctx, id, true, func(n int) {
+					mu.Lock()
+					defer mu.Unlock()
+					if granted[id] {
+						afterGrant = true
+					}
+					told[id] = append(told[id], n)
+				})
+				if err == nil {
+					mu.Lock()
+					granted[id] = true
+					mu.Unlock()
+					releases <- r
+				}
+			}()
+			require.Eventually(t, func() bool { mu.Lock(); defer mu.Unlock(); return len(told[id]) > 0 }, time.Second, time.Millisecond)
+		}
+		rel()
+		for range ids {
+			(<-releases)()
+		}
+		time.Sleep(time.Millisecond)
+		mu.Lock()
+		for id, ns := range told {
+			for i := 1; i < len(ns); i++ {
+				require.LessOrEqual(t, ns[i], ns[i-1], "%s was told %v", id, ns)
+			}
+		}
+		require.False(t, afterGrant, "a position arrived after the slot was granted")
+		mu.Unlock()
+	}
+}
+
 // No new conversion while the medians of the last three readings are at or over 85 °C (CPU) or
 // 82 °C (GPU); accepted again at 75/72. Translation's limits are lower, so it pauses first.
 func TestHeat(t *testing.T) {

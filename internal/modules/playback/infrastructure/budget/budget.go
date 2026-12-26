@@ -9,6 +9,7 @@ import (
 	"context"
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"seanime/internal/modules/playback/application/playbacksession"
@@ -98,6 +99,28 @@ type waiter struct {
 	ready   chan struct{} // closed when the slot is granted
 	granted bool
 	onQueue func(ahead int)
+
+	// The queue position messages go out from their own goroutines (never under the budget's
+	// lock), so they can arrive out of order: each has a number (next, under the budget's lock),
+	// and one older than the last told, or any after the wait ended, is dropped.
+	next   uint64
+	tellMu sync.Mutex
+	told   uint64
+	done   atomic.Bool
+}
+
+// tell gives the waiter its position, unless a newer one was told or its wait ended.
+func (w *waiter) tell(seq uint64, ahead int) {
+	if w.onQueue == nil {
+		return
+	}
+	w.tellMu.Lock()
+	defer w.tellMu.Unlock()
+	if w.done.Load() || seq <= w.told {
+		return
+	}
+	w.told = seq
+	w.onQueue(ahead)
 }
 
 // New builds a budget.
@@ -156,13 +179,17 @@ func (b *Budget) Acquire(ctx context.Context, sessionID string, wait bool, onQue
 		b.mu.Unlock()
 		return nil, playbacksession.ErrConversionBusy
 	}
-	w := &waiter{session: sessionID, ready: make(chan struct{}), onQueue: onQueue}
+	w := &waiter{session: sessionID, ready: make(chan struct{}), onQueue: onQueue, next: 1}
 	b.queue = append(b.queue, w)
 	ahead := len(b.queue) - 1
 	b.mu.Unlock()
-	if onQueue != nil {
-		onQueue(ahead)
-	}
+	w.tell(1, ahead)
+	// Once Acquire returns nothing more is told: a position being told now finishes first.
+	defer func() {
+		w.tellMu.Lock()
+		w.done.Store(true)
+		w.tellMu.Unlock()
+	}()
 
 	timeout := b.cfg.After(b.cfg.MaxWait)
 	select {
@@ -206,11 +233,13 @@ func (b *Budget) grantLocked() {
 		b.queue = b.queue[1:]
 		b.held[w.session] = true
 		w.granted = true
+		w.done.Store(true) // a position still on its way is stale now
 		close(w.ready)
 	}
 	for i, w := range b.queue {
 		if w.onQueue != nil {
-			go w.onQueue(i)
+			w.next++
+			go w.tell(w.next, i)
 		}
 	}
 }
