@@ -190,6 +190,73 @@ func TestVideoMemoryBeforeEachProcess(t *testing.T) {
 	require.NoError(t, unread.BeforeProcess(context.Background()), "unreadable: the ffmpeg starts")
 }
 
+// A passed check keeps MinFreeMiB aside for a few seconds: the ffmpeg hasn't allocated its video
+// memory yet, so the next check doesn't count that memory as free. Before, two ffmpegs starting
+// together both saw 600 MiB free and both started.
+func TestVideoMemoryIsReservedForAStartingProcess(t *testing.T) {
+	var free atomic.Int64
+	now := time.Unix(0, 0)
+	var mu sync.Mutex
+	clock := func() time.Time { mu.Lock(); defer mu.Unlock(); return now }
+	b := New(Config{
+		FreeMemoryMiB: func(context.Context) (int, bool) { return int(free.Load()), true },
+		Now:           clock,
+		After: func(d time.Duration) <-chan time.Time {
+			mu.Lock()
+			now = now.Add(d)
+			mu.Unlock()
+			ch := make(chan time.Time, 1)
+			ch <- now
+			return ch
+		},
+	})
+	free.Store(1000)
+	start := clock()
+	require.NoError(t, b.BeforeProcess(context.Background()))
+	require.NoError(t, b.BeforeProcess(context.Background()), "1000 MiB: room for two")
+	require.Equal(t, start, clock(), "neither waited")
+
+	free.Store(600) // what nvidia-smi still says while the two ffmpegs start
+	require.NoError(t, b.BeforeProcess(context.Background()))
+	require.GreaterOrEqual(t, clock().Sub(start), ReserveFor, "the third waited for the reservations to end")
+
+	free.Store(300)
+	err := b.BeforeProcess(context.Background())
+	require.ErrorIs(t, err, playbacksession.ErrConversionBusy)
+	require.Contains(t, err.Error(), "only 300 MiB of video memory free")
+}
+
+// Checks running at the same moment are one at a time: with room for one ffmpeg, exactly one of
+// several starting together passes (run with -race).
+func TestConcurrentVideoMemoryChecksPassOnce(t *testing.T) {
+	never := make(chan time.Time)
+	b := New(Config{
+		FreeMemoryMiB: func(context.Context) (int, bool) { time.Sleep(time.Millisecond); return 600, true },
+		After:         func(time.Duration) <-chan time.Time { return never },
+	})
+	ctx, cancel := context.WithCancel(context.Background())
+	var passed atomic.Int64
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if b.BeforeProcess(ctx) == nil {
+				passed.Add(1)
+			}
+		}()
+	}
+	require.Eventually(t, func() bool {
+		b.memMu.Lock()
+		defer b.memMu.Unlock()
+		return len(b.reserved) == 1
+	}, time.Second, time.Millisecond)
+	time.Sleep(20 * time.Millisecond) // the others have checked and wait
+	cancel()
+	wg.Wait()
+	require.EqualValues(t, 1, passed.Load())
+}
+
 // Many sessions acquiring and releasing at once never hold more slots than the limit (run with
 // -race).
 func TestConcurrentAcquiresNeverPassTheLimit(t *testing.T) {

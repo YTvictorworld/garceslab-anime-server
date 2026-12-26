@@ -28,6 +28,10 @@ const (
 	// MemoryWait is how long a new ffmpeg waits for video memory (at most two segments of the
 	// old tier during a switch, plan §4.2).
 	MemoryWait = 8 * time.Second
+	// ReserveFor is how long a passed video-memory check keeps MinFreeMiB set aside: an ffmpeg
+	// takes a moment to allocate its video memory, so two starting together would otherwise both
+	// see the same free memory and both start.
+	ReserveFor = 5 * time.Second
 	// HeatEvery is how often the temperatures are read.
 	HeatEvery = 5 * time.Second
 )
@@ -82,6 +86,11 @@ type Budget struct {
 	cpu    thermal.Reading
 	gpu    thermal.Reading
 	warned bool
+
+	// memMu runs the video-memory checks one at a time; reserved holds when each passed check's
+	// reservation ends.
+	memMu    sync.Mutex
+	reserved []time.Time
 }
 
 type waiter struct {
@@ -303,18 +312,24 @@ func (b *Budget) Run(ctx context.Context) {
 }
 
 // BeforeProcess waits until the GPU has MinFreeMiB of video memory free, up to MemoryWait, before
-// an ffmpeg that uses it starts. When the memory can't be read it lets the ffmpeg start.
+// an ffmpeg that uses it starts. Each check that passes sets MinFreeMiB aside for ReserveFor, so
+// ffmpegs starting together don't all count the same free memory. When the memory can't be read
+// it lets the ffmpeg start.
 func (b *Budget) BeforeProcess(ctx context.Context) error {
 	if b.cfg.FreeMemoryMiB == nil {
 		return nil
 	}
 	deadline := b.cfg.Now().Add(b.cfg.MemoryWait)
 	for {
-		free, ok := b.cfg.FreeMemoryMiB(ctx)
-		if !ok || free >= MinFreeMiB {
+		passed, free, reserved := b.reserveMemory(ctx)
+		if passed {
 			return nil
 		}
 		if !b.cfg.Now().Before(deadline) {
+			if reserved > 0 {
+				return fmt.Errorf("%w: only %d MiB of video memory free, %d MiB of it kept for conversions starting now",
+					playbacksession.ErrConversionBusy, free, reserved)
+			}
 			return fmt.Errorf("%w: only %d MiB of video memory free", playbacksession.ErrConversionBusy, free)
 		}
 		select {
@@ -323,4 +338,29 @@ func (b *Budget) BeforeProcess(ctx context.Context) error {
 		case <-b.cfg.After(time.Second):
 		}
 	}
+}
+
+// reserveMemory reads the free video memory and, when there is room for one more ffmpeg beside
+// the reservations still running, reserves it. It returns the reading and the MiB reserved.
+func (b *Budget) reserveMemory(ctx context.Context) (passed bool, free, reserved int) {
+	b.memMu.Lock()
+	defer b.memMu.Unlock()
+	now := b.cfg.Now()
+	kept := b.reserved[:0]
+	for _, until := range b.reserved {
+		if now.Before(until) {
+			kept = append(kept, until)
+		}
+	}
+	b.reserved = kept
+	free, ok := b.cfg.FreeMemoryMiB(ctx)
+	if !ok {
+		return true, free, 0
+	}
+	reserved = len(b.reserved) * MinFreeMiB
+	if free-reserved < MinFreeMiB {
+		return false, free, reserved
+	}
+	b.reserved = append(b.reserved, now.Add(ReserveFor))
+	return true, free, reserved
 }

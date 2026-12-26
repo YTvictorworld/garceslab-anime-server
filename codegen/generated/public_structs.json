@@ -73172,6 +73172,27 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "memMu",
+        "jsonName": "memMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "reserved",
+        "jsonName": "reserved",
+        "goType": "[]time.Time",
+        "typescriptType": "Array\u003cstring\u003e",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
