@@ -1,6 +1,7 @@
 package translate
 
 import (
+	"slices"
 	"testing"
 
 	"seanime/internal/modules/subtranslate/domain/lang"
@@ -60,7 +61,7 @@ func TestCheckLineRejectsFormatLeftovers(t *testing.T) {
 	}
 	for _, s := range []string{
 		`¿Qué haces aquí\Ntan temprano en la mañana?],[83,`, `¿Qué?],[85,`, `¿Lo hiciste solo?],[86,`,
-		`¡Buenos días!],[91,`, `¡Uf, uff, uff, uff, uff!],[150,`, `¿Qué?"]`, `¿Qué? [85,"Sí`, `{"id":"b1"`,
+		`¡Buenos días!],[91,`, `¡Uf, uff, uff, uff, uff!],[150,`, `¿Qué? [85,"Sí`, `{"id":"b1"`, `"t":[[1,`,
 	} {
 		if !HasFormatDebris(s) {
 			t.Errorf("%q: format leftovers not seen", s)
@@ -68,13 +69,15 @@ func TestCheckLineRejectsFormatLeftovers(t *testing.T) {
 	}
 	for _, s := range []string{
 		"¡Buenos días!", `Dijo "ya voy", y se fue.`, "[Música]", "Son las 3, [risas] ¿sí?", "¿Qué? ¡No!", "Tengo 85, no 86.",
+		"[Risas], [Aplausos]", "[Música], [Gritos]", `[Cartel: "Cerrado"]`, `[Cantando "Feliz cumpleaños"]`, `Dijo "ya"], y se fue`,
+		`¿Qué?"]`, `[1, 2, 3]`, `La "t": de "tú"`,
 	} {
 		if HasFormatDebris(s) {
 			t.Errorf("%q: a normal line taken for format leftovers", s)
 		}
 	}
 	// A source that has the same pattern (a line about code, say) may keep it.
-	if got := CheckLine(det, markers.Masked{Text: `Type "id": now`}, `Escribe "id": ahora`, nil, nil); len(got) != 0 {
+	if got := CheckLine(det, markers.Masked{Text: `Type ],[2, to go on`}, `Escribe ],[2, para seguir`, nil, nil); slices.Contains(got, IssueFormat) {
 		t.Errorf("pattern also in the source: %v", got)
 	}
 }

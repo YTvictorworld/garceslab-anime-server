@@ -33,10 +33,12 @@ func noteRe() *regexp.Regexp {
 }
 
 // formatDebrisRe matches pieces of the batch reply's format ({"id":…,"t":[[id,"text"],…]}) that
-// never belong in a subtitle: an item separator "],[", the start of an item "[85," (at the end or
-// before a quote), the end of an item "\"]" before a separator, or one of the reply's keys.
+// never belong in a subtitle. Every piece needs the item's numeric id or one of the reply's keys
+// followed by its value, so bracket styles of real subtitles ("[Risas], [Aplausos]",
+// `[Cartel: "Cerrado"]`) are not taken for it: an item separator with the next id "],[85,", the
+// start of an item "[85," at the end or before a quote, or a key `"t":[`.
 func formatDebrisRe() *regexp.Regexp {
-	return regexp.MustCompile(`\]\s*,\s*\[|\[\s*-?\d+\s*,\s*("|$)|"\s*\]\s*([,\]}]|$)|"(id|t|g)"\s*:`)
+	return regexp.MustCompile(`\]\s*,\s*\[\s*-?\d+\s*,|\[\s*-?\d+\s*,\s*("|$)|"(id|t|g)"\s*:\s*["\[]`)
 }
 
 // HasFormatDebris reports whether a translation carries leftovers of the batch reply's format:

@@ -134,7 +134,27 @@ func BatchSchema(requestID string, ids []int, proposals bool) json.RawMessage {
 // runOnTailRe matches the start of the next item at the end of a text whose closing quote the
 // model forgot: `"],[85,` (quote optional, with or without the next item's opening quote).
 func runOnTailRe() *regexp.Regexp {
-	return regexp.MustCompile(`\s*"?\s*\]\s*,\s*\[\s*(\d+)\s*,\s*"?\s*$`)
+	return regexp.MustCompile(`\s*("?)\s*\]\s*,\s*\[\s*(\d+)\s*,\s*"?\s*$`)
+}
+
+// cutRunOnTail returns the text without a run-on tail naming next, and whether the text had a
+// run-on tail at all. A quote just before the tail is kept when it closes a quote of the text
+// (`Dijo "hola"],[2,` keeps `Dijo "hola"`).
+func cutRunOnTail(text string, next int, hasNext bool) (string, bool, bool) {
+	m := runOnTailRe().FindStringSubmatchIndex(text)
+	if m == nil {
+		return text, false, false
+	}
+	id, _ := strconv.Atoi(text[m[4]:m[5]])
+	head := text[:m[0]]
+	if m[3] > m[2] && strings.Count(head, `"`)%2 == 1 {
+		head = text[:m[3]]
+	}
+	head = strings.TrimRightFunc(head, unicode.IsSpace)
+	if !hasNext || id != next || strings.Trim(head, ` "`) == "" {
+		return text, true, false
+	}
+	return head, true, true
 }
 
 // ParseBatchReply reads a batch answer, tolerating <think> blocks and code fences.
@@ -181,19 +201,18 @@ func ParseBatchReply(content string) (string, map[int]string, []domain.GlossaryP
 		// A model that forgets an item's closing quote writes the next item's start inside the
 		// text (`¿Qué?],[85,`) and its next quote closes the string; the next item still comes
 		// with its own text. When the leftover names exactly the next item's id, the text before
-		// it is the translation.
-		if m := runOnTailRe().FindStringSubmatchIndex(text); m != nil {
-			next, _ := strconv.Atoi(text[m[2]:m[3]])
-			head := strings.TrimRightFunc(text[:m[0]], unicode.IsSpace)
-			if i+1 < len(items) && items[i+1].id == next && strings.TrimSpace(head) != "" {
-				text = head
-			}
+		// it is the translation; otherwise which text is which line is not known, and the item is
+		// left out (the line counts as missing and goes down the retry ladder). Other pieces of
+		// the format are judged by the line checks, which see the source line.
+		next, hasNext := 0, i+1 < len(items)
+		if hasNext {
+			next = items[i+1].id
 		}
-		// Any other leftover of the format is a broken item: left out, so the line counts as
-		// missing and goes down the retry ladder instead of reaching the subtitle.
-		if translate.HasFormatDebris(text) {
+		cut, tail, ok := cutRunOnTail(text, next, hasNext)
+		if tail && !ok {
 			continue
 		}
+		text = cut
 		if _, dup := out[it.id]; !dup {
 			out[it.id] = text
 		}

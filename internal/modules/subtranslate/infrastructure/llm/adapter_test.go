@@ -3,12 +3,17 @@ package llm
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
 	"seanime/internal/modules/subtranslate/application"
+	"seanime/internal/modules/subtranslate/domain/lang"
+	"seanime/internal/modules/subtranslate/domain/markers"
+	"seanime/internal/modules/subtranslate/domain/translate"
 )
 
 func TestServiceAgainstTheFakeServer(t *testing.T) {
@@ -152,18 +157,15 @@ func TestParseBatchReplyRunTogetherItems(t *testing.T) {
 	}
 }
 
-// When the leftover doesn't name the next item (or there is none, or it sits in the middle of the
-// text), which text belongs to which line is not known: the item is left out (missing → the retry
-// ladder), never accepted with the leftover.
-func TestParseBatchReplyAmbiguousLeftoverIsDropped(t *testing.T) {
+// When the leftover doesn't name the next item (or there is none, or nothing is before it), which
+// text belongs to which line is not known: the item is left out (missing → the retry ladder),
+// never accepted with the leftover.
+func TestParseBatchReplyAmbiguousRunOnIsDropped(t *testing.T) {
 	cases := map[string]string{
-		"wrong next id":  `{"id":"b1","t":[[84,"¿Qué?],[85,"],[86,"Sí."]]}`,
-		"last item":      `{"id":"b1","t":[[86,"Sí."],[84,"¡Buenos días!],[91,"]]}`,
-		"in the middle":  `{"id":"b1","t":[[84,"¿Qué?],[85,\"¿Lo hiciste solo?"],[85,"Sí."]]}`,
-		"empty head":     `{"id":"b1","t":[[84,"],[85,"],[85,"Sí."]]}`,
-		"closing quote":  `{"id":"b1","t":[[84,"¿Qué?\"]"],[85,"Sí."]]}`,
-		"reply key":      `{"id":"b1","t":[[84,"{\"id\":\"b1\""],[85,"Sí."]]}`,
-		"item start end": `{"id":"b1","t":[[84,"¿Qué? [85,"],[85,"Sí."]]}`,
+		"wrong next id": `{"id":"b1","t":[[84,"¿Qué?],[85,"],[86,"Sí."]]}`,
+		"last item":     `{"id":"b1","t":[[86,"Sí."],[84,"¡Buenos días!],[91,"]]}`,
+		"empty head":    `{"id":"b1","t":[[84,"],[85,"],[85,"Sí."]]}`,
+		"only a quote":  `{"id":"b1","t":[[84,"\"],[85,"],[85,"Sí."]]}`,
 	}
 	for name, reply := range cases {
 		_, texts, _, err := ParseBatchReply(reply)
@@ -173,10 +175,58 @@ func TestParseBatchReplyAmbiguousLeftoverIsDropped(t *testing.T) {
 		if got, ok := texts[84]; ok {
 			t.Errorf("%s: id 84 accepted as %q", name, got)
 		}
-		for k, v := range texts {
-			if strings.Contains(v, "],[") || strings.Contains(v, `"]`) {
-				t.Errorf("%s: id %d keeps format leftovers: %q", name, k, v)
-			}
+	}
+}
+
+// A quote before the run-on tail is kept when it closes a quote of the line, and dropped when it
+// is the item's own closing quote.
+func TestParseBatchReplyRunOnKeepsBalancedQuotes(t *testing.T) {
+	_, texts, _, err := ParseBatchReply(`{"id":"b1","t":[[1,"Dijo \"hola\"],[2,"],[2,"¿Qué?\"],[3,"],[3,"Sí."]]}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if texts[1] != `Dijo "hola"` || texts[2] != "¿Qué?" || texts[3] != "Sí." {
+		t.Fatalf("%v", texts)
+	}
+}
+
+// Other pieces of the format are left to the line checks, which see the source: the parser keeps
+// them, CheckLine rejects them unless the source has them too; bracket styles of real subtitles
+// pass both.
+func TestFormatLeftoversThroughParserAndCheckLine(t *testing.T) {
+	pair, err := lang.Default().NewPair("en", "es-419")
+	if err != nil {
+		t.Fatal(err)
+	}
+	det := lang.NewDetector(pair)
+	cases := []struct {
+		src, out string
+		debris   bool
+	}{
+		{"What? Did you do it alone?", `¿Qué?],[85,\"¿Lo hiciste solo?`, true},
+		{"What are you doing?", `¿Qué haces? [85,`, true},
+		{"What are you doing?", `{\"id\":\"b1\",\"t\":[`, true},
+		{"[Laughter], [Applause]", "[Risas], [Aplausos]", false},
+		{"[Music], [Screaming]", "[Música], [Gritos]", false},
+		{`[Sign: "Closed"]`, `[Cartel: \"Cerrado\"]`, false},
+		{`[Singing "Happy Birthday"]`, `[Cantando \"Feliz cumpleaños\"]`, false},
+		{`He said "yeah"], and left`, `Dijo \"ya\"], y se fue`, false},
+		{"Type ],[2, to go on to the next page", "Escribe ],[2, para pasar a la página siguiente", false},
+	}
+	for i, c := range cases {
+		reply := fmt.Sprintf(`{"id":"b1","t":[[%d,"%s"],[%d,"Sí."]]}`, i, c.out, i+100)
+		_, texts, _, err := ParseBatchReply(reply)
+		if err != nil {
+			t.Fatalf("%q: %v", c.out, err)
+		}
+		out, ok := texts[i]
+		if !ok {
+			t.Errorf("%q: the parser dropped it; the line checks judge it", c.out)
+			continue
+		}
+		issues := translate.CheckLine(det, markers.Masked{Text: c.src}, out, nil, nil)
+		if got := slices.Contains(issues, translate.IssueFormat); got != c.debris {
+			t.Errorf("%q (source %q): format issue %v, want %v (%v)", out, c.src, got, c.debris, issues)
 		}
 	}
 }

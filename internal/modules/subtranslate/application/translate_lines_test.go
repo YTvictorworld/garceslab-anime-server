@@ -2,7 +2,9 @@ package application_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -301,43 +303,72 @@ func TestTokenEstimateForCJK(t *testing.T) {
 	require.Less(t, el, 100, "Latin text stays about three characters a token")
 }
 
-// A batch answer whose text kept the next item's start (`],[N,`) is not accepted: the retry fixes
-// it, and a line that never comes back clean falls back to the source, never to the leftover.
+// rawReplyLLM answers batches through the real reply parser: it writes the fake model's texts as
+// the JSON the model sends, with raw pieces appended inside an item's string, and parses it back
+// with llm.ParseBatchReply. Line requests go to the fake model.
+type rawReplyLLM struct {
+	*llm.Fake
+	calls  int
+	suffix func(call, id int) string
+}
+
+func (r *rawReplyLLM) TranslateBatch(ctx context.Context, req application.BatchRequest) (application.BatchReply, error) {
+	reply, err := r.Fake.TranslateBatch(ctx, req)
+	if err != nil {
+		return reply, err
+	}
+	r.calls++
+	var items []string
+	for _, l := range req.Lines {
+		q, _ := json.Marshal(reply.Texts[l.ID])
+		items = append(items, fmt.Sprintf(`[%d,%s%s"]`, l.ID, q[:len(q)-1], r.suffix(r.calls, l.ID)))
+	}
+	id, texts, props, err := llm.ParseBatchReply(fmt.Sprintf(`{"id":%q,"t":[%s]}`, req.RequestID, strings.Join(items, ",")))
+	return application.BatchReply{RequestID: id, Texts: texts, Proposals: props, Usage: reply.Usage}, err
+}
+
+// A batch answer whose text kept the next item's start is never accepted with it, through the real
+// parser: a run-on tail naming the next id is cut (no retry for that line); a leftover in the
+// middle of a text is rejected by the line checks and retried with a note saying why; a line that
+// never comes back clean falls back to the source, never to the leftover.
 func TestFormatLeftoversAreRetriedNeverKept(t *testing.T) {
-	leftovers := []string{`],[83,`, `],[85,`, `],[86,`, `],[91,`, `],[150,`}
+	var notes []string
 	fake := &llm.Fake{}
-	calls := 0
 	fake.OnBatch = func(req application.BatchRequest, texts map[int]string) (map[int]string, error) {
-		calls++
-		if calls == 1 {
-			texts[0] += leftovers[0]
-			texts[3] += leftovers[4]
-		} else if !strings.Contains(req.RetryNote, "close each translation with its quote") {
-			t.Errorf("the retry says what was wrong: %q", req.RetryNote)
-		}
+		notes = append(notes, req.RetryNote)
 		return texts, nil
 	}
-	res, _, _, err := newTranslator(t, fake).TranslateChunk(context.Background(), chunk(sample...))
+	r := &rawReplyLLM{Fake: fake, suffix: func(call, id int) string {
+		switch {
+		case call == 1 && id == 0:
+			return `],[1,\"¿Lo hiciste solo?`
+		case call == 1 && id == 1:
+			return `],[2,`
+		}
+		return ""
+	}}
+	res, _, _, err := newTranslator(t, r).TranslateChunk(context.Background(), chunk(sample...))
 	require.NoError(t, err)
 	require.Equal(t, []string{translate.IssueFormat}, res[0].FirstIssues)
+	require.Nil(t, res[1].FirstIssues, "the run-on tail naming the next id is cut: %+v", res[1])
+	require.Len(t, notes, 2)
+	require.Contains(t, notes[1], "close each translation with its quote")
 	for _, r := range res {
 		require.False(t, r.Fallback, "%+v", r)
 		require.NotContains(t, r.Final, "],[")
 	}
 
 	always := &llm.Fake{}
-	always.OnBatch = func(req application.BatchRequest, texts map[int]string) (map[int]string, error) {
-		for k := range texts {
-			if k == 2 {
-				texts[k] += leftovers[2]
-			}
-		}
-		return texts, nil
-	}
 	always.OnLine = func(req application.LineRequest, text string) (string, error) {
-		return text + leftovers[3], nil
+		return text + `],[91,`, nil
 	}
-	res, _, _, err = newTranslator(t, always).TranslateChunk(context.Background(), chunk(sample...))
+	r = &rawReplyLLM{Fake: always, suffix: func(call, id int) string {
+		if id == 2 {
+			return `],[86,`
+		}
+		return ""
+	}}
+	res, _, _, err = newTranslator(t, r).TranslateChunk(context.Background(), chunk(sample...))
 	require.NoError(t, err)
 	require.True(t, res[2].Fallback, "%+v", res[2])
 	require.Equal(t, sample[2], res[2].Final)
