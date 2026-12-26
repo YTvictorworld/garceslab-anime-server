@@ -3,6 +3,7 @@ package cassette
 import (
 	"context"
 	"os"
+	"path/filepath"
 	"runtime"
 	"testing"
 	"time"
@@ -64,12 +65,12 @@ func TestSessionDiskCap(t *testing.T) {
 	waitKeyframesSaved(t, c, src.Hash)
 	s := c.lookupSession(src.Key)
 
-	// Playing segment 0: it and 1-3 are protected, so only 4 can go (5 is where the ffmpeg was
-	// when it finished): over the cap rather than removing what is about to play.
-	want := []bool{true, true, true, true, false, true}
+	// Playing segment 0: it and 1-3 are protected, so only 4 and 5 can go (5 once the ffmpeg that
+	// was at it exited): over the cap rather than removing what is about to play.
+	want := []bool{true, true, true, true, false, false}
 	require.Eventually(t, func() bool {
 		used, _ := c.settings.disk.usage(s)
-		return used == 5000 && equalBools(onDisk(t, c, src.Key), want)
+		return used == 4000 && equalBools(onDisk(t, c, src.Key), want)
 	}, 5*time.Second, 5*time.Millisecond, "on disk: %v", onDisk(t, c, src.Key))
 
 	// The player seeks to 4: it is made again, and the oldest segments behind it go until the
@@ -150,19 +151,22 @@ func TestReusedSegmentsAreProtectedByTheirNewPipeline(t *testing.T) {
 	waitKeyframesSaved(t, c, src.Hash)
 	s := c.lookupSession(src.Key)
 	require.Eventually(t, func() bool {
-		return equalBools(onDisk(t, c, src.Key), []bool{true, true, true, true, false, true})
+		return equalBools(onDisk(t, c, src.Key), []bool{true, true, true, true, false, false})
 	}, 5*time.Second, 5*time.Millisecond)
 
 	<-s.Kill()                         // the tracker stopped the pipelines; the finished segments stay for reuse
-	keyedSegment(t, c, src, 5, "alex") // the new pipeline serves 5 from the old file
-	keyedSegment(t, c, src, 4, "alex") // and makes 4 again: past the cap, the oldest go
-	// The accounting drops a segment before its file is removed (outside the budget's lock), so
-	// both are waited for.
-	want := []bool{false, false, false, true, true, true}
+	keyedSegment(t, c, src, 2, "alex") // the new pipeline serves 2 from the old file, and makes 4 and 5 ahead
+	p := pipelineOf(s, false)
+	require.NotNil(t, p)
+	// Past the cap the oldest go (0 and 1), but 2 and 3, in the new pipeline's window, stay: over
+	// the cap rather than removing what is about to play. The accounting drops a segment before
+	// its file is removed (outside the budget's lock), so both are waited for, and the new ffmpeg's
+	// exit (the caps are checked again then).
+	want := []bool{false, false, true, true, true, true}
 	require.Eventually(t, func() bool {
 		used, _ := c.settings.disk.usage(s)
-		return used == 3000 && equalBools(onDisk(t, c, src.Key), want)
-	}, 5*time.Second, 5*time.Millisecond, "segment 5, in the new pipeline's window, stays: %v", onDisk(t, c, src.Key))
+		return !ffmpegRunning(p) && used == 4000 && equalBools(onDisk(t, c, src.Key), want)
+	}, 5*time.Second, 5*time.Millisecond, "segments 2 and 3, in the new pipeline's window, stay: %v", onDisk(t, c, src.Key))
 }
 
 // A segment an ffmpeg lists after its session was destroyed (a Destroy that gave up waiting for
@@ -207,6 +211,66 @@ func TestSharedDiskBudget(t *testing.T) {
 		_, total := budget.usage(nil)
 		return total == 9000
 	}, 5*time.Second, 5*time.Millisecond)
+}
+
+// A segment an ffmpeg is at can't be removed while that ffmpeg runs; once it exits, the caps are
+// checked again. Before, they were only checked when a segment was listed, so with A's ffmpeg
+// still at its last segment while B finished, the total stayed over its cap for good (10000 kept
+// here instead of 9000, the extra segment never removed). TestSharedDiskBudget hit this when CI
+// happened to run its two ffmpegs in this order.
+func TestCapsAreCheckedAgainWhenAnFfmpegExits(t *testing.T) {
+	budget := NewDiskBudget(1<<30, 9500)
+	logger := zerolog.Nop()
+	gate := filepath.Join(t.TempDir(), "exit")
+	t.Cleanup(func() { _ = os.WriteFile(gate, nil, 0o600) })
+	mk := func(ffmpeg string) *Cassette {
+		c, err := New(&NewCassetteOptions{Logger: &logger, HwAccelKind: "cpu", AllowCPUVideoEncoding: true, TempOutDir: t.TempDir(),
+			FfmpegPath: ffmpeg, FfprobePath: writeScript(t, "ffprobe", sixKeyframes), DiskBudget: budget})
+		require.NoError(t, err)
+		t.Cleanup(c.Destroy)
+		return c
+	}
+	// A's ffmpeg writes its six segments, then stays at the last one until the gate opens.
+	held := writeScript(t, "ffmpeg", `out=""; start=0; prev=""
+for a in "$@"; do
+	if [ "$prev" = "-segment_start_number" ]; then start=$a; fi
+	prev=$a; out=$a
+done
+i=$start
+while [ "$i" -lt 6 ]; do
+	f=$(printf "$out" "$i"); head -c 1000 /dev/zero > "$f"; echo "${f##*/}"; i=$((i+1))
+done
+while [ ! -e '`+gate+`' ]; do sleep 0.01; done`)
+	a, b := mk(held), mk(sizedFfmpeg(t))
+	sa := remoteSource("held-a", "/media/a.mkv")
+	keyedSegment(t, a, sa, 0, "alex")
+	sessA := a.lookupSession(sa.Key)
+	require.NotNil(t, sessA)
+	require.Eventually(t, func() bool { used, _ := budget.usage(sessA); return used == 6000 }, 5*time.Second, time.Millisecond)
+
+	sb := remoteSource("held-b", "/media/b.mkv")
+	keyedSegment(t, b, sb, 0, "sam")
+	sessB := b.lookupSession(sb.Key)
+	require.NotNil(t, sessB)
+	pb := pipelineOf(sessB, false)
+	require.NotNil(t, pb)
+	// B's ffmpeg wrote its six segments and exited while A's was still at its last segment, so
+	// that one couldn't be removed as B's were listed.
+	require.Eventually(t, func() bool { return pb.segments.IsReady(0) && !ffmpegRunning(pb) }, 5*time.Second, time.Millisecond)
+	require.NoError(t, os.WriteFile(gate, nil, 0o600))
+	require.Eventually(t, func() bool { _, total := budget.usage(nil); return total == 9000 }, 5*time.Second, time.Millisecond)
+}
+
+// ffmpegRunning reports whether an ffmpeg of p still runs.
+func ffmpegRunning(p *Pipeline) bool {
+	p.headsMu.RLock()
+	defer p.headsMu.RUnlock()
+	for _, h := range p.heads {
+		if h.segment != deletedHead().segment {
+			return true
+		}
+	}
+	return false
 }
 
 // The budget lives as long as the server: it must keep no destroyed session alive (with its

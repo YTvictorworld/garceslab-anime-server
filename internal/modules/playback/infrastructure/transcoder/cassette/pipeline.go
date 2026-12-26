@@ -860,8 +860,14 @@ func (p *Pipeline) reapProcess(
 	}
 
 	p.headsMu.Lock()
-	defer p.headsMu.Unlock()
 	p.heads[encoderID] = deletedHead()
+	p.headsMu.Unlock()
+	// The segment this ffmpeg was at couldn't be removed while it ran (a request counted on it):
+	// now that it exited, the caps are checked again, or a session could stay over them until its
+	// next segment is listed.
+	if disk := p.settings.disk; disk != nil {
+		disk.enforce(p.session)
+	}
 }
 
 // removeUnfinishedSegments deletes the files of segments [firstSeg, lastSeg] that this head

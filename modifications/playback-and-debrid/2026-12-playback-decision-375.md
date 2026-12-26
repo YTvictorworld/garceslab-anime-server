@@ -211,3 +211,13 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   12 of the plan. Tests in `budget/budget_test.go`, `budget/selfcheck_test.go`,
   `playbacksession/service_test.go`, `transcoder/conversion_settings_test.go`, the host's schema
   and route goldens, and `playbacksessions/fixtures_test.go` (a converted session, libx264).
+- **The disk caps are checked again when an ffmpeg exits** (Seanime's cassette `pipeline.go`,
+  `disk.go`): the segment an ffmpeg is at can't be removed while it runs, and the caps were only
+  checked when a segment was listed, so when two sessions shared the budget and one ffmpeg was
+  still at its last segment as the other finished, the total stayed over its cap for good. The
+  reaper now checks the caps once the ffmpeg exits, so the last segment of a finished ffmpeg
+  outside the protected window goes too when the session is over its cap (`TestSessionDiskCap`
+  and `TestReusedSegmentsAreProtectedByTheirNewPipeline` had that segment staying; they now
+  expect it to go, and the second checks reused segments inside the new pipeline's window). Test
+  `TestCapsAreCheckedAgainWhenAnFfmpegExits` in `disk_test.go` (it fails without the fix;
+  `TestSharedDiskBudget` hit this on CI).

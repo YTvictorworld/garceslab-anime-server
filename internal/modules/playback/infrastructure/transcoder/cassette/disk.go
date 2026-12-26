@@ -13,8 +13,8 @@ import (
 // segments are removed first, never the one being played nor the next three, nor one an ffmpeg
 // has just listed (its head is still "at" it, and a request would wait for that head). A removed segment is
 // made again if the player asks for it (a seek back). The caps are checked as each segment is
-// finished (ffmpeg writes it, then lists it), so a session can pass its cap by the segments its
-// ffmpeg is writing at that moment.
+// finished (ffmpeg writes it, then lists it) and when an ffmpeg exits (the segment it was at may
+// go then), so a session can pass its cap by the segments its ffmpeg is writing at that moment.
 
 const (
 	// DefaultSessionDiskCap is the most bytes of segments one session keeps.
@@ -82,6 +82,17 @@ func (b *DiskBudget) add(p *Pipeline, seg int32, path string) {
 	b.used[e.session] += e.size
 	b.totalUsed += e.size
 	victims := b.overLocked(e.session)
+	b.mu.Unlock()
+	for _, v := range victims {
+		v.session.evictSegment(v.reuse, v.seg, v.path)
+	}
+}
+
+// enforce removes the oldest unprotected segments past the caps (an ffmpeg exited: the segment it
+// was at may be removed now).
+func (b *DiskBudget) enforce(s *Session) {
+	b.mu.Lock()
+	victims := b.overLocked(s)
 	b.mu.Unlock()
 	for _, v := range victims {
 		v.session.evictSegment(v.reuse, v.seg, v.path)
