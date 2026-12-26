@@ -10,6 +10,7 @@ import { __debridstream_stateAtom } from "@/app/(main)/entry/_containers/torrent
 import { ForcePlaybackMethod, useForcePlaybackMethod } from "@/app/(main)/entry/_lib/handle-play-media"
 import { chooseDebridStreamPlaybackType, streamsUseBuiltInPlayer } from "@/app/(main)/entry/_lib/stream-playback-type"
 import { browserStartOptions } from "@/app/(main)/_features/native-player/client-profile-env"
+import { singleFlight } from "@/app/(main)/_features/native-player/single-flight"
 import { nativePlayer_openExternallyAtom, nativePlayer_restartStreamAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
 import { clientIdAtom } from "@/app/websocket-provider"
 import { logger } from "@/lib/helpers/debug"
@@ -79,7 +80,7 @@ export function useHandleStartDebridStream() {
     // A "browser" start carries what this browser plays and the quality chosen last (#100). Reading
     // the browser's capabilities can't fail the start: without them the server assumes little.
     const setRestart = useSetAtom(nativePlayer_restartStreamAtom)
-    const startStream = async (variables: Parameters<typeof mutate>[0], options: Parameters<typeof mutate>[1]) => {
+    const sendStart = async (variables: Parameters<typeof mutate>[0], options: Parameters<typeof mutate>[1]) => {
         // The browser's player can start this episode again with another audio track or a profile
         // without a codec it failed on (#100, §9.3 and §8.5). The profile is read again then.
         const { clientProfile: _p, quality: _q, qualityByNetwork: _qn, ...request } = variables
@@ -102,8 +103,22 @@ export function useHandleStartDebridStream() {
             }
         }
         rememberOpenExternally(sent)
-        mutate(sent, options)
+        await new Promise<void>(resolve => {
+            mutate(sent, {
+                ...options,
+                onSettled: (...args) => {
+                    options?.onSettled?.(...args)
+                    resolve()
+                },
+            })
+        })
     }
+
+    // One start at a time: reading the browser's capabilities takes a moment before the request
+    // goes out, so a double click would otherwise send two starts.
+    const startFlight = React.useRef(singleFlight())
+    const startStream = (variables: Parameters<typeof mutate>[0], options: Parameters<typeof mutate>[1]) =>
+        startFlight.current.run(() => sendStart(variables, options))
 
     const handleStreamSelection = (params: DebridStreamSelectionProps) => {
         const forcePlaybackMethod = getForcePlaybackMethod()

@@ -27,7 +27,7 @@ import { useSkipData } from "../video-core/_lib/aniskip"
 import { checkBrowserPlayback, currentBrowserMediaEnv, playbackErrorMessage, sanitizeServerError } from "./browser-playback"
 import { failingCodec, markCodecUnsupported, saveBandwidthKbps } from "./client-profile"
 import { getSubtitleEvents, isSubtitleBatchCurrent } from "./native-player-subtitles"
-import { singleFlight } from "./single-flight"
+import { backoffDelay, singleFlight } from "./single-flight"
 import { episodeKey, restartApplies } from "./stream-restart"
 import {
     NativePlayerBrowserPlayback,
@@ -443,7 +443,7 @@ export function NativePlayer() {
     //
 
     // The session's decision (offered qualities, notice, reasons): the menu and the 30 s check
-    // start once it's here. A failed read is tried again a few times.
+    // start once it's here. A failed read is tried again, waiting longer each time.
     function loadSessionDecision(sessionId: string, attempt = 0) {
         sessionRequestsRef.current.get(sessionId).then(decision => {
             if (!decision || stateRef.current.playbackInfo?.id !== sessionId) return
@@ -457,11 +457,11 @@ export function NativePlayer() {
             if (decision.notice) toast.info(decision.notice, { duration: 8000 })
         }).catch(err => {
             log.warning("Couldn't read the playback session", sanitizeServerError(playbackRequestErrorText(err)))
-            if (attempt < 3) {
-                window.setTimeout(() => {
-                    if (stateRef.current.playbackInfo?.id === sessionId && !stateRef.current.session) loadSessionDecision(sessionId, attempt + 1)
-                }, 2000 * (attempt + 1))
-            }
+            // Tried again while the session plays: without its decision there is no menu and no
+            // 30 s check keeping a paused session alive.
+            window.setTimeout(() => {
+                if (stateRef.current.playbackInfo?.id === sessionId && !stateRef.current.session) loadSessionDecision(sessionId, attempt + 1)
+            }, backoffDelay(attempt))
         })
     }
 

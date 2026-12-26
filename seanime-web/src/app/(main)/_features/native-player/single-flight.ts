@@ -25,3 +25,8 @@ export function singleFlight(): SingleFlight {
         },
     }
 }
+
+/** The wait before retry number attempt (0, 1, …): 2 s doubling, at most 30 s. */
+export function backoffDelay(attempt: number): number {
+    return Math.min(2000 * 2 ** Math.max(0, attempt), 30_000)
+}
