@@ -191,18 +191,7 @@ func (r *Registry) Acquire(req AcquireRequest) (ViewerSession, error) {
 	for _, s := range others {
 		names = append(names, displayName(s.ProfileName))
 	}
-	// The relayed lane is a slot of its own, unless its profile already counts through a viewer
-	// session: a browser playing directly holds both (#100), and a profile watches on one device.
-	relayedCounted := false
-	if relayedPID > 0 {
-		for _, s := range others {
-			if s.ProfileID == relayedPID {
-				relayedCounted = true
-				break
-			}
-		}
-	}
-	if relayedBusy && !relayedCounted && (req.ProfileID <= 0 || relayedPID != req.ProfileID) {
+	if relayedBusy && (req.ProfileID <= 0 || relayedPID != req.ProfileID) {
 		used++
 		names = append(names, displayName(relayedName))
 	}

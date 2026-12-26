@@ -67867,6 +67867,26 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "claimMu",
+        "jsonName": "claimMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "claimer",
+        "jsonName": "claimer",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [

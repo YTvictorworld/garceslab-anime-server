@@ -66,3 +66,42 @@ func TestBrowserDirectPlayClaimsTheRelayLane(t *testing.T) {
 	release()
 	require.False(t, e.laneBusy())
 }
+
+// One profile on two devices takes two slots: Ana's laptop watches a repackaged stream (a viewer
+// session) and Ana's TV starts through the relay (the lane). Bob gets the last slot and Carl gets
+// LANES_FULL: three streams, never four. The relayed lane counts once with a viewer session only
+// when the very client holding that session took it for a browser's direct play.
+func TestSameProfileOnTwoDevicesTakesTwoSlots(t *testing.T) {
+	e := newFailedStartEnv(t)
+	e.reg.Release("tv-a", 0, 0, sessions.ReasonStopped)
+	e.reg.Release("tv-b", 0, 0, sessions.ReasonStopped)
+	ana := profiles.WithProfile(context.Background(), &profiles.Profile{ID: 7, Name: "Ana"})
+
+	require.NoError(t, e.svc.Start(ana, &playback.StartStreamOptions{ClientId: "ana-laptop", MediaId: 30, EpisodeNumber: 1, PlaybackType: playback.PlaybackTypeBrowser}, "Browser"))
+	require.NoError(t, e.svc.Start(ana, &playback.StartStreamOptions{ClientId: "ana-tv", MediaId: 31, EpisodeNumber: 1, PlaybackType: playback.PlaybackTypeNativePlayer}, "TV"))
+	_, err := e.reg.Acquire(sessions.AcquireRequest{ClientID: "bob-tv", ProfileID: 8, ProfileName: "Bob", MediaID: 40, Episode: 1})
+	require.NoError(t, err)
+	_, err = e.reg.Acquire(sessions.AcquireRequest{ClientID: "carl-tv", ProfileID: 9, ProfileName: "Carl", MediaID: 41, Episode: 1})
+	require.ErrorIs(t, err, sessions.ErrLanesFull, "a fourth stream")
+}
+
+// A browser playing directly holds its viewer session and the lane: one device, one slot, so
+// two more devices still get theirs.
+func TestBrowserDirectPlayIsOneSlot(t *testing.T) {
+	e := newFailedStartEnv(t)
+	e.reg.Release("tv-a", 0, 0, sessions.ReasonStopped)
+	e.reg.Release("tv-b", 0, 0, sessions.ReasonStopped)
+	require.NoError(t, e.svc.Start(e.carl, &playback.StartStreamOptions{ClientId: "laptop", MediaId: 30, EpisodeNumber: 1, PlaybackType: playback.PlaybackTypeBrowser}, "Browser"))
+	e.streams.mu.Lock()
+	claim := e.streams.claims[len(e.streams.claims)-1]
+	e.streams.mu.Unlock()
+	release, err := claim()
+	require.NoError(t, err)
+	_, err = e.reg.Acquire(sessions.AcquireRequest{ClientID: "tv-x", ProfileID: 21, ProfileName: "X", MediaID: 40, Episode: 1})
+	require.NoError(t, err)
+	_, err = e.reg.Acquire(sessions.AcquireRequest{ClientID: "tv-y", ProfileID: 22, ProfileName: "Y", MediaID: 41, Episode: 1})
+	require.NoError(t, err, "the browser's lane and session are one slot")
+	_, err = e.reg.Acquire(sessions.AcquireRequest{ClientID: "tv-z", ProfileID: 23, ProfileName: "Z", MediaID: 42, Episode: 1})
+	require.ErrorIs(t, err, sessions.ErrLanesFull)
+	release()
+}

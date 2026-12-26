@@ -50,6 +50,11 @@ type Service struct {
 	closed        bool
 	stopChecks    context.CancelFunc
 	checksDone    chan struct{}
+
+	// claimer is the client whose browser start took the relayed lane to play directly (#100;
+	// "" none): that client also holds a viewer session, which already counts as its slot.
+	claimMu sync.Mutex
+	claimer string
 }
 
 // New builds the viewer sessions' playback side.
@@ -227,6 +232,7 @@ func (s *Service) acquireRelayedLane(ctx context.Context, clientID string) (rele
 	if err != nil {
 		return nil, err
 	}
+	s.setClaimer("") // a relayed start holds the lane now, not a browser's direct play
 	if viewers := s.viewers(); viewers != nil && clientID != "" {
 		viewers.Release(clientID, 0, 0, sessions.ReasonNewSession)
 	}
@@ -245,8 +251,37 @@ func (s *Service) relayClaim(ctx context.Context, clientID string) func() (func(
 		if err != nil {
 			return nil, err
 		}
-		return s.laneReleaser(clientID, release), nil
+		s.setClaimer(clientID)
+		free := s.laneReleaser(clientID, release)
+		return func() {
+			s.claimMu.Lock()
+			if s.claimer == clientID {
+				s.claimer = ""
+			}
+			s.claimMu.Unlock()
+			free()
+		}, nil
 	}
+}
+
+func (s *Service) setClaimer(clientID string) {
+	s.claimMu.Lock()
+	s.claimer = clientID
+	s.claimMu.Unlock()
+}
+
+// laneHeldByViewer reports whether the lane (owned by p) is held by a browser's direct play whose
+// client still has its viewer session: only that exact device counts once. Another device of the
+// same profile on the relay still takes a slot of its own.
+func (s *Service) laneHeldByViewer(viewers sessions.Registry, p *profiles.Profile) bool {
+	s.claimMu.Lock()
+	claimer := s.claimer
+	s.claimMu.Unlock()
+	if claimer == "" || p == nil {
+		return false
+	}
+	vs, ok := viewers.Get(claimer)
+	return ok && vs.ProfileID == p.ID
 }
 
 // laneReleaser returns what a failed relayed start calls: it frees the lane the start took (once;
@@ -279,6 +314,11 @@ func (s *Service) Install() {
 	viewers.SetRelayedBusy(func() (int64, string, bool) {
 		p, busy := lane.ActiveOwner()
 		if !busy {
+			return 0, "", false
+		}
+		if s.laneHeldByViewer(viewers, p) {
+			// A browser playing directly holds the lane and its viewer session: one device, one
+			// slot (its session counts it).
 			return 0, "", false
 		}
 		if p == nil {
