@@ -36,6 +36,11 @@ type (
 		cacheDir     string // where attachments are stored
 		transcodeDir string // where stream segments are stored
 
+		// playbackCassette is the browsers' playback sessions' converter (playback_cassette.go),
+		// guarded by playbackMu.
+		playbackMu       sync.Mutex
+		playbackCassette *cassette.Cassette
+
 		// beforeTranscoderRestart, when set (tests only), runs at the start of every transcoder
 		// restart, before it waits for its turn (initMu).
 		beforeTranscoderRestart func()

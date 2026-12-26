@@ -642,6 +642,15 @@ export type DebridStartStream_Variables = {
     playbackType: DebridClient_StreamPlaybackType
     clientId: string
     batchEpisodeFiles?: HibikeTorrent_BatchEpisodeFiles
+    /**
+     *  #100: a "browser" start's capabilities and the quality it asks for ("": the
+     *  default for its network). Old clients send neither.
+     *
+     *  #100: a "browser" start's capabilities and the quality it asks for ("": the
+     *  default for its network). Old clients send neither.
+     */
+    clientProfile?: Playback_ClientProfileBody
+    quality?: string
 }
 
 /**
@@ -1767,6 +1776,64 @@ export type PlaybackCancelManualTracking_Variables = {
  */
 export type PlaybackPlayVideo_Variables = {
     path: string
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// playback_sessions
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Endpoint: /api/v1/playback/sessions/{id}
+ * @description
+ * Route returns a playback session: its decision, reasons, notice and a fresh link.
+ */
+export type GetPlaybackSession_Variables = {
+    /**
+     *  The session id
+     */
+    id: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Endpoint: /api/v1/playback/sessions/{id}
+ * @description
+ * Route changes a playback session's audio track or quality.
+ */
+export type PatchPlaybackSession_Variables = {
+    audioTrack?: number
+    quality?: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Endpoint: /api/v1/playback/sessions/{id}
+ * @description
+ * Route ends a playback session (the player closed).
+ */
+export type DeletePlaybackSession_Variables = {
+    /**
+     *  The session id
+     */
+    id: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Endpoint: /api/v1/playback/hls/{id}/*
+ * @description
+ * Route serves a playback session's playlists and segments.
+ */
+export type PlaybackHLS_Variables = {
+    /**
+     *  The session id
+     */
+    id: string
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

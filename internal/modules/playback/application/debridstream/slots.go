@@ -51,7 +51,7 @@ func (s *StreamManager) takeSlot(opts *StartStreamOptions) *streamSlot {
 func (s *StreamManager) takeSlotFor(opts *StartStreamOptions, sessionId string, current func() error) (*streamSlot, error) {
 	slot := &streamSlot{
 		clientId:      opts.ClientId,
-		isDirect:      opts.PlaybackType.IsDirect() && opts.ClientId != "",
+		isDirect:      opts.PlaybackType.TakesViewerSession() && opts.ClientId != "",
 		mediaId:       opts.MediaId,
 		episodeNumber: opts.EpisodeNumber,
 	}

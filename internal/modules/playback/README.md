@@ -117,6 +117,22 @@ the playlist, the transcoder and the stream routes (#242), (e) the start as a st
   10 minutes (`ErrSessionClosed`), so a late request can't start it again; a remote source
   without its keyframes fails (`ErrRemoteNeedsKeyframes`) instead of running ffprobe over the
   loopback URL; the variant playlists' target duration is the longest segment rounded up.
+- `application/playbacksession` (#100, step 10): a browser's playback session. A start with
+  `"playbackType": "browser"` takes a viewer session (`TakesViewerSession`, `LANES_FULL` past
+  three), and once its link is ready goes through `choosing_path` (`domain/startstream.go`):
+  `Choose` decides with the browser's profile and the quality (none: original on the LAN, Auto
+  away), plays directly through the relay when it can (and the relay isn't serving another
+  device), and otherwise opens a repackaging session on its own converter
+  (`mediastream.Repository.PlaybackCassette`, CPU copies only) reading the file through the
+  loopback source, starts its side channel (own playback id = the session id; seeks come from the
+  player's events) and hands the player its playlist (`directstream.Manager.WatchHLS`). Until
+  step 12 a converted path steps down to the original when it plays, else answers
+  `CONVERSION_UNAVAILABLE`. A session ends on `DELETE`, with its viewer session, when the player
+  closes, or after 60 s without requests (`GET` keeps it). Errors in plain words with their codes
+  (`SOURCE_EXPIRED`, `SOURCE_UNREADABLE`, `SESSION_ENDED`); one decision log line per decision.
+  Routes in `webapi/playback_sessions.go` (`/api/v1/playback/sessions/{id}`, `/api/v1/playback/hls/{id}/…`
+  with the session's token, which the password check accepts for these paths only); adapters in
+  `infrastructure/playbacksessions`; wiring in `playback_sessions.go`.
 - `infrastructure/playtoken` (#100, step 10): the playback sessions' link signer. A random
   secret made at each start (never the password or a constant, unlike the direct stream links'
   signer), tokens bound to the session id, the viewer's client id and the URL prefix, valid at

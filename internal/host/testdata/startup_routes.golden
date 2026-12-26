@@ -17,6 +17,7 @@ DELETE /api/v1/manga/source-refresh
 DELETE /api/v1/metadata-provider/filler
 DELETE /api/v1/metadata/parent
 DELETE /api/v1/onlinestream/cache
+DELETE /api/v1/playback/sessions/:id
 DELETE /api/v1/playlist
 DELETE /api/v1/profiles/:id
 DELETE /api/v1/profiles/me/favourites/:kind/:refId
@@ -123,6 +124,8 @@ GET /api/v1/nakama/room/available
 GET /api/v1/nakama/stream
 GET /api/v1/nakama/ws
 GET /api/v1/playback-manager/next-episode
+GET /api/v1/playback/hls/:id/*
+GET /api/v1/playback/sessions/:id
 GET /api/v1/playlist/episodes/:id
 GET /api/v1/playlists
 GET /api/v1/profiles
@@ -186,6 +189,7 @@ PATCH /api/v1/library/local-files
 PATCH /api/v1/library/local-files/super-update
 PATCH /api/v1/manga/preferences/:mediaId
 PATCH /api/v1/mediastream/settings
+PATCH /api/v1/playback/sessions/:id
 PATCH /api/v1/playlist
 PATCH /api/v1/profiles/:id
 PATCH /api/v1/profiles/me/entries/:mediaId

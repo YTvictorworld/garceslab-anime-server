@@ -122,6 +122,12 @@ type Module struct {
 	prepareEnabled atomic.Pointer[func(ctx context.Context, profileID int64) bool]
 	progressSub    *eventbus.Subscription[library.EpisodeProgressEvent]
 	progressDone   chan struct{}
+	// nativePlayer sends the players' events (the playback sessions' subtitles).
+	nativePlayer *nativeplayer.NativePlayer
+	// playback are the browsers' playback sessions (#100; nil if they couldn't be set up).
+	playback *playbackSessions
+	// clientID reads the request's client id (SetPorts).
+	clientID func(c echo.Context) string
 }
 
 // defaultShutdownTimeout: what Close waits for normally ends in milliseconds (a watch history
@@ -161,6 +167,9 @@ type Ports struct {
 	// PrepareNextEnabled reports whether a profile prepares the next episode (its player
 	// preference; nil: on).
 	PrepareNextEnabled func(ctx context.Context, profileID int64) bool
+	// Network is the request's network, "lan", "tailnet" or "internet" (the security module's
+	// classifier; #100: a browser's default quality).
+	Network func(c echo.Context) string
 }
 
 // SetPorts sets the ports of the module's routes; call it before Routes.
@@ -189,7 +198,12 @@ func (m *Module) SetPorts(ports Ports) {
 		MediaConsumptionDenied:    ports.MediaConsumptionDenied,
 		StrictFilesystemPathGuard: ports.StrictFilesystemPathGuard,
 		LocalFiles:                ports.LocalFiles,
+		Network:                   ports.Network,
 	})
+	m.clientID = ports.ClientID
+	if m.playback != nil {
+		m.handler.SetPlaybackSessions(m.playback.svc)
+	}
 }
 
 // Name is the module's folder name.
@@ -285,7 +299,10 @@ func New(deps Deps) *Module {
 		Releases:            deps.Releases,
 		Bus:                 deps.Bus,
 	})
+	// The browsers' playback sessions end with their viewer's session (set below, once built).
+	var sessionsOf *playbackSessions
 	m := &Module{
+		nativePlayer:    np,
 		deps:            deps,
 		shutdownTimeout: defaultShutdownTimeout,
 		videoCore:       vc,
@@ -310,6 +327,9 @@ func New(deps Deps) *Module {
 			Logger: deps.Logger,
 			// Garceslab Anime: the subtitle translation stops counting the device as a viewer.
 			OnStopped: func(clientID string, profileID int64) {
+				if sessionsOf != nil {
+					sessionsOf.svc.EndForClient(clientID)
+				}
 				if deps.Bus != nil {
 					eventbus.Publish(deps.Bus, eventbus.NewTopic[playback.StreamStoppedEvent](playback.StreamStoppedTopic),
 						playback.StreamStoppedEvent{ClientID: clientID, ProfileID: profileID})
@@ -318,6 +338,14 @@ func New(deps Deps) *Module {
 		}),
 	}
 	m.prepareNext = newPrepareNext(m, deps)
+	if ps, err := newPlaybackSessions(m, deps); err != nil {
+		if deps.Logger != nil {
+			deps.Logger.Error().Err(err).Msg("playback: Browsers' playback sessions are unavailable")
+		}
+	} else {
+		m.playback, sessionsOf = ps, ps
+		debridClient.SetBrowserSessions(browserSessions{svc: ps.svc})
+	}
 	return m
 }
 
@@ -366,6 +394,12 @@ func (m *Module) DirectStreams() player.DirectStreams { return m.directStreams }
 func (m *Module) Close() error {
 	if m.sessions != nil {
 		m.sessions.Close()
+	}
+	if m.playback != nil {
+		m.playback.close(m.coordinator)
+	}
+	if m.transcoder != nil {
+		m.transcoder.ClosePlaybackCassette()
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), m.shutdownTimeout)
 	defer cancel()

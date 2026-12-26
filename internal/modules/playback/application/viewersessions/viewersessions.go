@@ -91,7 +91,9 @@ func (e *SlotError) Unwrap() error { return e.Err }
 // direct session it took is released (that session only, by its id: #256); so is the relayed lane (#250), right away or when the start
 // fails later, but only if this start took it while it was free and nobody took it since.
 func (s *Service) Start(ctx context.Context, opts *playback.StartStreamOptions, device string) error {
-	direct := opts.PlaybackType.IsDirect()
+	// A browser's start (#100) takes a viewer session too: a repackaged stream is its own session
+	// on the server's converter, not the single relayed lane.
+	direct := opts.PlaybackType.TakesViewerSession()
 	releaseLane := func() {}
 	sessionID := ""
 	if direct {

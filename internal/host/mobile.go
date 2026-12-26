@@ -43,6 +43,9 @@ func mobileModuleRoutes(app *core.App) routeModules {
 	routes = append(routes, web.webRoutes)
 	if m := playbackModuleOf(app); m != nil {
 		m.SetPorts(playbackPorts(app, web.guards()))
+		if g := web.guards(); g != nil {
+			g.SetPlaybackLinkCheck(m.PlaybackLinkAllowed)
+		}
 		routes = append(routes, m.Routes)
 	}
 	if m := extensionsModuleOf(app); m != nil {

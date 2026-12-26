@@ -1,0 +1,36 @@
+package viewersessions
+
+import (
+	"context"
+	"testing"
+
+	playback "seanime/internal/modules/playback/contracts"
+	"seanime/internal/modules/profiles/contracts/sessions"
+
+	"github.com/stretchr/testify/require"
+)
+
+// A browser's start (#100) takes one of the three viewer sessions, not the single relayed lane:
+// its repackaged stream is its own session on the server's converter. A fourth device gets
+// LANES_FULL, as for direct play, and two browsers can start at once.
+func TestBrowserStartTakesAViewerSession(t *testing.T) {
+	e := newFailedStartEnv(t) // tv-a and tv-b already hold sessions
+	browser := func(ctx context.Context, client string) error {
+		return e.svc.Start(ctx, &playback.StartStreamOptions{ClientId: client, MediaId: 30, EpisodeNumber: 1, PlaybackType: playback.PlaybackTypeBrowser}, "Browser")
+	}
+	require.NoError(t, browser(e.carl, "laptop"))
+	require.False(t, e.laneBusy(), "the relayed lane stays free")
+	_, ok := e.reg.Get("laptop")
+	require.True(t, ok, "the browser holds a viewer session")
+
+	err := browser(e.dana, "phone") // another profile: a fourth session
+	var slotErr *SlotError
+	require.ErrorAs(t, err, &slotErr)
+	require.ErrorIs(t, err, sessions.ErrLanesFull)
+
+	e.reg.Release("tv-a", 0, 0, sessions.ReasonStopped)
+	require.NoError(t, browser(e.dana, "phone"), "a second browser at the same time")
+	require.True(t, playback.PlaybackTypeBrowser.TakesViewerSession())
+	require.False(t, playback.PlaybackTypeBrowser.IsDirect(), "the server relays it: never treated as a link the client plays itself")
+	require.False(t, playback.PlaybackTypeNativePlayer.TakesViewerSession())
+}

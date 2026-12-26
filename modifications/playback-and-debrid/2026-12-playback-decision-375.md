@@ -1,7 +1,7 @@
 # Playing any stream on any device: the playback decision (#375)
 
 Date: 2026-12
-Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/modules/playback/README.md`, `internal/modules/playback/contracts/matroska/metadata.go`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/playback/infrastructure/matroska/source.go`, `internal/modules/playback/domain/`, `internal/modules/playback/infrastructure/transcoder/cassette/`, `internal/modules/playback/infrastructure/loopback/`, `internal/util/http/filestream.go`, `internal/shared/logging/redact_error.go`, `internal/pgs/pgs.go`, `internal/modules/playback/infrastructure/transcoder/sidechannel/`, `internal/modules/security/`, `internal/modules/playback/infrastructure/playtoken/`, `internal/modules/playback/infrastructure/transcoder/videofile/`
+Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/modules/playback/README.md`, `internal/modules/playback/contracts/matroska/metadata.go`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/playback/infrastructure/matroska/source.go`, `internal/modules/playback/domain/`, `internal/modules/playback/infrastructure/transcoder/cassette/`, `internal/modules/playback/infrastructure/loopback/`, `internal/util/http/filestream.go`, `internal/shared/logging/redact_error.go`, `internal/pgs/pgs.go`, `internal/modules/playback/infrastructure/transcoder/sidechannel/`, `internal/modules/security/`, `internal/modules/playback/infrastructure/playtoken/`, `internal/modules/playback/infrastructure/transcoder/videofile/`, `internal/modules/playback/application/`, `internal/modules/playback/infrastructure/directstream/`, `internal/modules/playback/infrastructure/playbacksessions/`, `internal/modules/playback/webapi/`, `internal/modules/playback/contracts/streams.go`, `internal/modules/playback/module.go`, `internal/host/`
 
 ## 2026-12 (playback: describing a file and choosing how it plays on each device, #375)
 
@@ -126,3 +126,22 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   before). Second part of step 10 of the plan. Tests in `cassette/disk_test.go`,
   `cassette/multi_session_test.go`, `cassette/remote_input_test.go`,
   `cassette/playlist_target_test.go`.
+- **Browsers get a repackaged stream when they can't play the file as it is** (new
+  `application/playbacksession/`, `infrastructure/playbacksessions/`, `webapi/playback_sessions.go`,
+  `playback_sessions.go`; Seanime's debrid stream start `application/debridstream/`
+  (`start_stream.go`, `language_wait.go`, `slots.go`, `ports.go`, `repository.go`, new
+  `browser_start.go`), viewer sessions `application/viewersessions/viewersessions.go`, direct
+  stream manager (new `infrastructure/directstream/hls_watch.go`, `ports.go`), transcoder
+  repository (new `infrastructure/transcoder/playback_cassette.go`), `domain/startstream.go`,
+  `contracts/streams.go`, `module.go`, the security module's password check and
+  `internal/host/legacy.go`, `mobile.go`): a start with `"playbackType": "browser"`, its
+  capability profile and quality takes a viewer session, chooses its path once the link is ready
+  (`choosing_path`), plays directly through Seanime's relay when it can, and otherwise plays a
+  playback session that repackages the file or converts its audio, with its subtitles, links
+  signed for its viewer, plain errors and a decision log; old clients' starts are unchanged (the
+  start goldens pass as they were; only the route lists gained the new routes). Third part of
+  step 10 of the plan. Tests in `playbacksession/service_test.go`,
+  `debridstream/browser_start_test.go`, `viewersessions/browser_slot_test.go`,
+  `domain/startstream_test.go`, `webapi/playback_sessions_test.go`,
+  `security/webapi/server_auth_playback_test.go` and, with real ffmpeg,
+  `playbacksessions/fixtures_test.go`.

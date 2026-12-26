@@ -2412,6 +2412,50 @@
 // }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// playback_sessions
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// export function useGetPlaybackSession(id: string) {
+//     return useServerQuery<Playback_PlaybackSession>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_SESSIONS.GetPlaybackSession.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.PLAYBACK_SESSIONS.GetPlaybackSession.methods[0],
+//         queryKey: [API_ENDPOINTS.PLAYBACK_SESSIONS.GetPlaybackSession.key],
+//         enabled: true,
+//     })
+// }
+
+// export function usePatchPlaybackSession(id: string) {
+//     return useServerMutation<Playback_PlaybackSession, PatchPlaybackSession_Variables>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_SESSIONS.PatchPlaybackSession.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.PLAYBACK_SESSIONS.PatchPlaybackSession.methods[0],
+//         mutationKey: [API_ENDPOINTS.PLAYBACK_SESSIONS.PatchPlaybackSession.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function useDeletePlaybackSession(id: string) {
+//     return useServerMutation<boolean>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_SESSIONS.DeletePlaybackSession.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.PLAYBACK_SESSIONS.DeletePlaybackSession.methods[0],
+//         mutationKey: [API_ENDPOINTS.PLAYBACK_SESSIONS.DeletePlaybackSession.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function usePlaybackHLS(id: string) {
+//     return useServerQuery<string>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_SESSIONS.PlaybackHLS.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.PLAYBACK_SESSIONS.PlaybackHLS.methods[0],
+//         queryKey: [API_ENDPOINTS.PLAYBACK_SESSIONS.PlaybackHLS.key],
+//         enabled: true,
+//     })
+// }
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // playlist
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

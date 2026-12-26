@@ -4934,6 +4934,30 @@
           "typescriptType": "HibikeTorrent_BatchEpisodeFiles",
           "required": false,
           "descriptions": []
+        },
+        {
+          "name": "ClientProfile",
+          "jsonName": "clientProfile",
+          "goType": "ClientProfileBody",
+          "usedStructType": "ClientProfileBody",
+          "typescriptType": "Playback_ClientProfileBody",
+          "required": false,
+          "descriptions": [
+            "#100: a \"browser\" start's capabilities and the quality it asks for (\"\": the",
+            "default for its network). Old clients send neither.",
+            "",
+            "#100: a \"browser\" start's capabilities and the quality it asks for (\"\": the",
+            "default for its network). Old clients send neither."
+          ]
+        },
+        {
+          "name": "Quality",
+          "jsonName": "quality",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
         }
       ],
       "returns": "bool",
@@ -5485,6 +5509,194 @@
       "returns": "bool",
       "returnGoType": "bool",
       "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetPlaybackSession",
+    "trimmedName": "GetPlaybackSession",
+    "comments": [
+      "HandleGetPlaybackSession",
+      "",
+      "\t@summary returns a playback session: its decision, reasons, notice and a fresh link.",
+      "\t@desc It keeps the session alive (a paused player asks it every 30 s).",
+      "\t@returns webapi.PlaybackSession",
+      "\t@param id - string - true - \"The session id\"",
+      "\t@route /api/v1/playback/sessions/{id} [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "api": {
+      "summary": "returns a playback session: its decision, reasons, notice and a fresh link.",
+      "descriptions": [
+        "It keeps the session alive (a paused player asks it every 30 s)."
+      ],
+      "endpoint": "/api/v1/playback/sessions/{id}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "The session id"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "modules/playback/webapi.PlaybackSession",
+      "returnGoType": "modules/playback/webapi.PlaybackSession",
+      "returnTypescriptType": "Playback_PlaybackSession"
+    }
+  },
+  {
+    "name": "HandlePatchPlaybackSession",
+    "trimmedName": "PatchPlaybackSession",
+    "comments": [
+      "HandlePatchPlaybackSession",
+      "",
+      "\t@summary changes a playback session's audio track or quality.",
+      "\t@desc The server decides again for the same file and device; the answer has the new link.",
+      "\t@returns webapi.PlaybackSession",
+      "\t@param id - string - true - \"The session id\"",
+      "\t@route /api/v1/playback/sessions/{id} [PATCH]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "api": {
+      "summary": "changes a playback session's audio track or quality.",
+      "descriptions": [
+        "The server decides again for the same file and device; the answer has the new link."
+      ],
+      "endpoint": "/api/v1/playback/sessions/{id}",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "The session id"
+          ]
+        }
+      ],
+      "bodyFields": [
+        {
+          "name": "AudioTrack",
+          "jsonName": "audioTrack",
+          "goType": "int64",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Quality",
+          "jsonName": "quality",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/playback/webapi.PlaybackSession",
+      "returnGoType": "modules/playback/webapi.PlaybackSession",
+      "returnTypescriptType": "Playback_PlaybackSession"
+    }
+  },
+  {
+    "name": "HandleDeletePlaybackSession",
+    "trimmedName": "DeletePlaybackSession",
+    "comments": [
+      "HandleDeletePlaybackSession",
+      "",
+      "\t@summary ends a playback session (the player closed).",
+      "\t@returns bool",
+      "\t@param id - string - true - \"The session id\"",
+      "\t@route /api/v1/playback/sessions/{id} [DELETE]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "api": {
+      "summary": "ends a playback session (the player closed).",
+      "descriptions": [],
+      "endpoint": "/api/v1/playback/sessions/{id}",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "The session id"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandlePlaybackHLS",
+    "trimmedName": "PlaybackHLS",
+    "comments": [
+      "HandlePlaybackHLS",
+      "",
+      "\t@summary serves a playback session's playlists and segments.",
+      "\t@desc master.m3u8, {quality}/index.m3u8, {quality}/segment-{n}.ts, audio/{track}/index.m3u8 and audio/{track}/segment-{n}.ts, with the session's token.",
+      "\t@returns string",
+      "\t@param id - string - true - \"The session id\"",
+      "\t@route /api/v1/playback/hls/{id}/* [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "api": {
+      "summary": "serves a playback session's playlists and segments.",
+      "descriptions": [
+        "master.m3u8, {quality}/index.m3u8, {quality}/segment-{n}.ts, audio/{track}/index.m3u8 and audio/{track}/segment-{n}.ts, with the session's token."
+      ],
+      "endpoint": "/api/v1/playback/hls/{id}/*",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "The session id"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "string",
+      "returnGoType": "string",
+      "returnTypescriptType": "string"
     }
   },
   {

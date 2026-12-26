@@ -123,6 +123,10 @@ jobs:
         env:
           MEDIA_FIXTURES: "1"
         run: go test -count=1 -run 'TestFixture' -v ./internal/modules/playback/infrastructure/transcoder/sidechannel/
+      - name: Browsers' playback sessions end to end (#100)
+        env:
+          MEDIA_FIXTURES: "1"
+        run: go test -count=1 -run 'TestFixture' -v ./internal/modules/playback/infrastructure/playbacksessions/
 
   web:
     name: Web (build, audit)

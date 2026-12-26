@@ -87,7 +87,16 @@ start):
 MEDIA_FIXTURES=1 go test ./internal/modules/playback/infrastructure/transcoder/sidechannel -run TestFixture -v
 ```
 
-CI's **Media fixtures** job installs ffmpeg and runs all three on every pull request.
+`internal/modules/playback/infrastructure/playbacksessions/fixtures_test.go` runs a browser's playback
+session end to end: the test videos behind a fake debrid link, the decision for a Chrome-like
+profile, the session's playlists and segments (E-AC-3 converted to AAC, the video copied), its
+subtitles from the side channel, and the decision log without any link or token:
+
+```sh
+MEDIA_FIXTURES=1 go test ./internal/modules/playback/infrastructure/playbacksessions -run TestFixture -v
+```
+
+CI's **Media fixtures** job installs ffmpeg and runs all four on every pull request.
 
 ## The web's copy of their headers
 

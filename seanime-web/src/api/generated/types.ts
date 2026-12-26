@@ -3755,7 +3755,12 @@ export type DebridClient_FilePreview = {
  * - Filename: streams.go
  * - Package: modules/playback/contracts
  */
-export type DebridClient_StreamPlaybackType = "none" | "noneAndAwait" | "default" | "nativeplayer" | "externalPlayerLink"
+export type DebridClient_StreamPlaybackType = "none" |
+    "noneAndAwait" |
+    "default" |
+    "nativeplayer" |
+    "externalPlayerLink" |
+    "browser"
 
 /**
  * - Filepath: internal/modules/playback/contracts/streams.go
@@ -4536,6 +4541,91 @@ export type VideoCore_VideoSubtitleTrack = {
     type?: string
     default?: boolean
     useLibassRenderer?: boolean
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Modules/Playback/Webapi
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Package: modules/playback/webapi
+ * @description
+ *  PlaybackAudioTrack is one audio track of the file.
+ */
+export type Playback_PlaybackAudioTrack = {
+    track: number
+    language?: string
+    name?: string
+    codec: string
+    channels: number
+    default: boolean
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Package: modules/playback/webapi
+ * @description
+ *  PlaybackDecisionAudio is the chosen audio track's plan.
+ */
+export type Playback_PlaybackDecisionAudio = {
+    action: string
+    track: number
+    codec: string
+    channels: number
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Package: modules/playback/webapi
+ * @description
+ *  PlaybackDecisionVideo is the video's plan in a playback session's answer.
+ */
+export type Playback_PlaybackDecisionVideo = {
+    action: string
+    codec: string
+    tiers?: Array<string>
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Package: modules/playback/webapi
+ * @description
+ *  PlaybackSession is a playback session as its viewer sees it (plan §8.3).
+ */
+export type Playback_PlaybackSession = {
+    sessionId: string
+    path: string
+    quality: string
+    qualities?: Array<string>
+    video: Playback_PlaybackDecisionVideo
+    audio: Playback_PlaybackDecisionAudio
+    reasons?: Array<string>
+    notice: string
+    sourceBitrateKbps: number
+    playUrl: string
+    network: string
+    audioTracks?: Array<Playback_PlaybackAudioTrack>
+    subtitleTracks?: Array<Playback_PlaybackSubtitleTrack>
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Package: modules/playback/webapi
+ * @description
+ *  PlaybackSubtitleTrack is one subtitle track of the file.
+ */
+export type Playback_PlaybackSubtitleTrack = {
+    track: number
+    language?: string
+    name?: string
+    kind: string
+    forced?: boolean
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

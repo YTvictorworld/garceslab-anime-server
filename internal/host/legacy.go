@@ -55,6 +55,10 @@ func newSettingsStores() core.SettingsStores {
 // owns the logger, the configuration and the databases. It shrinks as core.App empties out and
 // goes away with it (refactor step S-19).
 func legacyDeps(app *core.App, bus *eventbus.Bus, guards *security.Guards) Deps {
+	// A playback session's links carry its own token, which the password check accepts (#100).
+	if m := playbackModuleOf(app); m != nil && guards != nil {
+		guards.SetPlaybackLinkCheck(m.PlaybackLinkAllowed)
+	}
 	return Deps{
 		Logger:    *app.Logger,
 		Bus:       bus,
@@ -371,6 +375,7 @@ func playbackPorts(app *core.App, guards *security.Guards) playback.Ports {
 		OnPlaying:         app.OnDirectSessionPlaying,
 		ClientID:          security.RequestClientID,
 		ClientPlatform:    security.RequestClientPlatform,
+		Network:           security.RequestNetwork,
 		// The direct stream routes' access checks and the library's local files (S-15 (d)).
 		MediaConsumptionGuard:     guards.GuardMediaConsumption,
 		MediaConsumptionDenied:    guards.MediaConsumptionDenied,
