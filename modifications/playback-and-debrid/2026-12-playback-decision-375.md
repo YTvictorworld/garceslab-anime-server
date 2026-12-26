@@ -54,3 +54,14 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   decision (step 7 of the plan). The loopback source reads the upstream in 8 MiB chunks, so a
   seek downloads little. Tests in `cassette/copy_source_test.go` and, with real ffmpeg on the
   generated test videos, `cassette/copy_paths_fixtures_test.go` (CI's Media fixtures job).
+- **Fixes from the review of steps 5–7** (Seanime's cassette: `source.go`, `pipeline.go`,
+  `keyframe.go`, `tracker.go`, `cassette.go`; `infrastructure/loopback/`): ffmpeg and ffprobe
+  reading the loopback source run without any proxy setting (ffmpeg sends an http input,
+  127.0.0.1 included, through the proxy `http_proxy` names, and the URL holds the session's
+  secret); Seanime's client tracker forgets a session once it is closed (its maps grew with
+  every random session key); the loopback source refuses a ranged answer that starts at another
+  offset than asked (it would be cached at the wrong place), asks the service for the file's
+  size without holding the session's lock (one request for all the readers waiting), and
+  answers a connection from another machine with the same 404 as an unknown session, without a
+  log line. Tests in `cassette/remote_input_test.go`, `cassette/multi_session_test.go`,
+  `loopback/server_test.go`.

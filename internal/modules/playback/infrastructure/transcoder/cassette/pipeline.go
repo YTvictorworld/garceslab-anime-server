@@ -637,6 +637,7 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 		Msgf("cassette: spawning ffmpeg")
 
 	cmd := util.NewCmdCtx(context.Background(), p.settings.FfmpegPath, args...)
+	cmd.Env = loopbackEnv(p.session.Input) // the loopback URL's secret never goes through a proxy
 
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {

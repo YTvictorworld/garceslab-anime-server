@@ -1,6 +1,11 @@
 package cassette
 
-import "seanime/internal/modules/playback/infrastructure/transcoder/videofile"
+import (
+	"os"
+	"strings"
+
+	"seanime/internal/modules/playback/infrastructure/transcoder/videofile"
+)
 
 // SessionKey names a transcode session. Several people can each have their own session at once
 // (plan #100, step 5): a session is found by its key, not by the one file being played, and
@@ -66,6 +71,27 @@ func remoteInputArgs(remote bool) []string {
 		"-protocol_whitelist", "http,tcp",
 		"-format_whitelist", "matroska,webm,mov,mp4,m4a,3gp,3g2,mj2",
 	}
+}
+
+// loopbackEnv is the environment of an ffmpeg or ffprobe that reads input: for the server's
+// loopback source (an http URL on 127.0.0.1) it is this process's environment without any proxy
+// setting, and with no_proxy naming the loopback addresses. ffmpeg sends an http input through
+// the proxy http_proxy names, 127.0.0.1 included, and the URL carries the session's secret: it
+// must never leave the machine. Nil (inherit the environment) for any other input.
+func loopbackEnv(input string) []string {
+	if !strings.HasPrefix(input, "http://127.0.0.1:") && !strings.HasPrefix(input, "http://localhost:") {
+		return nil
+	}
+	env := make([]string, 0, len(os.Environ())+1)
+	for _, kv := range os.Environ() {
+		name, _, _ := strings.Cut(kv, "=")
+		switch strings.ToLower(name) {
+		case "http_proxy", "https_proxy", "all_proxy", "no_proxy":
+			continue
+		}
+		env = append(env, kv)
+	}
+	return append(env, "no_proxy=127.0.0.1,localhost")
 }
 
 // ladderFor is the session's quality ladder: a copy session's is the original quality alone,

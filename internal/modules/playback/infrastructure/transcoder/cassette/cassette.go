@@ -219,6 +219,7 @@ func (c *Cassette) destroySession(key SessionKey) {
 		return
 	}
 	v.(*Session).Destroy()
+	c.tracker.sessionClosed(key)
 }
 
 // CloseSession ends one session: its ffmpeg processes stop and its segments are removed. The
@@ -229,6 +230,7 @@ func (c *Cassette) CloseSession(key SessionKey) bool {
 		return false
 	}
 	v.(*Session).Destroy()
+	c.tracker.sessionClosed(key)
 	return true
 }
 

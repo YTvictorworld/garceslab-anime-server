@@ -119,10 +119,35 @@ func (u *HTTPUpstream) Open(ctx context.Context, start, end int64) (io.ReadClose
 		resp.Body.Close()
 		return nil, fmt.Errorf("%w: the service doesn't answer ranged requests", ErrSourceUnreadable)
 	}
+	if resp.StatusCode == http.StatusPartialContent {
+		// The bytes are written to the cache at the offset asked for: an answer that starts
+		// elsewhere would put the wrong bytes there for every later reader.
+		if got, ok := contentRangeStart(resp.Header.Get("Content-Range")); !ok || got != start {
+			resp.Body.Close()
+			return nil, fmt.Errorf("%w: the service answered another part of the file", ErrSourceUnreadable)
+		}
+	}
 	return struct {
 		io.Reader
 		io.Closer
 	}{io.LimitReader(resp.Body, end-start+1), resp.Body}, nil
+}
+
+// contentRangeStart reads the first byte of a "bytes <start>-<end>/<size>" Content-Range.
+func contentRangeStart(v string) (int64, bool) {
+	rest, ok := strings.CutPrefix(v, "bytes ")
+	if !ok {
+		return 0, false
+	}
+	first, _, ok := strings.Cut(rest, "-")
+	if !ok {
+		return 0, false
+	}
+	n, err := strconv.ParseInt(strings.TrimSpace(first), 10, 64)
+	if err != nil || n < 0 {
+		return 0, false
+	}
+	return n, true
 }
 
 // get sends one ranged GET, trying again on 429, 5xx and connection failures.

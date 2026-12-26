@@ -29,8 +29,13 @@ type ClientTracker struct {
 
 	cassette      *Cassette
 	deletedStream chan SessionKey
-	logger        *zerolog.Logger
-	killCh        chan struct{}
+	// closedSession carries the sessions ended by CloseSession or destroyed: the tracker forgets
+	// them (with random keys per playback, keeping them would grow its maps without end).
+	closedSession chan SessionKey
+	// inspect runs a function on the loop (tests read the tracker's maps through it).
+	inspect chan func()
+	logger  *zerolog.Logger
+	killCh  chan struct{}
 }
 
 // NewClientTracker creates and starts a client tracker
@@ -43,6 +48,8 @@ func NewClientTracker(c *Cassette) *ClientTracker {
 		audioActive:   make(map[SessionKey]map[int32]time.Time),
 		cassette:      c,
 		deletedStream: make(chan SessionKey, 256),
+		closedSession: make(chan SessionKey, 64),
+		inspect:       make(chan func()),
 		logger:        c.logger,
 		killCh:        make(chan struct{}),
 	}
@@ -104,6 +111,12 @@ func (t *ClientTracker) loop() (stopped bool) {
 
 		case key := <-t.deletedStream:
 			t.maybeDestroySession(key)
+
+		case key := <-t.closedSession:
+			t.forgetSession(key)
+
+		case f := <-t.inspect:
+			f()
 		}
 	}
 }
@@ -224,6 +237,29 @@ func (t *ClientTracker) killSessionIfDead(key SessionKey) bool {
 		}
 	}()
 	return true
+}
+
+// sessionClosed tells the tracker a session ended, so it forgets it. It waits only for the loop
+// to take the key (the loop never waits for the caller), or for the tracker to stop.
+func (t *ClientTracker) sessionClosed(key SessionKey) {
+	select {
+	case t.closedSession <- key:
+	case <-t.killCh:
+	}
+}
+
+// forgetSession drops everything the tracker keeps about an ended session: its last use, its
+// pipelines' last requests, and the clients that were playing it.
+func (t *ClientTracker) forgetSession(key SessionKey) {
+	delete(t.lastUsage, key)
+	delete(t.qualityActive, key)
+	delete(t.audioActive, key)
+	for client, info := range t.clients {
+		if info.Session == key {
+			delete(t.clients, client)
+			delete(t.visitDate, client)
+		}
+	}
 }
 
 func (t *ClientTracker) maybeDestroySession(key SessionKey) {

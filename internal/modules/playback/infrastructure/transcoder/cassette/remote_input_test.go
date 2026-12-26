@@ -65,3 +65,55 @@ func indexOf(xs []string, x string) int {
 	}
 	return -1
 }
+
+// ffmpeg sends an http input through the proxy http_proxy names, 127.0.0.1 included: the
+// loopback URL (and its secret) would leave the machine. ffmpeg reading the loopback source runs
+// without any proxy setting and with no_proxy naming the loopback addresses; a local file's
+// ffmpeg keeps the server's environment.
+func TestLoopbackInputNeverGoesThroughAProxy(t *testing.T) {
+	t.Setenv("http_proxy", "http://192.0.2.10:3128")
+	t.Setenv("HTTPS_PROXY", "http://192.0.2.10:3128")
+	t.Setenv("no_proxy", "example.invalid")
+	envFile := filepath.Join(t.TempDir(), "env")
+	ffmpeg := writeScript(t, "ffmpeg", `env > '`+envFile+`'
+out=""; start=0; prev=""
+for a in "$@"; do
+	if [ "$prev" = "-segment_start_number" ]; then start=$a; fi
+	prev=$a; out=$a
+done
+f=$(printf "$out" "$start"); : > "$f"; echo "${f##*/}"
+read -r _ || true`)
+	c := newTestCassette(t, ffmpeg, writeScript(t, "ffprobe", sixKeyframes))
+
+	env := func(src Source) string {
+		t.Helper()
+		require.NoError(t, os.WriteFile(envFile, nil, 0o644))
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_, err := c.SessionVideoSegment(ctx, src, P480, 0, "client")
+		require.NoError(t, err)
+		waitKeyframesSaved(t, c, src.Hash)
+		b, err := os.ReadFile(envFile)
+		require.NoError(t, err)
+		return string(b)
+	}
+
+	remote := remoteSource("session-proxy", "http://127.0.0.1:43999/source/session-proxy?k=FAKEsecret")
+	remote.Remote = true
+	got := env(remote)
+	require.NotContains(t, got, "192.0.2.10")
+	require.Contains(t, got, "no_proxy=127.0.0.1,localhost\n")
+	require.NotContains(t, got, "example.invalid")
+
+	local := env(FileSource("/media/local.mkv", "localhash-proxy", charMediaInfos()[0].info))
+	require.Contains(t, local, "http_proxy=http://192.0.2.10:3128")
+}
+
+func TestLoopbackEnv(t *testing.T) {
+	t.Setenv("ALL_PROXY", "socks5://192.0.2.10:1080")
+	require.Nil(t, loopbackEnv("/media/file.mkv"))
+	require.Nil(t, loopbackEnv("https://example.invalid/file.mkv"))
+	env := strings.Join(loopbackEnv("http://127.0.0.1:1234/source/x?k=s"), "\n")
+	require.NotContains(t, env, "192.0.2.10")
+	require.Contains(t, env, "no_proxy=127.0.0.1,localhost")
+}

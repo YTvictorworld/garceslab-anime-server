@@ -76069,6 +76069,24 @@
         "comments": []
       },
       {
+        "name": "closedSession",
+        "jsonName": "closedSession",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "inspect",
+        "jsonName": "inspect",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "logger",
         "jsonName": "logger",
         "goType": "zerolog.Logger",

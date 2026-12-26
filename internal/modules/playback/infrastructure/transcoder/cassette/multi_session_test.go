@@ -192,3 +192,56 @@ func TestSessionsByKey_Concurrent(t *testing.T) {
 		}
 	}
 }
+
+// trackerState reads, on the tracker's loop, how many sessions and clients it remembers.
+func trackerState(t *testing.T, c *Cassette, key SessionKey) (usage, qualities, audios, clients bool) {
+	t.Helper()
+	done := make(chan struct{})
+	select {
+	case c.tracker.inspect <- func() {
+		defer close(done)
+		_, usage = c.tracker.lastUsage[key]
+		_, qualities = c.tracker.qualityActive[key]
+		_, audios = c.tracker.audioActive[key]
+		for _, info := range c.tracker.clients {
+			if info.Session == key {
+				clients = true
+			}
+		}
+	}:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the tracker's loop didn't answer")
+	}
+	<-done
+	return
+}
+
+// Every remote playback has its own random session key: once CloseSession ends a session, the
+// client tracker forgets it (its last use, its pipelines' last requests and its clients), or its
+// maps would grow with every episode played.
+func TestCloseSessionForgetsTheSessionInTheTracker(t *testing.T) {
+	c := newTestCassette(t, wholeFileFfmpeg(t), writeScript(t, "ffprobe", sixKeyframes))
+	keep := remoteSource("session-keep", "/media/episode.mkv")
+	keyedSegment(t, c, keep, 0, "sam")
+	for i := range 5 {
+		src := remoteSource(fmt.Sprintf("session-%d", i), "/media/episode.mkv")
+		keyedSegment(t, c, src, 0, fmt.Sprintf("viewer-%d", i))
+		waitKeyframesSaved(t, c, src.Hash)
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		_, err := c.SessionAudioSegment(ctx, src, 0, 0, fmt.Sprintf("viewer-%d", i))
+		cancel()
+		require.NoError(t, err)
+		require.Eventually(t, func() bool {
+			u, q, a, cl := trackerState(t, c, src.Key)
+			return u && q && a && cl
+		}, 5*time.Second, 5*time.Millisecond, "the tracker follows the session")
+
+		require.True(t, c.CloseSession(src.Key))
+		require.Eventually(t, func() bool {
+			u, q, a, cl := trackerState(t, c, src.Key)
+			return !u && !q && !a && !cl
+		}, 5*time.Second, 5*time.Millisecond, "the tracker forgot the closed session")
+	}
+	u, q, _, cl := trackerState(t, c, keep.Key)
+	require.True(t, u && q && cl, "a session still open is still followed")
+}

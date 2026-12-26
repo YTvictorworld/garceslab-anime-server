@@ -356,7 +356,7 @@ func TestServer_StalledService(t *testing.T) {
 
 func TestServer_RefusesWhatIsntFromThisMachine(t *testing.T) {
 	debrid := newFakeDebrid(t, 10_000)
-	s, _ := newServer(t)
+	s, logs := newServer(t)
 	up, _ := fastUpstream(debrid.link())
 	u, err := s.Register("s1", up)
 	require.NoError(t, err)
@@ -370,8 +370,13 @@ func TestServer_RefusesWhatIsntFromThisMachine(t *testing.T) {
 		req.Header.Set("X-Real-IP", "127.0.0.1")
 		rec := httptest.NewRecorder()
 		s.ServeHTTP(rec, req)
-		require.Equal(t, http.StatusForbidden, rec.Code, remote)
+		require.Equal(t, http.StatusNotFound, rec.Code, remote)
+		// The same answer as an unknown session: nothing says this listener is the one.
+		unknown := httptest.NewRecorder()
+		s.ServeHTTP(unknown, httptest.NewRequest(http.MethodGet, "/source/nobody?k=x", nil))
+		require.Equal(t, unknown.Body.String(), rec.Body.String(), remote)
 	}
+	require.Empty(t, logs.String(), "a refused request writes no log line")
 	// From this machine, headers that claim another address change nothing.
 	for _, remote := range []string{"127.0.0.1:5555", "[::1]:5555"} {
 		req := httptest.NewRequest(http.MethodGet, parsed.RequestURI(), nil)
@@ -535,4 +540,150 @@ func TestServer_ExpiresInTheMiddle(t *testing.T) {
 	require.Equal(t, http.StatusPartialContent, resp.StatusCode)
 	require.Less(t, len(body), 2000, "the answer was cut")
 	require.ErrorIs(t, s.Failure("s1"), ErrSourceExpired)
+}
+
+// A service that answers a ranged request with another part of the file (a 206 whose
+// Content-Range starts elsewhere) is an error: those bytes would be cached at the wrong offset
+// and served to every later reader.
+func TestServer_RefusesAnAnswerForAnotherPartOfTheFile(t *testing.T) {
+	file := make([]byte, 10_000)
+	_, _ = rand.Read(file)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var start, end int64
+		_, _ = fmt.Sscanf(r.Header.Get("Range"), "bytes=%d-%d", &start, &end)
+		end = min(end, int64(len(file))-1)
+		if start > 0 {
+			start, end = 0, min(end-start, int64(len(file))-1) // always the file's start
+		}
+		w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end, len(file)))
+		w.WriteHeader(http.StatusPartialContent)
+		_, _ = w.Write(file[start : end+1])
+	}))
+	t.Cleanup(srv.Close)
+	s, _ := newServer(t)
+	up, _ := fastUpstream(srv.URL + "/f.mkv")
+	u, err := s.Register("s1", up)
+	require.NoError(t, err)
+
+	a := get(t, u, "bytes=5000-5099", http.MethodGet)
+	require.Equal(t, http.StatusBadGateway, a.status)
+	// Nothing misplaced was cached: the start is still served right, and 5000.. still fails.
+	a = get(t, u, "bytes=0-99", http.MethodGet)
+	require.Equal(t, http.StatusPartialContent, a.status)
+	require.Equal(t, file[:100], a.body)
+	a = get(t, u, "bytes=5000-5099", http.MethodGet)
+	require.NotEqual(t, file[5000:5100], a.body)
+
+	for _, v := range []string{"", "bytes */10000", "bytes x-9/10", "items 0-9/10"} {
+		_, ok := contentRangeStart(v)
+		require.False(t, ok, v)
+	}
+	n, ok := contentRangeStart("bytes 42-99/100")
+	require.True(t, ok)
+	require.EqualValues(t, 42, n)
+}
+
+// blockingUpstream answers Size only when released, and counts the calls.
+type blockingUpstream struct {
+	release chan struct{}
+	mu      sync.Mutex
+	calls   int
+	file    []byte
+}
+
+func (b *blockingUpstream) Size(ctx context.Context) (int64, error) {
+	b.mu.Lock()
+	b.calls++
+	b.mu.Unlock()
+	select {
+	case <-b.release:
+		return int64(len(b.file)), nil
+	case <-ctx.Done():
+		return 0, ctx.Err()
+	}
+}
+
+func (b *blockingUpstream) Open(_ context.Context, start, end int64) (io.ReadCloser, error) {
+	return io.NopCloser(bytes.NewReader(b.file[start : end+1])), nil
+}
+
+// Asking the service for the file's size (minutes on a slow one) holds no lock: the readers that
+// come meanwhile wait for that one answer (one request, not one each), a reader that gives up
+// stops waiting, and ending the session isn't held up.
+func TestServer_SizeRequestHoldsNoLock(t *testing.T) {
+	up := &blockingUpstream{release: make(chan struct{}), file: bytes.Repeat([]byte("x"), 1000)}
+	s, _ := newServer(t)
+	u, err := s.Register("s1", up)
+	require.NoError(t, err)
+	_, err = s.Register("s2", up)
+	require.NoError(t, err)
+
+	results := make(chan int, 2)
+	for range 2 {
+		go func() {
+			req, _ := http.NewRequest(http.MethodGet, u, nil)
+			req.Header.Set("Range", "bytes=0-9")
+			resp, err := http.DefaultClient.Do(req)
+			if err != nil {
+				results <- 0
+				return
+			}
+			_, _ = io.Copy(io.Discard, resp.Body)
+			resp.Body.Close()
+			results <- resp.StatusCode
+		}()
+	}
+	require.Eventually(t, func() bool {
+		up.mu.Lock()
+		defer up.mu.Unlock()
+		return up.calls == 1
+	}, 5*time.Second, 5*time.Millisecond)
+
+	// A reader that gives up stops waiting.
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	_, err = http.DefaultClient.Do(req)
+	require.Error(t, err)
+
+	close(up.release)
+	require.Equal(t, http.StatusPartialContent, <-results)
+	require.Equal(t, http.StatusPartialContent, <-results)
+	up.mu.Lock()
+	require.Equal(t, 1, up.calls, "one size request for the readers that waited")
+	up.mu.Unlock()
+}
+
+// Ending a session while its size request is in flight returns at once, and the cache made from
+// the late answer doesn't outlive the session.
+func TestServer_UnregisterDuringSizeRequest(t *testing.T) {
+	up := &blockingUpstream{release: make(chan struct{}), file: bytes.Repeat([]byte("x"), 1000)}
+	s, _ := newServer(t)
+	u, err := s.Register("s1", up)
+	require.NoError(t, err)
+	status := make(chan int, 1)
+	go func() {
+		resp, err := http.Get(u)
+		if err != nil {
+			status <- 0
+			return
+		}
+		resp.Body.Close()
+		status <- resp.StatusCode
+	}()
+	require.Eventually(t, func() bool {
+		up.mu.Lock()
+		defer up.mu.Unlock()
+		return up.calls == 1
+	}, 5*time.Second, 5*time.Millisecond)
+
+	done := make(chan struct{})
+	go func() { s.Unregister("s1"); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Unregister waited for the size request")
+	}
+	close(up.release)
+	require.Equal(t, http.StatusBadGateway, <-status)
 }

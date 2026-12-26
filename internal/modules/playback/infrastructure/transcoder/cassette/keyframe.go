@@ -367,6 +367,7 @@ func extractKeyframes(
 		"-of", "csv=print_section=0",
 		path,
 	)
+	cmd.Env = loopbackEnv(path) // the loopback URL's secret never goes through a proxy
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
 	// Don't let Wait hang on output a killed ffprobe's children still hold.

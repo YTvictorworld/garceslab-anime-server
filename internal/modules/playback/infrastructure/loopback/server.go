@@ -62,6 +62,9 @@ type session struct {
 	size    int64
 	cache   *httputil.FileStream
 	failure error // ErrSourceExpired once the link expired (sticky)
+	// preparing is closed when the size request in flight ends (nil: none): the first reader
+	// asks the service, the others wait for its answer without holding mu.
+	preparing chan struct{}
 }
 
 // New starts the listener on 127.0.0.1 with a random port.
@@ -206,8 +209,9 @@ func (s *Server) lookup(r *http.Request) *session {
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if !fromLoopback(r.RemoteAddr) {
-		s.logger.Warn().Msg("loopback: refused a request that didn't come from this machine")
-		http.Error(w, "forbidden", http.StatusForbidden)
+		// The same answer as an unknown session, and no log line per request: nothing tells a
+		// prober on another machine that this listener is the one, and nobody can fill the log.
+		http.NotFound(w, r)
 		return
 	}
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
@@ -367,16 +371,58 @@ func errorText(err error) string {
 	return "read failed"
 }
 
-// prepare returns the file's size and cache, reading the size and creating the cache once.
+// prepare returns the file's size and cache, reading the size and creating the cache once. The
+// size request (which may wait minutes on a slow service) runs without holding the session's
+// lock: one reader asks, the others wait for it or for their own request to end, and a close
+// meanwhile isn't held up.
 func (sess *session) prepare(serverCtx, reqCtx context.Context, logger *zerolog.Logger) (int64, *httputil.FileStream, error) {
-	sess.mu.Lock()
-	defer sess.mu.Unlock()
-	if sess.failure != nil {
-		return 0, nil, sess.failure
+	for {
+		sess.mu.Lock()
+		if sess.failure != nil {
+			err := sess.failure
+			sess.mu.Unlock()
+			return 0, nil, err
+		}
+		if sess.cache != nil {
+			size, cache := sess.size, sess.cache
+			sess.mu.Unlock()
+			return size, cache, nil
+		}
+		if wait := sess.preparing; wait != nil {
+			sess.mu.Unlock()
+			select {
+			case <-wait:
+				continue // the other reader is done: use its answer, or ask again if it failed
+			case <-reqCtx.Done():
+				return 0, nil, reqCtx.Err()
+			}
+		}
+		done := make(chan struct{})
+		sess.preparing = done
+		sess.mu.Unlock()
+
+		size, cache, err := sess.fetchSize(serverCtx, reqCtx, logger)
+
+		sess.mu.Lock()
+		sess.preparing = nil
+		close(done)
+		if err == nil && sess.failure != nil {
+			// Closed while asking: the cache must not outlive the session.
+			err = sess.failure
+			sess.mu.Unlock()
+			_ = cache.Close()
+			return 0, nil, err
+		}
+		if err == nil {
+			sess.size, sess.cache = size, cache
+		}
+		sess.mu.Unlock()
+		return size, cache, err
 	}
-	if sess.cache != nil {
-		return sess.size, sess.cache, nil
-	}
+}
+
+// fetchSize asks the service for the file's size and creates the cache for it.
+func (sess *session) fetchSize(serverCtx, reqCtx context.Context, logger *zerolog.Logger) (int64, *httputil.FileStream, error) {
 	size, err := sess.upstream.Size(reqCtx)
 	if err != nil {
 		return 0, nil, err
@@ -385,7 +431,6 @@ func (sess *session) prepare(serverCtx, reqCtx context.Context, logger *zerolog.
 	if err != nil {
 		return 0, nil, fmt.Errorf("%w: no room for the cache", ErrSourceUnreadable)
 	}
-	sess.size, sess.cache = size, cache
 	return size, cache, nil
 }
 
