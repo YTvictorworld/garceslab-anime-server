@@ -273,6 +273,14 @@ func (s *Service) decide(ctx context.Context, id string, desc domain.Source, p d
 	}
 }
 
+// samePlan reports whether two decisions make the same stream: everything but the quality's name
+// and the reasons.
+func samePlan(a, b domain.Decision) bool {
+	a.Quality, b.Quality = "", ""
+	a.Reasons, b.Reasons = nil, nil
+	return reflect.DeepEqual(a, b)
+}
+
 func firstReason(d domain.Decision) string {
 	if len(d.Reasons) > 0 {
 		return strings.TrimSuffix(d.Reasons[0], ".")
@@ -330,11 +338,13 @@ func (s *Service) Patch(ctx context.Context, id, clientID string, p PatchRequest
 	}
 	s.log(id, clientID, profile, network, desc, d, notice)
 
-	// The same decision as the session's: nothing to reopen (the player keeps its link and
-	// doesn't reload; Auto asking again while no slot is free gets the same step-down).
+	// The same plan as the session's: nothing to reopen (the player keeps its link and doesn't
+	// reload; Auto asking again while no slot is free gets the same step-down; Auto and Original
+	// both playing the original copied are the same stream). Only the labels change: the
+	// quality, the reasons, the notice.
 	s.mu.Lock()
-	if s.sessions[id] == sess && sess.notice == notice && reflect.DeepEqual(sess.decision, d) {
-		sess.request = req
+	if s.sessions[id] == sess && samePlan(sess.decision, d) {
+		sess.request, sess.decision, sess.notice = req, d, notice
 		sess.lastUsed = s.opts.Now()
 		if release != nil && sess.release == nil {
 			sess.release = release

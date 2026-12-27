@@ -911,3 +911,35 @@ func TestAutoOriginalStallStepsDownToAConvertedTier(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, domain.PathFull, v.Decision.Path, "the retry converts: the stall is remembered")
 }
+
+// Review of #376: picking Auto (or Original) in the menu while the session plays the original
+// copied changes only the labels: the same stream, so the session isn't reopened and the player
+// doesn't reload. A stall whose conversion has no slot keeps the copied stream too, with the
+// notice.
+func TestPatchBetweenAutoAndOriginalOnTheSameCopyKeepsTheSession(t *testing.T) {
+	h := newHarness(t, h264(domain.AudioStream{Codec: domain.AudioAAC, Channels: 2, Default: true}))
+	c, err := choose(t, h, "", domain.NetworkTailnet, true)
+	require.NoError(t, err)
+	require.Equal(t, domain.QualityAuto, c.Decision.Quality)
+	id := c.Session.SessionID
+	for _, q := range []string{"original", "auto", "original"} {
+		q := q
+		v, err := h.svc.Patch(context.Background(), id, "laptop", PatchRequest{Quality: &q})
+		require.NoError(t, err)
+		require.Equal(t, domain.PathRemux, v.Decision.Path)
+		require.Equal(t, domain.Quality(q), v.Decision.Quality, "the label follows the pick")
+		require.Contains(t, v.PlayURL, "&r=0", "not reopened")
+	}
+	require.True(t, h.tc.has(id+"-0"))
+	require.False(t, h.tc.has(id+"-1"))
+
+	b := &fakeBudget{err: ErrConversionBusy}
+	h2 := withBudget(t, h264(domain.AudioStream{Codec: domain.AudioAAC, Channels: 2, Default: true}), b)
+	c, err = choose(t, h2, "", domain.NetworkTailnet, true)
+	require.NoError(t, err)
+	auto := "auto"
+	v, err := h2.svc.Patch(context.Background(), c.Session.SessionID, "laptop", PatchRequest{Quality: &auto, OriginalStalled: true})
+	require.NoError(t, err)
+	require.Equal(t, noticeBusy, v.Notice)
+	require.Contains(t, v.PlayURL, "&r=0", "the copied stream goes on")
+}
