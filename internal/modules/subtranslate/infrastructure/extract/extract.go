@@ -351,7 +351,7 @@ func (r *run) addBlock(abs, clusterPos, clusterTS int64, blk block, cueDur int64
 	default:
 		dur = r.meta.defaultDuration
 	}
-	r.pending = append(r.pending, makeLine(r.meta.codec, payload, start, start+dur, ord))
+	r.pending = append(r.pending, makeLine(r.meta.codec, r.meta.header, payload, start, start+dur, ord))
 }
 
 // flush emits the pending lines as one batch in time order.

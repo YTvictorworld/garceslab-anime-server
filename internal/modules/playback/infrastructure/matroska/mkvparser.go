@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"seanime/internal/matroska"
 	"seanime/internal/pgs"
+	"seanime/internal/shared/assfmt"
 	"seanime/internal/util"
 	"strings"
 	"sync"
@@ -672,25 +673,18 @@ func (mp *MetadataParser) processSubtitleData(
 	// Handling for ASS/SSA format
 	switch {
 	case track.CodecID == "S_TEXT/ASS" || track.CodecID == "S_TEXT/SSA":
-		values := strings.Split(initialText, ",")
-		if len(values) < 9 {
-			return nil
-		}
-		startIndex := 1
-		if track.CodecID == "S_TEXT/SSA" {
-			startIndex = 2
-		}
-		for i := startIndex; i < 8 && i < len(values); i++ {
-			if keys := ssaKeys(); i < len(keys) {
-				subtitleEvent.ExtraData[keys[i]] = values[i]
+		// Garceslab Anime: split by the track's own [Events] Format (assfmt). Seanime assumed the
+		// standard nine fields and dropped every line of a track whose Format has fewer (e.g.
+		// "Layer, Start, End, Style, Text"): such episodes showed no subtitles at all.
+		fields, text := assfmt.SplitTrackLine(initialText, track.CodecPrivate, track.CodecID)
+		for _, key := range ssaKeys() {
+			if v, ok := fields[key]; ok {
+				subtitleEvent.ExtraData[key] = v
 			}
 		}
-		if len(values) > 8 {
-			text := strings.Join(values[8:], ",")
-			subtitleEvent.Text = text
-		}
+		subtitleEvent.Text = text
 	case track.CodecID == "S_TEXT/UTF8":
-		subtitleEvent.Text = UTF8ToASSText(initialText)
+		subtitleEvent.Text = UTF8ToASSText(strings.TrimRight(initialText, "\x00")) // Garceslab Anime: some muxers end lines with a NUL
 		subtitleEvent.CodecID = "S_TEXT/ASS"
 		subtitleEvent.ExtraData["readorder"] = "0"
 		subtitleEvent.ExtraData["layer"] = "0"

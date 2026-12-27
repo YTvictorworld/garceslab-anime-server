@@ -57,7 +57,7 @@ func TestMergeSpans(t *testing.T) {
 }
 
 func TestMakeLine(t *testing.T) {
-	l := makeLine("S_TEXT/ASS", []byte("12,1,Default,Ana,1,2,3,fx,Hola, qué, tal\x00"), time.Second, 2*time.Second, 99)
+	l := makeLine("S_TEXT/ASS", "", []byte("12,1,Default,Ana,1,2,3,fx,Hola, qué, tal\x00"), time.Second, 2*time.Second, 99)
 	assert.Equal(t, 12, l.ReadOrder)
 	assert.Equal(t, 1, l.Layer)
 	assert.Equal(t, "Default", l.Style)
@@ -66,19 +66,30 @@ func TestMakeLine(t *testing.T) {
 	assert.Equal(t, "fx", l.Effect)
 	assert.Equal(t, "Hola, qué, tal", l.Text)
 
-	l = makeLine("S_TEXT/SSA", []byte("3,Marked=0,Default,,0000,0000,0000,,Hi"), 0, 0, 0)
+	l = makeLine("S_TEXT/SSA", "", []byte("3,Marked=0,Default,,0000,0000,0000,,Hi"), 0, 0, 0)
 	assert.Equal(t, 3, l.ReadOrder)
 	assert.Equal(t, 0, l.Layer)
 	assert.Equal(t, "Hi", l.Text)
 
-	l = makeLine("S_TEXT/UTF8", []byte("<i>Hola</i>, amigo\r\n"), time.Second, 3*time.Second, 7)
+	l = makeLine("S_TEXT/UTF8", "", []byte("<i>Hola</i>, amigo\r\n"), time.Second, 3*time.Second, 7)
 	assert.Equal(t, 7, l.ReadOrder)
 	assert.Equal(t, "<i>Hola</i>, amigo", l.Text)
 	assert.Empty(t, l.Style)
 
-	l = makeLine("S_TEXT/ASS", []byte("broken"), 0, 0, 4)
+	l = makeLine("S_TEXT/ASS", "", []byte("broken"), 0, 0, 4)
 	assert.Equal(t, "broken", l.Text, "a payload without the fields keeps its text")
 	assert.Equal(t, 4, l.ReadOrder)
+
+	// Test-server run: a track whose [Events] Format has five fields stores
+	// "ReadOrder,Layer,Style,Text"; the whole raw line was taken for the text and translated
+	// with its prefix ("1,0,Predeterminado,...").
+	header := "[Script Info]\nScriptType: v4.00+\n\n[Events]\nFormat: Layer, Start, End, Style, Text\n"
+	l = makeLine("S_TEXT/ASS", header, []byte("11,0,Default,C-Call an ambulance, now!\x00"), time.Second, 2*time.Second, 99)
+	assert.Equal(t, "C-Call an ambulance, now!", l.Text)
+	assert.Equal(t, 11, l.ReadOrder)
+	assert.Equal(t, "Default", l.Style)
+	assert.Equal(t, 0, l.Layer)
+	assert.Empty(t, l.Name)
 }
 
 func TestParseContentRange(t *testing.T) {
