@@ -151,7 +151,7 @@ func TestReopenAndMigrateTwice(t *testing.T) {
 		t.Fatal("data survives a reopen")
 	}
 	v, err := sqlitex.ModuleVersion(s.db.Gorm(), "subtranslate")
-	if err != nil || v != 1 {
+	if err != nil || v != 2 {
 		t.Fatalf("version %d %v", v, err)
 	}
 }
@@ -236,4 +236,44 @@ func TestCreateJobUnderConcurrentWrites(t *testing.T) {
 	for err := range errs {
 		t.Fatal(err)
 	}
+}
+
+// The same file got two keys (and two translations): an auto-selected start sends the file path,
+// a hand-picked one doesn't. Version 2 rekeys the jobs without the path, so both forms of the
+// request find every existing job.
+func TestFileKeysWithoutThePath(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	s, err := Open(ctx, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	withPath := domain.FileRef{Provider: "torbox", InfoHash: "ABC", FileID: "3", FilePath: "Show/ep01.mkv"}
+	noPath := domain.FileRef{Provider: "torbox", InfoHash: "abc", FileID: "3"}
+	if withPath.Key() != noPath.Key() {
+		t.Fatal("the path changes the key")
+	}
+	if (domain.FileRef{Provider: "x", InfoHash: "h", FilePath: "a"}).Key() == (domain.FileRef{Provider: "x", InfoHash: "h", FilePath: "b"}).Key() {
+		t.Fatal("without a file id the path still tells files apart")
+	}
+	// A job stored before (its key with the path), as version 1 did.
+	j := job("dd44", "k9")
+	j.File = withPath
+	if _, _, err := s.CreateJob(ctx, j); err != nil {
+		t.Fatal(err)
+	}
+	legacy := domain.LegacyFileKey("torbox", "ABC", "3", "Show/ep01.mkv")
+	if err := s.db.Gorm().Exec(`UPDATE subtitle_jobs SET file_key = ? WHERE id = ?`, legacy, "dd44").Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := rekeyFiles(s.db.Gorm()); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range []domain.FileRef{withPath, noPath} {
+		jobs, err := s.JobsForFile(ctx, f.Key())
+		if err != nil || len(jobs) != 1 || jobs[0].ID != "dd44" {
+			t.Fatalf("%+v: %v %v", f, jobs, err)
+		}
+	}
+	s.Close()
 }

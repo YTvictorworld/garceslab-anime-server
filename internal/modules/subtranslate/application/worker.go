@@ -517,11 +517,13 @@ func (s *Service) growGlossary(lj *liveJob, mediaID int, props []domain.Glossary
 	}
 }
 
-// clients are the devices that wait for a job. Called with s.mu held.
+// clients are the devices that wait for a job: the ones watching it now. A device that left the
+// player, or went on to another file, no longer gets its status and lines (they reached the TV
+// over the new file's own). Called with s.mu held.
 func (lj *liveJob) clients() []string {
 	out := make([]string, 0, len(lj.viewers))
-	for c := range lj.viewers {
-		if c != "" {
+	for c, v := range lj.viewers {
+		if c != "" && v.watching {
 			out = append(out, c)
 		}
 	}
@@ -805,7 +807,7 @@ func (s *Service) loadLiveJob(ctx context.Context, j Job) *liveJob {
 	if reqs, err := s.d.Store.Requests(ctx, j.ID); err == nil {
 		for _, r := range reqs {
 			lj.reasons[r.Reason] = true
-			lj.viewers[r.ClientID] = &liveViewer{profileID: r.ProfileID, position: r.Position, updated: r.UpdatedAt}
+			lj.viewers[r.ClientID] = &liveViewer{profileID: r.ProfileID, position: r.Position, paused: r.Paused, watching: r.Watching, updated: r.UpdatedAt}
 		}
 	}
 	return lj
