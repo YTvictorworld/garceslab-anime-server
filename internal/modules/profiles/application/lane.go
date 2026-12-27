@@ -234,6 +234,26 @@ func (l *PlaybackLane) Context(ctx context.Context) context.Context {
 	return ctx
 }
 
+// ReleaseIfIdle implements profiles.PlaybackLane: the browser that held the lane to play directly
+// is gone (its viewer session ended, #100), so the grace kept for a start being prepared doesn't
+// apply.
+func (l *PlaybackLane) ReleaseIfIdle(p *Profile) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.acquiredAt.IsZero() && l.owner == nil {
+		return false
+	}
+	if (p == nil) != (l.owner == nil) || (p != nil && l.owner.ID != p.ID) {
+		return false
+	}
+	if l.active != nil && l.active() {
+		return false
+	}
+	l.owner = nil
+	l.acquiredAt = time.Time{}
+	return true
+}
+
 // ForgetProfile releases the lane if p owns it (profile deleted).
 func (l *PlaybackLane) ForgetProfile(id int64) {
 	l.mu.Lock()

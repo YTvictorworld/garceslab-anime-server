@@ -35,6 +35,9 @@ type Ports struct {
 	// ResolveMagnet returns the magnet link of a release (the torrent search).
 	ResolveMagnet func(t *hibiketorrent.AnimeTorrent) (string, error)
 	Logger        *zerolog.Logger
+	// EndRelayed ends the relayed playback of a client (its player's session on the media core),
+	// if the relay plays its stream (nil: nothing to end).
+	EndRelayed func(clientID string)
 	// OnStopped hears that a device stopped watching: its viewer session ended (Garceslab
 	// Anime: the subtitle translation stops counting it as a viewer; nil: nobody).
 	OnStopped func(clientID string, profileID int64)
@@ -53,8 +56,9 @@ type Service struct {
 
 	// claimer is the client whose browser start took the relayed lane to play directly (#100;
 	// "" none): that client also holds a viewer session, which already counts as its slot.
-	claimMu sync.Mutex
-	claimer string
+	claimMu      sync.Mutex
+	claimer      string
+	claimProfile *profiles.Profile // the claimer's profile (nil: none)
 }
 
 // New builds the viewer sessions' playback side.
@@ -251,12 +255,14 @@ func (s *Service) relayClaim(ctx context.Context, clientID string) func() (func(
 		if err != nil {
 			return nil, err
 		}
-		s.setClaimer(clientID)
 		free := s.laneReleaser(clientID, release)
+		s.claimMu.Lock()
+		s.claimer, s.claimProfile = clientID, profiles.FromContext(ctx)
+		s.claimMu.Unlock()
 		return func() {
 			s.claimMu.Lock()
 			if s.claimer == clientID {
-				s.claimer = ""
+				s.claimer, s.claimProfile = "", nil
 			}
 			s.claimMu.Unlock()
 			free()
@@ -266,8 +272,33 @@ func (s *Service) relayClaim(ctx context.Context, clientID string) func() (func(
 
 func (s *Service) setClaimer(clientID string) {
 	s.claimMu.Lock()
-	s.claimer = clientID
+	s.claimer, s.claimProfile = clientID, nil
 	s.claimMu.Unlock()
+}
+
+// endClaim runs when a viewer session ends: if its client is the browser holding the relayed lane
+// to play directly, its relayed playback is ended and the lane freed (test-server run: the lane
+// stayed "relayed: <profile>" after the browser had gone and the session was stopped, and kept
+// taking a slot). A client starting another episode itself (ReasonNewSession) keeps it: its new
+// start claims it again.
+func (s *Service) endClaim(clientID string, reason sessions.Reason) {
+	if reason == sessions.ReasonNewSession {
+		return
+	}
+	s.claimMu.Lock()
+	if s.claimer != clientID || clientID == "" {
+		s.claimMu.Unlock()
+		return
+	}
+	p := s.claimProfile
+	s.claimer, s.claimProfile = "", nil
+	s.claimMu.Unlock()
+	if s.ports.EndRelayed != nil {
+		s.ports.EndRelayed(clientID)
+	}
+	if lane := s.lane(); lane != nil && lane.ReleaseIfIdle(p) && s.ports.Logger != nil {
+		s.ports.Logger.Debug().Str("clientId", clientID).Msg("profiles: The relayed playback lane is free again (its browser's session ended)")
+	}
 }
 
 // laneHeldByViewer reports whether the lane (owned by p) is held by a browser's direct play whose
@@ -343,6 +374,7 @@ func (s *Service) Install() {
 	}, s.ports.Logger)
 	viewers.SetOnRelease(func(vs sessions.ViewerSession, reason sessions.Reason) {
 		ended(vs, reason)
+		s.endClaim(vs.ClientID, reason)
 		if s.ports.OnStopped != nil {
 			s.ports.OnStopped(vs.ClientID, vs.ProfileID)
 		}

@@ -61,7 +61,23 @@ func (e *FullError) Error() string {
 
 func (e *FullError) Is(target error) bool { return target == ErrLanesFull }
 
-func joinNames(names []string) string {
+// joinNames lists each name once, with how many slots it holds when more than one ("Erick (2
+// devices)"): one profile on two devices takes two slots, but the message named it twice ("All 3
+// viewing slots are in use (Erick, Erick and QA2)", #100 test-server run).
+func joinNames(all []string) string {
+	count := map[string]int{}
+	var names []string
+	for _, n := range all {
+		if count[n] == 0 {
+			names = append(names, n)
+		}
+		count[n]++
+	}
+	for i, n := range names {
+		if c := count[n]; c > 1 {
+			names[i] = fmt.Sprintf("%s (%d devices)", n, c)
+		}
+	}
 	switch len(names) {
 	case 0:
 		return ""

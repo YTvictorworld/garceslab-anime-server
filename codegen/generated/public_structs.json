@@ -68413,6 +68413,15 @@
         "comments": []
       },
       {
+        "name": "EndRelayed",
+        "jsonName": "EndRelayed",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "OnStopped",
         "jsonName": "OnStopped",
         "goType": "",
@@ -68513,6 +68522,19 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "claimProfile",
+        "jsonName": "claimProfile",
+        "goType": "profiles.Profile",
+        "typescriptType": "Profile",
+        "usedTypescriptType": "Profile",
+        "usedStructName": "modules/profiles/contracts.Profile",
+        "required": false,
+        "public": false,
+        "comments": [
+          " the claimer's profile (nil: none)"
+        ]
       }
     ],
     "comments": [

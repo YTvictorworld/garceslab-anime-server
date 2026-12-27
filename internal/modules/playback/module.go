@@ -362,6 +362,14 @@ func New(deps Deps) *Module {
 				return deps.TorrentRepository.ResolveMagnetLink(t)
 			},
 			Logger: deps.Logger,
+			// #100: a browser playing directly through the relay whose viewer session ended
+			// (stopped in Settings, replaced by another device, gone): its player's session on
+			// the media core is ended, so the relayed lane is free again.
+			EndRelayed: func(clientID string) {
+				if key, ok := coordinator.GetActiveSession(); ok && key.ClientID == clientID {
+					coordinator.Terminate(key)
+				}
+			},
 			// Garceslab Anime: the subtitle translation stops counting the device as a viewer.
 			OnStopped: func(clientID string, profileID int64) {
 				if sessionsOf != nil {
