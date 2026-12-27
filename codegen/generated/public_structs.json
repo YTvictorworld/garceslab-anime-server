@@ -75338,6 +75338,17 @@
         "comments": []
       },
       {
+        "name": "cache",
+        "jsonName": "cache",
+        "goType": "cacheStore",
+        "typescriptType": "Playback_cacheStore",
+        "usedTypescriptType": "Playback_cacheStore",
+        "usedStructName": "modules/playback/infrastructure/loopback.cacheStore",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "ctx",
         "jsonName": "ctx",
         "goType": "context.Context",
@@ -75384,6 +75395,36 @@
     ],
     "comments": [
       " Server is the loopback listener."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/infrastructure/loopback/server.go",
+    "filename": "server.go",
+    "name": "Options",
+    "formattedName": "Playback_Options",
+    "package": "modules/playback/infrastructure/loopback",
+    "fields": [
+      {
+        "name": "CacheDir",
+        "jsonName": "CacheDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SessionCacheCap",
+        "jsonName": "SessionCacheCap",
+        "goType": "int64",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " Options are where the sessions' file cache goes and its caps."
     ]
   },
   {

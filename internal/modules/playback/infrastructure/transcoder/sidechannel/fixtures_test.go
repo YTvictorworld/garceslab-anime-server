@@ -169,7 +169,7 @@ func TestFixture_EventsEqualTheSourcesFromTheStartAndAfterASeek(t *testing.T) {
 		http.ServeFile(w, r, path)
 	}))
 	defer debrid.Close()
-	lb, err := loopback.New(&logger)
+	lb, err := loopback.New(&logger, loopback.Options{CacheDir: t.TempDir()})
 	require.NoError(t, err)
 	defer lb.Close()
 	src, err := lb.Register("session-subs", loopback.NewHTTPUpstream(debrid.URL+"/long.mkv?token=FAKE-DEBRID-TOKEN", nil, nil))

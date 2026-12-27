@@ -89,7 +89,7 @@ func newPlaybackSessions(m *Module, deps Deps) (*playbackSessions, error) {
 	// The self-check runs again whenever the settings are saved (the conversion setting changed).
 	m.transcoder.SetOnSettingsChanged(ps.recheck)
 	ps.svc = playbacksession.New(playbacksession.Options{
-		Sources: &playbacksessions.Sources{Loopback: ps.loopback(logger), Logger: logger},
+		Sources: &playbacksessions.Sources{Loopback: ps.loopback(logger, m.transcoder.PlaybackSourcesDir), Logger: logger},
 		Transcoder: &playbacksessions.Transcoder{Cassette: m.transcoder.PlaybackCassette,
 			Encoder: encoder, BeforeProcess: beforeProcess},
 		Budget:    ps.budget,
@@ -103,14 +103,16 @@ func newPlaybackSessions(m *Module, deps Deps) (*playbackSessions, error) {
 	return ps, nil
 }
 
-func (ps *playbackSessions) loopback(logger *zerolog.Logger) func() (*loopback.Server, error) {
+// loopback makes the loopback source on first use, with its file cache in the transcode folder
+// (cacheDir, read then: the folder is known once the transcoder is initialised).
+func (ps *playbackSessions) loopback(logger *zerolog.Logger, cacheDir func() string) func() (*loopback.Server, error) {
 	return func() (*loopback.Server, error) {
 		ps.lbMu.Lock()
 		defer ps.lbMu.Unlock()
 		if ps.lb != nil {
 			return ps.lb, nil
 		}
-		lb, err := loopback.New(logger)
+		lb, err := loopback.New(logger, loopback.Options{CacheDir: cacheDir()})
 		if err != nil {
 			return nil, err
 		}

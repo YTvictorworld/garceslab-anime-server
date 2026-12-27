@@ -127,7 +127,7 @@ func TestFixture_BrowserSessionsEndToEnd(t *testing.T) {
 		Sources: &Sources{Logger: &logger, Loopback: func() (*loopback.Server, error) {
 			if lb == nil {
 				var err error
-				lb, err = loopback.New(&logger)
+				lb, err = loopback.New(&logger, loopback.Options{CacheDir: t.TempDir()})
 				return lb, err
 			}
 			return lb, nil

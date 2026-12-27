@@ -113,6 +113,7 @@ stops for heat.
 | What | Where (in the container) | Limit |
 |---|---|---|
 | Repackaged and converted segments | the transcoder's folder, `…/playback-sessions/` | 1.5 GB per session, 4 GB for all (oldest segments first, never the playing one or the next three); a session's folder goes when it ends (60 s without requests) |
+| The episode files the converter reads (a window of each, cached) | the transcode folder, `…/playback-sources/` (on the data volume, not the RAM disk) | 512 MB per session, 1.5 GB for all (the least recently read parts first, fetched again if needed); a session's folder goes when it ends, and leftovers at the server's start |
 | OCR tracks | `/home/seanime/.config/Seanime/playback-ocr/` and the `ocr_tracks` table of `seanime.db` | 256 MB; past it the least recently read tracks go |
 
 ## Image subtitles to text (OCR)

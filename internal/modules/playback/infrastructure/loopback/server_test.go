@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -103,7 +104,7 @@ func newServer(t *testing.T) (*Server, *syncBuffer) {
 	t.Helper()
 	logs := &syncBuffer{}
 	logger := zerolog.New(logs).Level(zerolog.TraceLevel)
-	s, err := New(&logger)
+	s, err := New(&logger, Options{CacheDir: filepath.Join(t.TempDir(), "sources")})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = s.Close() })
 	return s, logs
@@ -733,11 +734,10 @@ func TestServer_WaitersSeeAnExpiredLinkWithoutAskingAgain(t *testing.T) {
 func TestSessionPrepareRemembersAnExpiredLinkForItsWaiters(t *testing.T) {
 	up := &blockingUpstream{release: make(chan struct{}), file: []byte("x"), expired: true}
 	sess := &session{id: "s1", upstream: up}
-	logger := zerolog.Nop()
 	errs := make(chan error, 3)
 	for range 3 {
 		go func() {
-			_, _, err := sess.prepare(context.Background(), context.Background(), &logger)
+			_, err := sess.prepare(context.Background())
 			errs <- err
 		}()
 	}

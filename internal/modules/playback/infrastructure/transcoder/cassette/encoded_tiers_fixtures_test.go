@@ -80,7 +80,7 @@ func runEncodedTiers(t *testing.T, enc VideoEncoder) {
 	require.NoError(t, err, "script output:\n%s", out)
 	debrid := newCountingFileServer(t, dir)
 	logger := zerolog.Nop()
-	lb, err := loopback.New(&logger)
+	lb, err := loopback.New(&logger, loopback.Options{CacheDir: t.TempDir()})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = lb.Close() })
 	ffmpeg, _ := exec.LookPath("ffmpeg")

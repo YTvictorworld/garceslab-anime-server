@@ -26,14 +26,10 @@ func (r *Repository) PlaybackCassette() (*cassette.Cassette, error) {
 		settings = s
 	}
 	settings = settings.WithDefaultExecutablePaths()
-	_, dir := r.dirs()
-	if dir == "" {
-		dir = filepath.Join(os.TempDir(), "garceslab-transcode")
-	}
 	c, err := cassette.New(&cassette.NewCassetteOptions{
 		Logger:      r.logger,
 		HwAccelKind: "cpu",
-		TempOutDir:  filepath.Join(dir, "playback-sessions"),
+		TempOutDir:  filepath.Join(r.playbackDir(), "playback-sessions"),
 		FfmpegPath:  settings.FfmpegPath,
 		FfprobePath: settings.FfprobePath,
 		FFprobe:     r.mediaInfoExtractor.FFprobe(),
@@ -44,6 +40,23 @@ func (r *Repository) PlaybackCassette() (*cassette.Cassette, error) {
 	}
 	r.playbackCassette = c
 	return c, nil
+}
+
+// playbackDir is the transcode folder (on the data volume, cache.transcodeDir), or a folder in
+// the system's temporary folder before the module is initialised.
+func (r *Repository) playbackDir() string {
+	_, dir := r.dirs()
+	if dir == "" {
+		dir = filepath.Join(os.TempDir(), "garceslab-transcode")
+	}
+	return dir
+}
+
+// PlaybackSourcesDir is where the playback sessions' file cache goes (#100: the loopback source's
+// pieces): on disk next to the segments, not in the system's temporary folder (a RAM disk in the
+// container).
+func (r *Repository) PlaybackSourcesDir() string {
+	return filepath.Join(r.playbackDir(), "playback-sources")
 }
 
 // ClosePlaybackCassette stops the playback sessions' converter (the server's shutdown).

@@ -100,7 +100,9 @@ the playlist, the transcoder and the stream routes (#242), (e) the start as a st
   `/source/<sessionId>?k=<secret>` only to connections from this machine (their address, never a
   header) with the session's secret. The bytes come from the session's `Upstream`
   (`HTTPUpstream`: ranged GETs that wait on 429/5xx as `Retry-After` says, a few times) through a
-  file cache, so what one ffmpeg downloaded is served to the next from disk; a 403/410 is
+  file cache on disk (`cache.go`: pieces in `<transcodeDir>/playback-sources/`, 512 MiB per
+  session and 1.5 GiB for all, the least recently read first), so what one ffmpeg downloaded a
+  moment ago is served to the next from disk; a 403/410 is
   remembered (`Failure`: `ErrSourceExpired`, the API's `SOURCE_EXPIRED`). The debrid link never
   reaches ffmpeg, and neither it nor the secret reaches a log line or an answer. A cassette
   `Source` with `Remote` set gives ffmpeg reconnect options and protocol and format whitelists.

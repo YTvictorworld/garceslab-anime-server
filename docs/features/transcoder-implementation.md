@@ -229,7 +229,11 @@ the GPU only works when it is really needed):
    segments). So segments get a **per-session cap (1.5 GB)** and a **global cap (4 GB)**, both
    evicting the **oldest segments first** (never the one being played or the next three); an
    evicted segment is simply made again if the viewer seeks back. The caps are checked before
-   each segment is written and covered by tests.
+   each segment is written and covered by tests. The loopback source's file cache (step 6) is
+   not the direct stream reader's: since the test-server run it is pieces on disk in the
+   transcode folder (`playback-sources/`) with caps of its own, 512 MiB per session and 1.5 GiB
+   for all, the least recently read pieces first (a GPU conversion reads the file faster than it
+   plays: a 1.4 GB episode was all cached in RAM in 5 minutes before).
 
 ### 3.6 The use case and the start
 
@@ -907,7 +911,7 @@ decision, OCR tracks, notices and messages. About 3 commits.
 | OCR without subtitle Cues needs one full background read per file | done once per file, paced, starting at the playback position; stored for good |
 | Browser detection says "probably" and playback fails | one automatic retry with a new decision, then a plain message |
 | A tier switch runs two ffmpeg processes for a moment | one slot per session, but the memory floor is checked per process; the switch waits for the old process when memory is short |
-| The `/tmp` tmpfs (8 GB) shared by the reader's file cache and the segments fills up | per-session (1.5 GB) and global (4 GB) segment caps, oldest first |
+| The `/tmp` tmpfs (8 GB) shared by the reader's file cache and the segments fills up | per-session (1.5 GB) and global (4 GB) segment caps, oldest first; the loopback source's cache is on disk with its own caps (512 MiB per session, 1.5 GiB for all) |
 | Playback tokens readable or reusable by another viewer (the existing signer uses a public constant without a password and lasts 24 h) | a new per-start random secret; tokens bound to session id and client id; 12 h at most |
 | A later VPS over Tailscale would make every internet request look like the tailnet | not opened in this PR; the LAN / tailnet / internet classifier, a trusted proxy that overwrites `X-Forwarded-For`, tokens out of access logs, TLS and per-user quotas are required first (section 12.3) |
 | Steps 12 and 15 can't start before #368 merges | the other steps don't depend on it; the order lets steps 3–11 and 13–14 go ahead |
