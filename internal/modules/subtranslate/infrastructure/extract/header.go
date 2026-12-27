@@ -60,6 +60,9 @@ type trackMeta struct {
 	codec           string
 	encodings       []contentEncoding // in decoding order
 	defaultDuration time.Duration
+	// header is the track's ASS/SSA header (its CodecPrivate): its [Events] Format says which
+	// fields a stored line has (assfmt).
+	header string
 }
 
 // contentEncoding is a ContentEncoding of a track.
@@ -364,6 +367,7 @@ func parseTracks(h *Header, data []byte) error {
 		}
 		t.CodecPrivate = bytes.TrimRight(t.CodecPrivate, "\x00")
 		meta.codec = strings.ToUpper(t.CodecID)
+		meta.header = string(t.CodecPrivate)
 		h.Tracks = append(h.Tracks, t)
 		h.meta[t.Number] = meta
 		return nil

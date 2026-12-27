@@ -181,15 +181,39 @@ func SRTTime(d time.Duration) string {
 	return fmt.Sprintf("%02d:%02d:%02d,%03d", ms/3600000, (ms/60000)%60, (ms/1000)%60, ms%1000)
 }
 
-// BuildASS writes an ASS script: the header (with its own [Events] Format line, or the
-// standard one) and one Dialogue per line, in read order.
+// standardEventsFormat is the [Events] Format of the Dialogue lines BuildASS writes.
+const standardEventsFormat = "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+
+// BuildASS writes an ASS script: the header and one Dialogue per line, in read order. The
+// Dialogue lines always have the standard fields, so the header's own [Events] Format line is
+// replaced by the standard one (a source track with "Format: Layer, Start, End, Style, Text"
+// kept its line, and players read the translated lines' fields as text).
 func BuildASS(header string, lines []Line) []byte {
 	var b strings.Builder
 	h := strings.TrimRight(strings.ReplaceAll(header, "\r\n", "\n"), "\n")
+	hasEvents, hasFormat, inEvents, eventsAt := false, false, false, -1
+	hl := strings.Split(h, "\n")
+	for i, l := range hl {
+		t := strings.TrimSpace(l)
+		if strings.HasPrefix(t, "[") {
+			inEvents = strings.EqualFold(t, "[events]")
+			if inEvents && !hasEvents {
+				hasEvents, eventsAt = true, i
+			}
+			continue
+		}
+		if inEvents && len(t) >= 7 && strings.EqualFold(t[:7], "format:") {
+			hl[i], hasFormat = standardEventsFormat, true
+		}
+	}
+	if hasEvents && !hasFormat {
+		hl = append(hl[:eventsAt+1], append([]string{standardEventsFormat}, hl[eventsAt+1:]...)...)
+	}
+	h = strings.Join(hl, "\n")
 	b.WriteString(h)
 	b.WriteString("\n")
-	if !strings.Contains(strings.ToLower(h), "[events]") {
-		b.WriteString("\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
+	if !hasEvents {
+		b.WriteString("\n[Events]\n" + standardEventsFormat + "\n")
 	}
 	sorted := append([]Line(nil), lines...)
 	sort.SliceStable(sorted, func(i, j int) bool { return sorted[i].ReadOrder < sorted[j].ReadOrder })

@@ -7,6 +7,8 @@ import (
 	"unicode/utf8"
 
 	"seanime/internal/modules/subtranslate/domain/markers"
+
+	"github.com/stretchr/testify/require"
 )
 
 func TestBreakLine(t *testing.T) {
@@ -92,4 +94,19 @@ func TestTranslatedHeaderAndBuild(t *testing.T) {
 	if srt != "1\n01:02:03,500 --> 01:02:04,000\nuno\ndos\n\n" {
 		t.Fatalf("%q", srt)
 	}
+}
+
+// Test-server run: a source track whose [Events] Format has five fields kept that line in the
+// translated file, under Dialogue lines with the standard ten: players read the fields as text.
+func TestBuildASSWritesTheStandardEventsFormat(t *testing.T) {
+	header := "[Script Info]\r\nScriptType: v4.00+\r\n\r\n[V4+ Styles]\r\nFormat: Name, Fontname\r\nStyle: Default,Arial\r\n\r\n" +
+		"[Events]\r\nFormat: Layer, Start, End, Style, Text\r\n"
+	file := string(BuildASS(header, []Line{{ReadOrder: 1, Start: time.Second, End: 2 * time.Second, Style: "Default", Text: "¡Llamen a una ambulancia!"}}))
+	require.Contains(t, file, "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
+	require.NotContains(t, file, "Format: Layer, Start, End, Style, Text\n")
+	require.Contains(t, file, "Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,¡Llamen a una ambulancia!")
+	require.Contains(t, file, "Format: Name, Fontname", "the styles' Format is kept")
+
+	noFormat := string(BuildASS("[Script Info]\n\n[Events]\n", nil))
+	require.Contains(t, noFormat, "[Events]\nFormat: Layer, Start, End, Style, Name")
 }

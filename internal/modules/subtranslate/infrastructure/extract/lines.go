@@ -5,6 +5,7 @@ import (
 	"compress/zlib"
 	"fmt"
 	"io"
+	"seanime/internal/shared/assfmt"
 	"strconv"
 	"strings"
 	"time"
@@ -145,39 +146,37 @@ func checkEncodings(encs []contentEncoding) error {
 	return nil
 }
 
-// makeLine builds the event of a block payload. ASS/SSA payloads are
-// "ReadOrder,Layer,Style,Name,MarginL,MarginR,MarginV,Effect,Text" (only the first 8 commas
-// split: the text may have commas); SRT/WebVTT payloads are only the text and take readOrder.
-func makeLine(codec string, payload []byte, start, end time.Duration, readOrder int) domain.Line {
+// makeLine builds the event of a block payload. ASS/SSA payloads are "ReadOrder," and the
+// track's [Events] Format fields without Start and End (header: the track's ASS header; the
+// standard "Layer,Style,Name,MarginL,MarginR,MarginV,Effect,Text" without one), split by assfmt
+// (the text keeps its commas; a shorter line keeps its text, never its raw fields). SRT/WebVTT
+// payloads are only the text and take readOrder.
+func makeLine(codec, header string, payload []byte, start, end time.Duration, readOrder int) domain.Line {
 	text := strings.TrimRight(string(payload), "\x00\r\n")
 	if !domain.IsASSCodec(codec) {
 		return domain.Line{ReadOrder: readOrder, Start: start, End: end, Text: text}
 	}
-	f := strings.SplitN(text, ",", 9)
-	if len(f) < 9 {
-		// Not the Matroska ASS layout: keep the text rather than lose the event.
-		return domain.Line{ReadOrder: readOrder, Start: start, End: end, Text: text}
-	}
-	ro, ok := atoi(f[0])
+	f, body := assfmt.SplitTrackLine(text, header, codec)
+	ro, ok := atoi(f["readorder"])
 	if !ok {
 		ro = readOrder
 	}
-	layer, _ := atoi(f[1]) // SSA has "Marked=0" here: layer 0
-	ml, _ := atoi(f[4])
-	mr, _ := atoi(f[5])
-	mv, _ := atoi(f[6])
+	layer, _ := atoi(f["layer"])
+	ml, _ := atoi(f["marginl"])
+	mr, _ := atoi(f["marginr"])
+	mv, _ := atoi(f["marginv"])
 	return domain.Line{
 		ReadOrder: ro,
 		Start:     start,
 		End:       end,
 		Layer:     layer,
-		Style:     strings.TrimSpace(f[2]),
-		Name:      strings.TrimSpace(f[3]),
+		Style:     strings.TrimSpace(f["style"]),
+		Name:      strings.TrimSpace(f["name"]),
 		MarginL:   ml,
 		MarginR:   mr,
 		MarginV:   mv,
-		Effect:    strings.TrimSpace(f[7]),
-		Text:      f[8],
+		Effect:    strings.TrimSpace(f["effect"]),
+		Text:      body,
 	}
 }
 
