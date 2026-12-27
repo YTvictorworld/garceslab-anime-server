@@ -244,11 +244,11 @@ func TestReadFailureAtAMatch(t *testing.T) {
 	events := 0
 	emit := func(ImageEvent) error { return nil }
 
-	err := readTrackRange(context.Background(), bytes.NewReader(data), 3, 30_000, -1, &events, emit)
+	err := readTrackRange(context.Background(), bytes.NewReader(data), 3, 30_000, -1, int64(len(data)), &events, emit)
 	require.ErrorIs(t, err, errNotACluster, "garbage after the ID")
 
 	reset := errors.New("connection reset by peer")
-	err = readTrackRange(context.Background(), &failingReader{r: bytes.NewReader(data), n: 30_002, err: reset}, 3, 30_000, -1, &events, emit)
+	err = readTrackRange(context.Background(), &failingReader{r: bytes.NewReader(data), n: 30_002, err: reset}, 3, 30_000, -1, int64(len(data)), &events, emit)
 	require.ErrorIs(t, err, reset)
 	require.NotErrorIs(t, err, errNotACluster)
 }

@@ -143,7 +143,9 @@ background and adds "English (OCR, automatic)" to the players, and the translati
 - **Log:** one line per track: `playback: OCR of an image subtitle track` with the kept, dropped
   and skipped lines and the time it took.
 - **Failures:** a track that fails is tried again after 1 h, then 6 h, then 24 h, and given up
-  after 4 failures. A track cut short by a server stop is tried again at the next start.
+  after 4 failures. A read of the file that ends before the file does (the debrid service closing
+  or refusing the connection partway) and a run that read no image at all are failures, never an
+  empty finished track; a finished track with no line kept isn't translated. A track cut short by a server stop is tried again at the next start.
 - **Check it:** `docker compose exec garceslab-anime tesseract --list-langs` lists `eng`, `fra`, `spa`.
 
 ## Where viewers connect from

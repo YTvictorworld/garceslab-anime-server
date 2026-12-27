@@ -306,3 +306,10 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   times playing speed after a 30 s burst (`-readrate`, `-readrate_initial_burst`) and covers at
   most 180 s of video; a CPU decoder gets 2 threads. The local files' transcoder is unchanged.
   Tests in `pacing_test.go`, `encoder_test.go`; see `docs/getting-started/video-conversion.md`.
+- **Image subtitles: a read cut short is a failure** (test-server run; `infrastructure/ocr/pgsread.go`,
+  `application/ocrtracks/service.go`, `playback_ocr.go`): when the debrid CDN refused the
+  connection partway the read ended early, the OCR took it for the track's end and stored an
+  empty "ready" track, never tried again and handed to the translation. Now such a read, and a run
+  that read nothing, fail on the retry schedule, an empty ready track is run again, and a track
+  without lines isn't translated. Tests in `ocr/fixtures_test.go` (`TestReadTrackCutShortIsAnError`),
+  `ocrtracks/service_test.go`, `playback_ocr_test.go`.

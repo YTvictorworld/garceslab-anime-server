@@ -111,10 +111,24 @@ func (o *playbackOCR) ready(lang string) bool {
 func (o *playbackOCR) stateChanged(f domain.OCRFile, track int64, st domain.OCRState) {
 	switch st {
 	case domain.OCRReady:
-		o.announceReady(f, track)
+		if o.hasLines(f, track) {
+			o.announceReady(f, track) // a track with no line kept isn't translated
+		} else {
+			o.forgetStart(f)
+		}
 	case domain.OCRFailed:
 		o.forgetStart(f)
 	}
+}
+
+// hasLines reports whether a ready track kept at least one line.
+func (o *playbackOCR) hasLines(f domain.OCRFile, track int64) bool {
+	for _, r := range o.svc.Tracks(f) {
+		if r.Track == track {
+			return r.Usable() && r.Stats.Kept > 0
+		}
+	}
+	return false
 }
 
 func (o *playbackOCR) forgetStart(f domain.OCRFile) {
@@ -236,7 +250,7 @@ func (l ocrLogger) OCRDone(job ocrtracks.Job, st ocrtracks.Stats, took time.Dura
 func (o *playbackOCR) ReadyTracks(f playback.OCRFileRef) []playback.OCRTrackInfo {
 	var out []playback.OCRTrackInfo
 	for _, r := range o.svc.Tracks(domain.OCRFile(f)) {
-		if r.State == domain.OCRReady {
+		if r.Usable() && r.Stats.Kept > 0 {
 			out = append(out, playback.OCRTrackInfo{Track: r.Track, Language: domain.OCRTrackLanguage(r.Lang), Name: domain.OCRTrackName(r.Lang)})
 		}
 	}

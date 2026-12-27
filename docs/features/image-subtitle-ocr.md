@@ -24,6 +24,12 @@ or French text track.
   then 24 h; after 4 failures in a row it is given up (the on-demand route answers `409
   OCR_RETRY_LATER` meanwhile). A track cut short by a server stop or crash is marked failed at the
   next start and tried again (it doesn't count as a failure), and half-written files are removed.
+- **A read cut short is a failure** (test-server run): the reader keeps track of how far it got,
+  and a read that ends more than 5% (at most 4 MiB) before the file's size is
+  `ErrReadEndedEarly`; a run that read no display set at all is `ErrNothingRead`. Both wait for
+  the next try like any failure, so a track is never stored "ready" with nothing in it (one
+  stored that way before is run again). A ready track with no line kept isn't announced to the
+  translation nor listed for it.
 - Only image tracks numbered 1 to 64 (the demuxer selects tracks with a 64-bit mask); others are
   never picked (`400 OCR_TRACK` on demand).
 

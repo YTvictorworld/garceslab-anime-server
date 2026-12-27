@@ -8,6 +8,7 @@ package ocr
 
 import (
 	"context"
+	"errors"
 	"io"
 	"os"
 	"os/exec"
@@ -147,4 +148,68 @@ func TestFixture_OCRReadsTheDialogueAndSkipsTheSigns(t *testing.T) {
 	require.Empty(t, cues, "the signs (two slanted coloured objects at the top) are skipped, not shown wrong")
 	require.GreaterOrEqual(t, stats.Skipped, 1)
 	t.Logf("signs: %d skipped", stats.Skipped)
+}
+
+// cutReader is a file whose data ends early (the service closed the connection partway) and says
+// so with io.EOF, as some readers do, while its size is the whole file's.
+type cutReader struct {
+	f   *os.File
+	at  int64
+	pos int64
+}
+
+func (c *cutReader) Read(b []byte) (int, error) {
+	if c.pos >= c.at {
+		return 0, io.EOF
+	}
+	if rest := c.at - c.pos; int64(len(b)) > rest {
+		b = b[:rest]
+	}
+	n, err := c.f.ReadAt(b, c.pos)
+	c.pos += int64(n)
+	if errors.Is(err, io.EOF) && n > 0 {
+		err = nil
+	}
+	return n, err
+}
+
+func (c *cutReader) Seek(off int64, whence int) (int64, error) {
+	info, err := c.f.Stat()
+	if err != nil {
+		return 0, err
+	}
+	switch whence {
+	case io.SeekStart:
+		c.pos = off
+	case io.SeekCurrent:
+		c.pos += off
+	case io.SeekEnd:
+		c.pos = info.Size() + off
+	}
+	return c.pos, nil
+}
+
+// Test-server run (#100): the debrid CDN refused connections partway, the read ended at about a
+// tenth of the file, and the OCR took that for the track's end: a "ready" track with nothing in
+// it. A read that ends before the file does is now an error; the whole file still reads.
+func TestReadTrackCutShortIsAnError(t *testing.T) {
+	if os.Getenv("MEDIA_FIXTURES") != "1" {
+		t.Skip("set MEDIA_FIXTURES=1 to read a generated file")
+	}
+	if _, err := exec.LookPath("ffmpeg"); err != nil {
+		t.Skip("ffmpeg is not installed")
+	}
+	path := makePGSFixture(t)
+	f, err := os.Open(path)
+	require.NoError(t, err)
+	defer f.Close()
+	info, err := f.Stat()
+	require.NoError(t, err)
+
+	n := 0
+	require.NoError(t, ReadTrack(context.Background(), &cutReader{f: f, at: info.Size()}, 3, 0, func(ImageEvent) error { n++; return nil }))
+	require.Equal(t, len(pgsfixture.DialogueLines), n, "the whole file reads to the end")
+
+	err = ReadTrack(context.Background(), &cutReader{f: f, at: info.Size() / 10}, 3, 0, func(ImageEvent) error { return nil })
+	require.ErrorIs(t, err, ErrReadEndedEarly)
 }

@@ -83,6 +83,17 @@ func RetryDelay(failures int) time.Duration {
 	}
 }
 
+// Usable reports whether a track is ready with something read from it: a "ready" track whose run
+// saw no display set at all (a read cut short before the test-server fix stored those as ready,
+// with an empty text) is run again and isn't shown or translated.
+func (r Record) Usable() bool {
+	return r.State == domain.OCRReady && r.Stats.Kept+r.Stats.Dropped+r.Stats.Skipped > 0
+}
+
+// ErrNothingRead: a run read no display set of the track (a read the service cut short shows as
+// one): a failure, tried again on the RetryDelay schedule, never an empty "ready" track.
+var ErrNothingRead = errors.New("ocr: no image subtitle was read from the track")
+
 // Retryable reports whether a failed track may run again now (a track that isn't failed may).
 func (r Record) Retryable(now time.Time) bool {
 	if r.State != domain.OCRFailed {
@@ -187,7 +198,7 @@ func (s *Service) Enqueue(job Job, owner string) (domain.OCRState, error) {
 	failures := 0
 	if rec, ok := s.opts.Store.Get(job.File, job.Track); ok {
 		failures = rec.Failures
-		if rec.State == domain.OCRReady {
+		if rec.Usable() {
 			return domain.OCRReady, nil
 		}
 		if !rec.Retryable(s.opts.Now()) {
@@ -244,7 +255,7 @@ func (s *Service) Allow(clientID string) bool {
 func (s *Service) Settled(file domain.OCRFile) bool {
 	now := s.opts.Now()
 	for _, r := range s.Tracks(file) {
-		if r.State == domain.OCRReady || !r.Retryable(now) {
+		if r.Usable() || (r.State == domain.OCRFailed && !r.Retryable(now)) {
 			return true
 		}
 	}
@@ -395,6 +406,9 @@ func (s *Service) run(ctx context.Context, job Job) {
 	})
 	if ctx.Err() != nil {
 		return // the server stops
+	}
+	if err == nil && lastStats.Kept+lastStats.Dropped+lastStats.Skipped == 0 {
+		err = ErrNothingRead
 	}
 	if err != nil {
 		rec.Error = err.Error()

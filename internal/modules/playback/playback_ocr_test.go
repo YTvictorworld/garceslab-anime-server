@@ -213,3 +213,57 @@ func TestOCRStartIsForgottenWhenItsTrackFails(t *testing.T) {
 	defer o.startsMu.Unlock()
 	require.Empty(t, o.starts)
 }
+
+type droppingRecognizer struct{}
+
+func (droppingRecognizer) Run(_ context.Context, _ ocrtracks.Job, _ func(context.Context) error, progress func([]domain.OCRCue, ocrtracks.Stats)) error {
+	progress(nil, ocrtracks.Stats{Dropped: 3})
+	return nil
+}
+
+// Test-server run (#100): a track that ended "ready" with nothing in it was handed to the
+// translation at once. A ready track with no line kept is neither announced nor listed for it.
+func TestOCRTrackWithoutLinesIsNotTranslated(t *testing.T) {
+	dir := t.TempDir()
+	handle, err := sqlitex.Open(filepath.Join(dir, "seanime.db"), sqlitex.Options{})
+	require.NoError(t, err)
+	defer handle.Close()
+	require.NoError(t, handle.Gorm().AutoMigrate(&playbacksqlite.OcrTrack{}))
+	logger := zerolog.Nop()
+	var published []playback.OCRTrackReadyEvent
+	var pubMu sync.Mutex
+	o := &playbackOCR{engine: &ocr.Tesseract{}, logger: &logger, available: map[string]error{}, starts: map[string]playback.StreamEvent{},
+		publish: func(e playback.OCRTrackReadyEvent) { pubMu.Lock(); published = append(published, e); pubMu.Unlock() }}
+	ready := make(chan struct{}, 1)
+	o.svc = ocrtracks.New(ocrtracks.Options{
+		Store:      playbacksqlite.NewOCRStore(handle.Gorm(), filepath.Join(dir, "playback-ocr"), 0),
+		Recognizer: droppingRecognizer{},
+		Changed: func(f domain.OCRFile, track int64, st domain.OCRState) {
+			o.stateChanged(f, track, st)
+			if st == domain.OCRReady {
+				ready <- struct{}{}
+			}
+		},
+	})
+	o.svc.Start()
+	defer o.svc.Close()
+
+	file := domain.OCRFile{Provider: "torbox", InfoHash: "abc", FileID: "1"}
+	o.startsMu.Lock()
+	o.starts[file.Key()] = playback.StreamEvent{ClientID: "tv"}
+	o.startsMu.Unlock()
+	_, err = o.enqueue(file, 3, "eng", nil, "")
+	require.NoError(t, err)
+	select {
+	case <-ready:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the track didn't finish")
+	}
+	pubMu.Lock()
+	require.Empty(t, published, "not announced to the translation")
+	pubMu.Unlock()
+	require.Empty(t, o.ReadyTracks(playback.OCRFileRef(file)))
+	o.startsMu.Lock()
+	require.Empty(t, o.starts)
+	o.startsMu.Unlock()
+}

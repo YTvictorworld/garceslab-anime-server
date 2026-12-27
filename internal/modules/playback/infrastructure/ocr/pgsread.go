@@ -32,15 +32,31 @@ const maxTrackEvents = 20_000
 // byte from (where the viewer is: those lines come first), reads to the end, then reads the part
 // before (plan §5.3 step 2). The decoder is the hardened internal/pgs one (caps on sizes and
 // objects); a malformed display set is skipped.
+//
+// A read that ends before the file does (the service closing the connection, a CDN refusing it
+// partway: the reader may report that as the file's end) is an error (ErrReadEndedEarly), never
+// the end of the track.
 func ReadTrack(ctx context.Context, r io.ReadSeeker, track uint8, from int64, emit func(ImageEvent) error) error {
 	if !domain.OCRTrackSupported(int64(track)) {
 		return fmt.Errorf("ocr: track %d", track)
 	}
+	size, err := r.Seek(0, io.SeekEnd)
+	if err != nil {
+		return fmt.Errorf("ocr: read the file's size: %w", err)
+	}
 	events := 0
 	return readTrackFrom(r, from, func(start, stop int64) error {
-		return readTrackRange(ctx, r, track, start, stop, &events, emit)
+		return readTrackRange(ctx, r, track, start, stop, size, &events, emit)
 	})
 }
+
+// ErrReadEndedEarly: the file's data ended before its size (the read was cut short).
+var ErrReadEndedEarly = errors.New("ocr: the file's read ended before its end")
+
+// endSlack is how far before the file's size a read may end and still count as reaching the end
+// (the demuxer stops at the last cluster; the index and tags after it are small): 5% of the file,
+// at most 4 MiB.
+func endSlack(size int64) int64 { return min(4<<20, size/20) }
 
 // clusterTries is how many Cluster IDs found after the viewer's position are tried before the
 // track is read from the file's start: the 4 bytes can appear inside other data.
@@ -82,6 +98,8 @@ var errNotACluster = errors.New("ocr: the file can't be read from this position"
 type watchReader struct {
 	r   io.ReadSeeker
 	err error
+	// pos is where the reader is, furthest how far it got (read or skipped to).
+	pos, furthest int64
 }
 
 func (w *watchReader) Read(b []byte) (int, error) {
@@ -89,6 +107,8 @@ func (w *watchReader) Read(b []byte) (int, error) {
 	if err != nil && !errors.Is(err, io.EOF) {
 		w.err = err
 	}
+	w.pos += int64(n)
+	w.furthest = max(w.furthest, w.pos)
 	return n, err
 }
 
@@ -96,6 +116,9 @@ func (w *watchReader) Seek(offset int64, whence int) (int64, error) {
 	n, err := w.r.Seek(offset, whence)
 	if err != nil {
 		w.err = err
+	} else {
+		w.pos = n
+		w.furthest = max(w.furthest, n)
 	}
 	return n, err
 }
@@ -115,11 +138,11 @@ func parseError(w *watchReader, start int64, emitted bool, err error) error {
 
 // readTrackRange reads the track's display sets from byte start (0: the file's start, else a
 // cluster) up to byte stop (-1: the end).
-func readTrackRange(ctx context.Context, rs io.ReadSeeker, track uint8, start, stop int64, events *int, emit func(ImageEvent) error) error {
+func readTrackRange(ctx context.Context, rs io.ReadSeeker, track uint8, start, stop, size int64, events *int, emit func(ImageEvent) error) error {
 	if _, err := rs.Seek(start, io.SeekStart); err != nil {
 		return err
 	}
-	r := &watchReader{r: rs}
+	r := &watchReader{r: rs, pos: start, furthest: start}
 	emitted := false
 	packets := 0
 	demuxer, err := matroska.NewDemuxer(r, matroska.IDSegmentInfo)
@@ -158,6 +181,12 @@ func readTrackRange(ctx context.Context, rs io.ReadSeeker, track uint8, start, s
 					return fmt.Errorf("ocr: read the file: %w", r.err)
 				}
 				return errNotACluster
+			}
+			if r.err != nil {
+				return fmt.Errorf("ocr: read the file: %w", r.err)
+			}
+			if size > 0 && r.furthest < size-endSlack(size) {
+				return fmt.Errorf("%w (at byte %d of %d)", ErrReadEndedEarly, r.furthest, size)
 			}
 			return flush(0)
 		}

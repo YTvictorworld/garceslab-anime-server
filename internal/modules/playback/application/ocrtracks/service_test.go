@@ -371,3 +371,33 @@ func TestOCRTrackWithoutItsTextIsNotFound(t *testing.T) {
 	require.Empty(t, b)
 	require.Equal(t, domain.OCRWorking, st)
 }
+
+// Test-server run (#100): a read the debrid CDN cut short ended the run without error and without
+// a single display set, and the track was stored "ready" with an empty text (never tried again,
+// and translated from nothing). A run that read nothing is now a failure on the retry schedule,
+// and a "ready" track stored that way before is run again and isn't settled.
+func TestOCRRunThatReadNothingFails(t *testing.T) {
+	rec := &fakeRecognizer{n: 0}
+	s, store, _ := newTestService(t, rec)
+	_, err := s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	require.NoError(t, err)
+	r := waitState(t, store, domain.OCRFailed)
+	require.Equal(t, ErrNothingRead.Error(), r.Error)
+	require.Equal(t, 1, r.Failures)
+	require.False(t, r.RetryAfter.IsZero(), "tried again later (1 h)")
+	require.False(t, r.Usable())
+}
+
+func TestOCRReadyButEmptyTrackIsRunAgain(t *testing.T) {
+	rec := &fakeRecognizer{n: 2}
+	s, store, _ := newTestService(t, rec)
+	require.NoError(t, store.Save(Record{File: file, Track: 4, Lang: "eng", State: domain.OCRReady}, nil))
+	require.False(t, s.Settled(file), "an empty ready track doesn't settle the file")
+	st, err := s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	require.NoError(t, err)
+	require.Equal(t, domain.OCRWorking, st)
+	r := waitState(t, store, domain.OCRReady)
+	require.True(t, r.Usable())
+	require.True(t, s.Settled(file))
+	require.Equal(t, 1, rec.count())
+}
