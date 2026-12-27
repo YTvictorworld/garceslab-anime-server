@@ -4,7 +4,8 @@ import { VideoCorePgsRenderer } from "@/app/(main)/_features/video-core/video-co
 import { vc_getSubtitleStyle } from "@/app/(main)/_features/video-core/video-core-settings-menu"
 import { VideoCore_VideoPlaybackInfo, VideoCore_VideoSubtitleTrack, VideoCoreSettings } from "@/app/(main)/_features/video-core/video-core.atoms"
 import { logger } from "@/lib/helpers/debug"
-import { detectTrackLanguage, isTrackLanguageMatch } from "@/lib/helpers/language"
+import { detectTrackLanguage } from "@/lib/helpers/language"
+import { assEventFields, pickDefaultSubtitleTrack } from "@/app/(main)/_features/video-core/video-core-subtitle-pick"
 import { getAssetUrl } from "@/lib/server/assets"
 import JASSUB from "jassub"
 import type { ASSEvent } from "jassub/dist/worker/util"
@@ -990,18 +991,20 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
     }
 
     private _createAssEvent(event: MKVParser_SubtitleEvent, index: number): ASSEvent {
+        // Garceslab Anime: the server's keys are lower case (assEventFields reads both).
+        const f = assEventFields(event.extraData)
         return {
             Start: event.startTime,
             Duration: event.duration,
             Style: event.extraData?.style ? this.eventTracks[event.trackNumber]?.styles?.[event.extraData?.style ?? "Default"] : 1,
-            Name: event.extraData?.name ?? "",
-            MarginL: event.extraData?.marginL ? Number(event.extraData.marginL) : 0,
-            MarginR: event.extraData?.marginR ? Number(event.extraData.marginR) : 0,
-            MarginV: event.extraData?.marginV ? Number(event.extraData.marginV) : 0,
-            Effect: event.extraData?.effect ?? "",
-            Text: event.text,
-            ReadOrder: event.extraData?.readOrder ? Number(event.extraData.readOrder) : 1,
-            Layer: event.extraData?.layer ? Number(event.extraData.layer) : 0,
+            Name: f.name,
+            MarginL: f.marginL,
+            MarginR: f.marginR,
+            MarginV: f.marginV,
+            Effect: f.effect,
+            Text: event.text.replace(/\u0000+$/, ""),
+            ReadOrder: f.readOrder,
+            Layer: f.layer,
             // index is based on the order of the events in the record
             // _index: index,
         }
@@ -1169,48 +1172,6 @@ export function getDefaultSubtitleTrackNumber(
     settings: VideoCoreSettings,
     _tracks: { label?: string, language?: string, number: number, forced?: boolean, default?: boolean }[] | null = null,
 ): number {
-    // Split preferred languages by comma and trim whitespace
-    const preferredLanguages = settings.preferredSubtitleLanguage
-        .split(",")
-        .map(lang => lang.trim())
-        .filter(lang => lang.length > 0)
-
-    const blacklistLabels = (settings.preferredSubtitleBlacklist ?? "")
-        .split(",")
-        .map(label => label.trim().toLowerCase())
-        .filter(label => label.length > 0)
-
-    let tracks = _tracks ?? []
-    // remove blacklisted tracks if there are more than one
-    if (blacklistLabels.length && tracks.length > 1) {
-        tracks = tracks?.filter?.(t => !t.label || !blacklistLabels.some(bl => t.label?.toLowerCase().includes(bl))) ?? []
-    }
-
-    // Try each preferred language in order
-    for (const preferredLang of preferredLanguages) {
-        if (preferredLang.toLowerCase() === "none") {
-            return NO_TRACK_NUMBER
-        }
-
-        const foundTracks = tracks?.filter?.(t => {
-            return isTrackLanguageMatch(t, preferredLang)
-        })
-
-        if (foundTracks?.length) {
-            // Find default or forced track
-            const defaultIndex = foundTracks.findIndex(t => t.forced)
-            return foundTracks[defaultIndex >= 0 ? defaultIndex : 0].number
-        }
-    }
-
-    // No preferred tracks found, look for default or forced tracks
-    const defaultOrForcedTracks = tracks?.filter?.(t => t.default || t.forced)
-    if (defaultOrForcedTracks?.length) {
-        // Prioritize default tracks over forced tracks
-        const defaultIndex = defaultOrForcedTracks.findIndex(t => t.default)
-        return defaultOrForcedTracks[defaultIndex >= 0 ? defaultIndex : 0].number
-    }
-
-    // No forced/default tracks found, select the first track
-    return tracks?.[0]?.number ?? NO_TRACK_NUMBER
+    // Garceslab Anime: the rule is pickDefaultSubtitleTrack (video-core-subtitle-pick.ts, tested).
+    return pickDefaultSubtitleTrack(settings.preferredSubtitleLanguage, settings.preferredSubtitleBlacklist, _tracks)
 }
