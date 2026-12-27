@@ -15,14 +15,17 @@ import (
 // ahead of the paced converter.
 //
 // It is paced by media time (fifth review of #376): the reader may be at most sideAheadSeconds of
-// video ahead of where the player is, taken as the media time where the reading started plus the
-// wall time since. The media time of a byte position comes from the file's Cues (the cluster each
+// video ahead of where the player can be, taken as the media time where the reading started plus
+// twice the wall time since (a player at up to 2x speed). The media time of a byte position comes from the file's Cues (the cluster each
 // cue points at), so a stretch above the average bitrate (an opening with big karaoke subtitles)
 // is read as fast as it plays, which a pace in bytes didn't do. Without Cues it falls back to a
 // pace in bytes, generous enough for a variable bitrate: the first sideBurstSeconds of the file at
 // once, then sideReadRate times the average bitrate.
 const (
 	sideAheadSeconds = 60
+	// sideMediaRate is how fast the allowed media time grows: twice the wall clock, so the
+	// subtitles keep up with a player at up to 2x speed (the server doesn't know the speed).
+	sideMediaRate = 2.0
 	sideReadRate     = 3
 	sideBurstSeconds = 120
 	// sideMinRate keeps a tiny file (or a wrong duration) from crawling.
@@ -141,9 +144,9 @@ func (s *sideReader) wait() time.Duration {
 		if !ok {
 			return 0
 		}
-		allowed := s.startMedia + now.Sub(s.startWall).Seconds() + sideAheadSeconds
+		allowed := s.startMedia + sideMediaRate*now.Sub(s.startWall).Seconds() + sideAheadSeconds
 		if media > allowed {
-			return time.Duration((media - allowed) * float64(time.Second))
+			return time.Duration((media - allowed) / sideMediaRate * float64(time.Second))
 		}
 		return 0
 	}

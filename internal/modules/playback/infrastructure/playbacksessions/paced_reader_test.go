@@ -55,7 +55,7 @@ func TestSideChannelReaderIsPacedByMediaTime(t *testing.T) {
 		n, err := r.Read(buf)
 		pos += int64(n)
 		if media, ok := clock.at(pos); ok {
-			lead := media - clk.t.Sub(time.Unix(0, 0)).Seconds()
+			lead := media - 2*clk.t.Sub(time.Unix(0, 0)).Seconds()
 			maxLead = max(maxLead, lead)
 		}
 		if err == io.EOF {
@@ -65,8 +65,8 @@ func TestSideChannelReaderIsPacedByMediaTime(t *testing.T) {
 	}
 	// The high-bitrate opening (2.5x) is read within the first minute, at once.
 	elapsed := clk.t.Sub(time.Unix(0, 0)).Seconds()
-	require.InDelta(t, 300-60-2, elapsed, 3, "the whole 300 s file takes about 240 s: one minute ahead, then playing speed")
-	require.LessOrEqual(t, maxLead, 60.0+2+0.5, "never more than a minute (and a cue) ahead of playback")
+	require.InDelta(t, (300-60-2)/2.0, elapsed, 3, "the whole 300 s file takes about 120 s: a minute ahead, then twice playing speed")
+	require.LessOrEqual(t, maxLead, 60.0+2+0.5, "never more than a minute (and a cue) ahead of a 2x player")
 }
 
 // The opening at 2.5 times the average bitrate is read within the first wall seconds: the
