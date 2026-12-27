@@ -17,11 +17,21 @@ type FileRef struct {
 	FilePath string
 }
 
-// Key is the file key: sha256(lower(provider) | lower(infoHash) | fileID | filePath) in hex,
-// the same shape as the track probe's cache key. Paths on disk and logs use it: no release or
-// file name ever appears in them.
+// Key is the file key: sha256(lower(provider) | lower(infoHash) | fileID) in hex, the file path
+// added only when there is no file id. Paths on disk and logs use it: no release or file name ever
+// appears in them. The path used to be part of it always, and an auto-selected start sends it
+// while a hand-picked one doesn't: the same file got two keys and two translations.
 func (f FileRef) Key() string {
-	h := sha256.Sum256([]byte(strings.ToLower(f.Provider) + "|" + strings.ToLower(f.InfoHash) + "|" + f.FileID + "|" + f.FilePath))
+	if f.FileID == "" {
+		return LegacyFileKey(f.Provider, f.InfoHash, f.FileID, f.FilePath)
+	}
+	h := sha256.Sum256([]byte(strings.ToLower(f.Provider) + "|" + strings.ToLower(f.InfoHash) + "|" + f.FileID))
+	return hex.EncodeToString(h[:])
+}
+
+// LegacyFileKey is the key before: the path always in it.
+func LegacyFileKey(provider, infoHash, fileID, filePath string) string {
+	h := sha256.Sum256([]byte(strings.ToLower(provider) + "|" + strings.ToLower(infoHash) + "|" + fileID + "|" + filePath))
 	return hex.EncodeToString(h[:])
 }
 
