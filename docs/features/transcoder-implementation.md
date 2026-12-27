@@ -397,6 +397,12 @@ Mini PC, RTX 3050 Laptop 4 GB, NVIDIA driver 595.71.05, 2026-12-25:
 So the encoder is not the limit; **video memory is**: about 2 conversions at once while the
 translation model is loaded, more once llama-swap unloads it (ttl 300 s).
 
+`TestNVENCSessionLimit` on the same machine (2026-12-26, translation model unloaded; 1080p→720p
+sessions of a test pattern uploaded from the CPU, so no GPU decoding): about **140 MiB per
+session**; **12 sessions** ran, the 13th failed with `OpenEncodeSessionEx failed: incompatible
+client key (21)` while 2077 MiB were free: the GeForce driver's session cap, not the memory. The
+test tells the two apart by the error and the free memory (`nvencFailureCause`).
+
 **The ffmpeg build matters:** ffmpeg builds that require NVENC API 13.1 (driver 610 or newer)
 **fail** on this driver ("Required: 13.1 Found: 13.0"); ffmpeg 7.1.1 works. The image's ffmpeg
 must open `h264_nvenc` on driver 595 (section 11).

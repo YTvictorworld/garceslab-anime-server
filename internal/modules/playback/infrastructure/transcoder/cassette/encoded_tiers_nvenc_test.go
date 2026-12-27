@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -40,8 +41,9 @@ func TestNVENCEncodedTiers(t *testing.T) {
 // How many NVENC sessions the driver opens at once (plan §4.4: the guide text uses the measured
 // number). Run it with the translation model unloaded. It opens sessions one by one, each a
 // 1080p→720p conversion of a test pattern that runs until stopped, and logs the free video
-// memory after each, until one fails; then it says whether the session limit or the memory ran
-// out first.
+// memory after each and what each session took on average, until one fails; then it says whether
+// the driver's session limit or the memory ran out first (nvencFailureCause: the driver's cap
+// answers "incompatible client key" whatever the free memory is).
 func TestNVENCSessionLimit(t *testing.T) {
 	ffmpeg := requireNVENC(t)
 	ctx, cancel := context.WithCancel(context.Background())
@@ -49,14 +51,25 @@ func TestNVENCSessionLimit(t *testing.T) {
 	var wg sync.WaitGroup
 	defer wg.Wait()
 	defer cancel()
-	free := func() string {
+	free := func() (int, bool) {
 		out, err := exec.Command("nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits").Output()
 		if err != nil {
-			return "?"
+			return 0, false
 		}
-		return strings.TrimSpace(string(out)) + " MiB"
+		// One line per GPU: the first.
+		line, _, _ := strings.Cut(strings.TrimSpace(string(out)), "\n")
+		n, err := strconv.Atoi(strings.TrimSpace(line))
+		return n, err == nil
 	}
-	t.Logf("before: %s free", free())
+	show := func(n int, ok bool) string {
+		if !ok {
+			return "? MiB"
+		}
+		return fmt.Sprintf("%d MiB", n)
+	}
+	before, beforeOK := free()
+	t.Logf("before: %s free", show(before, beforeOK))
+	lastFree, lastOK := before, beforeOK
 	for n := 1; n <= 32; n++ {
 		cmd := exec.CommandContext(ctx, ffmpeg, "-hide_banner", "-loglevel", "error", "-re",
 			"-f", "lavfi", "-i", "testsrc2=size=1920x1080:rate=24",
@@ -72,19 +85,17 @@ func TestNVENCSessionLimit(t *testing.T) {
 		go func() { defer wg.Done(); done <- cmd.Wait() }()
 		select {
 		case err := <-done:
-			msg := stderr.String()
-			cause := "something else"
-			switch {
-			case strings.Contains(msg, "OpenEncodeSessionEx failed: incompatible client key") || strings.Contains(msg, "out of memory") || strings.Contains(msg, "CUDA_ERROR_OUT_OF_MEMORY"):
-				cause = "the video memory"
-			case strings.Contains(msg, "OpenEncodeSessionEx failed"):
-				cause = "the driver's session limit"
+			msg := strings.TrimSpace(stderr.String())
+			cause := nvencFailureCause(msg, lastFree, lastOK)
+			t.Logf("session %d failed (%v) with %s free: %s ran out first. ffmpeg said: %s", n, err, show(lastFree, lastOK), cause, msg)
+			if beforeOK && lastOK && n > 1 {
+				t.Logf("each session took about %d MiB of video memory", (before-lastFree)/(n-1))
 			}
-			t.Logf("session %d failed (%v): %s ran out first. ffmpeg said: %s", n, err, cause, strings.TrimSpace(msg))
-			fmt.Printf("NVENC sessions opened at once: %d\n", n-1)
+			fmt.Printf("NVENC sessions opened at once: %d (then %s)\n", n-1, cause)
 			return
 		case <-time.After(3 * time.Second):
-			t.Logf("session %d running, %s free", n, free())
+			lastFree, lastOK = free()
+			t.Logf("session %d running, %s free", n, show(lastFree, lastOK))
 		}
 	}
 	t.Logf("32 sessions opened: no limit reached")

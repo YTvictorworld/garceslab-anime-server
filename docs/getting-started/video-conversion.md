@@ -77,9 +77,12 @@ admin setting):
 Changes apply to the **next** conversion, without a restart. A setting never changed follows the
 server's default. The hint under the limit is the guide measured on the test server's RTX 3050
 Laptop (4 GB): with the translation model loaded about 800 MB of video memory is free and each
-conversion takes about 300 MB, so **about 2** at once. GeForce drivers also cap how many videos
-the encoder converts at once; that number is measured on the test server
-(`TestNVENCSessionLimit`) before going above 2 makes sense.
+conversion takes 150 to 300 MB (about 290 MB when the card also decodes the video, about 140 MB
+when it only encodes, as for a Hi10p file decoded on the CPU), and each needs 400 MB free to
+start, so **about 2** at once. GeForce drivers also cap how many videos the encoder converts at
+once: on the test server (driver 595.71.05, translation model unloaded) `TestNVENCSessionLimit`
+ran **12** at once, and the driver refused the 13th ("incompatible client key") with 2 GB of
+video memory still free. The default stays 2.
 
 The section also shows how many conversions run now against the limit and the temperatures read.
 
