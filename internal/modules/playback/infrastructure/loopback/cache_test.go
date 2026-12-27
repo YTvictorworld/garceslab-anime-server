@@ -197,3 +197,54 @@ func TestCache_ConcurrentReadersAndEviction(t *testing.T) {
 	require.Zero(t, total)
 	require.Zero(t, dirBytes(t, dir))
 }
+
+// Review of #376: a cache folder emptied under a session (Settings' "clear the transcode cache")
+// left its pieces accounted and moved to the front on every lookup: ghosts that were never
+// evicted and beat the pieces fetched again, so the same range was fetched again every round
+// and the accounting grew past what was on disk. Now a piece whose file is gone is forgotten:
+// one round fetches again, the next ones are served from disk, and the accounting is the disk.
+func TestCache_EmptiedFolderForgetsItsPieces(t *testing.T) {
+	debrid := newFakeDebrid(t, 20_000)
+	s, dir := cappedServer(t, 0, 0)
+	s.chunk = 1000
+	up, _ := fastUpstream(debrid.link())
+	u, err := s.Register("s1", up)
+	require.NoError(t, err)
+	require.Equal(t, debrid.file[:10_000], get(t, u, "bytes=0-9999", http.MethodGet).body)
+	require.NoError(t, os.RemoveAll(dir))
+
+	sent0, _ := debrid.sent()
+	require.Equal(t, debrid.file[:10_000], get(t, u, "bytes=0-9999", http.MethodGet).body)
+	sent1, _ := debrid.sent()
+	require.Equal(t, sent0+10_000, sent1, "fetched again once")
+	for range 5 {
+		require.Equal(t, debrid.file[:10_000], get(t, u, "bytes=0-9999", http.MethodGet).body)
+	}
+	sent2, _ := debrid.sent()
+	require.Equal(t, sent1, sent2, "then served from disk")
+	used, total := s.cache.usage(s.sessions["s1"].cache)
+	require.Equal(t, int64(10_000), used)
+	require.Equal(t, int64(10_000), total)
+	require.Equal(t, int64(10_000), dirBytes(t, dir), "no duplicates on disk")
+}
+
+// A piece whose bytes another piece already holds isn't kept twice.
+func TestCache_CommitDropsADuplicate(t *testing.T) {
+	store := newCacheStore(filepath.Join(t.TempDir(), "c"), 0, 0)
+	sc := store.session("s")
+	write := func(start int64, n int) {
+		f := sc.create(start)
+		require.NotNil(t, f)
+		_, err := f.Write(bytes.Repeat([]byte("x"), n))
+		require.NoError(t, err)
+		sc.commit(f, start, int64(n))
+	}
+	write(0, 1000)
+	write(200, 300) // inside [0, 999]
+	used, _ := store.usage(sc)
+	require.Equal(t, int64(1000), used)
+	require.Equal(t, int64(1000), dirBytes(t, sc.dir))
+	write(500, 1000) // goes further: kept
+	used, _ = store.usage(sc)
+	require.Equal(t, int64(2000), used)
+}

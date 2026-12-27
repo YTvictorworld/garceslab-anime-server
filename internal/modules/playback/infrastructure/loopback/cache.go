@@ -90,32 +90,39 @@ func (c *cacheStore) usage(sc *sessionCache) (int64, int64) {
 }
 
 // open returns the cached piece that holds pos, open for reading, and its last byte (the piece
-// that goes furthest, when several hold it). The piece counts as just read. A piece removed
-// between the lookup and the open (evicted by another answer) is a miss: ok is false.
+// that goes furthest, when several hold it). The piece counts as just read. A piece whose file
+// is gone (the folder was emptied: Settings' "clear the transcode cache") is forgotten and the
+// next one is tried; none left is a miss: ok is false. A piece evicted after the open still
+// reads (the folder entry goes, not the data).
 func (sc *sessionCache) open(pos int64) (f *os.File, start, end int64, ok bool) {
 	c := sc.store
-	c.mu.Lock()
-	var best *cachedPiece
-	if !sc.closed {
-		for p := range sc.pieces {
-			if p.start <= pos && p.end >= pos && (best == nil || p.end > best.end) {
-				best = p
+	for {
+		c.mu.Lock()
+		var best *cachedPiece
+		if !sc.closed {
+			for p := range sc.pieces {
+				if p.start <= pos && p.end >= pos && (best == nil || p.end > best.end) {
+					best = p
+				}
 			}
 		}
+		if best != nil {
+			c.lru.MoveToBack(best.el)
+		}
+		c.mu.Unlock()
+		if best == nil {
+			return nil, 0, 0, false
+		}
+		f, err := os.Open(best.path)
+		if err == nil {
+			return f, best.start, best.end, true
+		}
+		c.mu.Lock()
+		if _, still := best.owner.pieces[best]; still {
+			c.removeLocked(best) // a ghost: not accounted, never served again
+		}
+		c.mu.Unlock()
 	}
-	if best != nil {
-		c.lru.MoveToBack(best.el)
-	}
-	c.mu.Unlock()
-	if best == nil {
-		return nil, 0, 0, false
-	}
-	f, err := os.Open(best.path)
-	if err != nil {
-		return nil, 0, 0, false
-	}
-	// Removed after the open: the open file still reads (the folder entry goes, not the data).
-	return f, best.start, best.end, true
 }
 
 // create opens a new file for the piece that starts at start (nil when the cache can't take it:
@@ -157,7 +164,17 @@ func (sc *sessionCache) commit(f *os.File, start, n int64) {
 		}
 		return
 	}
-	p := &cachedPiece{owner: sc, start: start, end: start + n - 1, path: name}
+	end := start + n - 1
+	for q := range sc.pieces {
+		if q.start <= start && q.end >= end {
+			// Another answer cached these bytes meanwhile: one copy is enough.
+			c.lru.MoveToBack(q.el)
+			c.mu.Unlock()
+			_ = os.Remove(name)
+			return
+		}
+	}
+	p := &cachedPiece{owner: sc, start: start, end: end, path: name}
 	p.el = c.lru.PushBack(p)
 	sc.pieces[p] = struct{}{}
 	sc.used += n
