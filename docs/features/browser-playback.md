@@ -142,6 +142,25 @@ browser served by the image the renderer never started and no ASS or SRT subtitl
 desktop app has its own copy and wasn't affected. The files are committed and now go into the image;
 `jassub` is pinned to the exact version they were built from (2.5.6).
 
+## Older ASS tracks and the starting subtitle track
+
+**Tracks with a short [Events] Format.** Matroska stores each ASS/SSA line as "ReadOrder," plus
+the fields of the track's own `[Events]` `Format:` line, without Start and End. Seanime assumed the
+standard nine (Layer, Style, Name, MarginL, MarginR, MarginV, Effect, Text) and dropped every
+line with fewer, so a release whose track says `Format: Layer, Start, End, Style, Text` (stored as
+`11,0,Default,C-Call an ambulance!`) showed no subtitles at all, without an error. The server now
+splits each line by the track's own Format (`internal/shared/assfmt`), keeps the commas in the
+text, falls back to the standard layout without a header, never drops a shorter line (its last
+field is the text) and removes a trailing NUL. The subtitle translation reads lines the same way.
+
+**The track the player starts on.** Within a preferred language the player takes the full
+dialogue first (a default track that isn't forced, then any that isn't forced) and a forced track
+(signs and songs only) only when it is the language's only one; Seanime took the forced one first.
+When no preferred language matches, it takes the file's default track only if it isn't forced,
+else none (no forced track in a language you didn't ask for, no random first track)
+(`video-core-subtitle-pick.ts`). The ASS events also get their margins and read order again: the
+server sends `marginl`, `readorder`… in lower case and the player read `marginL`, `readOrder`.
+
 ## Security details
 
 The stream's address the browser gets is the server's own (with the server's signed token when a
