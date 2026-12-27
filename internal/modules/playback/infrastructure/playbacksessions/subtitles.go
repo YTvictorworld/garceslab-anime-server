@@ -17,11 +17,16 @@ type Subtitles struct {
 
 // Start makes the session's side channel; nothing is read until its first Seek.
 func (s *Subtitles) Start(clientID, playbackID string, src playbacksession.Source, generations *atomic.Int64) playbacksession.SubtitleChannel {
+	seconds := 0.0
+	if md := src.Metadata(); md != nil {
+		seconds = md.Duration
+	}
 	return sidechannel.New(sidechannel.Options{
 		ClientID:    clientID,
 		PlaybackID:  playbackID,
 		Parser:      src.Parser(),
-		Open:        src.OpenReader,
+		Open:        pacedOpen(src.OpenReader, src.Size(), seconds), // paced like the converter
+
 		Sink:        s.Sink,
 		FileSize:    src.Size(),
 		Logger:      s.Logger,
@@ -52,9 +57,9 @@ func (l *Logger) Decision(d playbacksession.DecisionLog) {
 		ev = ev.Str("notice", d.Notice)
 	}
 	if d.Path != "direct" {
-		// The side channel reads the file from each seek to its end, unpaced (as direct play's
-		// subtitle reader does), through the loopback source's cache.
-		ev = ev.Str("subtitles", "read from the file from each seek, unpaced")
+		// The side channel reads the file from each seek, paced like the converter, through the
+		// loopback source's cache.
+		ev = ev.Str("subtitles", "read from the file from each seek, paced")
 	}
 	ev.Msg("playback: Chose how this device plays the file")
 }

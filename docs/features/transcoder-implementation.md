@@ -291,7 +291,11 @@ play it.
   wait for it. The copy and audio heads are paced too: they are cheap to run, but pacing them is
   what bounds how far ahead the debrid file is downloaded and cached. Before, a head converted its 100 segments as fast as it could (NVENC 6 to 9.5× playing
   speed; a Hi10p source took ~3 cores and reached 91 °C within seconds). A CPU decoder (Hi10p,
-  AV1 12-bit, H.264 of unknown depth) gets `-threads 2`. The local files' transcoder isn't paced.
+  AV1 12-bit, H.264 of unknown depth) gets `-threads 2`. The local files' transcoder isn't paced. The subtitle side channel's reader is paced the same way
+  (`playbacksessions/paced_reader.go`: the file's first minute at once, then 1.5 times its
+  average bitrate): unpaced, it read the whole episode through the loopback source and filled its
+  cache to the 512 MiB cap within a minute of a paced conversion (test-server run). The OCR of an
+  image track still reads at its own 6 MB/s through the same cache, within the caps.
 - **At most three tiers per session,** never above the source's resolution (a 720p release
   offers 720p and 480p). "Auto" lists the encoded tiers (1080p, 720p, 480p) in its master
   playlist, all cut on the same 4 s boundaries, so hls.js switches cleanly; it starts on the
