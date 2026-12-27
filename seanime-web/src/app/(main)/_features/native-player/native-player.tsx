@@ -589,12 +589,14 @@ export function NativePlayer() {
             log.info("Auto's original stalls; asking the server for a converted quality")
             // Remembered with the bandwidth hint: the next episode on this connection starts
             // converted (hls.js's next measurements replace it, so it doesn't stick).
-            const hint = bandwidthAfterStall(loadBandwidthKbps(browserStorage()), stateRef.current.session?.decision.sourceBitrateKbps)
+            // Only when the original's data was arriving: no data says nothing about the speed.
+            const hint = watch.mediaArrived ? bandwidthAfterStall(loadBandwidthKbps(browserStorage()), stateRef.current.session?.decision.sourceBitrateKbps) : 0
             if (hint > 0) saveBandwidthKbps(browserStorage(), hint)
             void changeSessionQuality("auto", true, true)
         }
         const onPlaying = () => watch.playing(Date.now())
         const onPause = () => watch.pause()
+        const onLoaded = () => watch.loaded(Date.now())
         const onSeeking = () => watch.seeking(Date.now())
         const onWaiting = () => {
             if (watch.waiting(Date.now())) stepDown()
@@ -602,6 +604,8 @@ export function NativePlayer() {
         if (!video.paused && video.readyState >= 3) watch.playing(Date.now())
         video.addEventListener("playing", onPlaying)
         video.addEventListener("pause", onPause)
+        video.addEventListener("loadedmetadata", onLoaded)
+        if (video.readyState >= 1) watch.loaded(Date.now())
         video.addEventListener("seeking", onSeeking)
         video.addEventListener("waiting", onWaiting)
         const timer = window.setInterval(() => {
@@ -610,6 +614,7 @@ export function NativePlayer() {
         return () => {
             video.removeEventListener("playing", onPlaying)
             video.removeEventListener("pause", onPause)
+            video.removeEventListener("loadedmetadata", onLoaded)
             video.removeEventListener("seeking", onSeeking)
             video.removeEventListener("waiting", onWaiting)
             window.clearInterval(timer)

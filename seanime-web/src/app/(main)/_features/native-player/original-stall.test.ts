@@ -46,13 +46,18 @@ describe("Auto's original steps down when it stalls", () => {
         expect(w.check(5_000 + LONG_STALL_MS * 3, false)).toBe(false)
     })
 
-    it("waiting at the start isn't a stall, but the original never starting is", () => {
+    it("waiting at the start isn't a stall, but the original not starting after its first data is", () => {
         const w = new OriginalStallWatch(0)
         expect(w.waiting(0)).toBe(false)
         expect(w.waiting(1_000)).toBe(false)
-        expect(w.check(START_TIMEOUT_MS - 1, false)).toBe(false)
-        expect(w.check(START_TIMEOUT_MS, true)).toBe(false) // paused (autoplay refused): the person's
-        expect(w.check(START_TIMEOUT_MS, false)).toBe(true)
+        // A slow first byte from the debrid service: nothing arrived yet, nothing counts.
+        expect(w.check(START_TIMEOUT_MS * 3, false)).toBe(false)
+        expect(w.mediaArrived).toBe(false)
+        w.loaded(40_000)
+        expect(w.mediaArrived).toBe(true)
+        expect(w.check(40_000 + START_TIMEOUT_MS - 1, false)).toBe(false)
+        expect(w.check(40_000 + START_TIMEOUT_MS, true)).toBe(false) // paused (autoplay refused): the person's
+        expect(w.check(40_000 + START_TIMEOUT_MS, false)).toBe(true)
     })
 
     it("waiting right after a seek isn't a stall, unless it lasts 10 s", () => {
