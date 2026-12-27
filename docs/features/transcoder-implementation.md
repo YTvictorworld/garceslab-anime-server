@@ -291,9 +291,10 @@ play it.
   wait for it. The copy and audio heads are paced too: they are cheap to run, but pacing them is
   what bounds how far ahead the debrid file is downloaded and cached. Before, a head converted its 100 segments as fast as it could (NVENC 6 to 9.5× playing
   speed; a Hi10p source took ~3 cores and reached 91 °C within seconds). A CPU decoder (Hi10p,
-  AV1 12-bit, H.264 of unknown depth) gets `-threads 2`. The local files' transcoder isn't paced. The next head of a paced session starts only when
-  the player's requests come within 30 s of the end of the head serving them, and never more than
-  one head ahead (Seanime's prefetch, a look-ahead growing with the request rate, started the head
+  AV1 12-bit, H.264 of unknown depth) gets `-threads 2`. The local files' transcoder isn't paced. The next head of a paced session starts when the
+  first segment not made yet is within 40 s of the player's requests, whether the head before it
+  still runs or not (a paced head ends about 100 s after it starts), and never more than one head
+  ahead (Seanime's prefetch, a look-ahead growing with the request rate, started the head
   after next whenever a head finished); and the browser's hls.js buffers about a minute of a
   playback session (`maxBufferLength` 30, `maxMaxBufferLength` 60) instead of up to 60 MB, more
   than five minutes of 480p (test-server run: the converter ran 5 to 9 minutes ahead). The subtitle side channel's reader is paced by media time

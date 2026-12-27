@@ -69,39 +69,33 @@ func (p *Pipeline) pacedEnd(start, end int32) int32 {
 	return end
 }
 
-// pacedPrefetchSeconds is how near the end of the head serving the player's requests they must
-// come before the next head starts (seconds of video).
-const pacedPrefetchSeconds = 30
+// pacedPrefetchSeconds is how near the player's requests the first segment not made yet must be
+// for its head to start (seconds of video).
+const pacedPrefetchSeconds = 40
 
-// pacedPrefetchLocked is a paced session's prefetch (headsMu held for reading): the next head
-// starts only when the player's requests come within pacedPrefetchSeconds of the end of the head
-// serving them, and only if no head runs beyond it already: at most one head ahead. Seanime's rule
-// (a look-ahead that grows with the request rate, up to 30 segments) started the head after next
-// each time a head finished, and with hls.js buffering minutes ahead the converter ran 5 to 9
-// minutes ahead of the viewer (test-server run, review of #376).
+// pacedPrefetchLocked is a paced session's prefetch (headsMu held for reading): it looks at the
+// first segment after the player's request that isn't made yet, and when that one is within
+// pacedPrefetchSeconds and no head covers it, starts its head, whether the head before it is
+// still running or not (a paced head ends about 100 s after it started, its 180 s made). At most
+// one head ahead: a segment a head covers waits for it. Seanime's rule (a look-ahead growing with
+// the request rate, up to 30 segments) started the head after next whenever a head finished, and
+// with hls.js buffering minutes ahead the converter ran 5 to 9 minutes ahead of the viewer; the
+// first version of this rule only started the next head while the current one was alive, so the
+// next one mostly started on demand, with the player waiting (reviews of #376).
 func (p *Pipeline) pacedPrefetchLocked(current, length int32) {
-	cover := -1
-	for i, h := range p.heads {
-		if h.segment >= 0 && h.first <= current && current < h.end {
-			if cover < 0 || h.end > p.heads[cover].end {
-				cover = i
-			}
+	from := p.session.Keyframes.Get(current)
+	next := int32(-1)
+	for i := current + 1; i < length; i++ {
+		if p.session.Keyframes.Get(i)-from > pacedPrefetchSeconds {
+			return // everything near enough is made
+		}
+		if !p.segments.IsReady(i) {
+			next = i
+			break
 		}
 	}
-	if cover < 0 {
-		return // no head serves these requests: the next request starts one
-	}
-	end := p.heads[cover].end
-	if end >= length || p.segments.IsReady(end) {
-		return
-	}
-	for i, h := range p.heads {
-		if i != cover && h.segment >= 0 && h.first >= end-1 {
-			return // one head ahead already
-		}
-	}
-	if p.session.Keyframes.Get(end)-p.session.Keyframes.Get(current) > pacedPrefetchSeconds {
-		return // not near the end yet
+	if next < 0 || p.isScheduled(next) {
+		return // nothing to make, or a head is making it
 	}
 	if !p.pacedPrefetching.CompareAndSwap(false, true) {
 		return // another request's prefetch is starting it
@@ -110,5 +104,5 @@ func (p *Pipeline) pacedPrefetchLocked(current, length int32) {
 		defer p.pacedPrefetching.Store(false)
 		defer util.RecoverInModule(panicModule)
 		_ = p.runHead(p.ctx, s)
-	}(end)
+	}(next)
 }
