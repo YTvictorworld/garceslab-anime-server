@@ -208,6 +208,17 @@ export function saveBandwidthKbps(storage: KeyValueStorage | null, kbps: number)
     }
 }
 
+/**
+ * The bandwidth hint after Auto's original stalled (#100): under the original's bitrate (it didn't
+ * fit), so the next episode on this connection starts converted instead of stalling again; the
+ * hint hls.js measures next replaces it. 0 when the bitrate is unknown (nothing to save).
+ */
+export function bandwidthAfterStall(currentKbps: number, sourceKbps: number | null | undefined): number {
+    if (!sourceKbps || sourceKbps <= 0) return 0
+    const below = Math.floor(sourceKbps * 0.9)
+    return currentKbps > 0 ? Math.min(currentKbps, below) : below
+}
+
 /** The profile to send: the stored one (with the latest bandwidth), else a new one, stored. */
 export async function clientProfileFor(env: ProfileMediaEnv, storage: KeyValueStorage | null, now: number): Promise<DebridClient_ClientProfileBody> {
     const stored = loadStoredProfile(storage, now)

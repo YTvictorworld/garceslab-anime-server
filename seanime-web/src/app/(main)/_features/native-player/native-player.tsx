@@ -25,7 +25,7 @@ import { toast } from "sonner"
 import { useWebsocketMessageListener, useWebsocketSender } from "../../_hooks/handle-websockets"
 import { useSkipData } from "../video-core/_lib/aniskip"
 import { checkBrowserPlayback, currentBrowserMediaEnv, playbackErrorMessage, sanitizeServerError } from "./browser-playback"
-import { CodecFailures, decodeFailureEvidence, failingCodec, markCodecUnsupported, saveBandwidthKbps } from "./client-profile"
+import { bandwidthAfterStall, CodecFailures, decodeFailureEvidence, failingCodec, loadBandwidthKbps, markCodecUnsupported, saveBandwidthKbps } from "./client-profile"
 import { getSubtitleEvents, isSubtitleBatchCurrent } from "./native-player-subtitles"
 import { ocrTracksToAdd, readyOcrTrackIds } from "./ocr-tracks"
 import { backoffDelay, singleFlight } from "./single-flight"
@@ -580,28 +580,35 @@ export function NativePlayer() {
     React.useEffect(() => {
         const video = videoElement
         if (!stallSessionId || !video) return
-        const watch = new OriginalStallWatch()
+        const watch = new OriginalStallWatch(Date.now())
         let done = false
         const stepDown = () => {
             if (done) return
             done = true
             log.info("Auto's original stalls; asking the server for a converted quality")
+            // Remembered with the bandwidth hint: the next episode on this connection starts
+            // converted (hls.js's next measurements replace it, so it doesn't stick).
+            const hint = bandwidthAfterStall(loadBandwidthKbps(browserStorage()), stateRef.current.session?.decision.sourceBitrateKbps)
+            if (hint > 0) saveBandwidthKbps(browserStorage(), hint)
             void changeSessionQuality("auto", true, true)
         }
         const onPlaying = () => watch.playing(Date.now())
+        const onPause = () => watch.pause()
         const onSeeking = () => watch.seeking(Date.now())
         const onWaiting = () => {
             if (watch.waiting(Date.now())) stepDown()
         }
         if (!video.paused && video.readyState >= 3) watch.playing(Date.now())
         video.addEventListener("playing", onPlaying)
+        video.addEventListener("pause", onPause)
         video.addEventListener("seeking", onSeeking)
         video.addEventListener("waiting", onWaiting)
         const timer = window.setInterval(() => {
-            if (watch.check(Date.now())) stepDown()
+            if (watch.check(Date.now(), video.paused)) stepDown()
         }, 1000)
         return () => {
             video.removeEventListener("playing", onPlaying)
+            video.removeEventListener("pause", onPause)
             video.removeEventListener("seeking", onSeeking)
             video.removeEventListener("waiting", onWaiting)
             window.clearInterval(timer)

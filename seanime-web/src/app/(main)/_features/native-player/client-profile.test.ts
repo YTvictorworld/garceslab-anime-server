@@ -211,3 +211,14 @@ describe("the profile is kept for a day", () => {
         expect(loadBandwidthKbps(storage)).toBe(3802)
     })
 })
+
+describe("the bandwidth hint after Auto's original stalled", () => {
+    it("goes under the original's bitrate, so the next start converts", async () => {
+        const { bandwidthAfterStall } = await import("./client-profile")
+        expect(bandwidthAfterStall(0, 8800)).toBe(7920)
+        expect(bandwidthAfterStall(20000, 8800)).toBe(7920)
+        expect(bandwidthAfterStall(3000, 8800)).toBe(3000) // already lower: kept
+        expect(bandwidthAfterStall(20000, 0)).toBe(0)
+        expect(bandwidthAfterStall(20000, undefined)).toBe(0)
+    })
+})

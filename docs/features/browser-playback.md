@@ -81,9 +81,12 @@ the browser now lets the server decide how it plays on this browser, and the pla
   speed; the menu shows the one playing now, "Auto (720p)".
 - **Auto when the speed isn't known yet** (the first episode in this browser, or a release whose
   bitrate the server can't read): the original plays first, and **if it stalls** (two waits for
-  data within a minute, or one wait of 6 s, not counting the start or a seek) the player asks the
-  server to convert and continues at the same moment on a converted quality below the original's
-  bitrate. Once the original stalled, Auto stays converted for the rest of the episode. If the
+  data within a minute, or one wait of 6 s; a wait right after a seek only when it lasts 10 s; the
+  original not starting within 12 s; nothing counts while paused) the player asks the server to
+  convert and continues at the same moment on a converted quality below the original's bitrate.
+  Once the original stalled, Auto stays converted for the rest of the episode, and the browser
+  lowers its stored speed hint under the original's bitrate, so the next episode on this
+  connection starts converted (the speed measured then replaces the hint). If the
   server can't convert right then, the original goes on with the usual notice and the player
   checks every 30 seconds, as below.
 - **Where it starts:** on **Original at home** (the LAN) and on **Auto away from home** (the
