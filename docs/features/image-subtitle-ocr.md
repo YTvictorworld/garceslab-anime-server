@@ -26,7 +26,8 @@ or French text track.
   next start and tried again (it doesn't count as a failure), and half-written files are removed.
 - **A read cut short is a failure** (test-server run): the reader keeps track of how far it got,
   and a read that ends more than 5% (at most 4 MiB) before the file's size is
-  `ErrReadEndedEarly`; a run that read no display set at all is `ErrNothingRead`. Both wait for
+  `ErrReadEndedEarly`; a run that read no display set at all is `ErrNothingRead` (two such runs in a
+  row, both reading the whole file, give the track up: it has no images). Both wait for
   the next try like any failure, so a track is never stored "ready" with nothing in it (one
   stored that way before is run again). A ready track with no line kept isn't announced to the
   translation nor listed for it.

@@ -195,9 +195,9 @@ func (s *Service) Enqueue(job Job, owner string) (domain.OCRState, error) {
 		return "", fmt.Errorf("no OCR for language %q", job.Lang)
 	}
 	key := jobKey(job.File, job.Track)
-	failures := 0
+	failures, lastError := 0, ""
 	if rec, ok := s.opts.Store.Get(job.File, job.Track); ok {
-		failures = rec.Failures
+		failures, lastError = rec.Failures, rec.Error
 		if rec.Usable() {
 			return domain.OCRReady, nil
 		}
@@ -222,8 +222,10 @@ func (s *Service) Enqueue(job Job, owner string) (domain.OCRState, error) {
 	// "working" is stored before the job can run: stored after, it overwrote the result of a
 	// run that failed at once (a failure count and a retry time), and the track stayed
 	// "working" for ever and ran again with no wait (review of #376).
+	// The last run's error is kept with its failure count: two empty runs in a row give an empty
+	// track up (run).
 	_ = s.opts.Store.SetState(Record{File: job.File, Track: job.Track, Lang: job.Lang, State: domain.OCRWorking, Update: s.opts.Now(),
-		Failures: failures})
+		Failures: failures, Error: lastError})
 	// Told before it can run too, so "working" never comes after the run's own "failed" or
 	// "ready" (the callback sends an event and doesn't call back into the service).
 	s.changed(job.File, job.Track, domain.OCRWorking)
@@ -389,9 +391,9 @@ func (s *Service) run(ctx context.Context, job Job) {
 	}()
 	start := s.opts.Now()
 	rec := Record{File: job.File, Track: job.Track, Lang: job.Lang, State: domain.OCRWorking}
-	prevFailures := 0
+	prevFailures, prevError := 0, ""
 	if old, ok := s.opts.Store.Get(job.File, job.Track); ok {
-		prevFailures = old.Failures
+		prevFailures, prevError = old.Failures, old.Error
 	}
 	rec.Failures = prevFailures
 	lastSave := start
@@ -418,6 +420,11 @@ func (s *Service) run(ctx context.Context, job Job) {
 	if err != nil {
 		rec.Error = err.Error()
 		rec.Failures = prevFailures + 1
+		if errors.Is(err, ErrNothingRead) && prevError == ErrNothingRead.Error() {
+			// Read to the end twice without an error and without one image: the track is empty,
+			// not unreadable. It is given up now instead of read again for days (review of #376).
+			rec.Failures = max(rec.Failures, MaxFailures)
+		}
 		rec.RetryAfter = s.opts.Now().Add(RetryDelay(rec.Failures))
 		save(last, lastStats, domain.OCRFailed)
 		s.changed(job.File, job.Track, domain.OCRFailed)

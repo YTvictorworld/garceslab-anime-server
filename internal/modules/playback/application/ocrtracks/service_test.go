@@ -427,3 +427,31 @@ func TestOCRFastFailureIsNotOverwrittenByWorking(t *testing.T) {
 	require.Equal(t, 1, r.Failures)
 	require.True(t, s.Settled(file) || !r.Retryable(time.Now()), "it waits before another run")
 }
+
+// Review of #376: an image track with no image at all failed with ErrNothingRead and was read
+// again after 1 h, 6 h and 24 h. Two runs in a row that read the whole file and found nothing
+// give it up: the file counts as settled.
+func TestOCREmptyTrackIsGivenUpAfterTwoRuns(t *testing.T) {
+	var mu sync.Mutex
+	now := time.Unix(1_800_000_000, 0)
+	clock := func() time.Time { mu.Lock(); defer mu.Unlock(); return now }
+	rec := &fakeRecognizer{n: 0}
+	s, store, _ := newTestService(t, rec, func(o *Options) { o.Now = clock })
+	_, err := s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	require.NoError(t, err)
+	r := waitState(t, store, domain.OCRFailed)
+	require.Equal(t, 1, r.Failures)
+	require.True(t, r.Retryable(clock().Add(2*time.Hour)), "the first empty run is tried again later")
+
+	mu.Lock()
+	now = now.Add(2 * time.Hour)
+	mu.Unlock()
+	st, err := s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	require.NoError(t, err)
+	require.Equal(t, domain.OCRWorking, st)
+	require.Eventually(t, func() bool { r, _ := store.Get(file, 4); return r.State == domain.OCRFailed && r.Failures >= MaxFailures }, 5*time.Second, time.Millisecond)
+	require.True(t, s.Settled(file), "given up: the file is settled")
+	_, err = s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	require.ErrorIs(t, err, ErrRetryLater)
+	require.Equal(t, 2, rec.count())
+}
