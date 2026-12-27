@@ -4,3 +4,6 @@ b35a36f5ce8d37b0d3cccf450e56782ea1c8bc61:internal/goja/goja_bindings/crypto_test
 c16596f67f4721a28fa364a4bd8066c78d8ddc5b:internal/goja/goja_bindings/crypto_test.go:generic-api-key:162
 2d0a7cd4131721627190f427354584ceec74f849:web-denshi/_next/static/chunks/a4634e51-4866649ade130676.js:generic-api-key:1
 2d0a7cd4131721627190f427354584ceec74f849:web/_next/static/chunks/a4634e51-4866649ade130676.js:generic-api-key:1
+
+# A made-up token in the request log's test (feat/transcoder-fixes, #376), not a secret.
+c9353c81a371abfb25f508ffe97a8a6f7af3010a:internal/host/request_log_test.go:generic-api-key:28
