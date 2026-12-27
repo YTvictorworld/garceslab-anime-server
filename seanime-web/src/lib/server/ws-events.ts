@@ -54,6 +54,8 @@ export const enum WSEvents {
     NATIVE_PLAYER = "native-player",
     // Garceslab Anime (#100): an OCR track's new state ({fileKey, track, id, state}).
     PLAYBACK_OCR = "playback-ocr",
+    // Garceslab Anime: the server ended this device's viewer session ({sessionId, reason, mediaId, episodeNumber}).
+    VIEWER_SESSION_ENDED = "viewer-session-ended",
     VIDEOCORE = "videocore",
     MPVCORE = "mpvcore",
     NAKAMA_HOST_STARTED = "nakama-host-started",

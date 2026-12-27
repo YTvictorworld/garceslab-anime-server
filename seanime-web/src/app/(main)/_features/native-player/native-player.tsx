@@ -39,6 +39,7 @@ import {
     nativePlayer_switchAudioTrackAtom,
 } from "./native-player.atoms"
 import { OriginalStallWatch } from "./original-stall"
+import { sessionEndedMessage, type ViewerSessionEnded } from "./session-ended"
 import {
     autoPlaysOriginal,
     chosenQuality,
@@ -614,6 +615,25 @@ export function NativePlayer() {
             window.clearInterval(timer)
         }
     }, [stallSessionId, videoElement])
+
+    // The server ended this device's viewer session (another device of the profile, Settings,
+    // idle): the player stops and says why instead of playing on what it buffered.
+    useWebsocketMessageListener({
+        type: WSEvents.VIEWER_SESSION_ENDED,
+        onMessage: (payload: ViewerSessionEnded) => {
+            const info = stateRef.current.playbackInfo
+            const message = sessionEndedMessage(payload, info)
+            if (!info || !message) return
+            log.info("The server ended this device's viewer session", payload?.reason)
+            const video = videoElementRef.current
+            if (video) {
+                video.pause()
+                video.removeAttribute("src")
+                video.load()
+            }
+            refuseWatch(info, message)
+        },
+    })
 
     // The server's OCR tracks of image subtitles (#100 §5.4): a ready one is added as a text track,
     // once per playback; the server says when one changes (playback-ocr). Only for debrid
