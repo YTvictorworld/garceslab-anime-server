@@ -87472,6 +87472,15 @@
         "comments": []
       },
       {
+        "name": "cleanASSJobs",
+        "jsonName": "cleanASSJobs",
+        "goType": "map[string]bool",
+        "typescriptType": "Record\u003cstring, boolean\u003e",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "running",
         "jsonName": "running",
         "goType": "int",

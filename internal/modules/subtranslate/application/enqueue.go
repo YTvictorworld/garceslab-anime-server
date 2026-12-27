@@ -111,6 +111,10 @@ func (s *Service) existingJob(ctx context.Context, req subtranslate.FileRequest,
 		if j.Kind != KindTranslate || !strings.EqualFold(j.Target, prefs.Target) || j.Status == domain.JobCancelled || j.Status == domain.JobFailed {
 			continue
 		}
+		if s.staleASSJob(j) {
+			s.dropStaleJob(ctx, j) // made from raw ASS fields before #378: translated again
+			continue
+		}
 		if j.Preset == prefs.Preset && j.PromptVersion == translate.PromptVersion {
 			return j, true
 		}

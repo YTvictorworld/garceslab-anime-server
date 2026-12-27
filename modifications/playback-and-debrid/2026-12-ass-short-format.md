@@ -1,7 +1,7 @@
 # Subtitles of older ASS tracks show again, and the player starts on the full dialogue
 
 Date: 2026-12
-Files: `internal/shared/assfmt/`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/subtranslate/infrastructure/extract/`, `internal/modules/subtranslate/domain/output.go`, `seanime-web/src/app/(main)/_features/video-core/video-core-subtitles.ts`, `seanime-web/src/app/(main)/_features/video-core/video-core-subtitle-pick.ts`, `docs/features/browser-playback.md`, `docs/features/subtitle-translation.md`
+Files: `internal/shared/assfmt/`, `internal/modules/subtranslate/application/`, `internal/modules/playback/infrastructure/matroska/mkvparser.go`, `internal/modules/subtranslate/infrastructure/extract/`, `internal/modules/subtranslate/domain/output.go`, `seanime-web/src/app/(main)/_features/video-core/video-core-subtitles.ts`, `seanime-web/src/app/(main)/_features/video-core/video-core-subtitle-pick.ts`, `docs/features/browser-playback.md`, `docs/features/subtitle-translation.md`
 
 ## 2026-12 (ASS tracks with a short Format, the starting subtitle track)
 
@@ -22,3 +22,8 @@ Files: `internal/shared/assfmt/`, `internal/modules/playback/infrastructure/matr
   read order are read from the server's lower-case keys (`marginl`, `readorder`; Seanime read
   camelCase and always fell back). Tests in `video-core-subtitle-pick.test.ts`. See
   `docs/features/browser-playback.md`.
+- **Translations made before the fix are made again** (`subtranslate/application/stale_ass.go`,
+  `enqueue.go`): a finished job of such a track kept its raw-field text; when its file plays again
+  and most of its saved source lines still start with the raw fields (`1,0,Default,`), it is
+  deleted and translated anew. Tests in `stale_ass_test.go` and
+  `service_test.go` (`TestStaleASSTranslationIsMadeAgain`).
