@@ -217,6 +217,11 @@ func (s *Service) joinJob(ctx context.Context, j Job, req subtranslate.FileReque
 	now := s.d.Clock.Now()
 	pos := s.startPosition(ctx, req, j)
 	r := JobRequest{JobID: j.ID, ProfileID: req.ProfileID, ClientID: req.ClientID, Reason: reason, Position: pos, Watching: watching, UpdatedAt: now}
+	if watching && req.ClientID != "" {
+		// One file at a time per device: its requests of other jobs stop watching (also after a
+		// restart), and this one watches.
+		_ = s.d.Store.StopWatching(ctx, req.ClientID)
+	}
 	if err := s.d.Store.PutRequest(ctx, r); err != nil {
 		s.d.Log.Warn().Err(err).Msg("subtranslate: could not record a request")
 	}
@@ -245,6 +250,9 @@ func (s *Service) joinJob(ctx context.Context, j Job, req subtranslate.FileReque
 		v.position, v.watching, v.updated = pos, watching, now
 		if watching && !lj.job.Watched {
 			lj.job.Watched = true
+		}
+		if watching {
+			s.leaveOtherJobsLocked(req.ClientID, lj.job.ID)
 		}
 		out := s.statusLocked(lj, req.ClientID, domain.SignsMode(st.Signs))
 		s.mu.Unlock()
@@ -313,6 +321,7 @@ func (s *Service) UpdatePosition(jobID, clientID string, profileID int64, positi
 	}
 	jumped := v.position-position > 20*time.Second || position-v.position > 20*time.Second
 	v.position, v.paused, v.watching, v.updated = position, paused, true, now
+	s.leaveOtherJobsLocked(clientID, jobID)
 	if jumped {
 		lj.seekAt = now
 	}
@@ -340,6 +349,20 @@ func (s *Service) UpdateEpisodePosition(profileID int64, mediaID, episode int, p
 	}
 	s.mu.Unlock()
 	s.poke()
+}
+
+// leaveOtherJobsLocked drops a device from every live job but keep: it watches that one now, and
+// one device watches one file at a time (a release switched, another episode started). It stays
+// watching the others otherwise, and keeps getting their events. Called with s.mu held.
+func (s *Service) leaveOtherJobsLocked(clientID, keep string) {
+	if clientID == "" {
+		return
+	}
+	for id, lj := range s.live {
+		if id != keep {
+			delete(lj.viewers, clientID)
+		}
+	}
 }
 
 // StopWatching marks a device as gone (it left the player or disconnected): its jobs drop to

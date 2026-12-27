@@ -146,12 +146,25 @@ func (x *fakeExtractor) Lines(ctx context.Context, f domain.FileRef, track int, 
 type recorder struct {
 	mu     sync.Mutex
 	events []string
+	jobs   []string // "client job" of each status and chunk event
 }
 
 func (r *recorder) SendTo(client, event string, payload any) {
 	r.mu.Lock()
 	r.events = append(r.events, client+" "+event)
+	switch p := payload.(type) {
+	case subtranslate.Chunk:
+		r.jobs = append(r.jobs, client+" "+p.JobID)
+	case subtranslate.JobStatus:
+		r.jobs = append(r.jobs, client+" "+p.JobID)
+	}
 	r.mu.Unlock()
+}
+
+func (r *recorder) jobEvents() []string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return append([]string(nil), r.jobs...)
 }
 
 func (r *recorder) all() []string {
@@ -507,3 +520,37 @@ func TestMemoryWithFormatLeftoversIsTranslatedAgain(t *testing.T) {
 	require.NotEmpty(t, m[line0])
 	require.NotContains(t, m[line0], "],[", "the memory is overwritten with the new translation")
 }
+
+// Review of #376's translation: a device kept getting the status and lines of a job it had left
+// (another release or episode started on it): every viewer stayed in the job and got its events.
+// Events go only to the devices watching the job, and a device that starts another file leaves
+// its other jobs.
+func TestEventsReachOnlyTheDevicesWatchingTheJob(t *testing.T) {
+	h := newHarness(t)
+	f1, f2 := file(130), file(131)
+	h.ext.add(f1, english(), 80)
+	h.ext.add(f2, english(), 80)
+	first := h.svc.StreamStatus(context.Background(), req(f1, 1, "tv1"))
+	second := h.svc.StreamStatus(context.Background(), req(f2, 1, "tv1")) // the device switched release
+	require.NotEqual(t, first.JobID, second.JobID)
+	time.Sleep(200 * time.Millisecond) // an event already on its way when the device switched may still land
+	mark := len(h.ev.jobEvents())
+	h.waitDone(second.JobID)
+	h.waitDone(first.JobID) // it still finishes in the background
+	for _, e := range h.ev.jobEvents()[mark:] {
+		require.NotEqual(t, "tv1 "+first.JobID, e, "the device left that job")
+	}
+
+	// A device that left the player gets nothing more either.
+	g := file(132)
+	h.ext.add(g, english(), 80)
+	third := h.svc.StreamStatus(context.Background(), req(g, 1, "tv2"))
+	h.svc.StopWatching("tv2")
+	time.Sleep(200 * time.Millisecond)
+	mark = len(h.ev.jobEvents())
+	h.waitDone(third.JobID)
+	for _, e := range h.ev.jobEvents()[mark:] {
+		require.NotEqual(t, "tv2 "+third.JobID, e, "the device left the player")
+	}
+}
+

@@ -329,8 +329,10 @@ All routes need a profile (`/api/v1/subtranslate/…`):
 The `external-player-open-url` payload carries `subtitleTranslation` (the same object as
 `/jobs/:id`, with `maxWaitSec`, `autoTranslate` and `gapFallback`), so the TV knows at once. The
 websocket events `subtitle-translation` (status, at most every 2 s) and
-`subtitle-translation-chunk` (new lines) go only to the devices that wait for the job; a device
-that missed them asks `/lines?since=<last seq>`.
+`subtitle-translation-chunk` (new lines) go only to the devices watching the job now: a device
+that left the player, or started another file (it watches one file at a time), gets no more of
+them (the job still finishes in the background); a device that missed them asks
+`/lines?since=<last seq>`.
 
 ## Limits and what is not there yet
 
