@@ -13,6 +13,7 @@ import (
 	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/shared/httpx"
 	"seanime/internal/shared/logging"
+	"strings"
 
 	"github.com/labstack/echo/v4"
 )
@@ -168,7 +169,7 @@ func (h *Handler) HandleDebridAddTorrents(c echo.Context) error {
 				return httpx.Error(c, logging.RedactServiceError(err))
 			} else {
 				h.App.Logger().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to get magnet link")
-				h.App.WSEventManager().SendEvent(events.ErrorToast, err.Error())
+				h.toastRequester(c, err)
 				continue
 			}
 		}
@@ -188,7 +189,7 @@ func (h *Handler) HandleDebridAddTorrents(c echo.Context) error {
 			} else {
 				// If there are multiple torrents, send an error toast and continue to the next torrent
 				h.App.Logger().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to add torrent to debrid")
-				h.App.WSEventManager().SendEvent(events.ErrorToast, err.Error())
+				h.toastRequester(c, err)
 				continue
 			}
 		}
@@ -438,3 +439,22 @@ func (h *Handler) HandleDebridGetTorrentFilePreviews(c echo.Context) error {
 // The debrid stream routes (start, cancel) are the playback module's since refactor step S-15 (d)
 // (internal/modules/playback/webapi/debrid.go, the same file name, so the web's endpoint group
 // DEBRID keeps them).
+
+// toastRequester shows a failed torrent of a batch to the device that asked, redacted (no link,
+// host or address of the debrid service): it was broadcast to every client with its raw text
+// (review of #376).
+func (h *Handler) toastRequester(c echo.Context, err error) {
+	clientID := requesterID(c)
+	if clientID == "" {
+		return // logged already; nobody to tell
+	}
+	h.App.WSEventManager().SendEventTo(clientID, events.ErrorToast, logging.RedactServiceError(err).Error())
+}
+
+// requesterID is the requesting device's client id (the client identity middleware's).
+func requesterID(c echo.Context) string {
+	if v, ok := c.Get("Seanime-Client-Id").(string); ok {
+		return strings.TrimSpace(v)
+	}
+	return ""
+}

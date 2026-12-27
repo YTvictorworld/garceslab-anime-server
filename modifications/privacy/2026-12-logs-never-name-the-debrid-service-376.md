@@ -31,3 +31,7 @@ Files: `internal/host/routes.go`, `internal/modules/releases/application/trackpr
   service redaction also hides IP addresses other than loopback (a CDN's, "dial tcp <ip>:443"),
   and the track probe's errors go through it. Tests in `internal/host/request_log_test.go` and
   `logging/redact_service_test.go`.
+- **A failed torrent of a batch is shown to the device that asked, redacted** (review of #376;
+  `internal/modules/debrid/webapi/debrid.go`): Seanime broadcast its raw error as a toast to every
+  client; it now goes to the requester only, through `RedactServiceError`. Test in
+  `debrid/webapi/toast_test.go`.
