@@ -68535,6 +68535,17 @@
         "comments": [
           " the claimer's profile (nil: none)"
         ]
+      },
+      {
+        "name": "claimGen",
+        "jsonName": "claimGen",
+        "goType": "uint64",
+        "typescriptType": "number",
+        "required": true,
+        "public": false,
+        "comments": [
+          " the lane's generation the claim took"
+        ]
       }
     ],
     "comments": [

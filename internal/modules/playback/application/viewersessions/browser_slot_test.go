@@ -110,11 +110,11 @@ func TestBrowserDirectPlayIsOneSlot(t *testing.T) {
 
 // Test-server run (#100): after the browser had gone and the owner stopped its session in
 // Settings, the relayed lane stayed "relayed: <profile>" (the browser's player kept its session on
-// the media core) and went on taking a slot. A session stopped in Settings (or replaced by another
-// device) now ends that episode's relayed playback, and the lane is freed once the media core
-// lets go of it (asynchronously, as in production). A session that only expired (idle: a paused
-// player; disconnected: a short drop) leaves the playback alone, and so does the device starting
-// another episode itself.
+// the media core) and went on taking a slot. A session stopped in Settings, replaced by another
+// device, or expired because the browser is gone (disconnected for 45 s, idle: a closed tab sends
+// nothing) now ends that episode's relayed playback, and the lane is freed once the media core
+// lets go of it (asynchronously, as in production). The device starting another episode itself
+// keeps it.
 func TestEndedSessionFreesItsRelayClaim(t *testing.T) {
 	e := newFailedStartEnv(t)
 	e.reg.Release("tv-a", 0, 0, sessions.ReasonStopped)
@@ -122,7 +122,7 @@ func TestEndedSessionFreesItsRelayClaim(t *testing.T) {
 	var mu sync.Mutex
 	relaying := map[string]bool{}
 	type end struct {
-		client     string
+		client    string
 		media, ep int
 	}
 	var ended []end
@@ -156,25 +156,45 @@ func TestEndedSessionFreesItsRelayClaim(t *testing.T) {
 	start("laptop", 2) // the same device, another episode
 	require.Empty(t, endedNow(), "a new start of the same client doesn't end its relay")
 
-	for _, reason := range []sessions.Reason{sessions.ReasonIdle, sessions.ReasonDisconnected} {
+	for i, reason := range []sessions.Reason{sessions.ReasonDisconnected, sessions.ReasonIdle, sessions.ReasonAdmin} {
 		_, err := e.reg.ReleaseByID(mustSession(t, e, "laptop"), reason)
 		require.NoError(t, err)
-		require.Empty(t, endedNow(), "%s leaves the playback alone", reason)
-		require.True(t, e.laneBusy())
+		require.Len(t, endedNow(), i+1, "%s ends the relayed playback", reason)
+		require.Equal(t, end{"laptop", 30, 2}, endedNow()[i], "that episode's")
+		require.Eventually(t, func() bool { return !e.laneBusy() }, 2*time.Second, 5*time.Millisecond, "%s: then the lane is free", reason)
 		start("laptop", 2)
 	}
 
-	_, err := e.reg.ReleaseByID(mustSession(t, e, "laptop"), sessions.ReasonAdmin)
-	require.NoError(t, err)
-	require.Equal(t, []end{{"laptop", 30, 2}}, endedNow(), "that episode's relayed playback ends")
-	require.Eventually(t, func() bool { return !e.laneBusy() }, 2*time.Second, 5*time.Millisecond, "then the lane is free")
-
 	// Another client's session ending doesn't touch the claim.
-	start("laptop", 3)
-	_, err = e.reg.Acquire(sessions.AcquireRequest{ClientID: "tv-x", ProfileID: 9, MediaID: 1, Episode: 1})
+	_, err := e.reg.Acquire(sessions.AcquireRequest{ClientID: "tv-x", ProfileID: 9, MediaID: 1, Episode: 1})
 	require.NoError(t, err)
 	e.reg.Release("tv-x", 0, 0, sessions.ReasonAdmin)
 	require.True(t, e.laneBusy())
+}
+
+// Third review of #376: the same profile starting on its TV through the relay renews the lane
+// the laptop's browser claimed; when the laptop's session then ends (replaced), the wait for the
+// media core must not free the lane the TV's start now holds (still being prepared: nothing
+// plays yet).
+func TestEndedClaimNeverFreesALaneTakenSince(t *testing.T) {
+	e := newFailedStartEnv(t)
+	e.reg.Release("tv-a", 0, 0, sessions.ReasonStopped)
+	e.reg.Release("tv-b", 0, 0, sessions.ReasonStopped)
+	e.svc.ports.EndRelayed = func(string, int, int) {}
+	require.NoError(t, e.svc.Start(e.carl, &playback.StartStreamOptions{ClientId: "laptop", MediaId: 30, EpisodeNumber: 1, PlaybackType: playback.PlaybackTypeBrowser}, "Browser"))
+	e.streams.mu.Lock()
+	claim := e.streams.claims[len(e.streams.claims)-1]
+	e.streams.mu.Unlock()
+	_, err := claim()
+	require.NoError(t, err)
+
+	// Carl's TV starts through the relay: same owner, the lane is renewed (and Carl's laptop
+	// session is replaced when the TV takes a session of its own).
+	require.NoError(t, e.lane.AcquireFor(&profiles.Profile{ID: 3, Name: "Carl"}, "tv-carl"))
+	_, err = e.reg.ReleaseByID(mustSession(t, e, "laptop"), sessions.ReasonReplaced)
+	require.NoError(t, err)
+	time.Sleep(200 * time.Millisecond) // the release wait polls every 50 ms
+	require.True(t, e.laneBusy(), "the TV's start keeps the lane")
 }
 
 func mustSession(t *testing.T, e *failedStartEnv, client string) string {

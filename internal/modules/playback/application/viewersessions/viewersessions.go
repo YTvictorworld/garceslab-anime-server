@@ -61,6 +61,7 @@ type Service struct {
 	claimMu      sync.Mutex
 	claimer      string
 	claimProfile *profiles.Profile // the claimer's profile (nil: none)
+	claimGen     uint64            // the lane's generation the claim took
 }
 
 // New builds the viewer sessions' playback side.
@@ -259,7 +260,7 @@ func (s *Service) relayClaim(ctx context.Context, clientID string) func() (func(
 		}
 		free := s.laneReleaser(clientID, release)
 		s.claimMu.Lock()
-		s.claimer, s.claimProfile = clientID, profiles.FromContext(ctx)
+		s.claimer, s.claimProfile, s.claimGen = clientID, profiles.FromContext(ctx), lane.Generation()
 		s.claimMu.Unlock()
 		return func() {
 			s.claimMu.Lock()
@@ -279,13 +280,17 @@ func (s *Service) setClaimer(clientID string) {
 }
 
 // endsPlayback reports whether a session that ended for reason stops its device's playback: the
-// same profile on another device, Settings → Stop, the profile deleted. A session that expired
-// (idle: a paused player makes no request; disconnected: a short network drop) leaves the player
-// playing, as before #100; the client starting another episode itself keeps it too (its new start
-// claims the lane again).
+// same profile on another device, Settings → Stop, the profile deleted, the browser gone (see
+// below). The client starting another episode itself keeps it (its new start claims the lane
+// again); a failed start has no playback.
 func endsPlayback(reason sessions.Reason) bool {
 	switch reason {
-	case sessions.ReasonReplaced, sessions.ReasonAdmin, sessions.ReasonProfileGone:
+	case sessions.ReasonReplaced, sessions.ReasonAdmin, sessions.ReasonProfileGone,
+		// A closed tab says nothing: its websocket gone for 45 s (a network blip is shorter) or no
+		// request for the idle timeout (an open player keeps its session alive, also paused,
+		// until it gives up on a forgotten tab) means the browser is gone, and its relayed
+		// playback would otherwise keep the lane busy (third review of #376).
+		sessions.ReasonDisconnected, sessions.ReasonIdle:
 		return true
 	}
 	return false
@@ -309,7 +314,7 @@ func (s *Service) endClaim(vs sessions.ViewerSession, reason sessions.Reason) {
 		s.claimMu.Unlock()
 		return
 	}
-	p := s.claimProfile
+	p, gen := s.claimProfile, s.claimGen
 	s.claimer, s.claimProfile = "", nil
 	s.claimMu.Unlock()
 	if s.ports.EndRelayed != nil {
@@ -324,7 +329,10 @@ func (s *Service) endClaim(vs sessions.ViewerSession, reason sessions.Reason) {
 		// freed once nothing plays through the server any more.
 		deadline := time.Now().Add(releaseWait)
 		for {
-			if lane.ReleaseIfIdle(p) {
+			if lane.Generation() != gen {
+				return // taken or renewed since (another start): not this claim's to free
+			}
+			if lane.ReleaseIfIdle(p, gen) {
 				if s.ports.Logger != nil {
 					s.ports.Logger.Debug().Str("clientId", vs.ClientID).Msg("profiles: The relayed playback lane is free again (its browser's session ended)")
 				}

@@ -62,10 +62,13 @@ type PlaybackLane interface {
 	Context(ctx context.Context) context.Context
 	// ForgetProfile releases the lane if the profile owns it (profile deleted).
 	ForgetProfile(id int64)
-	// ReleaseIfIdle releases the lane if p (nil: no profile) owns it and nothing plays through
-	// the server, also within the grace after it was taken (its holder is gone), and reports
-	// whether it did.
-	ReleaseIfIdle(p *Profile) bool
+	// ReleaseIfIdle releases the lane if p (nil: no profile) owns it, nobody took or renewed it
+	// since generation gen and nothing plays through the server, also within the grace after it
+	// was taken (its holder is gone), and reports whether it did.
+	ReleaseIfIdle(p *Profile, gen uint64) bool
+	// Generation counts the times the lane was taken or renewed (a release that waits checks
+	// nobody took it since).
+	Generation() uint64
 
 	// SetActiveFunc sets what reports whether something is playing (the media core).
 	SetActiveFunc(f func() bool)
