@@ -325,5 +325,6 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
 - **The subtitle side channel reads at the converter's pace** (test-server run;
   `infrastructure/playbacksessions/paced_reader.go`, `subtitles.go`): it read the file from each
   seek to its end unpaced through the loopback source, which filled the source's cache to its cap
-  within a minute of a paced conversion; it now reads the first minute at once, then at 1.5 times
-  the file's average bitrate. Tests in `playbacksessions/paced_reader_test.go`.
+  within a minute of a paced conversion; it is now paced by media time: at most 60 s of video
+  ahead of the player (the media time of a byte position from the file's Cues), without Cues 3
+  times the average bitrate after a 120 s burst. Tests in `playbacksessions/paced_reader_test.go`.

@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	matroska "seanime/internal/modules/playback/contracts/matroska"
+
 	"github.com/stretchr/testify/require"
 )
 
@@ -13,36 +15,112 @@ type nopCloser struct{ *bytes.Reader }
 
 func (nopCloser) Close() error { return nil }
 
-// Fourth review of #376: the side channel read the whole file unpaced, and the loopback source's
-// cache filled to its cap within a minute of a paced conversion. It reads the first burst at
-// once, then at the pace; Close wakes a waiting read.
-func TestSideChannelReaderIsPaced(t *testing.T) {
-	now := time.Unix(0, 0)
-	var slept []time.Duration
-	sleep := func(d time.Duration, _ <-chan struct{}) bool { slept = append(slept, d); now = now.Add(d); return true }
-	data := make([]byte, 10_000)
-	r := newPacedReader(nopCloser{bytes.NewReader(data)}, 1000, 4000, func() time.Time { return now }, sleep)
-	buf := make([]byte, 250)
-	for read := 0; read < 4000; {
-		n, err := r.Read(buf)
-		require.NoError(t, err)
-		read += n
+type fakeClock struct{ t time.Time }
+
+func (c *fakeClock) now() time.Time { return c.t }
+func (c *fakeClock) sleep(d time.Duration, _ <-chan struct{}) bool {
+	c.t = c.t.Add(d)
+	return true
+}
+
+// A file of 300 s with a cue every 2 s: 30 KB a second, but the first 60 s (an opening with big
+// karaoke subtitles) at 75 KB a second, 2.5 times the rest.
+func variableBitrateFile() ([]byte, []*matroska.CueInfo) {
+	var cues []*matroska.CueInfo
+	pos := 0
+	for sec := 0; sec < 300; sec += 2 {
+		cues = append(cues, &matroska.CueInfo{Time: uint64(sec) * 1e9, Position: uint64(pos)})
+		per := 30_000
+		if sec < 60 {
+			per = 75_000
+		}
+		pos += 2 * per
 	}
-	require.Empty(t, slept, "the burst is read at once")
-	_, err := r.Read(buf) // the burst is over: on time (0 s past it)
-	require.NoError(t, err)
-	_, err = r.Read(buf) // 250 bytes past the burst at 1000 B/s: a quarter of a second
-	require.NoError(t, err)
-	require.Equal(t, []time.Duration{250 * time.Millisecond}, slept)
+	return make([]byte, pos), cues
+}
 
-	// The whole file takes about (10000-4000)/1000 = 6 s, not an instant.
-	_, err = io.Copy(io.Discard, r)
-	require.NoError(t, err)
-	require.InDelta(t, 6.0, now.Sub(time.Unix(0, 0)).Seconds(), 0.3)
+// Fifth review of #376: the side channel's reader paced in bytes (1.5 times the average bitrate),
+// so in a stretch above the average (an opening at 2.5 times) it fell behind playback and the
+// subtitles came late. It is paced by media time now: the first minute at once, then as fast as
+// the video plays, whatever the bytes.
+func TestSideChannelReaderIsPacedByMediaTime(t *testing.T) {
+	data, cues := variableBitrateFile()
+	clk := &fakeClock{t: time.Unix(0, 0)}
+	r := newSideReader(nopCloser{bytes.NewReader(data)}, newCueClock(cues), int64(len(data)), 300, clk.now, clk.sleep)
+	clock := newCueClock(cues)
+	buf := make([]byte, 32*1024)
+	pos := int64(0)
+	maxLead := 0.0
+	for {
+		n, err := r.Read(buf)
+		pos += int64(n)
+		if media, ok := clock.at(pos); ok {
+			lead := media - clk.t.Sub(time.Unix(0, 0)).Seconds()
+			maxLead = max(maxLead, lead)
+		}
+		if err == io.EOF {
+			break
+		}
+		require.NoError(t, err)
+	}
+	// The high-bitrate opening (2.5x) is read within the first minute, at once.
+	elapsed := clk.t.Sub(time.Unix(0, 0)).Seconds()
+	require.InDelta(t, 300-60-2, elapsed, 3, "the whole 300 s file takes about 240 s: one minute ahead, then playing speed")
+	require.LessOrEqual(t, maxLead, 60.0+2+0.5, "never more than a minute (and a cue) ahead of playback")
+}
 
-	// Close wakes a read waiting for its turn.
-	w := newPacedReader(nopCloser{bytes.NewReader(data)}, 1, 0, time.Now, sleepUnlessDone)
-	_, _ = w.Read(make([]byte, 1))
+// The opening at 2.5 times the average bitrate is read within the first wall seconds: the
+// subtitles of the high-bitrate stretch come at once (a byte pace of 1.5 times the average with a
+// 60 s burst covered only about 24 s of it).
+func TestSideChannelReaderReadsAHighBitrateOpeningAtOnce(t *testing.T) {
+	data, cues := variableBitrateFile()
+	clk := &fakeClock{t: time.Unix(0, 0)}
+	r := newSideReader(nopCloser{bytes.NewReader(data)}, newCueClock(cues), int64(len(data)), 300, clk.now, clk.sleep)
+	opening := int64(60 * 75_000)
+	got, err := io.CopyN(io.Discard, r, opening)
+	require.NoError(t, err)
+	require.Equal(t, opening, got)
+	require.Zero(t, clk.t.Sub(time.Unix(0, 0)), "no wait for the first minute, however big")
+}
+
+// After a seek the pace starts again from where the reading starts.
+func TestSideChannelReaderAfterASeek(t *testing.T) {
+	data, cues := variableBitrateFile()
+	clk := &fakeClock{t: time.Unix(1000, 0)}
+	r := newSideReader(nopCloser{bytes.NewReader(data)}, newCueClock(cues), int64(len(data)), 300, clk.now, clk.sleep)
+	clock := newCueClock(cues)
+	// Seek to the cue at 150 s.
+	var at int64
+	for _, c := range cues {
+		if c.Time == 150e9 {
+			at = int64(c.Position)
+		}
+	}
+	_, err := r.Seek(at, io.SeekStart)
+	require.NoError(t, err)
+	// Up to 210 s at once.
+	upTo := int64(0)
+	for _, c := range cues {
+		if c.Time == 210e9 {
+			upTo = int64(c.Position)
+		}
+	}
+	_, err = io.CopyN(io.Discard, r, upTo-at)
+	require.NoError(t, err)
+	require.Zero(t, clk.t.Sub(time.Unix(1000, 0)))
+	media, _ := clock.at(upTo + 1)
+	require.Equal(t, 210.0, media)
+}
+
+// Close wakes a read waiting for its turn.
+func TestSideChannelReaderCloseWakesARead(t *testing.T) {
+	data, cues := variableBitrateFile()
+	w := newSideReader(nopCloser{bytes.NewReader(data)}, newCueClock(cues), int64(len(data)), 300, time.Now, sleepUnlessDone)
+	_, err := w.Seek(int64(cues[100].Position), io.SeekStart) // 200 s
+	require.NoError(t, err)
+	_, _ = w.Read(make([]byte, 1)) // starts the clock at 200 s
+	_, err = w.Seek(int64(cues[140].Position), io.SeekStart) // 280 s: 80 s ahead
+	require.NoError(t, err)
 	errs := make(chan error, 1)
 	go func() { _, err := w.Read(make([]byte, 1)); errs <- err }()
 	time.Sleep(20 * time.Millisecond)
@@ -55,16 +133,18 @@ func TestSideChannelReaderIsPaced(t *testing.T) {
 	}
 }
 
-func TestPacedOpenFromTheFile(t *testing.T) {
+// Without Cues: by bytes, 3 times the average bitrate after a 120 s burst.
+func TestSideChannelReaderWithoutCues(t *testing.T) {
 	open := func() (io.ReadSeekCloser, error) { return nopCloser{bytes.NewReader(nil)}, nil }
-	r, err := pacedOpen(open, 1_440_000_000, 1440)()
+	r, err := pacedOpen(open, nil, 1_440_000_000, 1440)()
 	require.NoError(t, err)
-	p, ok := r.(*pacedReader)
+	s, ok := r.(*sideReader)
 	require.True(t, ok)
-	require.InDelta(t, 1.5e6, p.rate, 1, "1.5 times the file's 1 MB/s")
-	require.Equal(t, int64(60e6), p.burst, "a minute of the file at once")
-	r, err = pacedOpen(open, 0, 1440)()
+	require.Nil(t, s.clock)
+	require.InDelta(t, 3e6, s.rate, 1, "3 times the file's 1 MB/s")
+	require.Equal(t, int64(120e6), s.burst, "two minutes of the file at once")
+	r, err = pacedOpen(open, nil, 0, 1440)()
 	require.NoError(t, err)
-	_, ok = r.(*pacedReader)
-	require.False(t, ok, "without a size: as it is")
+	_, ok = r.(*sideReader)
+	require.False(t, ok, "without Cues, size or duration: as it is")
 }

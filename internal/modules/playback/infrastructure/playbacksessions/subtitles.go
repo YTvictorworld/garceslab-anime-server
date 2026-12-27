@@ -1,6 +1,7 @@
 package playbacksessions
 
 import (
+	matroska "seanime/internal/modules/playback/contracts/matroska"
 	"sync/atomic"
 
 	"seanime/internal/modules/playback/application/playbacksession"
@@ -18,14 +19,15 @@ type Subtitles struct {
 // Start makes the session's side channel; nothing is read until its first Seek.
 func (s *Subtitles) Start(clientID, playbackID string, src playbacksession.Source, generations *atomic.Int64) playbacksession.SubtitleChannel {
 	seconds := 0.0
+	var cues []*matroska.CueInfo
 	if md := src.Metadata(); md != nil {
-		seconds = md.Duration
+		seconds, cues = md.Duration, md.Cues
 	}
 	return sidechannel.New(sidechannel.Options{
-		ClientID:    clientID,
-		PlaybackID:  playbackID,
-		Parser:      src.Parser(),
-		Open:        pacedOpen(src.OpenReader, src.Size(), seconds), // paced like the converter
+		ClientID:   clientID,
+		PlaybackID: playbackID,
+		Parser:     src.Parser(),
+		Open:       pacedOpen(src.OpenReader, cues, src.Size(), seconds), // paced by media time
 
 		Sink:        s.Sink,
 		FileSize:    src.Size(),
