@@ -43,3 +43,13 @@ func TestRedactServiceError(t *testing.T) {
 	require.Equal(t, "dial tcp: lookup debrid-host: no such host", r.Error())
 	require.Nil(t, RedactServiceError(nil))
 }
+
+// Test-server run (#100): a failed read printed the CDN's address ("dial tcp <ip>:443"). IP
+// addresses are hidden too, but the server's own loopback addresses stay.
+func TestRedactServiceTextHidesIPs(t *testing.T) {
+	require.Equal(t, "dial tcp debrid-host:443: connect: connection refused",
+		RedactServiceText("dial tcp 203.0.113.7:443: connect: connection refused"))
+	require.Equal(t, "dial tcp [debrid-host]:443: i/o timeout", RedactServiceText("dial tcp [2001:db8::1]:443: i/o timeout"))
+	require.Equal(t, "dial tcp 127.0.0.1:43211: connection refused", RedactServiceText("dial tcp 127.0.0.1:43211: connection refused"))
+	require.Equal(t, "version 1.2.3.4.5 stays", RedactServiceText("version 1.2.3.4.5 stays"))
+}

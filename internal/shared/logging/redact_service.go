@@ -2,7 +2,9 @@ package logging
 
 import (
 	"fmt"
+	"net"
 	"net/url"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -21,6 +23,39 @@ const (
 	// ServiceHost replaces a debrid service's host name outside a link.
 	ServiceHost = "debrid-host"
 )
+
+var (
+	// An IPv4 address (a CDN's, in "dial tcp 203.0.113.7:443: connect: connection refused").
+	ipv4Pattern = regexp.MustCompile(`\b(?:\d{1,3}\.){3}\d{1,3}\b`)
+	// An IPv6 address as Go writes it with a port ("[2001:db8::1]:443").
+	ipv6Pattern = regexp.MustCompile(`\[[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*\]`)
+)
+
+// hideIPs replaces every IP address but the loopback ones (the server's own loopback source)
+// with ServiceHost: a CDN's address points at the service as surely as its name.
+func hideIPs(text string) string {
+	var b strings.Builder
+	last := 0
+	for _, loc := range ipv4Pattern.FindAllStringIndex(text, -1) {
+		m := text[loc[0]:loc[1]]
+		// Part of a longer dotted number (a version "1.2.3.4.5"): not an address.
+		longer := (loc[0] > 0 && text[loc[0]-1] == '.') || (loc[1]+1 < len(text) && text[loc[1]] == '.' && text[loc[1]+1] >= '0' && text[loc[1]+1] <= '9')
+		if ip := net.ParseIP(m); ip == nil || ip.IsLoopback() || longer {
+			continue
+		}
+		b.WriteString(text[last:loc[0]])
+		b.WriteString(ServiceHost)
+		last = loc[1]
+	}
+	b.WriteString(text[last:])
+	text = b.String()
+	return ipv6Pattern.ReplaceAllStringFunc(text, func(m string) string {
+		if ip := net.ParseIP(m[1 : len(m)-1]); ip == nil || ip.IsLoopback() {
+			return m
+		}
+		return "[" + ServiceHost + "]"
+	})
+}
 
 // RedactServiceURL returns ServiceLink for any link ("" stays "").
 func RedactServiceURL(raw string) string {
@@ -93,7 +128,7 @@ func redactServiceText(text string, hosts map[string]bool) string {
 	for _, h := range names {
 		text = strings.ReplaceAll(text, h, ServiceHost)
 	}
-	return redactText(text)
+	return redactText(hideIPs(text))
 }
 
 // RedactServiceError is RedactError that also hides the hosts (RedactServiceText; the hosts of

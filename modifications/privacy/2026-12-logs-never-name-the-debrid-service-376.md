@@ -1,7 +1,7 @@
 # The server's logs never name the debrid service (#376)
 
 Date: 2026-12
-Files: `internal/shared/logging/redact_service.go`, `internal/shared/logging/redact_error.go`, `internal/modules/debrid/webapi/debrid.go`, `internal/modules/playback/application/debridstream/`, `internal/modules/playback/infrastructure/directstream/stream.go`, `internal/modules/playback/infrastructure/directstream/httpstream.go`, `internal/modules/debrid/contracts/debrid.go`, `internal/modules/debrid/infrastructure/`, `internal/modules/releases/application/autoselect/track_select.go`, `internal/modules/playback/application/debridstream/language_wait.go`, `internal/modules/playback/application/debridstream/repository.go`, `docs/architecture/debrid-stream-start.md`
+Files: `internal/host/routes.go`, `internal/modules/releases/application/trackprobe/reader.go`, `internal/shared/logging/redact_service.go`, `internal/shared/logging/redact_error.go`, `internal/modules/debrid/webapi/debrid.go`, `internal/modules/playback/application/debridstream/`, `internal/modules/playback/infrastructure/directstream/stream.go`, `internal/modules/playback/infrastructure/directstream/httpstream.go`, `internal/modules/debrid/contracts/debrid.go`, `internal/modules/debrid/infrastructure/`, `internal/modules/releases/application/autoselect/track_select.go`, `internal/modules/playback/application/debridstream/language_wait.go`, `internal/modules/playback/application/debridstream/repository.go`, `docs/architecture/debrid-stream-start.md`
 
 ## 2026-12 (logs without the debrid service's name, #376)
 
@@ -24,3 +24,10 @@ Files: `internal/shared/logging/redact_service.go`, `internal/shared/logging/red
   and the direct stream reader use them, and the remaining JSON decode errors become
   `ErrUnexpectedAnswer`. Tests in `logging/redact_service_test.go` and each adapter's
   `service_host_test.go` (the requests go to the service's real host and fail at its lookup).
+- **The request log hides the address's secrets, and IP addresses are hidden too** (test-server
+  run; `internal/host/routes.go`, `logging/redact_service.go`, `trackprobe/reader.go`): the
+  request log (lecho's fields) printed a font's link with the stream's whole `?token=`; it now
+  writes the same fields itself with the address and the referer through `RedactText`. The
+  service redaction also hides IP addresses other than loopback (a CDN's, "dial tcp <ip>:443"),
+  and the track probe's errors go through it. Tests in `internal/host/request_log_test.go` and
+  `logging/redact_service_test.go`.
