@@ -108,3 +108,62 @@ func TestPacedEnd(t *testing.T) {
 	require.Equal(t, int32(100), p.pacedEnd(0, 100))
 	require.Equal(t, []string(nil), pacedInputArgs(false))
 }
+
+// Review of the pacing (#376, HIGH): a request about 40 s ahead of a running paced head (the
+// viewer skips the opening) used to wait for that head, which advances at 1.5 times playing
+// speed: about 30 s, past the request's deadline. It now gets a new head with its own burst.
+func TestForwardSkipWithinAPacedHeadGetsANewHead(t *testing.T) {
+	starts := filepath.Join(t.TempDir(), "starts")
+	// A head lists its first two segments, then is slow (paced) until told to quit.
+	ffmpeg := writeScript(t, "ffmpeg", `out=""; start=0; prev=""
+for a in "$@"; do
+	if [ "$prev" = "-segment_start_number" ]; then start=$a; fi
+	prev=$a; out=$a
+done
+echo "$start" >> '`+starts+`'
+for s in "$start" $((start + 1)); do f=$(printf "$out" "$s"); : > "$f"; echo "${f##*/}"; done
+read -r _ || true`)
+	c := newTestCassette(t, ffmpeg, writeScript(t, "ffprobe", sixKeyframes))
+	var kf []float64
+	for i := range 600 {
+		kf = append(kf, float64(2*i))
+	}
+	src := remoteSource("session-skip", "http://127.0.0.1:43999/source/session-skip?k=FAKEsecret")
+	src.Remote = true
+	src.Keyframes = kf
+
+	get := func(seg int32) error {
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		_, err := c.SessionVideoSegment(ctx, src, P480, seg, "client")
+		return err
+	}
+	require.NoError(t, get(0))
+	require.NoError(t, get(1))
+	// Segment 21 is 42 s ahead of the head (at segment 1), inside its three minutes.
+	start := time.Now()
+	require.NoError(t, get(21), "served by a new head, not by waiting for the paced one")
+	require.Less(t, time.Since(start), 2*time.Second)
+	b, err := os.ReadFile(starts)
+	require.NoError(t, err)
+	require.Contains(t, strings.Fields(string(b)), "20", "a head started at the skip (its pre-segment 20)")
+
+	// The next segment in order waits for that head (one segment ahead of it): no other head
+	// starts (the fake head never lists it, so the wait ends with the request).
+	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+	defer cancel()
+	_, err = c.SessionVideoSegment(ctx, src, P480, 22, "client")
+	require.Error(t, err)
+	b, err = os.ReadFile(starts)
+	require.NoError(t, err)
+	require.Equal(t, []string{"0", "20"}, strings.Fields(string(b)))
+}
+
+func TestPacedTooFar(t *testing.T) {
+	p := &Pipeline{session: &Session{Remote: true}}
+	require.False(t, p.pacedTooFar(4), "the next segment waits")
+	require.False(t, p.pacedTooFar(pacedSpawnDistance))
+	require.True(t, p.pacedTooFar(45))
+	p.session.Remote = false
+	require.False(t, p.pacedTooFar(45), "a local file's heads aren't paced")
+}

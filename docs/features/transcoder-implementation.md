@@ -285,7 +285,11 @@ play it.
   head covers at most 180 s of video (`cassette/pacing.go`), so the encoder stays about three
   minutes ahead of where the head started, and the next head starts when the player's requests
   come near the end (prefetch), with a burst of its own; a seek or a tier switch is a new head as
-  before. Before, a head converted its 100 segments as fast as it could (NVENC 6 to 9.5× playing
+  before. A request more than 12 s of video ahead of the head that covers it (a skipped
+  opening, a switch back to a tier whose head is behind) gets a new head with its own burst
+  instead of waiting for the paced one; requests in order stay one segment behind the head and
+  wait for it. The copy and audio heads are paced too: they are cheap to run, but pacing them is
+  what bounds how far ahead the debrid file is downloaded and cached. Before, a head converted its 100 segments as fast as it could (NVENC 6 to 9.5× playing
   speed; a Hi10p source took ~3 cores and reached 91 °C within seconds). A CPU decoder (Hi10p,
   AV1 12-bit, H.264 of unknown depth) gets `-threads 2`. The local files' transcoder isn't paced.
 - **At most three tiers per session,** never above the source's resolution (a 720p release

@@ -27,6 +27,19 @@ const (
 	pacedHeadSeconds = 180
 )
 
+// pacedSpawnDistance is how far ahead of a running paced head (seconds of video) a request may
+// be and still wait for it: 12 s take it 8 s at pacedReadRate. Further (a skipped opening, a
+// switch back to a tier whose head is behind), a new head with its own burst serves it at once;
+// the old head stops when it reaches a segment the new one made. The player's requests in order
+// are one segment after the head, so they keep waiting for it.
+const pacedSpawnDistance = 12
+
+// pacedTooFar reports whether a request distance seconds ahead of the nearest head behind it
+// gets a new head instead of waiting (a remote source's paced heads only).
+func (p *Pipeline) pacedTooFar(distance float64) bool {
+	return p.session.Remote && distance > pacedSpawnDistance
+}
+
 // pacedInputArgs are the input options that pace a remote source's ffmpeg.
 func pacedInputArgs(remote bool) []string {
 	if !remote {

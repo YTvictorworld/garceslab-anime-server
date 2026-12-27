@@ -277,7 +277,9 @@ func (p *Pipeline) GetSegment(ctx context.Context, seg int32) (string, error) {
 	p.headsMu.RUnlock()
 
 	// todo: improve
-	if distance > 60 || !scheduled {
+	// A paced head (pacing.go) advances at 1.5 times playing speed: waiting for it to reach a
+	// segment far ahead (a skipped opening) would take longer than a new head's burst.
+	if distance > 60 || !scheduled || p.pacedTooFar(distance) {
 		if err := p.runHead(waitCtx, seg); err != nil {
 			return "", err
 		}
