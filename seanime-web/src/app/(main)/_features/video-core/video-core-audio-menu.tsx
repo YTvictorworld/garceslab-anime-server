@@ -1,5 +1,8 @@
 import { MKVParser_TrackInfo } from "@/api/generated/types"
+import { audioSwitchMode } from "@/app/(main)/_features/native-player/audio-switch"
+import { currentBrowserMediaEnv } from "@/app/(main)/_features/native-player/browser-playback"
 import { nativePlayer_stateAtom, nativePlayer_switchAudioTrackAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
+import { isChromiumBased } from "@/lib/utils/browser-detection"
 import { vc_audioManager } from "@/app/(main)/_features/video-core/video-core"
 
 import { vc_isFullscreen } from "@/app/(main)/_features/video-core/video-core-atoms"
@@ -10,6 +13,7 @@ import { VideoCoreControlButtonIcon } from "@/app/(main)/_features/video-core/vi
 import { HlsAudioTrack, vc_hlsAudioTracks, vc_hlsCurrentAudioTrack } from "@/app/(main)/_features/video-core/video-core-hls"
 import { VideoCoreMenu, VideoCoreMenuBody, VideoCoreMenuTitle, VideoCoreSettingSelect } from "@/app/(main)/_features/video-core/video-core-menu"
 import { vc_dispatchAction } from "@/app/(main)/_features/video-core/video-core.utils"
+import { __isElectronDesktop__ } from "@/types/constants"
 import { useAtomValue } from "jotai"
 import { useSetAtom } from "jotai/react"
 import React from "react"
@@ -43,8 +47,15 @@ export function VideoCoreAudioMenu() {
     // Garceslab Anime (#100, §9.3): a debrid stream played directly can start again repackaged
     // with another track, so such a browser still gets the track list.
     const switchByRestart = useAtomValue(nativePlayer_switchAudioTrackAtom)
-    const browserMainTrack = browserPlayback && !browserPlayback.canSwitchAudioTracks
-        ? mkvAudioTracks?.find(t => t.number === browserPlayback.mainAudioTrack)
+    const inBrowser = !__isElectronDesktop__ && !!state.playbackInfo
+    const mode = audioSwitchMode({
+        isHls,
+        canSwitchAudioTracks: inBrowser ? browserPlayback?.canSwitchAudioTracks : true,
+        browserFallback: inBrowser ? currentBrowserMediaEnv(isChromiumBased()).canSwitchAudioTracks : true,
+        restartAvailable: !!switchByRestart,
+    })
+    const browserMainTrack = mode === "restart" || mode === "unavailable"
+        ? mkvAudioTracks?.find(t => t.number === browserPlayback?.mainAudioTrack)
         : undefined
 
     function onAudioChange() {
@@ -89,7 +100,7 @@ export function VideoCoreAudioMenu() {
         >
             <VideoCoreMenuTitle>Audio</VideoCoreMenuTitle>
             <VideoCoreMenuBody>
-                {browserPlayback && !browserPlayback.canSwitchAudioTracks && !switchByRestart ? (
+                {mode === "unavailable" ? (
                     <p className="text-sm text-[--muted] max-w-72 p-2" data-vc-element="audio-menu-browser-note">
                         This browser plays one audio track
                         {browserMainTrack ? <>: <span className="text-white">{audioTrackName(browserMainTrack)}</span></> : null}.
@@ -111,7 +122,7 @@ export function VideoCoreAudioMenu() {
                             // Event track format
                             const eventTrack = track as MKVParser_TrackInfo
                             // With a restart the server converts a track the browser can't play (#100).
-                            const unplayable = !switchByRestart && !!browserPlayback?.unplayableAudioTracks.includes(eventTrack.number)
+                            const unplayable = mode !== "restart" && !!browserPlayback?.unplayableAudioTracks.includes(eventTrack.number)
                             return {
                                 label: `${audioTrackName(eventTrack)}${unplayable ? " (can't play here)" : ""}`,
                                 value: eventTrack.number,
@@ -120,16 +131,16 @@ export function VideoCoreAudioMenu() {
                         }
                     })}
                     onValueChange={(value: number) => {
-                        if (switchByRestart && !isHls && browserPlayback && !browserPlayback.canSwitchAudioTracks) {
+                        if (mode === "restart") {
                             // The browser plays one track: the server repackages it with this one.
-                            if (value !== browserPlayback.mainAudioTrack) switchByRestart(value)
+                            if (value !== browserPlayback?.mainAudioTrack) switchByRestart?.(value)
                             return
                         }
                         audioManager?.selectTrack(value)
                         action({ type: "seek", payload: { time: -1 } })
                     }}
-                    value={switchByRestart && !isHls && browserPlayback && !browserPlayback.canSwitchAudioTracks
-                        ? (browserPlayback.mainAudioTrack ?? 0)
+                    value={mode === "restart"
+                        ? (browserPlayback?.mainAudioTrack ?? mkvAudioTracks?.[0]?.number ?? 0)
                         : (selectedTrack || 0)}
                 />}
             </VideoCoreMenuBody>

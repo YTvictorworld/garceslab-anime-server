@@ -693,8 +693,11 @@ export function NativePlayer() {
         void runRestart(() => r.run({ audioTrack: track }), clearRestartLoading)
     }, [])
 
+    // Offered whenever the browser can't switch itself, also when its check gave no answer (then
+    // what the browser is decides): the menu otherwise took the browser's own switch, which reset
+    // the video in Chrome (audio-switch.ts).
     const offersAudioSwitch = !__isElectronDesktop__ && restartApplies(restart, state.playbackInfo, !!state.session)
-        && !!state.browserPlayback && !state.browserPlayback.canSwitchAudioTracks
+        && !(state.browserPlayback?.canSwitchAudioTracks ?? currentBrowserMediaEnv(isChromiumBased()).canSwitchAudioTracks)
     React.useEffect(() => {
         setSwitchAudioTrack(offersAudioSwitch ? () => switchAudioTrack : null)
     }, [offersAudioSwitch, switchAudioTrack])

@@ -108,7 +108,10 @@ the browser now lets the server decide how it plays on this browser, and the pla
   audio menu switches tracks in Chrome and Firefox too. When a debrid episode plays **directly** in
   a browser that plays only one track (Chrome, Firefox), the audio menu lists the tracks anyway:
   picking another one starts the episode again through the server, repackaged (or with that
-  track's audio converted), at the same moment.
+  track's audio converted), at the same moment. Chromium counts as playing one track even when
+  it exposes the media element's `audioTracks` (it doesn't switch a Matroska file's tracks: on
+  the test server the video went back to 0:00 with the first track still playing), and so does a
+  browser whose check gave no answer (`audio-switch.ts`).
 - **A release the browser said it plays but can't** (the player's error "can't decode" or "not
   supported" during direct play): the episode starts again through the server, same release and
   file, at the same moment. When the error came after the file's metadata loaded (real evidence
