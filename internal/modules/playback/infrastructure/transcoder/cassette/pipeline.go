@@ -274,12 +274,13 @@ func (p *Pipeline) GetSegment(ctx context.Context, seg int32) (string, error) {
 	p.headsMu.RLock()
 	distance := p.minHeadDistance(seg)
 	scheduled := p.isScheduled(seg)
+	nearest := p.nearestHeadBehind(seg)
 	p.headsMu.RUnlock()
 
 	// todo: improve
 	// A paced head (pacing.go) advances at 1.5 times playing speed: waiting for it to reach a
 	// segment far ahead (a skipped opening) would take longer than a new head's burst.
-	if distance > 60 || !scheduled || p.pacedTooFar(distance) {
+	if distance > 60 || !scheduled || p.pacedTooFar(seg, nearest, distance) {
 		if err := p.runHead(waitCtx, seg); err != nil {
 			return "", err
 		}
@@ -427,6 +428,21 @@ func (p *Pipeline) minHeadDistance(seg int32) float64 {
 		}
 		if d := t - ht; d < best {
 			best = d
+		}
+	}
+	return best
+}
+
+// nearestHeadBehind returns the segment of the nearest head at or before seg that covers it (-1:
+// none). headsMu must be held.
+func (p *Pipeline) nearestHeadBehind(seg int32) int32 {
+	best := int32(-1)
+	for _, h := range p.heads {
+		if h.segment < 0 || seg >= h.end || h.segment > seg {
+			continue
+		}
+		if h.segment > best {
+			best = h.segment
 		}
 	}
 	return best

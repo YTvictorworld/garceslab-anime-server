@@ -161,9 +161,49 @@ read -r _ || true`)
 
 func TestPacedTooFar(t *testing.T) {
 	p := &Pipeline{session: &Session{Remote: true}}
-	require.False(t, p.pacedTooFar(4), "the next segment waits")
-	require.False(t, p.pacedTooFar(pacedSpawnDistance))
-	require.True(t, p.pacedTooFar(45))
+	require.False(t, p.pacedTooFar(2, 1, 4), "the next segment waits")
+	require.False(t, p.pacedTooFar(5, 1, pacedSpawnDistance))
+	require.True(t, p.pacedTooFar(21, 1, 45))
+	// A long-GOP remux: the next segment is 20 s after the head, and still waits for it.
+	require.False(t, p.pacedTooFar(2, 1, 20))
+	require.True(t, p.pacedTooFar(3, 1, 40), "two segments ahead: a new head")
 	p.session.Remote = false
-	require.False(t, p.pacedTooFar(45), "a local file's heads aren't paced")
+	require.False(t, p.pacedTooFar(21, 1, 45), "a local file's heads aren't paced")
+}
+
+// Review of #376: in a remux of a file with keyframes 20 s apart, every next segment is more than
+// 12 s after the head, so requests in order started a new head each. The next segment after the
+// head waits for it.
+func TestLongSegmentsInOrderWaitForThePacedHead(t *testing.T) {
+	starts := filepath.Join(t.TempDir(), "starts")
+	ffmpeg := writeScript(t, "ffmpeg", `out=""; start=0; prev=""
+for a in "$@"; do
+	if [ "$prev" = "-segment_start_number" ]; then start=$a; fi
+	prev=$a; out=$a
+done
+echo "$start" >> '`+starts+`'
+for s in "$start" $((start + 1)); do f=$(printf "$out" "$s"); : > "$f"; echo "${f##*/}"; done
+read -r _ || true`)
+	c := newTestCassette(t, ffmpeg, writeScript(t, "ffprobe", sixKeyframes))
+	var kf []float64
+	for i := range 80 {
+		kf = append(kf, float64(20*i))
+	}
+	src := remoteSource("session-long-gop", "http://127.0.0.1:43999/source/session-long-gop?k=FAKEsecret")
+	src.Remote = true
+	src.Keyframes = kf
+	get := func(seg int32, d time.Duration) error {
+		ctx, cancel := context.WithTimeout(context.Background(), d)
+		defer cancel()
+		_, err := c.SessionVideoSegment(ctx, src, P480, seg, "client")
+		return err
+	}
+	require.NoError(t, get(0, 3*time.Second))
+	require.NoError(t, get(1, 3*time.Second))
+	require.Error(t, get(2, 300*time.Millisecond), "it waits for the head (the fake never lists it)")
+	b, err := os.ReadFile(starts)
+	require.NoError(t, err)
+	// A head for segment 2 would start at its pre-segment, 1. (The prefetch's speculative head
+	// further ahead is Seanime's rule, in seconds, and not the request's.)
+	require.NotContains(t, strings.Fields(string(b)), "1", "no new head for the next segment")
 }

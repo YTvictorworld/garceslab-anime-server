@@ -34,10 +34,12 @@ const (
 // are one segment after the head, so they keep waiting for it.
 const pacedSpawnDistance = 12
 
-// pacedTooFar reports whether a request distance seconds ahead of the nearest head behind it
-// gets a new head instead of waiting (a remote source's paced heads only).
-func (p *Pipeline) pacedTooFar(distance float64) bool {
-	return p.session.Remote && distance > pacedSpawnDistance
+// pacedTooFar reports whether a request for seg, distance seconds ahead of the nearest head behind
+// it (at segment head), gets a new head instead of waiting (a remote source's paced heads only).
+// The next segment after the head always waits, however long it is: a remux of a file with
+// keyframes 15-20 s apart has segments that long (review of #376).
+func (p *Pipeline) pacedTooFar(seg, head int32, distance float64) bool {
+	return p.session.Remote && distance > pacedSpawnDistance && seg > head+1
 }
 
 // pacedInputArgs are the input options that pace a remote source's ffmpeg.
