@@ -39,7 +39,7 @@ import {
     nativePlayer_switchAudioTrackAtom,
 } from "./native-player.atoms"
 import { OriginalStallWatch } from "./original-stall"
-import { sessionEndedMessage, type ViewerSessionEnded } from "./session-ended"
+import { sessionEndedMessage, VIEWER_SESSION_TOUCH_MS, type ViewerSessionEnded } from "./session-ended"
 import {
     autoPlaysOriginal,
     chosenQuality,
@@ -634,6 +634,18 @@ export function NativePlayer() {
             refuseWatch(info, message)
         },
     })
+
+    // While the player is open, paused or not, it asks the server something every few minutes: any
+    // request counts for this device's viewer session, which otherwise expires after 15 min
+    // without one (a paused video makes none) and gives its slot away.
+    const touchingPlayback = state.playbackInfo && !__isElectronDesktop__ ? state.playbackInfo.id : ""
+    React.useEffect(() => {
+        if (!touchingPlayback) return
+        const timer = window.setInterval(() => {
+            void sessionRequestsRef.current.touch().catch(() => {})
+        }, VIEWER_SESSION_TOUCH_MS)
+        return () => window.clearInterval(timer)
+    }, [touchingPlayback])
 
     // The server's OCR tracks of image subtitles (#100 §5.4): a ready one is added as a text track,
     // once per playback; the server says when one changes (playback-ocr). Only for debrid

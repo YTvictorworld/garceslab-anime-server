@@ -1,7 +1,13 @@
 // Garceslab Anime (#100): the server ended this device's viewer session ("viewer-session-ended":
 // the profile started playing on another device, the owner stopped it in Settings, the device
 // stopped answering). A browser's start holds a viewer session since #100, but the player didn't
-// listen: it kept playing what it had buffered and said nothing. Pure (session-ended.test.ts).
+// listen: it kept playing what it had buffered and said nothing. A session that only expired
+// (idle, disconnected) doesn't stop the player: the server leaves its playback alone too, and the
+// player keeps its session alive while it is open (VIEWER_SESSION_TOUCH_MS). Pure
+// (session-ended.test.ts).
+
+/** How often an open player tells the server it is still there (the session's idle timeout is 15 min). */
+export const VIEWER_SESSION_TOUCH_MS = 4 * 60_000
 
 export type ViewerSessionEnded = { sessionId?: string, reason?: string, mediaId?: number, episodeNumber?: number }
 
@@ -23,9 +29,6 @@ export function sessionEndedMessage(ev: ViewerSessionEnded | null | undefined, p
             return "This profile started playing on another device."
         case "admin":
             return "This playback was stopped from the server's settings."
-        case "idle":
-        case "disconnected":
-            return "This playback was stopped because this device stopped answering the server."
         case "profile-gone":
             return "This profile was deleted."
     }

@@ -7,7 +7,6 @@ describe("the server ended this device's viewer session", () => {
     it("another device of the same profile: a plain message (test-server run)", () => {
         expect(sessionEndedMessage({ reason: "replaced", mediaId: 30, episodeNumber: 2 }, playing)).toBe("This profile started playing on another device.")
         expect(sessionEndedMessage({ reason: "admin", mediaId: 30, episodeNumber: 2 }, playing)).toBe("This playback was stopped from the server's settings.")
-        expect(sessionEndedMessage({ reason: "idle" }, playing)).toContain("stopped answering")
         expect(sessionEndedMessage({ reason: "profile-gone" }, playing)).toBe("This profile was deleted.")
     })
 
@@ -17,6 +16,9 @@ describe("the server ended this device's viewer session", () => {
         expect(sessionEndedMessage({ reason: "replaced" }, null)).toBeNull()
         expect(sessionEndedMessage({ reason: "failed", mediaId: 30, episodeNumber: 2 }, playing)).toBeNull()
         expect(sessionEndedMessage({ reason: "new-session" }, playing)).toBeNull()
+        // Expired, not stopped: a paused player or a short drop keeps playing (review of #376).
+        expect(sessionEndedMessage({ reason: "idle", mediaId: 30, episodeNumber: 2 }, playing)).toBeNull()
+        expect(sessionEndedMessage({ reason: "disconnected", mediaId: 30, episodeNumber: 2 }, playing)).toBeNull()
         expect(sessionEndedMessage(null, playing)).toBeNull()
     })
 })

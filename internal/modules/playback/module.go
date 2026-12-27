@@ -365,10 +365,21 @@ func New(deps Deps) *Module {
 			// #100: a browser playing directly through the relay whose viewer session ended
 			// (stopped in Settings, replaced by another device, gone): its player's session on
 			// the media core is ended, so the relayed lane is free again.
-			EndRelayed: func(clientID string) {
-				if key, ok := coordinator.GetActiveSession(); ok && key.ClientID == clientID {
-					coordinator.Terminate(key)
+			EndRelayed: func(clientID string, mediaID, episode int) {
+				key, ok := coordinator.GetActiveSession()
+				if !ok || key.ClientID != clientID {
+					return
 				}
+				// Only that episode: the same device may have started another one meanwhile.
+				if info, ok := coordinator.GetActivePlaybackInfo(); ok && info != nil {
+					if mediaID != 0 && info.Media != nil && info.Media.GetID() != mediaID {
+						return
+					}
+					if episode != 0 && info.Episode != nil && info.Episode.EpisodeNumber != episode {
+						return
+					}
+				}
+				coordinator.Terminate(key)
 			},
 			// Garceslab Anime: the subtitle translation stops counting the device as a viewer.
 			OnStopped: func(clientID string, profileID int64) {

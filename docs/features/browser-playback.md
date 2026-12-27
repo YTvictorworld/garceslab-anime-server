@@ -113,9 +113,12 @@ the browser now lets the server decide how it plays on this browser, and the pla
   the test server the video went back to 0:00 with the first track still playing), and so does a
   browser whose check gave no answer (`audio-switch.ts`).
 - **When the server ends this device's playback** (the same profile started playing on another
-  device, the owner stopped it in Settings → Profiles, the device stopped answering): the player
-  stops and says so ("This profile started playing on another device.") instead of playing on
-  what it had buffered (`session-ended.ts`, the `viewer-session-ended` event).
+  device, the owner stopped it in Settings → Profiles, the profile was deleted): the player stops
+  and says so ("This profile started playing on another device.") instead of playing on what it
+  had buffered (`session-ended.ts`, the `viewer-session-ended` event), and the server ends that
+  episode's relayed playback. A session that only expired (15 min without a request, or 45 s
+  disconnected) stops nothing; an open player, paused or not, asks the server something every 4
+  minutes so its session doesn't expire.
 - **A release the browser said it plays but can't** (the player's error "can't decode" or "not
   supported" during direct play): the episode starts again through the server, same release and
   file, at the same moment. When the error came after the file's metadata loaded (real evidence

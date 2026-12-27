@@ -4,6 +4,7 @@ import (
 	"context"
 	"sync"
 	"testing"
+	"time"
 
 	playback "seanime/internal/modules/playback/contracts"
 	profiles "seanime/internal/modules/profiles/contracts"
@@ -109,50 +110,64 @@ func TestBrowserDirectPlayIsOneSlot(t *testing.T) {
 
 // Test-server run (#100): after the browser had gone and the owner stopped its session in
 // Settings, the relayed lane stayed "relayed: <profile>" (the browser's player kept its session on
-// the media core) and went on taking a slot. A claimer's session that ends now ends its relayed
-// playback and frees the lane; a client starting another episode itself keeps it (its new start
-// claims it again).
+// the media core) and went on taking a slot. A session stopped in Settings (or replaced by another
+// device) now ends that episode's relayed playback, and the lane is freed once the media core
+// lets go of it (asynchronously, as in production). A session that only expired (idle: a paused
+// player; disconnected: a short drop) leaves the playback alone, and so does the device starting
+// another episode itself.
 func TestEndedSessionFreesItsRelayClaim(t *testing.T) {
 	e := newFailedStartEnv(t)
 	e.reg.Release("tv-a", 0, 0, sessions.ReasonStopped)
 	e.reg.Release("tv-b", 0, 0, sessions.ReasonStopped)
 	var mu sync.Mutex
 	relaying := map[string]bool{}
-	var ended []string
-	e.lane.SetActiveFunc(func() bool { mu.Lock(); defer mu.Unlock(); return len(relaying) > 0 })
-	e.svc.ports.EndRelayed = func(client string) {
-		mu.Lock()
-		defer mu.Unlock()
-		ended = append(ended, client)
-		delete(relaying, client)
+	type end struct {
+		client     string
+		media, ep int
 	}
-	start := func(client string, ep int) func() {
+	var ended []end
+	e.lane.SetActiveFunc(func() bool { mu.Lock(); defer mu.Unlock(); return len(relaying) > 0 })
+	e.svc.ports.EndRelayed = func(client string, media, ep int) {
+		mu.Lock()
+		ended = append(ended, end{client, media, ep})
+		mu.Unlock()
+		go func() { // the media core's terminated event comes later
+			time.Sleep(30 * time.Millisecond)
+			mu.Lock()
+			delete(relaying, client)
+			mu.Unlock()
+		}()
+	}
+	start := func(client string, ep int) {
 		require.NoError(t, e.svc.Start(e.carl, &playback.StartStreamOptions{ClientId: client, MediaId: 30, EpisodeNumber: ep, PlaybackType: playback.PlaybackTypeBrowser}, "Browser"))
 		e.streams.mu.Lock()
 		claim := e.streams.claims[len(e.streams.claims)-1]
 		e.streams.mu.Unlock()
-		release, err := claim()
+		_, err := claim()
 		require.NoError(t, err)
 		mu.Lock()
 		relaying[client] = true
 		mu.Unlock()
-		return release
 	}
+	endedNow := func() []end { mu.Lock(); defer mu.Unlock(); return append([]end(nil), ended...) }
 
 	start("laptop", 1)
 	require.True(t, e.laneBusy())
-	// The same client starting another episode: its new start claims the lane again.
-	start("laptop", 2)
-	mu.Lock()
-	require.Empty(t, ended, "a new start of the same client doesn't end its relay")
-	mu.Unlock()
+	start("laptop", 2) // the same device, another episode
+	require.Empty(t, endedNow(), "a new start of the same client doesn't end its relay")
+
+	for _, reason := range []sessions.Reason{sessions.ReasonIdle, sessions.ReasonDisconnected} {
+		_, err := e.reg.ReleaseByID(mustSession(t, e, "laptop"), reason)
+		require.NoError(t, err)
+		require.Empty(t, endedNow(), "%s leaves the playback alone", reason)
+		require.True(t, e.laneBusy())
+		start("laptop", 2)
+	}
 
 	_, err := e.reg.ReleaseByID(mustSession(t, e, "laptop"), sessions.ReasonAdmin)
 	require.NoError(t, err)
-	mu.Lock()
-	require.Equal(t, []string{"laptop"}, ended)
-	mu.Unlock()
-	require.False(t, e.laneBusy(), "the lane is free again")
+	require.Equal(t, []end{{"laptop", 30, 2}}, endedNow(), "that episode's relayed playback ends")
+	require.Eventually(t, func() bool { return !e.laneBusy() }, 2*time.Second, 5*time.Millisecond, "then the lane is free")
 
 	// Another client's session ending doesn't touch the claim.
 	start("laptop", 3)

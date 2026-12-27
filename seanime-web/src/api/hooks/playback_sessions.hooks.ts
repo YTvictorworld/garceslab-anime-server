@@ -20,6 +20,9 @@ export function usePlaybackSessionRequests() {
             seaFetch<Playback_PlaybackSession, PatchPlaybackSession_Variables>(E.PatchPlaybackSession.endpoint.replace("{id}", encodeURIComponent(id)),
                 "PATCH", body),
         conversionStatus: () => seaFetch<Playback_ConversionStatus>(E.GetConversionStatus.endpoint, "GET"),
+        // Any request counts for this device's viewer session: the cheapest read, kept alive by
+        // the open player (a paused video makes no request).
+        touch: () => seaFetch<unknown>(API_ENDPOINTS.PROFILES_VIEWERS.GetViewerSessions.endpoint, "GET"),
         // The OCR tracks of the caller's playback (its session's file, else its direct play's), with their text.
         ocrTracks: (sessionId?: string) => seaFetch<Playback_OCRTrack[]>(API_ENDPOINTS.PLAYBACK_OCR.GetOCRTracks.endpoint, "GET",
             undefined, sessionId ? { session: sessionId, content: "1" } : { content: "1" }),

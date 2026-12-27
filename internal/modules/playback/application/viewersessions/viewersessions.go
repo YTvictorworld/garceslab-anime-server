@@ -36,8 +36,10 @@ type Ports struct {
 	ResolveMagnet func(t *hibiketorrent.AnimeTorrent) (string, error)
 	Logger        *zerolog.Logger
 	// EndRelayed ends the relayed playback of a client (its player's session on the media core),
-	// if the relay plays its stream (nil: nothing to end).
-	EndRelayed func(clientID string)
+	// if the relay plays that client's stream of that episode (mediaID, episode; 0: any), so a
+	// newer start of the same device is never ended (nil: nothing to end). The media core lets
+	// go of it asynchronously.
+	EndRelayed func(clientID string, mediaID, episode int)
 	// OnStopped hears that a device stopped watching: its viewer session ended (Garceslab
 	// Anime: the subtitle translation stops counting it as a viewer; nil: nobody).
 	OnStopped func(clientID string, profileID int64)
@@ -276,17 +278,34 @@ func (s *Service) setClaimer(clientID string) {
 	s.claimMu.Unlock()
 }
 
+// endsPlayback reports whether a session that ended for reason stops its device's playback: the
+// same profile on another device, Settings → Stop, the profile deleted. A session that expired
+// (idle: a paused player makes no request; disconnected: a short network drop) leaves the player
+// playing, as before #100; the client starting another episode itself keeps it too (its new start
+// claims the lane again).
+func endsPlayback(reason sessions.Reason) bool {
+	switch reason {
+	case sessions.ReasonReplaced, sessions.ReasonAdmin, sessions.ReasonProfileGone:
+		return true
+	}
+	return false
+}
+
+// releaseWait bounds how long endClaim waits for the media core to let go of an ended playback
+// before it frees the lane.
+const releaseWait = 5 * time.Second
+
 // endClaim runs when a viewer session ends: if its client is the browser holding the relayed lane
-// to play directly, its relayed playback is ended and the lane freed (test-server run: the lane
-// stayed "relayed: <profile>" after the browser had gone and the session was stopped, and kept
-// taking a slot). A client starting another episode itself (ReasonNewSession) keeps it: its new
-// start claims it again.
-func (s *Service) endClaim(clientID string, reason sessions.Reason) {
-	if reason == sessions.ReasonNewSession {
+// to play directly and the reason stops its playback, that episode's relayed playback is ended
+// and the lane freed once the media core has let go of it (test-server run: the lane stayed
+// "relayed: <profile>" after the browser had gone and the session was stopped, and kept taking a
+// slot).
+func (s *Service) endClaim(vs sessions.ViewerSession, reason sessions.Reason) {
+	if !endsPlayback(reason) || vs.ClientID == "" {
 		return
 	}
 	s.claimMu.Lock()
-	if s.claimer != clientID || clientID == "" {
+	if s.claimer != vs.ClientID {
 		s.claimMu.Unlock()
 		return
 	}
@@ -294,11 +313,29 @@ func (s *Service) endClaim(clientID string, reason sessions.Reason) {
 	s.claimer, s.claimProfile = "", nil
 	s.claimMu.Unlock()
 	if s.ports.EndRelayed != nil {
-		s.ports.EndRelayed(clientID)
+		s.ports.EndRelayed(vs.ClientID, vs.MediaID, vs.Episode)
 	}
-	if lane := s.lane(); lane != nil && lane.ReleaseIfIdle(p) && s.ports.Logger != nil {
-		s.ports.Logger.Debug().Str("clientId", clientID).Msg("profiles: The relayed playback lane is free again (its browser's session ended)")
+	lane := s.lane()
+	if lane == nil {
+		return
 	}
+	go func() {
+		// The media core ends its session asynchronously (its terminated event): the lane is
+		// freed once nothing plays through the server any more.
+		deadline := time.Now().Add(releaseWait)
+		for {
+			if lane.ReleaseIfIdle(p) {
+				if s.ports.Logger != nil {
+					s.ports.Logger.Debug().Str("clientId", vs.ClientID).Msg("profiles: The relayed playback lane is free again (its browser's session ended)")
+				}
+				return
+			}
+			if time.Now().After(deadline) {
+				return
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+	}()
 }
 
 // laneHeldByViewer reports whether the lane (owned by p) is held by a browser's direct play whose
@@ -374,7 +411,7 @@ func (s *Service) Install() {
 	}, s.ports.Logger)
 	viewers.SetOnRelease(func(vs sessions.ViewerSession, reason sessions.Reason) {
 		ended(vs, reason)
-		s.endClaim(vs.ClientID, reason)
+		s.endClaim(vs, reason)
 		if s.ports.OnStopped != nil {
 			s.ports.OnStopped(vs.ClientID, vs.ProfileID)
 		}
