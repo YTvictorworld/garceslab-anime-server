@@ -218,7 +218,7 @@ func (r *Repository) InitializeProvider(settings *models.DebridSettings) error {
 	r.setProv(provider)
 
 	if r.prov().IsAbsent() {
-		r.logger.Warn().Str("provider", settings.Provider).Msg("debrid: No provider set")
+		r.logger.Warn().Bool("providerChosen", settings.Provider != "").Msg("debrid: No provider set") // never its name (#100)
 		// Stop the download loop if it's running
 		r.startOrStopDownloadLoop()
 		return nil

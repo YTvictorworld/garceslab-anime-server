@@ -166,7 +166,7 @@ func NewPremiumize(logger *zerolog.Logger, hashStore HashStore) debrid.Provider 
 	if hashStore != nil {
 		hashes, err := hashStore.LoadAll()
 		if err != nil {
-			logger.Warn().Err(err).Msg("premiumize: Failed to load persisted transfer hashes")
+			logger.Warn().Err(err).Msg("debrid: Failed to load persisted transfer hashes")
 		} else {
 			for id, hash := range hashes {
 				p.hashCache.Set(id, hash)
@@ -266,7 +266,7 @@ func (p *Premiumize) doQueryCtx(ctx context.Context, method, endpoint string, pa
 
 	var status statusResponse
 	if err := json.Unmarshal(content, &status); err != nil {
-		return nil, fmt.Errorf("failed to decode response: %w", err)
+		return nil, fmt.Errorf("failed to decode response: %w", debrid.ErrUnexpectedAnswer)
 	}
 
 	if status.Status != "success" {
@@ -287,7 +287,7 @@ func (p *Premiumize) doQueryCtx(ctx context.Context, method, endpoint string, pa
 // transfer (see hashCache), the only way to avoid creating duplicate transfers for a torrent we
 // already added is to check our own in-memory hashCache first.
 func (p *Premiumize) AddTorrent(opts debrid.AddTorrentOptions) (string, error) {
-	p.logger.Debug().Str("src", logging.RedactMagnet(opts.MagnetLink)).Msg("premiumize: AddTorrent called")
+	p.logger.Debug().Str("src", logging.RedactMagnet(opts.MagnetLink)).Msg("debrid: AddTorrent called")
 
 	hash := opts.InfoHash
 	if hash == "" {
@@ -295,7 +295,7 @@ func (p *Premiumize) AddTorrent(opts debrid.AddTorrentOptions) (string, error) {
 	}
 
 	if id, found := p.findExistingTransferId(hash); found {
-		p.logger.Debug().Str("torrentId", id).Msg("premiumize: Torrent already added")
+		p.logger.Debug().Str("torrentId", id).Msg("debrid: Torrent already added")
 		return id, nil
 	}
 
@@ -304,21 +304,21 @@ func (p *Premiumize) AddTorrent(opts debrid.AddTorrentOptions) (string, error) {
 
 	resp, err := p.doQuery("POST", "/transfer/create", params)
 	if err != nil {
-		return "", fmt.Errorf("premiumize: failed to add torrent: %w", err)
+		return "", fmt.Errorf("debrid: failed to add torrent: %w", err)
 	}
 
 	var data transferCreateResponse
 	if err := json.Unmarshal(resp, &data); err != nil {
-		return "", fmt.Errorf("premiumize: failed to parse response: %w", err)
+		return "", fmt.Errorf("debrid: failed to parse response: %w", debrid.ErrUnexpectedAnswer)
 	}
 
 	if data.ID == "" {
-		return "", fmt.Errorf("premiumize: no transfer id returned")
+		return "", fmt.Errorf("debrid: no transfer id returned")
 	}
 
 	p.rememberHash(data.ID, hash)
 
-	p.logger.Debug().Str("torrentId", data.ID).Str("torrentName", data.Name).Msg("premiumize: Torrent added")
+	p.logger.Debug().Str("torrentId", data.ID).Str("torrentName", data.Name).Msg("debrid: Torrent added")
 
 	return data.ID, nil
 }
@@ -345,7 +345,7 @@ func (p *Premiumize) findExistingTransferId(hash string) (string, bool) {
 
 // GetTorrentStreamUrl blocks until the torrent is downloaded and returns the stream URL for the torrent file by calling GetTorrentDownloadUrl.
 func (p *Premiumize) GetTorrentStreamUrl(ctx context.Context, opts debrid.StreamTorrentOptions, itemCh chan debrid.TorrentItem) (streamUrl string, err error) {
-	p.logger.Trace().Str("torrentId", opts.ID).Str("fileId", opts.FileId).Msg("premiumize: Retrieving stream link")
+	p.logger.Trace().Str("torrentId", opts.ID).Str("fileId", opts.FileId).Msg("debrid: Retrieving stream link")
 
 	doneCh := make(chan struct{})
 
@@ -360,7 +360,7 @@ func (p *Premiumize) GetTorrentStreamUrl(ctx context.Context, opts debrid.Stream
 			case <-time.After(5 * time.Second):
 				item, sErr := p.GetTorrent(opts.ID)
 				if sErr != nil {
-					p.logger.Error().Err(sErr).Msg("premiumize: Failed to get torrent status")
+					p.logger.Error().Err(sErr).Msg("debrid: Failed to get torrent status")
 					continue
 				}
 
@@ -377,7 +377,7 @@ func (p *Premiumize) GetTorrentStreamUrl(ctx context.Context, opts debrid.Stream
 						FileId: opts.FileId,
 					})
 					if dErr != nil {
-						p.logger.Error().Err(dErr).Msg("premiumize: Failed to get download URL")
+						p.logger.Error().Err(dErr).Msg("debrid: Failed to get download URL")
 						err = dErr
 						return
 					}
@@ -397,30 +397,30 @@ func (p *Premiumize) GetTorrentStreamUrl(ctx context.Context, opts debrid.Stream
 // GetTorrentDownloadUrl returns the download URL for the torrent.
 // If no opts.FileId is provided, it returns a comma-separated list of download URLs for all files.
 func (p *Premiumize) GetTorrentDownloadUrl(opts debrid.DownloadTorrentOptions) (string, error) {
-	p.logger.Trace().Str("torrentId", opts.ID).Msg("premiumize: Retrieving download link")
+	p.logger.Trace().Str("torrentId", opts.ID).Msg("debrid: Retrieving download link")
 
 	tr, err := p.getTransfer(opts.ID)
 	if err != nil {
-		return "", fmt.Errorf("premiumize: failed to get download url: %w", err)
+		return "", fmt.Errorf("debrid: failed to get download url: %w", err)
 	}
 
 	if !isReady(tr.Status) {
-		return "", fmt.Errorf("premiumize: torrent is not ready")
+		return "", fmt.Errorf("debrid: torrent is not ready")
 	}
 
 	files, _, err := p.resolveFiles(tr)
 	if err != nil {
-		return "", fmt.Errorf("premiumize: failed to get download url: %w", err)
+		return "", fmt.Errorf("debrid: failed to get download url: %w", err)
 	}
 
 	if len(files) == 0 {
-		return "", fmt.Errorf("premiumize: no files found")
+		return "", fmt.Errorf("debrid: no files found")
 	}
 
 	if opts.FileId != "" {
 		idx, err := strconv.Atoi(opts.FileId)
 		if err != nil || idx < 0 || idx >= len(files) {
-			return "", fmt.Errorf("premiumize: invalid file id: %s", opts.FileId)
+			return "", fmt.Errorf("debrid: invalid file id: %s", opts.FileId)
 		}
 		return files[idx].Link, nil
 	}
@@ -437,7 +437,7 @@ func (p *Premiumize) GetTorrentDownloadUrl(opts debrid.DownloadTorrentOptions) (
 // Premiumize only reports a single aggregate filename/filesize per hash (not a per-file
 // breakdown), so cached hashes are reported with one synthetic "0" entry in CachedFiles.
 func (p *Premiumize) GetInstantAvailability(hashes []string) map[string]debrid.TorrentItemInstantAvailability {
-	p.logger.Trace().Strs("hashes", hashes).Msg("premiumize: Checking instant availability")
+	p.logger.Trace().Strs("hashes", hashes).Msg("debrid: Checking instant availability")
 
 	availability := make(map[string]debrid.TorrentItemInstantAvailability)
 
@@ -460,13 +460,13 @@ func (p *Premiumize) GetInstantAvailability(hashes []string) map[string]debrid.T
 
 		resp, err := p.doQuery("POST", "/cache/check", params)
 		if err != nil {
-			p.logger.Error().Err(err).Msg("premiumize: Failed to check cache")
+			p.logger.Error().Err(err).Msg("debrid: Failed to check cache")
 			continue
 		}
 
 		var data cacheCheckResponse
 		if err := json.Unmarshal(resp, &data); err != nil {
-			p.logger.Error().Err(err).Msg("premiumize: Failed to parse cache check response")
+			p.logger.Error().Err(debrid.ErrUnexpectedAnswer).Msg("debrid: Failed to parse cache check response")
 			continue
 		}
 
@@ -507,7 +507,7 @@ func (p *Premiumize) GetTorrent(id string) (*debrid.TorrentItem, error) {
 	if item.IsReady {
 		files, size, err := p.resolveFiles(tr)
 		if err != nil {
-			p.logger.Error().Err(err).Str("transferId", id).Msg("premiumize: Failed to resolve files")
+			p.logger.Error().Err(err).Str("transferId", id).Msg("debrid: Failed to resolve files")
 		} else {
 			item.Size = size
 			item.FormattedSize = util.Bytes(uint64(size))
@@ -547,7 +547,7 @@ func (p *Premiumize) GetTorrent(id string) (*debrid.TorrentItem, error) {
 // TorBox/AllDebrid do - if/when that lands this whole function gets a lot simpler.)
 func (p *Premiumize) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (*debrid.TorrentInfo, error) {
 	if opts.MagnetLink == "" {
-		return nil, fmt.Errorf("premiumize: magnet link required")
+		return nil, fmt.Errorf("debrid: magnet link required")
 	}
 
 	hash := opts.InfoHash
@@ -564,7 +564,7 @@ func (p *Premiumize) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (*debrid.
 					return filesToTorrentInfo(&id, tr.Name, hash, size, toTorrentItemFiles(files)), nil
 				}
 			} else if tr.Status != "error" {
-				return nil, fmt.Errorf("premiumize: torrent is downloading (%.0f%%%s), it must finish before its files can be previewed", tr.Progress*100, statusSuffix(tr.Message))
+				return nil, fmt.Errorf("debrid: torrent is downloading (%.0f%%%s), it must finish before its files can be previewed", tr.Progress*100, statusSuffix(tr.Message))
 			}
 			// If the transfer errored out, fall through and try the cache check below.
 		}
@@ -597,7 +597,7 @@ func (p *Premiumize) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (*debrid.
 		}
 	}
 
-	return nil, fmt.Errorf("premiumize: torrent is not cached and cannot be previewed without downloading it first")
+	return nil, fmt.Errorf("debrid: torrent is not cached and cannot be previewed without downloading it first")
 }
 
 func statusSuffix(message string) string {
@@ -636,7 +636,7 @@ func filesToTorrentInfo(id *string, name, hash string, size int64, files []*debr
 func (p *Premiumize) GetTorrents() ([]*debrid.TorrentItem, error) {
 	transfers, err := p.getTransfers()
 	if err != nil {
-		return nil, fmt.Errorf("premiumize: failed to get torrents: %w", err)
+		return nil, fmt.Errorf("debrid: failed to get torrents: %w", err)
 	}
 
 	ret := make([]*debrid.TorrentItem, 0, len(transfers))
@@ -652,7 +652,7 @@ func (p *Premiumize) DeleteTorrent(id string) error {
 	params.Set("id", id)
 
 	if _, err := p.doQuery("POST", "/transfer/delete", params); err != nil {
-		return fmt.Errorf("premiumize: failed to delete torrent: %w", err)
+		return fmt.Errorf("debrid: failed to delete torrent: %w", err)
 	}
 
 	p.forgetHash(id)
@@ -665,12 +665,12 @@ func (p *Premiumize) DeleteTorrent(id string) error {
 func (p *Premiumize) getTransfers() ([]*transfer, error) {
 	resp, err := p.doQuery("GET", "/transfer/list", nil)
 	if err != nil {
-		return nil, fmt.Errorf("premiumize: failed to get transfers: %w", err)
+		return nil, fmt.Errorf("debrid: failed to get transfers: %w", err)
 	}
 
 	var data transferListResponse
 	if err := json.Unmarshal(resp, &data); err != nil {
-		return nil, fmt.Errorf("premiumize: failed to parse transfers: %w", err)
+		return nil, fmt.Errorf("debrid: failed to parse transfers: %w", debrid.ErrUnexpectedAnswer)
 	}
 
 	return data.Transfers, nil
@@ -688,7 +688,7 @@ func (p *Premiumize) getTransfer(id string) (*transfer, error) {
 		}
 	}
 
-	return nil, fmt.Errorf("premiumize: transfer not found")
+	return nil, fmt.Errorf("debrid: transfer not found")
 }
 
 func (p *Premiumize) getItemDetails(id string) (*itemDetailsResponse, error) {
@@ -699,7 +699,7 @@ func (p *Premiumize) getItemDetails(id string) (*itemDetailsResponse, error) {
 
 	var data itemDetailsResponse
 	if err := json.Unmarshal(resp, &data); err != nil {
-		return nil, fmt.Errorf("premiumize: failed to parse item details: %w", err)
+		return nil, fmt.Errorf("debrid: failed to parse item details: %w", debrid.ErrUnexpectedAnswer)
 	}
 
 	return &data, nil
@@ -742,7 +742,7 @@ func (p *Premiumize) listFolderFlat(folderId, basePath string) ([]*flatFile, err
 
 	var data folderListResponse
 	if err := json.Unmarshal(resp, &data); err != nil {
-		return nil, fmt.Errorf("premiumize: failed to parse folder list: %w", err)
+		return nil, fmt.Errorf("debrid: failed to parse folder list: %w", debrid.ErrUnexpectedAnswer)
 	}
 
 	var files []*flatFile

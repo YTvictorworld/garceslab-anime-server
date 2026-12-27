@@ -187,7 +187,14 @@ answer, the step reasons, the file list's error) goes through `domain.ClientText
 (`internal/modules/playback/domain/clienttext.go`): a service name as a whole word ("torbox:
 Failed to add torrent") or a service's host (`api.torbox.app`, its CDN) becomes "debrid
 service", and every link becomes "(link)" (its host names the service). A name inside a
-release name or a path ("Show.TorBox.Edition", "/data/torbox-cache/") is left alone. The server's logs keep the names. Outside the stream start, the
+release name or a path ("Show.TorBox.Edition", "/data/torbox-cache/") is left alone. The server's logs don't name the service either (since #100's test-server run: the
+owner's logs get shared when asking for help, and the PR checklist greps `docker compose logs`
+for the names): the adapters' log lines and errors start with `debrid:` whichever service it
+is (Seanime prefixed them with `torbox:`, `realdebrid:`, `alldebrid:`, `premiumize:`), an
+answer that couldn't be decoded is `debrid.ErrUnexpectedAnswer` (Go's JSON error names the type
+it decodes into, `torbox.Torrent`), and the auto-select's and the language wait's log lines say
+"the debrid service". A failed request's error can still show the service's host in the URL
+(`logging.RedactText` keeps scheme and host). Outside the stream start, the
 debrid settings (where the service is chosen) and the debrid account page still name it, and
 `/status` still tells the provider id (the TV's batch history relies on it).
 

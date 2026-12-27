@@ -181,7 +181,7 @@ func (a *AllDebrid) doQuery(method, endpoint string, body io.Reader, contentType
 		return nil, logging.RedactError(err)
 	}
 
-	a.logger.Debug().Str("method", method).Str("url", logging.RedactURL(u.String())).Msg("alldebrid: doQuery")
+	a.logger.Debug().Str("method", method).Str("url", logging.RedactURL(u.String())).Msg("debrid: doQuery")
 
 	req.Header.Set("Authorization", "Bearer "+apiKey)
 	if contentType != "" {
@@ -219,7 +219,7 @@ func (a *AllDebrid) doQueryCtx(ctx context.Context, method, endpoint string, bod
 
 	var ret Response
 	if err := json.NewDecoder(resp.Body).Decode(&ret); err != nil {
-		return nil, fmt.Errorf("failed to decode response: %w", err)
+		return nil, fmt.Errorf("failed to decode response: %w", debrid.ErrUnexpectedAnswer)
 	}
 
 	if ret.Status != "success" {
@@ -235,14 +235,14 @@ func (a *AllDebrid) doQueryCtx(ctx context.Context, method, endpoint string, bod
 
 // AddTorrent uploads a magnet link or a torrent file from a URL
 func (a *AllDebrid) AddTorrent(opts debrid.AddTorrentOptions) (string, error) {
-	a.logger.Debug().Msgf("alldebrid: AddTorrent called with: %s", logging.RedactMagnet(opts.MagnetLink))
+	a.logger.Debug().Msgf("debrid: AddTorrent called with: %s", logging.RedactMagnet(opts.MagnetLink))
 
 	if opts.InfoHash != "" {
 		torrents, err := a.GetTorrents()
 		if err == nil {
 			for _, torrent := range torrents {
 				if strings.EqualFold(torrent.Hash, opts.InfoHash) {
-					a.logger.Debug().Str("torrentId", torrent.ID).Msg("alldebrid: Torrent already added")
+					a.logger.Debug().Str("torrentId", torrent.ID).Msg("debrid: Torrent already added")
 					return torrent.ID, nil
 				}
 			}
@@ -250,7 +250,7 @@ func (a *AllDebrid) AddTorrent(opts debrid.AddTorrentOptions) (string, error) {
 	}
 
 	if strings.HasPrefix(opts.MagnetLink, "http") {
-		a.logger.Debug().Msg("alldebrid: detected http link, using addTorrentFile")
+		a.logger.Debug().Msg("debrid: detected http link, using addTorrentFile")
 		return a.addTorrentFile(opts.MagnetLink)
 	}
 
@@ -267,7 +267,7 @@ func (a *AllDebrid) AddTorrent(opts debrid.AddTorrentOptions) (string, error) {
 
 	resp, err := a.doQuery("POST", "/magnet/upload", &body, writer.FormDataContentType())
 	if err != nil {
-		a.logger.Error().Err(err).Msgf("alldebrid: AddTorrent failed. URL: %s/magnet/upload", a.baseUrl)
+		a.logger.Error().Err(err).Msgf("debrid: AddTorrent failed. URL: %s/magnet/upload", a.baseUrl)
 		return "", err
 	}
 
@@ -315,7 +315,7 @@ func (a *AllDebrid) addTorrentFile(urlStr string) (string, error) {
 			if endIdx != -1 {
 				magnet := sContent[idx : idx+endIdx]
 				magnet = strings.ReplaceAll(magnet, "&amp;", "&")
-				a.logger.Debug().Msgf("alldebrid: found magnet link in HTML: %s", logging.RedactMagnet(magnet))
+				a.logger.Debug().Msgf("debrid: found magnet link in HTML: %s", logging.RedactMagnet(magnet))
 				return a.AddTorrent(debrid.AddTorrentOptions{MagnetLink: magnet})
 			}
 		}
@@ -368,7 +368,7 @@ func (a *AllDebrid) GetTorrentStreamUrl(ctx context.Context, opts debrid.StreamT
 		checkTorrentReady := func() (string, bool, bool, error) {
 			tInfo, sErr := a.GetTorrent(opts.ID)
 			if sErr != nil {
-				a.logger.Warn().Err(sErr).Msg("alldebrid: Failed to get torrent status, retrying...")
+				a.logger.Warn().Err(sErr).Msg("debrid: Failed to get torrent status, retrying...")
 				return "", false, false, nil
 			}
 
@@ -383,7 +383,7 @@ func (a *AllDebrid) GetTorrentStreamUrl(ctx context.Context, opts debrid.StreamT
 					FileId: opts.FileId,
 				})
 				if dErr != nil {
-					a.logger.Warn().Err(dErr).Msg("alldebrid: failed to get download url, retrying...")
+					a.logger.Warn().Err(dErr).Msg("debrid: failed to get download url, retrying...")
 					return "", true, false, nil
 				}
 
@@ -517,7 +517,7 @@ func (a *AllDebrid) GetTorrentDownloadUrl(opts debrid.DownloadTorrentOptions) (s
 	for _, file := range flatFiles {
 		unlockedUrl, err := a.unlockLink(file.Link)
 		if err != nil {
-			a.logger.Error().Err(err).Str("fileName", file.Name).Msg("alldebrid: Failed to unlock link for file")
+			a.logger.Error().Err(err).Str("fileName", file.Name).Msg("debrid: Failed to unlock link for file")
 			continue
 		}
 
@@ -565,7 +565,7 @@ func (a *AllDebrid) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (*debrid.T
 		if toDebridTorrentStatus(status) == debrid.TorrentItemStatusCompleted {
 			break
 		}
-		a.logger.Debug().Str("status", status.Status).Msg("alldebrid: waiting for torrent to be ready")
+		a.logger.Debug().Str("status", status.Status).Msg("debrid: waiting for torrent to be ready")
 		time.Sleep(4 * time.Second)
 	}
 
@@ -688,7 +688,7 @@ func (a *AllDebrid) getTorrent(id string) (*Torrent, error) {
 		json.Unmarshal(b, &data)
 
 		if data.Magnets.ID == 0 {
-			a.logger.Error().Any("data", data).Msg("alldebrid: getTorrent - magnet not found in response")
+			a.logger.Error().Any("data", data).Msg("debrid: getTorrent - magnet not found in response")
 			return nil, fmt.Errorf("magnet not found")
 		}
 		return &data.Magnets, nil

@@ -344,7 +344,7 @@ type probedCandidate struct {
 	timeout bool   // the per-candidate limit ended its probe
 	cutOff  bool   // the time budget ended its probe
 	stopped bool   // cancelled: another candidate already has the first preferred language
-	stage   string // what it was doing when it ended ("getting a link from TorBox")
+	stage   string // what it was doing when it ended ("getting a link from the debrid service")
 	elapsed time.Duration
 	hint    trackScore // what its name promises
 	guess   trackScore // what its source promises (only used when it was checked but not read)
@@ -1311,17 +1311,10 @@ func (s *AutoSelect) logProbeSummary(checked, uncached []*probedCandidate, elaps
 	ev.Msg("autoselect: Track check summary: " + strings.Join(parts, "; "))
 }
 
-// providerLabel names the debrid service for logs ("TorBox").
-func providerLabel(id string) string {
-	switch strings.ToLower(id) {
-	case "torbox":
-		return "TorBox"
-	case "realdebrid":
-		return "Real-Debrid"
-	case "":
-		return "the debrid service"
-	}
-	return id
+// providerLabel names the debrid service in the logs: never by its name, whichever it is (the
+// owner's logs are shared when asking for help; #100's privacy check greps them for the names).
+func providerLabel(string) string {
+	return "the debrid service"
 }
 
 // languageName is the English name of a canonical key ("Spanish").

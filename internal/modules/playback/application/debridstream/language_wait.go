@@ -144,14 +144,9 @@ func waitingMessage(language string, percent int) string {
 	return fmt.Sprintf("Downloading the %s release… %d%%", language, percent)
 }
 
-// providerName names the debrid service in the server's logs (never in what a client reads).
-func providerName(id string) string {
-	switch strings.ToLower(id) {
-	case "torbox":
-		return "TorBox"
-	case "realdebrid":
-		return "Real-Debrid"
-	}
+// providerName names the debrid service in the server's logs: never by its name, whichever it
+// is (the logs are shared when asking for help; #100's privacy check greps them for the names).
+func providerName(string) string {
 	return "the debrid service"
 }
 

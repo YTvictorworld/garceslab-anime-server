@@ -165,7 +165,7 @@ func (t *TorBox) doQueryCtx(ctx context.Context, method, uri string, body io.Rea
 
 	bodyB, err := io.ReadAll(resp.Body)
 	if err != nil {
-		t.logger.Error().Err(err).Msg("torbox: Failed to read response body")
+		t.logger.Error().Err(err).Msg("debrid: Failed to read response body")
 		return nil, err
 	}
 
@@ -176,8 +176,8 @@ func (t *TorBox) doQueryCtx(ctx context.Context, method, uri string, body io.Rea
 			trimmedBody = trimmedBody[:2000] + "..."
 		}
 		// Garceslab Anime (#272): a requestdl answer holds the download link and its token.
-		t.logger.Error().Err(err).Msg("torbox: Failed to decode response, response body: " + logging.RedactText(trimmedBody))
-		return nil, err
+		t.logger.Error().Err(debrid.ErrUnexpectedAnswer).Msg("debrid: Failed to decode response, response body: " + logging.RedactText(trimmedBody))
+		return nil, debrid.ErrUnexpectedAnswer
 	}
 
 	if !ret.Success {
@@ -198,7 +198,7 @@ func (t *TorBox) Authenticate(apiKey string) error {
 
 func (t *TorBox) GetInstantAvailability(hashes []string) map[string]debrid.TorrentItemInstantAvailability {
 
-	t.logger.Trace().Strs("hashes", hashes).Msg("torbox: Checking instant availability")
+	t.logger.Trace().Strs("hashes", hashes).Msg("debrid: Checking instant availability")
 
 	availability := make(map[string]debrid.TorrentItemInstantAvailability)
 
@@ -211,7 +211,7 @@ func (t *TorBox) GetInstantAvailability(hashes []string) map[string]debrid.Torre
 	// result is keyed by the hash as the caller gave it (TorBox may answer in another case).
 	cached, err := t.checkCachedFiles(context.Background(), hashes)
 	if err != nil {
-		t.logger.Debug().Str("error", err.Error()).Msg("torbox: Cache check failed for some hashes")
+		t.logger.Debug().Str("error", err.Error()).Msg("debrid: Cache check failed for some hashes")
 	}
 
 	for hash, info := range cached {
@@ -250,26 +250,26 @@ func (t *TorBox) AddTorrent(opts debrid.AddTorrentOptions) (string, error) {
 	var body bytes.Buffer
 	writer := multipart.NewWriter(&body)
 
-	t.logger.Trace().Str("magnetLink", logging.RedactMagnet(opts.MagnetLink)).Msg("torbox: Adding torrent")
+	t.logger.Trace().Str("magnetLink", logging.RedactMagnet(opts.MagnetLink)).Msg("debrid: Adding torrent")
 
 	err := writer.WriteField("magnet", opts.MagnetLink)
 	if err != nil {
-		return "", fmt.Errorf("torbox: Failed to add torrent: %w", err)
+		return "", fmt.Errorf("debrid: Failed to add torrent: %w", err)
 	}
 
 	//err = writer.WriteField("seed", "1")
 	//if err != nil {
-	//	return "", fmt.Errorf("torbox: Failed to add torrent: %w", err)
+	//	return "", fmt.Errorf("debrid: Failed to add torrent: %w", err)
 	//}
 
 	err = writer.Close()
 	if err != nil {
-		return "", fmt.Errorf("torbox: Failed to add torrent: %w", err)
+		return "", fmt.Errorf("debrid: Failed to add torrent: %w", err)
 	}
 
 	resp, err := t.doQuery("POST", t.baseUrl+"/torrents/createtorrent", &body, writer.FormDataContentType())
 	if err != nil {
-		return "", fmt.Errorf("torbox: Failed to add torrent: %w", err)
+		return "", fmt.Errorf("debrid: Failed to add torrent: %w", err)
 	}
 
 	type data struct {
@@ -283,10 +283,10 @@ func (t *TorBox) AddTorrent(opts debrid.AddTorrentOptions) (string, error) {
 	var d data
 	err = json.Unmarshal(marshaledData, &d)
 	if err != nil {
-		return "", fmt.Errorf("torbox: Failed to add torrent: %w", err)
+		return "", fmt.Errorf("debrid: Failed to add torrent: %w", debrid.ErrUnexpectedAnswer)
 	}
 
-	t.logger.Debug().Str("torrentId", strconv.Itoa(d.ID)).Str("torrentName", d.Name).Str("torrentHash", d.Hash).Msg("torbox: Torrent added")
+	t.logger.Debug().Str("torrentId", strconv.Itoa(d.ID)).Str("torrentName", d.Name).Str("torrentHash", d.Hash).Msg("debrid: Torrent added")
 
 	return strconv.Itoa(d.ID), nil
 }
@@ -294,7 +294,7 @@ func (t *TorBox) AddTorrent(opts debrid.AddTorrentOptions) (string, error) {
 // GetTorrentStreamUrl blocks until the torrent is downloaded and returns the stream URL for the torrent file by calling GetTorrentDownloadUrl.
 func (t *TorBox) GetTorrentStreamUrl(ctx context.Context, opts debrid.StreamTorrentOptions, itemCh chan debrid.TorrentItem) (streamUrl string, err error) {
 
-	t.logger.Trace().Str("torrentId", opts.ID).Str("fileId", opts.FileId).Msg("torbox: Retrieving stream link")
+	t.logger.Trace().Str("torrentId", opts.ID).Str("fileId", opts.FileId).Msg("debrid: Retrieving stream link")
 
 	doneCh := make(chan struct{})
 
@@ -316,9 +316,9 @@ func (t *TorBox) GetTorrentStreamUrl(ctx context.Context, opts debrid.StreamTorr
 			if _err != nil {
 				errRetries++
 				if errRetries >= 5 {
-					return "", false, false, fmt.Errorf("torbox: Failed to get torrent: %w", _err)
+					return "", false, false, fmt.Errorf("debrid: Failed to get torrent: %w", _err)
 				}
-				t.logger.Warn().Err(_err).Msg("torbox: Failed to get torrent status, retrying...")
+				t.logger.Warn().Err(_err).Msg("debrid: Failed to get torrent status, retrying...")
 				return "", false, false, nil
 			}
 			errRetries = 0
@@ -334,7 +334,7 @@ func (t *TorBox) GetTorrentStreamUrl(ctx context.Context, opts debrid.StreamTorr
 					FileId: opts.FileId,
 				}, raw)
 				if dErr != nil {
-					t.logger.Warn().Err(dErr).Msg("torbox: Failed to get download URL, retrying...")
+					t.logger.Warn().Err(dErr).Msg("debrid: Failed to get download URL, retrying...")
 					return "", true, false, nil
 				}
 
@@ -389,11 +389,11 @@ func (t *TorBox) GetTorrentDownloadUrl(opts debrid.DownloadTorrentOptions) (down
 // caller (Garceslab Anime: saves a second /mylist call).
 func (t *TorBox) downloadUrl(opts debrid.DownloadTorrentOptions, known *Torrent) (downloadUrl string, err error) {
 
-	t.logger.Trace().Str("torrentId", opts.ID).Msg("torbox: Retrieving download link")
+	t.logger.Trace().Str("torrentId", opts.ID).Msg("debrid: Retrieving download link")
 
 	apiKey, found := t.apiKey.Get()
 	if !found {
-		return "", fmt.Errorf("torbox: Failed to get download URL: %w", debrid.ErrNotAuthenticated)
+		return "", fmt.Errorf("debrid: Failed to get download URL: %w", debrid.ErrNotAuthenticated)
 	}
 
 	requestUrl := t.baseUrl + fmt.Sprintf("/torrents/requestdl?token=%s&torrent_id=%s&zip_link=true&append_name=true", apiKey, opts.ID)
@@ -403,13 +403,13 @@ func (t *TorBox) downloadUrl(opts debrid.DownloadTorrentOptions, known *Torrent)
 		if torrent == nil || len(torrent.Files) == 0 {
 			torrent, err = t.getTorrent(opts.ID)
 			if err != nil {
-				return "", fmt.Errorf("torbox: Failed to get download URL: %w", err)
+				return "", fmt.Errorf("debrid: Failed to get download URL: %w", err)
 			}
 		}
 		// Garceslab Anime: by path (then name and size), not only the short name (file_list.go).
 		f := t.matchFile(torrent, opts.FileId)
 		if f == nil {
-			return "", fmt.Errorf("torbox: Failed to get download URL, file not found")
+			return "", fmt.Errorf("debrid: Failed to get download URL, file not found")
 		}
 		fId := strconv.Itoa(f.ID)
 		requestUrl = t.baseUrl + fmt.Sprintf("/torrents/requestdl?token=%s&torrent_id=%s&file_id=%s&append_name=true", apiKey, opts.ID, fId)
@@ -417,7 +417,7 @@ func (t *TorBox) downloadUrl(opts debrid.DownloadTorrentOptions, known *Torrent)
 
 	resp, err := t.doQuery("GET", requestUrl, nil, "application/json")
 	if err != nil {
-		return "", fmt.Errorf("torbox: Failed to get download URL: %w", err)
+		return "", fmt.Errorf("debrid: Failed to get download URL: %w", err)
 	}
 
 	marshaledData, _ := json.Marshal(resp.Data)
@@ -425,14 +425,14 @@ func (t *TorBox) downloadUrl(opts debrid.DownloadTorrentOptions, known *Torrent)
 	var d string
 	err = json.Unmarshal(marshaledData, &d)
 	if err != nil {
-		return "", fmt.Errorf("torbox: Failed to get download URL: %w", err)
+		return "", fmt.Errorf("debrid: Failed to get download URL: %w", debrid.ErrUnexpectedAnswer)
 	}
 	d, err = normalizeDownloadUrl(d)
 	if err != nil {
-		return "", fmt.Errorf("torbox: Failed to get download URL: %w", err)
+		return "", fmt.Errorf("debrid: Failed to get download URL: %w", err)
 	}
 
-	t.logger.Debug().Msg("torbox: Download link retrieved") // Garceslab Anime: never log the link (it carries the token)
+	t.logger.Debug().Msg("debrid: Download link retrieved") // Garceslab Anime: never log the link (it carries the token)
 
 	return d, nil
 }
@@ -514,14 +514,14 @@ func (t *TorBox) getTorrent(id string) (ret *Torrent, err error) {
 
 	resp, err := t.doQuery("GET", t.baseUrl+fmt.Sprintf("/torrents/mylist?bypass_cache=true&id=%s", id), nil, "application/json")
 	if err != nil {
-		return nil, fmt.Errorf("torbox: Failed to get torrent: %w", err)
+		return nil, fmt.Errorf("debrid: Failed to get torrent: %w", err)
 	}
 
 	marshaledData, _ := json.Marshal(resp.Data)
 
 	err = json.Unmarshal(marshaledData, &ret)
 	if err != nil {
-		return nil, fmt.Errorf("torbox: Failed to parse torrent: %w", err)
+		return nil, fmt.Errorf("debrid: Failed to parse torrent: %w", debrid.ErrUnexpectedAnswer)
 	}
 
 	return ret, nil
@@ -536,7 +536,7 @@ func (t *TorBox) getTorrent(id string) (ret *Torrent, err error) {
 func (t *TorBox) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (ret *debrid.TorrentInfo, err error) {
 
 	if opts.InfoHash == "" {
-		return nil, fmt.Errorf("torbox: No info hash provided")
+		return nil, fmt.Errorf("debrid: No info hash provided")
 	}
 
 	cache := t.fileLists()
@@ -546,7 +546,7 @@ func (t *TorBox) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (ret *debrid.
 		var found map[string]*debrid.TorrentInfo
 		found, cErr = t.checkCachedFiles(context.Background(), []string{opts.InfoHash})
 		if cErr != nil {
-			t.logger.Debug().Str("error", cErr.Error()).Msg("torbox: Cache check failed, trying torrent info")
+			t.logger.Debug().Str("error", cErr.Error()).Msg("debrid: Cache check failed, trying torrent info")
 		}
 		info = found[opts.InfoHash]
 	}
@@ -561,7 +561,7 @@ func (t *TorBox) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (ret *debrid.
 	}
 
 	// Not cached (or listed without files): ask the swarm, briefly.
-	t.logger.Debug().Str("hash", opts.InfoHash).Msg("torbox: Torrent not in TorBox's cache, reading its metadata from the swarm")
+	t.logger.Debug().Str("hash", opts.InfoHash).Msg("debrid: Torrent not in the service's cache, reading its metadata from the swarm")
 	ret, err = t.torrentInfoFromSwarm(context.Background(), opts.InfoHash)
 	if err != nil {
 		return nil, swarmUnavailable(err)
@@ -569,7 +569,7 @@ func (t *TorBox) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (ret *debrid.
 	if len(ret.Files) == 0 {
 		// Garceslab Anime: no file list yet (e.g. only the trackers were found); the stream
 		// start adds the torrent and reads the list from the account (debrid/pending_files.go).
-		return nil, fmt.Errorf("torbox: no file list for the torrent yet: %w", debrid.ErrFileListUnavailable)
+		return nil, fmt.Errorf("debrid: no file list for the torrent yet: %w", debrid.ErrFileListUnavailable)
 	}
 	cache.put(opts.InfoHash, ret)
 	return ret, nil
@@ -579,7 +579,7 @@ func (t *TorBox) GetTorrents() (ret []*debrid.TorrentItem, err error) {
 
 	torrents, err := t.getTorrents()
 	if err != nil {
-		return nil, fmt.Errorf("torbox: Failed to get torrents: %w", err)
+		return nil, fmt.Errorf("debrid: Failed to get torrents: %w", err)
 	}
 
 	// Limit the number of torrents to 500
@@ -602,15 +602,15 @@ func (t *TorBox) getTorrents() (ret []*Torrent, err error) {
 
 	resp, err := t.doQuery("GET", t.baseUrl+"/torrents/mylist?bypass_cache=true", nil, "application/json")
 	if err != nil {
-		return nil, fmt.Errorf("torbox: Failed to get torrents: %w", err)
+		return nil, fmt.Errorf("debrid: Failed to get torrents: %w", err)
 	}
 
 	marshaledData, _ := json.Marshal(resp.Data)
 
 	err = json.Unmarshal(marshaledData, &ret)
 	if err != nil {
-		t.logger.Error().Err(err).Msg("Failed to parse torrents")
-		return nil, fmt.Errorf("torbox: Failed to parse torrents: %w", err)
+		t.logger.Error().Err(debrid.ErrUnexpectedAnswer).Msg("debrid: Failed to parse torrents")
+		return nil, fmt.Errorf("debrid: Failed to parse torrents: %w", debrid.ErrUnexpectedAnswer)
 	}
 
 	return ret, nil
@@ -716,7 +716,7 @@ func (t *TorBox) DeleteTorrent(id string) error {
 
 	_, err := t.doQuery("POST", t.baseUrl+fmt.Sprintf("/torrents/controltorrent"), bytes.NewReader(marshaledData), "application/json")
 	if err != nil {
-		return fmt.Errorf("torbox: Failed to delete torrent: %w", err)
+		return fmt.Errorf("debrid: Failed to delete torrent: %w", err)
 	}
 
 	return nil

@@ -191,7 +191,7 @@ func (t *TorBox) checkCachedFiles(ctx context.Context, hashes []string) (map[str
 			b, _ := json.Marshal(resp.Data)
 			if err := json.Unmarshal(b, &items); err != nil {
 				if firstErr == nil {
-					firstErr = fmt.Errorf("torbox: could not parse the cache check")
+					firstErr = fmt.Errorf("debrid: could not parse the cache check")
 				}
 				continue
 			}
@@ -236,9 +236,9 @@ func (t *TorBox) torrentInfoFromSwarm(ctx context.Context, hash string) (*debrid
 	if err != nil {
 		err = cleanErr(err)
 		if errors.Is(err, context.DeadlineExceeded) {
-			return nil, fmt.Errorf("torbox: torrent info timed out after %s: %w", torrentInfoTimeout, err)
+			return nil, fmt.Errorf("debrid: torrent info timed out after %s: %w", torrentInfoTimeout, err)
 		}
-		return nil, fmt.Errorf("torbox: Failed to get torrent info: %w", err)
+		return nil, fmt.Errorf("debrid: Failed to get torrent info: %w", err)
 	}
 
 	// DEVNOTE: Handle incorrect TorBox API response
@@ -247,7 +247,7 @@ func (t *TorBox) torrentInfoFromSwarm(ctx context.Context, hash string) (*debrid
 		if inner, ok := data["data"]; ok {
 			innerMap, ok := inner.(map[string]interface{})
 			if !ok {
-				return nil, fmt.Errorf("torbox: Failed to parse response")
+				return nil, fmt.Errorf("debrid: Failed to parse response")
 			}
 			data = innerMap
 		}
@@ -255,7 +255,7 @@ func (t *TorBox) torrentInfoFromSwarm(ctx context.Context, hash string) (*debrid
 	b, _ := json.Marshal(data)
 	var torrent TorrentInfo
 	if err := json.Unmarshal(b, &torrent); err != nil {
-		return nil, fmt.Errorf("torbox: Failed to parse torrent: %w", err)
+		return nil, fmt.Errorf("debrid: Failed to parse torrent: %w", debrid.ErrUnexpectedAnswer)
 	}
 	return toDebridTorrentInfo(&torrent), nil
 }
@@ -372,7 +372,7 @@ func (t *TorBox) AddedTorrentStatus(id string) (*debrid.AddedTorrentStatus, erro
 		return nil, err
 	}
 	if tr == nil {
-		return nil, fmt.Errorf("torbox: torrent %s not found", id)
+		return nil, fmt.Errorf("debrid: torrent %s not found", id)
 	}
 	files := make([]*TorrentInfoFile, 0, len(tr.Files))
 	for _, f := range tr.Files {
