@@ -165,7 +165,7 @@ func (t *TorBox) doQueryCtx(ctx context.Context, method, uri string, body io.Rea
 
 	bodyB, err := io.ReadAll(resp.Body)
 	if err != nil {
-		t.logger.Error().Err(err).Msg("debrid: Failed to read response body")
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to read response body")
 		return nil, err
 	}
 
@@ -176,7 +176,7 @@ func (t *TorBox) doQueryCtx(ctx context.Context, method, uri string, body io.Rea
 			trimmedBody = trimmedBody[:2000] + "..."
 		}
 		// Garceslab Anime (#272): a requestdl answer holds the download link and its token.
-		t.logger.Error().Err(debrid.ErrUnexpectedAnswer).Msg("debrid: Failed to decode response, response body: " + logging.RedactText(trimmedBody))
+		t.logger.Error().Err(debrid.ErrUnexpectedAnswer).Msg("debrid: Failed to decode response, response body: " + logging.RedactServiceText(trimmedBody))
 		return nil, debrid.ErrUnexpectedAnswer
 	}
 
@@ -318,7 +318,7 @@ func (t *TorBox) GetTorrentStreamUrl(ctx context.Context, opts debrid.StreamTorr
 				if errRetries >= 5 {
 					return "", false, false, fmt.Errorf("debrid: Failed to get torrent: %w", _err)
 				}
-				t.logger.Warn().Err(_err).Msg("debrid: Failed to get torrent status, retrying...")
+				t.logger.Warn().Err(logging.RedactServiceError(_err)).Msg("debrid: Failed to get torrent status, retrying...")
 				return "", false, false, nil
 			}
 			errRetries = 0
@@ -334,7 +334,7 @@ func (t *TorBox) GetTorrentStreamUrl(ctx context.Context, opts debrid.StreamTorr
 					FileId: opts.FileId,
 				}, raw)
 				if dErr != nil {
-					t.logger.Warn().Err(dErr).Msg("debrid: Failed to get download URL, retrying...")
+					t.logger.Warn().Err(logging.RedactServiceError(dErr)).Msg("debrid: Failed to get download URL, retrying...")
 					return "", true, false, nil
 				}
 

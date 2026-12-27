@@ -193,8 +193,11 @@ for the names): the adapters' log lines and errors start with `debrid:` whicheve
 is (Seanime prefixed them with `torbox:`, `realdebrid:`, `alldebrid:`, `premiumize:`), an
 answer that couldn't be decoded is `debrid.ErrUnexpectedAnswer` (Go's JSON error names the type
 it decodes into, `torbox.Torrent`), and the auto-select's and the language wait's log lines say
-"the debrid service". A failed request's error can still show the service's host in the URL
-(`logging.RedactText` keeps scheme and host). Outside the stream start, the
+"the debrid service". Its links and hosts are hidden too: the adapters, the debrid routes, the
+download and the direct stream reader log and return links through `logging.RedactServiceURL`,
+`RedactServiceText` and `RedactServiceError`, which turn every link into `debrid://…` and every
+host one of those links named (also in Go's network errors, `lookup api.example: no such host`)
+into `debrid-host` (`RedactURL` keeps scheme and host, right for other links). Outside the stream start, the
 debrid settings (where the service is chosen) and the debrid account page still name it, and
 `/status` still tells the provider id (the TV's batch history relies on it).
 

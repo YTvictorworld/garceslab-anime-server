@@ -171,6 +171,8 @@ func looksLikeCredential(word string) bool {
 type redactedError struct {
 	msg  string
 	orig error
+	// hideHost: made by RedactServiceError (a *url.Error found by As gets ServiceLink).
+	hideHost bool
 }
 
 func (e *redactedError) Error() string { return e.msg }
@@ -192,9 +194,17 @@ func (e *redactedError) As(target any) bool {
 	}
 	var safe error
 	if ue, isURLErr := found.(*url.Error); isURLErr {
-		safe = &url.Error{Op: ue.Op, URL: RedactURL(ue.URL), Err: RedactError(ue.Err)}
+		if e.hideHost {
+			safe = &url.Error{Op: ue.Op, URL: ServiceLink, Err: RedactServiceErrorOf(ue.Err, ue.URL)}
+		} else {
+			safe = &url.Error{Op: ue.Op, URL: RedactURL(ue.URL), Err: RedactError(ue.Err)}
+		}
 	} else if v.Kind() == reflect.Interface {
-		if r := RedactError(found); r != found {
+		redact := RedactError
+		if e.hideHost {
+			redact = RedactServiceError
+		}
+		if r := redact(found); r != found {
 			safe = r
 		}
 	}

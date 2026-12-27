@@ -36,7 +36,7 @@ func clientError(err error) error {
 			return &clientTextError{msg: extensionFailedText, cause: err}
 		}
 	}
-	err = logging.RedactError(err)
+	err = logging.RedactServiceError(err)
 	text := domain.ClientText(err.Error())
 	if text == err.Error() {
 		return err

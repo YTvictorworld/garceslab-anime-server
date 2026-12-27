@@ -126,14 +126,14 @@ func (t *RealDebrid) doQuery(method, uri string, body io.Reader, contentType str
 	// unrestrict, a redirect's target); they leave here without it.
 	req, err := http.NewRequest(method, uri, body)
 	if err != nil {
-		return nil, logging.RedactError(err)
+		return nil, logging.RedactServiceError(err)
 	}
 	req.Header.Add("Content-Type", contentType)
 	req.Header.Add("Authorization", "Bearer "+apiKey)
 
 	resp, err := t.client.Do(req)
 	if err != nil {
-		return nil, logging.RedactError(err)
+		return nil, logging.RedactServiceError(err)
 	}
 	defer resp.Body.Close()
 
@@ -221,7 +221,7 @@ func (t *RealDebrid) getInstantAvailabilityT(hashes []string, retries int, limit
 
 		resp, err := t.doQuery("GET", t.baseUrl+"/torrents/instantAvailability"+hashParams, nil, "application/json")
 		if err != nil {
-			t.logger.Error().Err(err).Msg("debrid: Failed to get instant availability")
+			t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to get instant availability")
 			return
 		}
 
@@ -234,7 +234,7 @@ func (t *RealDebrid) getInstantAvailabilityT(hashes []string, retries int, limit
 				t.logger.Warn().Msg("debrid: Retrying instant availability request")
 				return t.getInstantAvailabilityT(hashes, retries-1, int(math.Ceil(float64(limit)/10)))
 			} else {
-				t.logger.Error().Err(err).Msg("debrid: Failed to parse instant availability")
+				t.logger.Error().Err(debrid.ErrUnexpectedAnswer).Msg("debrid: Failed to parse instant availability")
 				return
 			}
 		}
@@ -342,7 +342,7 @@ func (t *RealDebrid) GetTorrentStreamUrl(ctx context.Context, opts debrid.Stream
 				if errRetries >= 5 {
 					return "", false, false, fmt.Errorf("debrid: Failed to get torrent: %w", _err)
 				}
-				t.logger.Warn().Err(_err).Msg("debrid: Failed to get torrent info, retrying...")
+				t.logger.Warn().Err(logging.RedactServiceError(_err)).Msg("debrid: Failed to get torrent info, retrying...")
 				return "", false, false, nil
 			}
 			errRetries = 0
@@ -387,7 +387,7 @@ func (t *RealDebrid) GetTorrentStreamUrl(ctx context.Context, opts debrid.Stream
 						}
 						resp, _err := t.unrestrictLink(ti.Links[idx])
 						if _err != nil {
-							t.logger.Error().Err(_err).Msg("debrid: Failed to get download URL")
+							t.logger.Error().Err(logging.RedactServiceError(_err)).Msg("debrid: Failed to get download URL")
 							return "", true, false, nil
 						}
 
@@ -540,7 +540,7 @@ func (t *RealDebrid) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (ret *deb
 	// Remove the torrent
 	err = t.DeleteTorrent(torrent.ID)
 	if err != nil {
-		t.logger.Error().Err(err).Msg("debrid: Failed to delete torrent")
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to delete torrent")
 	}
 
 	ret = toDebridTorrentInfo(torrent)
@@ -617,7 +617,7 @@ func (t *RealDebrid) _selectFiles(id string, idStr string) (err error) {
 	values := url.Values{"files": []string{idStr}}
 	_, err = t.doQuery("POST", t.baseUrl+fmt.Sprintf("/torrents/selectFiles/%s", id), strings.NewReader(values.Encode()), "application/x-www-form-urlencoded")
 	if err != nil {
-		t.logger.Error().Err(err).Msg("debrid: Failed to select files")
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to select files")
 		return fmt.Errorf("debrid: Failed to select files: %w", err)
 	}
 
@@ -634,7 +634,7 @@ func (t *RealDebrid) addMagnet(magnet string) (ret *addMagnetResponse, err error
 	values := url.Values{"magnet": []string{magnet}}
 	resp, err := t.doQuery("POST", t.baseUrl+"/torrents/addMagnet", strings.NewReader(values.Encode()), "application/x-www-form-urlencoded")
 	if err != nil {
-		t.logger.Error().Err(err).Msg("debrid: Failed to add torrent")
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to add torrent")
 		return nil, fmt.Errorf("debrid: Failed to add torrent: %w", err)
 	}
 
@@ -651,7 +651,7 @@ func (t *RealDebrid) unrestrictLink(link string) (ret *unrestrictLinkResponse, e
 	values := url.Values{"link": []string{link}}
 	resp, err := t.doQuery("POST", t.baseUrl+"/unrestrict/link", strings.NewReader(values.Encode()), "application/x-www-form-urlencoded")
 	if err != nil {
-		t.logger.Error().Err(err).Msg("debrid: Failed to unrestrict link")
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to unrestrict link")
 		return nil, fmt.Errorf("debrid: Failed to unrestrict link: %w", err)
 	}
 
@@ -675,7 +675,7 @@ func (t *RealDebrid) getTorrents(activeOnly bool) (ret []*Torrent, err error) {
 
 	resp, err := t.doQuery("GET", _url.String(), nil, "application/json")
 	if err != nil {
-		t.logger.Error().Err(err).Msg("debrid: Failed to get torrents")
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to get torrents")
 		return nil, fmt.Errorf("debrid: Failed to get torrents: %w", err)
 	}
 
@@ -692,7 +692,7 @@ func (t *RealDebrid) getTorrent(id string) (ret *Torrent, err error) {
 
 	resp, err := t.doQuery("GET", t.baseUrl+fmt.Sprintf("/torrents/info/%s", id), nil, "application/json")
 	if err != nil {
-		t.logger.Error().Err(err).Msg("debrid: Failed to get torrent")
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to get torrent")
 		return nil, fmt.Errorf("debrid: Failed to get torrent: %w", err)
 	}
 
@@ -727,7 +727,7 @@ func (t *RealDebrid) getTorrentInfo(id string) (ret *TorrentInfo, err error) {
 
 	resp, err := t.doQuery("GET", t.baseUrl+fmt.Sprintf("/torrents/info/%s", id), nil, "application/json")
 	if err != nil {
-		t.logger.Error().Err(err).Msg("debrid: Failed to get torrent")
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to get torrent")
 		return nil, fmt.Errorf("debrid: Failed to get torrent: %w", err)
 	}
 
@@ -809,7 +809,7 @@ func (t *RealDebrid) DeleteTorrent(id string) error {
 
 	_, err := t.doQuery("DELETE", t.baseUrl+fmt.Sprintf("/torrents/delete/%s", id), nil, "application/json")
 	if err != nil {
-		t.logger.Error().Err(err).Msg("debrid: Failed to delete torrent")
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to delete torrent")
 		return fmt.Errorf("debrid: Failed to delete torrent: %w", err)
 	}
 

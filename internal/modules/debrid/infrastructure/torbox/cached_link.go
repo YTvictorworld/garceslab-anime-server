@@ -41,7 +41,7 @@ type statusError struct {
 }
 
 func (e *statusError) Error() string {
-	return fmt.Sprintf("request failed: code %d, body: %s", e.code, logging.RedactText(e.body))
+	return fmt.Sprintf("request failed: code %d, body: %s", e.code, logging.RedactServiceText(e.body))
 }
 
 // isNotFound tells whether TorBox answered 404 (e.g. ITEM_NOT_FOUND).
@@ -201,7 +201,7 @@ func cleanErr(err error) error {
 		if errors.Is(ue.Err, context.Canceled) {
 			return context.Canceled
 		}
-		return fmt.Errorf("debrid: request failed: %w", logging.RedactError(ue.Err))
+		return fmt.Errorf("debrid: request failed: %w", logging.RedactServiceErrorOf(ue.Err, ue.URL))
 	}
-	return logging.RedactError(err)
+	return logging.RedactServiceError(err)
 }

@@ -227,7 +227,7 @@ func (r *Repository) InitializeProvider(settings *models.DebridSettings) error {
 	// Authenticate the provider
 	err := r.prov().MustGet().Authenticate(r.sett().ApiKey)
 	if err != nil {
-		r.logger.Err(logging.RedactError(err)).Msg("debrid: Failed to authenticate")
+		r.logger.Err(logging.RedactServiceError(err)).Msg("debrid: Failed to authenticate")
 		r.setProv(mo.None[debrid.Provider]())
 		// Cancel the download loop if it's running
 		if r.downloadLoopCancelFunc != nil {

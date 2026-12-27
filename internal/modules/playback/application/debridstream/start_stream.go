@@ -46,7 +46,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			// provider's link or token (the providers redact their errors already), nor the
 			// debrid service's name. The start's reason keeps the name (it goes to the log;
 			// failure() makes it neutral for an awaited start's answer).
-			err = logging.RedactError(err)
+			err = logging.RedactServiceError(err)
 			run.move(domain.StartFailed, err.Error())
 			err = clientError(err)
 		}
@@ -461,7 +461,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 		// the client's "Failed to get stream URL" message: never with a provider's link or token.
 		// The log and the reason keep the debrid service's name; what the client reads doesn't
 		// (clientError below, failure()).
-		err = logging.RedactError(err)
+		err = logging.RedactServiceError(err)
 		switch {
 		case ctx.Err() != nil:
 			timings.log(s.repository.logger, "cancelled")
@@ -716,7 +716,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 					failedLate()
 				},
 			}); err != nil {
-				err = logging.RedactError(err)
+				err = logging.RedactServiceError(err)
 				run.move(domain.StartFailed, "the player couldn't prepare the stream: "+err.Error())
 				releaseRelay()
 				failedLate()
@@ -750,7 +750,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				},
 			})
 			if err != nil {
-				err = logging.RedactError(err)
+				err = logging.RedactServiceError(err)
 				run.move(domain.StartFailed, "the player couldn't prepare the stream: "+err.Error())
 				s.repository.logger.Error().Err(err).Msg("directstream: Failed to prepare new stream")
 				failedLate()

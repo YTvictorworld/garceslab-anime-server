@@ -163,7 +163,7 @@ func (r *Repository) findBestTorrentFromManualSelection(provider debrid.Provider
 	magnet, err := r.torrentRepository.ResolveMagnetLink(t)
 	if err != nil {
 		// #278: a search plugin's error can quote its tracker's download URL, with the passkey.
-		r.logger.Error().Err(logging.RedactError(err)).Msgf("debridstream: Error scraping magnet link for %q", t.Name)
+		r.logger.Error().Err(logging.RedactServiceError(err)).Msgf("debridstream: Error scraping magnet link for %q", t.Name)
 		return nil, fmt.Errorf("could not get magnet link of %q", t.Name)
 	}
 
@@ -197,11 +197,11 @@ func (r *Repository) findBestTorrentFromManualSelection(provider debrid.Provider
 		// couldn't read yet is added first; its file is chosen from the account once the
 		// service has its metadata (pending_files.go).
 		if errors.Is(err, debrid.ErrFileListUnavailable) && supportsPendingFiles(provider) {
-			r.logger.Info().Str("error", logging.RedactText(err.Error())).Msgf("debridstream: File list of %q not available yet, it will be read after adding the torrent", t.Name)
+			r.logger.Info().Str("error", logging.RedactServiceText(err.Error())).Msgf("debridstream: File list of %q not available yet, it will be read after adding the torrent", t.Name)
 			return &playbackTorrent{torrent: t, pendingFiles: true, fileIndex: chosenFileIndex}, nil
 		}
 		// Garceslab Anime: name the release, not the provider's link (it can hold private config).
-		r.logger.Error().Err(logging.RedactError(err)).Msgf("debridstream: Error getting the file list of %q", t.Name)
+		r.logger.Error().Err(logging.RedactServiceError(err)).Msgf("debridstream: Error getting the file list of %q", t.Name)
 		return nil, err
 	}
 

@@ -170,7 +170,7 @@ func (a *AllDebrid) doQuery(method, endpoint string, body io.Reader, contentType
 	}
 
 	if err != nil {
-		return nil, logging.RedactError(err) // Garceslab Anime (#272): never the URL
+		return nil, logging.RedactServiceError(err) // Garceslab Anime (#272): never the URL
 	}
 	q := u.Query()
 	q.Set("agent", "Seanime")
@@ -178,10 +178,10 @@ func (a *AllDebrid) doQuery(method, endpoint string, body io.Reader, contentType
 
 	req, err := http.NewRequest(method, u.String(), body)
 	if err != nil {
-		return nil, logging.RedactError(err)
+		return nil, logging.RedactServiceError(err)
 	}
 
-	a.logger.Debug().Str("method", method).Str("url", logging.RedactURL(u.String())).Msg("debrid: doQuery")
+	a.logger.Debug().Str("method", method).Str("url", logging.RedactServiceURL(u.String())).Msg("debrid: doQuery")
 
 	req.Header.Set("Authorization", "Bearer "+apiKey)
 	if contentType != "" {
@@ -201,7 +201,7 @@ func (a *AllDebrid) doQueryCtx(ctx context.Context, method, endpoint string, bod
 	// the API key on some calls); they leave here without it.
 	req, err := http.NewRequestWithContext(ctx, method, endpoint, body)
 	if err != nil {
-		return nil, logging.RedactError(err)
+		return nil, logging.RedactServiceError(err)
 	}
 	req.Header.Add("Content-Type", contentType)
 	req.Header.Add("Authorization", "Bearer "+apiKey)
@@ -209,7 +209,7 @@ func (a *AllDebrid) doQueryCtx(ctx context.Context, method, endpoint string, bod
 
 	resp, err := a.client.Do(req)
 	if err != nil {
-		return nil, logging.RedactError(err)
+		return nil, logging.RedactServiceError(err)
 	}
 	defer resp.Body.Close()
 
@@ -267,14 +267,14 @@ func (a *AllDebrid) AddTorrent(opts debrid.AddTorrentOptions) (string, error) {
 
 	resp, err := a.doQuery("POST", "/magnet/upload", &body, writer.FormDataContentType())
 	if err != nil {
-		a.logger.Error().Err(err).Msgf("debrid: AddTorrent failed. URL: %s/magnet/upload", a.baseUrl)
+		a.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: AddTorrent failed")
 		return "", err
 	}
 
 	var data AddMagnetResponse
 	b, _ := json.Marshal(resp.Data)
 	if err := json.Unmarshal(b, &data); err != nil {
-		return "", err
+		return "", debrid.ErrUnexpectedAnswer
 	}
 
 	if len(data.Magnets) == 0 {
@@ -292,7 +292,7 @@ func (a *AllDebrid) addTorrentFile(urlStr string) (string, error) {
 	// Download the .torrent file
 	resp, err := http.Get(urlStr)
 	if err != nil {
-		return "", fmt.Errorf("failed to download torrent file: %w", logging.RedactError(err))
+		return "", fmt.Errorf("failed to download torrent file: %w", logging.RedactServiceError(err))
 	}
 	defer resp.Body.Close()
 
@@ -344,7 +344,7 @@ func (a *AllDebrid) addTorrentFile(urlStr string) (string, error) {
 	var data AddTorrentFileResponse
 	b, _ := json.Marshal(apiResp.Data)
 	if err := json.Unmarshal(b, &data); err != nil {
-		return "", err
+		return "", debrid.ErrUnexpectedAnswer
 	}
 
 	if len(data.Files) == 0 {
@@ -383,7 +383,7 @@ func (a *AllDebrid) GetTorrentStreamUrl(ctx context.Context, opts debrid.StreamT
 					FileId: opts.FileId,
 				})
 				if dErr != nil {
-					a.logger.Warn().Err(dErr).Msg("debrid: failed to get download url, retrying...")
+					a.logger.Warn().Err(logging.RedactServiceError(dErr)).Msg("debrid: failed to get download url, retrying...")
 					return "", true, false, nil
 				}
 
@@ -517,7 +517,7 @@ func (a *AllDebrid) GetTorrentDownloadUrl(opts debrid.DownloadTorrentOptions) (s
 	for _, file := range flatFiles {
 		unlockedUrl, err := a.unlockLink(file.Link)
 		if err != nil {
-			a.logger.Error().Err(err).Str("fileName", file.Name).Msg("debrid: Failed to unlock link for file")
+			a.logger.Error().Err(logging.RedactServiceError(err)).Str("fileName", file.Name).Msg("debrid: Failed to unlock link for file")
 			continue
 		}
 
@@ -653,7 +653,7 @@ func (a *AllDebrid) DeleteTorrent(id string) error {
 	req, _ := http.NewRequest("GET", u.String(), nil)
 	resp, err := a.client.Do(req)
 	if err != nil {
-		return logging.RedactError(err) // Garceslab Anime (#272): the URL holds the API key
+		return logging.RedactServiceError(err) // Garceslab Anime (#272): the URL holds the API key
 	}
 	defer resp.Body.Close()
 	return nil
@@ -722,7 +722,7 @@ func (a *AllDebrid) getTorrentFiles(id string) (*GetTorrentFilesResponse, error)
 	var data GetTorrentFilesResponse
 	b, _ := json.Marshal(resp.Data)
 	if err := json.Unmarshal(b, &data); err != nil {
-		return nil, err
+		return nil, debrid.ErrUnexpectedAnswer
 	}
 
 	return &data, nil

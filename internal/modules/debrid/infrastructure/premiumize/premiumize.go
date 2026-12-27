@@ -166,7 +166,7 @@ func NewPremiumize(logger *zerolog.Logger, hashStore HashStore) debrid.Provider 
 	if hashStore != nil {
 		hashes, err := hashStore.LoadAll()
 		if err != nil {
-			logger.Warn().Err(err).Msg("debrid: Failed to load persisted transfer hashes")
+			logger.Warn().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to load persisted transfer hashes")
 		} else {
 			for id, hash := range hashes {
 				p.hashCache.Set(id, hash)
@@ -244,7 +244,7 @@ func (p *Premiumize) doQueryCtx(ctx context.Context, method, endpoint string, pa
 	// errors; they leave here without it.
 	req, err := http.NewRequestWithContext(ctx, method, fullUrl, body)
 	if err != nil {
-		return nil, logging.RedactError(err)
+		return nil, logging.RedactServiceError(err)
 	}
 
 	req.Header.Set("Authorization", "Bearer "+apiKey)
@@ -255,7 +255,7 @@ func (p *Premiumize) doQueryCtx(ctx context.Context, method, endpoint string, pa
 
 	resp, err := p.client.Do(req)
 	if err != nil {
-		return nil, logging.RedactError(err)
+		return nil, logging.RedactServiceError(err)
 	}
 	defer resp.Body.Close()
 
@@ -377,7 +377,7 @@ func (p *Premiumize) GetTorrentStreamUrl(ctx context.Context, opts debrid.Stream
 						FileId: opts.FileId,
 					})
 					if dErr != nil {
-						p.logger.Error().Err(dErr).Msg("debrid: Failed to get download URL")
+						p.logger.Error().Err(logging.RedactServiceError(dErr)).Msg("debrid: Failed to get download URL")
 						err = dErr
 						return
 					}
@@ -460,7 +460,7 @@ func (p *Premiumize) GetInstantAvailability(hashes []string) map[string]debrid.T
 
 		resp, err := p.doQuery("POST", "/cache/check", params)
 		if err != nil {
-			p.logger.Error().Err(err).Msg("debrid: Failed to check cache")
+			p.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to check cache")
 			continue
 		}
 
@@ -507,7 +507,7 @@ func (p *Premiumize) GetTorrent(id string) (*debrid.TorrentItem, error) {
 	if item.IsReady {
 		files, size, err := p.resolveFiles(tr)
 		if err != nil {
-			p.logger.Error().Err(err).Str("transferId", id).Msg("debrid: Failed to resolve files")
+			p.logger.Error().Err(logging.RedactServiceError(err)).Str("transferId", id).Msg("debrid: Failed to resolve files")
 		} else {
 			item.Size = size
 			item.FormattedSize = util.Bytes(uint64(size))
