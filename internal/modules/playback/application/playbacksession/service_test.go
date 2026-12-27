@@ -1029,3 +1029,18 @@ func TestConversionSlotsRace(t *testing.T) {
 	h.svc.Close()
 	require.Zero(t, b.holding())
 }
+
+// Batch 4 (#100): direct play that stalled starts again on Auto with the stall said: Auto converts
+// at once (not the copied original), starting under the original's bitrate.
+func TestChooseAfterADirectPlayStall(t *testing.T) {
+	b := &fakeBudget{}
+	src := h264(domain.AudioStream{Codec: domain.AudioAAC, Channels: 2, Default: true})
+	src.BitrateKbps = 5000
+	h := withBudget(t, src, b)
+	c, err := h.svc.Choose(context.Background(), ChooseRequest{ClientID: "laptop", Link: "x", Profile: chrome(),
+		Quality: "auto", OriginalStalled: true, Network: domain.NetworkLAN, AllowDirect: true})
+	require.NoError(t, err)
+	require.Equal(t, domain.PathFull, c.Decision.Path)
+	require.Equal(t, domain.Quality720p, c.Decision.Video.StartTier)
+	require.Equal(t, 1, b.holding())
+}

@@ -2,7 +2,10 @@
 // playback session (an episode the server repackages or converts). The menu's entries and the
 // session come from the browser's player (native-player); hls.js tells which tier Auto plays.
 
-import { nativePlayer_selectQualityAtom, nativePlayer_stateAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
+import { directQualityOptions, sourceKbps, videoSize } from "@/app/(main)/_features/native-player/direct-quality"
+import { nativePlayer_restartStreamAtom, nativePlayer_selectQualityAtom, nativePlayer_stateAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
+import { restartApplies } from "@/app/(main)/_features/native-player/stream-restart"
+import { __isElectronDesktop__ } from "@/types/constants"
 import {
     chosenQuality,
     type PlaybackQuality,
@@ -26,26 +29,49 @@ function usePlayingTier(): string | null {
     return level?.tier ?? null
 }
 
-/** The session's quality menu, or null when the player isn't playing a playback session. */
+/** Shown in "Playback info" during direct play. */
+export const DIRECT_PLAY_REASON = "This browser plays the file as it is (direct play)"
+
+/**
+ * The quality menu: the playback session's, or during a debrid episode's direct play the one
+ * built from the file (owner decision 2026-12-27: picking another quality starts it again through
+ * the server). null when there is none (torrent and local files played directly, the desktop app).
+ */
 export function useVideoCorePlaybackQuality() {
     const state = useAtomValue(nativePlayer_stateAtom)
     const select = useAtomValue(nativePlayer_selectQualityAtom)
+    const restart = useAtomValue(nativePlayer_restartStreamAtom)
     const playingTier = usePlayingTier()
     const session = state.playbackInfo ? state.session : null
+    const info = state.playbackInfo
+    const direct = !session && !__isElectronDesktop__ && restartApplies(restart, info, false)
     return React.useMemo(() => {
-        if (!session) return null
-        const { decision, requested, switching } = session
-        const chosen = chosenQuality(decision, requested)
-        return {
-            decision,
-            switching,
-            chosen,
-            label: switching ? "Changing..." : qualityLabel(chosen, playingTier, decision),
-            options: qualityMenuOptions(decision, requested, playingTier),
-            notice: decision.notice || "",
-            select: (q: PlaybackQuality) => select?.(q),
+        if (session) {
+            const { decision, requested, switching } = session
+            const chosen = chosenQuality(decision, requested)
+            return {
+                switching,
+                chosen,
+                label: switching ? "Changing..." : qualityLabel(chosen, playingTier, decision),
+                options: qualityMenuOptions(decision, requested, playingTier),
+                notice: decision.notice || "",
+                reasons: decision.reasons ?? [],
+                select: (q: PlaybackQuality) => select?.(q),
+            }
         }
-    }, [session, playingTier, select])
+        if (direct && info) {
+            return {
+                switching: false,
+                chosen: "original" as PlaybackQuality,
+                label: "Original",
+                options: directQualityOptions(videoSize(info.mkvMetadata), sourceKbps(info.contentLength, info.mkvMetadata?.duration)),
+                notice: "",
+                reasons: [DIRECT_PLAY_REASON],
+                select: (q: PlaybackQuality) => select?.(q),
+            }
+        }
+        return null
+    }, [session, direct, info, playingTier, select])
 }
 
 /** The entries in the settings menu's first page. */
@@ -66,7 +92,6 @@ export function VideoCorePlaybackQualityOptions() {
 export function VideoCorePlaybackQualitySubmenus() {
     const quality = useVideoCorePlaybackQuality()
     if (!quality) return null
-    const { decision } = quality
     return (
         <>
             <VideoCoreMenuOption title={PLAYBACK_QUALITY_MENU_TITLE} icon={LuFilm}>
@@ -86,9 +111,9 @@ export function VideoCorePlaybackQualitySubmenus() {
                         {quality.label}
                     </p>
                     {!!quality.notice && <p data-vc-element="playback-info-notice">{quality.notice}</p>}
-                    {!!decision.reasons?.length && (
+                    {!!quality.reasons.length && (
                         <ul className="list-disc pl-4 space-y-1 text-[--muted]" data-vc-element="playback-info-reasons">
-                            {decision.reasons.map(reason => <li key={reason}>{reason}</li>)}
+                            {quality.reasons.map(reason => <li key={reason}>{reason}</li>)}
                         </ul>
                     )}
                 </div>

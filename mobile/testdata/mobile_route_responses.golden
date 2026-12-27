@@ -1,4 +1,4 @@
-== mobile server, open (186 routes), client lan
+== mobile server, open (187 routes), client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 GET /api/v1/anilist/collection -> 500 application/json {error="no cached data available"}
@@ -148,6 +148,7 @@ POST /api/v1/playback-manager/manual-tracking/start -> 400 application/json {err
 POST /api/v1/playback-manager/sync-current-progress -> 501 application/json {code:string error="Manual progress tracking: this feature is parked in Garceslab Anime"}
 GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
 GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/network -> 200 application/json {data:{network:string}}
 GET /api/v1/playback/ocr -> 200 application/json {data:[]}
 POST /api/v1/playback/ocr -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/playback/ocr/:trackId -> 404 (empty)

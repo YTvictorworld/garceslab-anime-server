@@ -71,6 +71,20 @@ the browser now lets the server decide how it plays on this browser, and the pla
   Original shows the release's bitrate next to it ("about 9 Mbps"), so it is clear why it may
   stall away from home. Picking one asks the server for a new decision and the episode continues
   from the same moment.
+- **The menu during direct play** (owner decision 2026-12-27): a debrid episode the browser plays
+  as it is also has **Settings → Quality**, on **Original** ("Playback info" says it plays
+  directly): Auto, Original (with the file's bitrate) and the converted qualities the video
+  allows. Picking another one than Original starts the episode again through the server with
+  that quality, same release and file, at the same moment; the pick is remembered for this
+  network as in a playback session (the player asks the server which network it sees:
+  `GET /api/v1/playback/network`).
+- **Direct play that stalls** (same stall rule as Auto's original below) starts again through the
+  server on **Auto**, converted under the original's bitrate (the start's `originalStalled`), at
+  the same moment, with "This connection can't carry the original quality; it continues on
+  Auto." and the stored speed hint lowered. Once per episode: if the server has no conversion
+  slot and plays the original again, a second stall only gets the hint. When Original was picked
+  on this network in this browser it is respected, with a one-time hint: "This is stalling: pick
+  Auto or a lower quality in Settings → Quality."
 - **Auto** plays the **original** when the connection carries it, so the graphics card is used
   only when it is needed: when the last speed the player measured to the server is at least
   **1.5 times the release's bitrate** (a 50% margin; an 8.8 Mbps release needs 13.2 Mbps) and the

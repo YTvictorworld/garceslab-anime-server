@@ -1,7 +1,7 @@
 import { useSeaQuery, useServerQuery } from "@/api/client/requests"
 import { PatchPlaybackSession_Variables } from "@/api/generated/endpoint.types"
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
-import { Playback_ConversionStatus, Playback_OCRTrack, Playback_PlaybackSession } from "@/api/generated/types"
+import { Playback_ConversionStatus, Playback_OCRTrack, Playback_PlaybackNetwork, Playback_PlaybackSession } from "@/api/generated/types"
 import axios from "axios"
 import React from "react"
 
@@ -20,6 +20,8 @@ export function usePlaybackSessionRequests() {
             seaFetch<Playback_PlaybackSession, PatchPlaybackSession_Variables>(E.PatchPlaybackSession.endpoint.replace("{id}", encodeURIComponent(id)),
                 "PATCH", body),
         conversionStatus: () => seaFetch<Playback_ConversionStatus>(E.GetConversionStatus.endpoint, "GET"),
+        // Where the server sees this device (direct play has no session telling it).
+        network: () => seaFetch<Playback_PlaybackNetwork>(E.GetPlaybackNetwork.endpoint, "GET"),
         // Any request counts for this device's viewer session: the cheapest read, kept alive by
         // the open player (a paused video makes no request).
         touch: () => seaFetch<unknown>(API_ENDPOINTS.PROFILES_VIEWERS.GetViewerSessions.endpoint, "GET"),

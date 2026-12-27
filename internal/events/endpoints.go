@@ -150,6 +150,7 @@ const (
 	GetOnlineStreamEpisodeListEndpoint                 = "ONLINESTREAM-get-online-stream-episode-list"
 	GetOnlineStreamEpisodeSourceEndpoint               = "ONLINESTREAM-get-online-stream-episode-source"
 	GetOnlinestreamMappingEndpoint                     = "ONLINESTREAM-get-onlinestream-mapping"
+	GetPlaybackNetworkEndpoint                         = "PLAYBACK-SESSIONS-get-playback-network"
 	GetPlaybackSessionEndpoint                         = "PLAYBACK-SESSIONS-get-playback-session"
 	GetPlaylistEpisodesEndpoint                        = "PLAYLIST-get-playlist-episodes"
 	GetPlaylistsEndpoint                               = "PLAYLIST-get-playlists"

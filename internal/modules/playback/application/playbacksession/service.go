@@ -99,9 +99,12 @@ type ChooseRequest struct {
 	Quality string
 	// QualityByNetwork is the person's pick per place ("home", "away"), used when Quality is "".
 	QualityByNetwork map[string]string
-	Network          domain.Network
-	AudioTrack       int64
-	SubtitleTrack    int64
+	// OriginalStalled: the original stalled in this browser (its direct play, or Auto's copied
+	// original before a restart): Auto converts, starting under the original's bitrate.
+	OriginalStalled bool
+	Network         domain.Network
+	AudioTrack      int64
+	SubtitleTrack   int64
 	// AllowDirect is false when the device can't play the file directly right now (the server's
 	// direct stream relay serves another device): the session then repackages it.
 	AllowDirect bool
@@ -157,7 +160,7 @@ func (s *Service) Choose(ctx context.Context, req ChooseRequest) (Choice, error)
 		return Choice{}, sourceError(err)
 	}
 	desc := src.Description()
-	request := domain.Request{Quality: quality, AudioTrack: req.AudioTrack, SubtitleTrack: req.SubtitleTrack}
+	request := domain.Request{Quality: quality, AudioTrack: req.AudioTrack, SubtitleTrack: req.SubtitleTrack, OriginalStalled: req.OriginalStalled}
 	d, notice, release, err := s.decide(ctx, id, desc, profile, request, req.AllowDirect, true, req.OnQueue)
 	if err != nil {
 		src.Close()

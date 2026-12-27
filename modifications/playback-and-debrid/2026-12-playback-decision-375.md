@@ -313,3 +313,12 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   that read nothing, fail on the retry schedule, an empty ready track is run again, and a track
   without lines isn't translated. Tests in `ocr/fixtures_test.go` (`TestReadTrackCutShortIsAnError`),
   `ocrtracks/service_test.go`, `playback_ocr_test.go`.
+- **A quality menu during direct play, and direct play that stalls goes to Auto** (owner decisions
+  2026-12-27; Seanime's web player `native-player.tsx`, `video-core-playback-quality.tsx`, new
+  `direct-quality.ts`, `stall-video.ts`; `webapi/debrid.go`, `webapi/playback_sessions.go`,
+  `playbacksession/service.go`): a debrid episode played directly in a browser gets the quality
+  menu (another quality restarts it through the server at the same moment), and when it stalls it
+  restarts on Auto, converted under the original's bitrate, unless Original was picked on this
+  network. New `GET /api/v1/playback/network` and the start's `originalStalled`. Tests in
+  `direct-quality.test.ts`, `stream-restart.test.ts`, `playbacksession/service_test.go`,
+  `webapi/playback_network_test.go`.

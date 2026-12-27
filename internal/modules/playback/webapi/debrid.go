@@ -65,6 +65,7 @@ func (h *Handler) HandleDebridStartStream(c echo.Context) error {
 		AudioTrack        int64                            `json:"audioTrack,omitempty"`       // #100: the audio track it asks for (0: the file's default)
 		QualityByNetwork  map[string]string                `json:"qualityByNetwork,omitempty"` // #100: the person's pick per place ("home", "away")
 		ReuseRelease      bool                             `json:"reuseRelease,omitempty"`     // #100: start the release this client plays again (no auto-select)
+		OriginalStalled   bool                             `json:"originalStalled,omitempty"`  // #100: the original stalled in this browser; Auto converts under its bitrate
 	}
 
 	var b body
@@ -97,6 +98,7 @@ func (h *Handler) HandleDebridStartStream(c echo.Context) error {
 		AudioTrack:        b.AudioTrack,
 		QualityByNetwork:  b.QualityByNetwork,
 		ReuseRelease:      b.ReuseRelease,
+		OriginalStalled:   b.OriginalStalled,
 		Network:           h.requestNetwork(c),
 	}, h.device(c))
 	if slotErr, ok := errors.AsType[*viewersessions.SlotError](err); ok {

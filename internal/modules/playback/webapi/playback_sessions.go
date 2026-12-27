@@ -60,11 +60,28 @@ func (h *Handler) HandleGetConversionStatus(c echo.Context) error {
 
 func (h *Handler) playbackSessionRoutes(v1 *echo.Group) {
 	v1.GET("/playback/conversion", h.HandleGetConversionStatus)
+	v1.GET("/playback/network", h.HandleGetPlaybackNetwork)
 	v1.GET("/playback/sessions/:id", h.HandleGetPlaybackSession)
 	v1.PATCH("/playback/sessions/:id", h.HandlePatchPlaybackSession)
 	v1.DELETE("/playback/sessions/:id", h.HandleDeletePlaybackSession)
 	v1.GET("/playback/hls/:id/*", h.HandlePlaybackHLS)
 	h.playbackOCRRoutes(v1)
+}
+
+// PlaybackNetwork is where the server sees the device connecting from.
+type PlaybackNetwork struct {
+	// Network is "lan", "tailnet" or "internet" (the default quality's split: home is the LAN).
+	Network string `json:"network"`
+}
+
+// HandleGetPlaybackNetwork
+//
+//	@summary returns where the server sees this device connecting from (lan, tailnet or internet).
+//	@desc The browser's player reads it during direct play, which has no playback session telling it: a quality picked there is remembered for this network, and the original stalling restarts on Auto only when Original wasn't picked here.
+//	@returns webapi.PlaybackNetwork
+//	@route /api/v1/playback/network [GET]
+func (h *Handler) HandleGetPlaybackNetwork(c echo.Context) error {
+	return httpx.Data(c, PlaybackNetwork{Network: string(domain.ParseNetwork(h.requestNetwork(c)))})
 }
 
 // PlaybackDecisionVideo is the video's plan in a playback session's answer.

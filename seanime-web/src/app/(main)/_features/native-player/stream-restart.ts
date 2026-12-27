@@ -39,6 +39,7 @@ export async function runRestart(run: () => Promise<boolean>, onDropped: () => v
 }
 
 export function restartRequest<T extends Record<string, unknown>>(first: T, changes: Record<string, unknown>): Record<string, unknown> {
-    const { clientProfile: _p, quality: _q, qualityByNetwork: _qn, reuseRelease: _r, preload: _pre, ...request } = first as Record<string, unknown>
+    // originalStalled belongs to the restart that asked for it, never to a later one.
+    const { clientProfile: _p, quality: _q, qualityByNetwork: _qn, reuseRelease: _r, preload: _pre, originalStalled: _os, ...request } = first as Record<string, unknown>
     return { ...request, ...changes, reuseRelease: true }
 }

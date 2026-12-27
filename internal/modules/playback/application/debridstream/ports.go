@@ -61,7 +61,9 @@ type BrowserChoice struct {
 	AudioTrack int64
 	// QualityByNetwork is the person's pick per place ("home", "away").
 	QualityByNetwork map[string]string
-	AllowDirect      bool
+	// OriginalStalled: the original stalled in the browser (StartStreamOptions.OriginalStalled).
+	OriginalStalled bool
+	AllowDirect     bool
 	// OnQueue hears how many are ahead while the start waits for a conversion slot.
 	OnQueue func(ahead int)
 	// File is the release's file (its OCR tracks, #100 §5).

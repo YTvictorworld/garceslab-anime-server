@@ -2457,6 +2457,15 @@
 //     })
 // }
 
+// export function useGetPlaybackNetwork() {
+//     return useServerQuery<Playback_PlaybackNetwork>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_SESSIONS.GetPlaybackNetwork.endpoint,
+//         method: API_ENDPOINTS.PLAYBACK_SESSIONS.GetPlaybackNetwork.methods[0],
+//         queryKey: [API_ENDPOINTS.PLAYBACK_SESSIONS.GetPlaybackNetwork.key],
+//         enabled: true,
+//     })
+// }
+
 // export function useGetPlaybackSession(id: string) {
 //     return useServerQuery<Playback_PlaybackSession>({
 //         endpoint: API_ENDPOINTS.PLAYBACK_SESSIONS.GetPlaybackSession.endpoint.replace("{id}", String(id)),

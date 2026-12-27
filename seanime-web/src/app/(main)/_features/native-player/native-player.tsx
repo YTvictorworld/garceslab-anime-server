@@ -38,12 +38,14 @@ import {
     nativePlayer_stateAtom,
     nativePlayer_switchAudioTrackAtom,
 } from "./native-player.atoms"
-import { OriginalStallWatch } from "./original-stall"
+import { DIRECT_STALL_HINT, DIRECT_STALL_NOTICE, directQualityChange, directStallAction, sourceKbps } from "./direct-quality"
+import { watchVideoStalls } from "./stall-video"
 import { keepSessionAlive, sessionEndedMessage, VIEWER_SESSION_TOUCH_MS, type ViewerSessionEnded } from "./session-ended"
 import {
     autoPlaysOriginal,
     chosenQuality,
     isOlderDecision,
+    loadChosenQuality,
     isPlaybackSessionWatch,
     networkClass,
     type PlaybackQuality,
@@ -527,13 +529,53 @@ export function NativePlayer() {
     // The quality menu: the person's choice is remembered by this browser.
     const selectQuality = React.useCallback((quality: PlaybackQuality) => {
         const session = stateRef.current.session
-        if (!session || session.switching || patchFlight.current.busy) return
+        if (!session) {
+            void selectDirectQuality(quality)
+            return
+        }
+        if (session.switching || patchFlight.current.busy) return
         saveChosenQuality(browserStorage(), networkClass(session.decision.network), quality)
         if (quality === chosenQuality(session.decision, session.requested) && !steppedDown(session.decision, session.requested)) {
             return
         }
         void changeSessionQuality(quality, false)
     }, [])
+
+    // Where the server sees this device: the session says it; during direct play it is asked once
+    // per playback (a pick is remembered for that network).
+    const networkRef = React.useRef<{ playback: string, network: string } | null>(null)
+    async function currentNetwork(): Promise<string> {
+        const s = stateRef.current
+        if (s.session) return s.session.decision.network
+        const playback = s.playbackInfo?.id ?? ""
+        if (networkRef.current?.playback === playback) return networkRef.current.network
+        try {
+            const answer = await sessionRequestsRef.current.network()
+            const network = answer?.network ?? "internet"
+            networkRef.current = { playback, network }
+            return network
+        }
+        catch {
+            return "internet" // the cautious default, as the server's
+        }
+    }
+
+    // The quality menu during direct play (owner decision 2026-12-27): Original changes nothing;
+    // another quality starts the episode again through the server, same release, same moment.
+    async function selectDirectQuality(quality: PlaybackQuality) {
+        const r = restartForPlaying()
+        if (!r) return
+        const network = await currentNetwork()
+        saveChosenQuality(browserStorage(), networkClass(network), quality)
+        const change = directQualityChange(quality)
+        if (!change) return
+        rememberPosition()
+        setState(draft => {
+            draft.loadingState = `Switching to ${quality === "auto" ? "Auto" : quality}...`
+            return
+        })
+        void runRestart(() => r.run(change), clearRestartLoading)
+    }
 
     React.useEffect(() => {
         setSelectQuality(() => selectQuality)
@@ -581,11 +623,7 @@ export function NativePlayer() {
     React.useEffect(() => {
         const video = videoElement
         if (!stallSessionId || !video) return
-        const watch = new OriginalStallWatch(Date.now())
-        let done = false
-        const stepDown = () => {
-            if (done) return
-            done = true
+        return watchVideoStalls(video, watch => {
             log.info("Auto's original stalls; asking the server for a converted quality")
             // Remembered with the bandwidth hint: the next episode on this connection starts
             // converted (hls.js's next measurements replace it, so it doesn't stick).
@@ -593,33 +631,49 @@ export function NativePlayer() {
             const hint = watch.mediaArrived ? bandwidthAfterStall(loadBandwidthKbps(browserStorage()), stateRef.current.session?.decision.sourceBitrateKbps) : 0
             if (hint > 0) saveBandwidthKbps(browserStorage(), hint)
             void changeSessionQuality("auto", true, true)
-        }
-        const onPlaying = () => watch.playing(Date.now())
-        const onPause = () => watch.pause()
-        const onLoaded = () => watch.loaded(Date.now())
-        const onSeeking = () => watch.seeking(Date.now())
-        const onWaiting = () => {
-            if (watch.waiting(Date.now())) stepDown()
-        }
-        if (!video.paused && video.readyState >= 3) watch.playing(Date.now())
-        video.addEventListener("playing", onPlaying)
-        video.addEventListener("pause", onPause)
-        video.addEventListener("loadedmetadata", onLoaded)
-        if (video.readyState >= 1) watch.loaded(Date.now())
-        video.addEventListener("seeking", onSeeking)
-        video.addEventListener("waiting", onWaiting)
-        const timer = window.setInterval(() => {
-            if (watch.check(Date.now(), video.paused)) stepDown()
-        }, 1000)
-        return () => {
-            video.removeEventListener("playing", onPlaying)
-            video.removeEventListener("pause", onPause)
-            video.removeEventListener("loadedmetadata", onLoaded)
-            video.removeEventListener("seeking", onSeeking)
-            video.removeEventListener("waiting", onWaiting)
-            window.clearInterval(timer)
-        }
+        })
     }, [stallSessionId, videoElement])
+
+    // Direct play that stalls (owner decision 2026-12-27: the connection can't carry the original,
+    // e.g. away from home but seen as the LAN): the episode starts again through the server on
+    // Auto, converted under the original's bitrate, at the same moment. An Original picked on this
+    // network in this browser is respected, with a one-time hint (direct-quality.ts).
+    const directStallId = !__isElectronDesktop__ && !state.session && restartApplies(restart, state.playbackInfo, false)
+        ? state.playbackInfo?.id ?? null : null
+    const stallHintedRef = React.useRef<string | null>(null)
+    // One automatic restart per episode: when the server had no conversion slot it plays the
+    // original again (with its notice), and a second stall then only gets the hint.
+    const stallRestartedRef = React.useRef<string | null>(null)
+    React.useEffect(() => {
+        const video = videoElement
+        if (!directStallId || !video) return
+        return watchVideoStalls(video, watch => {
+            void (async () => {
+                const info = stateRef.current.playbackInfo
+                const r = restartForPlaying()
+                if (!info || info.id !== directStallId || !r) return
+                const network = await currentNetwork()
+                const already = stallRestartedRef.current === episodeKey(info)
+                const action = already ? { kind: "hint" as const } : directStallAction(loadChosenQuality(browserStorage(), networkClass(network)))
+                if (action.kind === "hint") {
+                    if (stallHintedRef.current !== info.id) toast.info(DIRECT_STALL_HINT, { duration: 10000 })
+                    stallHintedRef.current = info.id
+                    return
+                }
+                log.info("Direct play stalls; starting again on Auto through the server")
+                stallRestartedRef.current = episodeKey(info)
+                const hint = watch.mediaArrived ? bandwidthAfterStall(loadBandwidthKbps(browserStorage()), sourceKbps(info.contentLength, info.mkvMetadata?.duration)) : 0
+                if (hint > 0) saveBandwidthKbps(browserStorage(), hint)
+                toast.info(DIRECT_STALL_NOTICE, { duration: 8000 })
+                rememberPosition()
+                setState(draft => {
+                    draft.loadingState = "Switching to Auto..."
+                    return
+                })
+                void runRestart(() => r.run(action.changes), clearRestartLoading)
+            })()
+        })
+    }, [directStallId, videoElement])
 
     // The server ended this device's viewer session (another device of the profile, Settings,
     // idle): the player stops and says why instead of playing on what it buffered.

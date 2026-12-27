@@ -56,6 +56,7 @@ func (s *StreamManager) playInBrowser(ctx context.Context, bs browserStartContex
 			Network:          opts.Network,
 			AudioTrack:       opts.AudioTrack,
 			QualityByNetwork: opts.QualityByNetwork,
+			OriginalStalled:  opts.OriginalStalled,
 			File:             file,
 			AllowDirect:      allowDirect,
 			OnQueue: func(ahead int) {

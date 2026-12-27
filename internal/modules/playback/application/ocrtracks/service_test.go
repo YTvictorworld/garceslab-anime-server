@@ -449,7 +449,10 @@ func TestOCREmptyTrackIsGivenUpAfterTwoRuns(t *testing.T) {
 	st, err := s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
 	require.NoError(t, err)
 	require.Equal(t, domain.OCRWorking, st)
-	require.Eventually(t, func() bool { r, _ := store.Get(file, 4); return r.State == domain.OCRFailed && r.Failures >= MaxFailures }, 5*time.Second, time.Millisecond)
+	require.Eventually(t, func() bool {
+		r, _ := store.Get(file, 4)
+		return r.State == domain.OCRFailed && r.Failures >= MaxFailures
+	}, 5*time.Second, time.Millisecond)
 	require.True(t, s.Settled(file), "given up: the file is settled")
 	_, err = s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
 	require.ErrorIs(t, err, ErrRetryLater)

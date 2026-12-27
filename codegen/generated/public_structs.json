@@ -65388,6 +65388,15 @@
         "comments": []
       },
       {
+        "name": "OriginalStalled",
+        "jsonName": "OriginalStalled",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "AllowDirect",
         "jsonName": "AllowDirect",
         "goType": "bool",
@@ -67266,6 +67275,15 @@
         "goType": "map[string]string",
         "typescriptType": "Record\u003cstring, string\u003e",
         "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OriginalStalled",
+        "jsonName": "OriginalStalled",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
         "public": true,
         "comments": []
       },
@@ -70968,6 +70986,15 @@
         "goType": "map[string]string",
         "typescriptType": "Record\u003cstring, string\u003e",
         "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OriginalStalled",
+        "jsonName": "OriginalStalled",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
         "public": true,
         "comments": []
       },
@@ -84375,6 +84402,27 @@
     ],
     "comments": [
       " ConversionStatus is what the admin settings show about video conversion (#100, plan §4.3/§4.4)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "name": "PlaybackNetwork",
+    "formattedName": "Playback_PlaybackNetwork",
+    "package": "modules/playback/webapi",
+    "fields": [
+      {
+        "name": "Network",
+        "jsonName": "network",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " PlaybackNetwork is where the server sees the device connecting from."
     ]
   },
   {

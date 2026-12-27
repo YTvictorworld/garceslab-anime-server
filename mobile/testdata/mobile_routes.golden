@@ -77,6 +77,7 @@ GET /api/v1/memory/stats
 GET /api/v1/metadata/parent/:id
 GET /api/v1/playback/conversion
 GET /api/v1/playback/hls/:id/*
+GET /api/v1/playback/network
 GET /api/v1/playback/ocr
 GET /api/v1/playback/ocr/:trackId
 GET /api/v1/playback/sessions/:id

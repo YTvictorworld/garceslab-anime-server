@@ -4700,6 +4700,17 @@ export type Playback_PlaybackDecisionVideo = {
  * - Filename: playback_sessions.go
  * - Package: modules/playback/webapi
  * @description
+ *  PlaybackNetwork is where the server sees the device connecting from.
+ */
+export type Playback_PlaybackNetwork = {
+    network: string
+}
+
+/**
+ * - Filepath: internal/modules/playback/webapi/playback_sessions.go
+ * - Filename: playback_sessions.go
+ * - Package: modules/playback/webapi
+ * @description
  *  PlaybackSession is a playback session as its viewer sees it (plan §8.3).
  */
 export type Playback_PlaybackSession = {

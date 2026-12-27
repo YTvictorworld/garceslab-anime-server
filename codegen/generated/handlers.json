@@ -4979,6 +4979,15 @@
           "typescriptType": "boolean",
           "required": false,
           "descriptions": []
+        },
+        {
+          "name": "OriginalStalled",
+          "jsonName": "originalStalled",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": false,
+          "descriptions": []
         }
       ],
       "returns": "bool",
@@ -5682,6 +5691,36 @@
       "returns": "modules/playback/webapi.ConversionStatus",
       "returnGoType": "modules/playback/webapi.ConversionStatus",
       "returnTypescriptType": "Playback_ConversionStatus"
+    }
+  },
+  {
+    "name": "HandleGetPlaybackNetwork",
+    "trimmedName": "GetPlaybackNetwork",
+    "comments": [
+      "HandleGetPlaybackNetwork",
+      "",
+      "\t@summary returns where the server sees this device connecting from (lan, tailnet or internet).",
+      "\t@desc The browser's player reads it during direct play, which has no playback session telling it: a quality picked there is remembered for this network, and the original stalling restarts on Auto only when Original wasn't picked here.",
+      "\t@returns webapi.PlaybackNetwork",
+      "\t@route /api/v1/playback/network [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "api": {
+      "summary": "returns where the server sees this device connecting from (lan, tailnet or internet).",
+      "descriptions": [
+        "The browser's player reads it during direct play, which has no playback session telling it: a quality picked there is remembered for this network, and the original stalling restarts on Auto only when Original wasn't picked here."
+      ],
+      "endpoint": "/api/v1/playback/network",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/playback/webapi.PlaybackNetwork",
+      "returnGoType": "modules/playback/webapi.PlaybackNetwork",
+      "returnTypescriptType": "Playback_PlaybackNetwork"
     }
   },
   {

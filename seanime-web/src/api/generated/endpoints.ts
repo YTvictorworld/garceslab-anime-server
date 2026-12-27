@@ -2015,6 +2015,16 @@ export const API_ENDPOINTS = {
         },
         /**
          *  @description
+         *  Route returns where the server sees this device connecting from (lan, tailnet or internet).
+         *  The browser's player reads it during direct play, which has no playback session telling it: a quality picked there is remembered for this network, and the original stalling restarts on Auto only when Original wasn't picked here.
+         */
+        GetPlaybackNetwork: {
+            key: "PLAYBACK-SESSIONS-get-playback-network",
+            methods: ["GET"],
+            endpoint: "/api/v1/playback/network",
+        },
+        /**
+         *  @description
          *  Route returns a playback session: its decision, reasons, notice and a fresh link.
          *  It keeps the session alive (a paused player asks it every 30 s).
          */

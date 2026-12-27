@@ -120,6 +120,16 @@ describe("the restart's request", () => {
         })
         expect(restartRequest(first, {}).reuseRelease).toBe(true)
     })
+
+    it("a quality picked during direct play, or the stall, goes with that restart only (batch 4)", () => {
+        const first = { mediaId: 21, episodeNumber: 3, playbackType: "browser", clientId: "laptop" }
+        const stalled = restartRequest(first, { quality: "auto", originalStalled: true })
+        expect(stalled).toMatchObject({ quality: "auto", originalStalled: true, reuseRelease: true })
+        // The next restart (another audio track) starts from that request: the stall isn't kept.
+        const next = restartRequest(stalled, { audioTrack: 3 })
+        expect(next).not.toHaveProperty("originalStalled")
+        expect(next).not.toHaveProperty("quality")
+    })
 })
 
 describe("a codec is blamed only on evidence, and stored only after two episodes (step 13 review)", () => {

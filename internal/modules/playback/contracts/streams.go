@@ -126,6 +126,9 @@ type (
 		// QualityByNetwork is the person's quality pick remembered per place, keyed "home" and
 		// "away" (domain.NetworkClass): the server uses the one for where the device is now.
 		QualityByNetwork map[string]string
+		// OriginalStalled says the original stalled in the browser (direct play or Auto's
+		// copied original, #100): Auto converts, starting under the original's bitrate.
+		OriginalStalled bool
 		// ReuseRelease starts the release and file this client's last browser start of the same
 		// episode played, without auto-select (the browser's "start again": another audio track,
 		// a codec it failed on). Without such a record the start runs as asked.
