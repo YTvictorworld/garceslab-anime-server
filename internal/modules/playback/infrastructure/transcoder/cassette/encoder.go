@@ -127,8 +127,10 @@ func (nvenc) Args(in EncodeInput, t EncodeTier) (input, output []string) {
 		input = []string{"-hwaccel", "cuda", "-hwaccel_output_format", "cuda"}
 		filter = fmt.Sprintf("scale_cuda=%d:%d:format=nv12", w, h)
 	} else {
-		// Decoded on the CPU (Hi10p: NVDEC can't), made 8-bit there, then uploaded.
-		input = []string{}
+		// Decoded on the CPU (Hi10p: NVDEC can't), made 8-bit there, then uploaded. Two decoder
+		// threads: flat out, the decoder took about 3 of the mini PC's 12 threads and drove the
+		// CPU past 90 °C; paced (pacing.go) two are plenty for 1.5 times playing speed.
+		input = []string{"-threads", "2"}
 		filter = fmt.Sprintf("format=nv12,hwupload_cuda,scale_cuda=%d:%d", w, h)
 	}
 	output = []string{"-map", "0:V:0", "-vf", filter,

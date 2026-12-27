@@ -483,6 +483,8 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	}
 	// Never past the table (it follows the index, so this only guards the invariant).
 	end = min(end, int32(p.segments.Len()))
+	// A playback session's head covers about three minutes at most (pacing.go).
+	end = p.pacedEnd(start, end)
 
 	// shrink range to stop at the first already-ready segment.
 	for i := start; i < end; i++ {
@@ -632,6 +634,7 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 
 	args = append(args, "-sn", "-dn")
 	args = append(args, remoteInputArgs(p.session.Remote)...)
+	args = append(args, pacedInputArgs(p.session.Remote)...)
 	args = append(args,
 		"-i", p.session.Input,
 		"-map_metadata", "-1", // ?

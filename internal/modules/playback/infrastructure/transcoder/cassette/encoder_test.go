@@ -25,12 +25,12 @@ func TestNVENCArgumentGoldens(t *testing.T) {
 			"-hwaccel cuda -hwaccel_output_format cuda", "-map 0:V:0 -vf scale_cuda=1280:720:format=nv12" + common},
 		{"AV1 10-bit: decoded on the GPU", EncodeInput{Codec: "av1", BitDepth: 10, Width: 1920, Height: 1080},
 			"-hwaccel cuda -hwaccel_output_format cuda", "-map 0:V:0 -vf scale_cuda=1280:720:format=nv12" + common},
-		{"Hi10p: decoded on the CPU (NVDEC can't), uploaded, scaled and encoded on the GPU", EncodeInput{Codec: "h264", BitDepth: 10, Width: 1920, Height: 1080},
-			"", "-map 0:V:0 -vf format=nv12,hwupload_cuda,scale_cuda=1280:720" + common},
+		{"Hi10p: decoded on the CPU with two threads (NVDEC can't), uploaded, scaled and encoded on the GPU", EncodeInput{Codec: "h264", BitDepth: 10, Width: 1920, Height: 1080},
+			"-threads 2", "-map 0:V:0 -vf format=nv12,hwupload_cuda,scale_cuda=1280:720" + common},
 		{"H.264 of unknown bit depth: decoded on the CPU, to be safe", EncodeInput{Codec: "h264", Width: 1920, Height: 1080},
-			"", "-map 0:V:0 -vf format=nv12,hwupload_cuda,scale_cuda=1280:720" + common},
+			"-threads 2", "-map 0:V:0 -vf format=nv12,hwupload_cuda,scale_cuda=1280:720" + common},
 		{"AV1 12-bit: decoded on the CPU", EncodeInput{Codec: "av1", BitDepth: 12, Width: 1920, Height: 1080},
-			"", "-map 0:V:0 -vf format=nv12,hwupload_cuda,scale_cuda=1280:720" + common},
+			"-threads 2", "-map 0:V:0 -vf format=nv12,hwupload_cuda,scale_cuda=1280:720" + common},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in, out := NVENC().Args(tc.in, tier)

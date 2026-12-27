@@ -104,7 +104,18 @@ from the **median** of the last readings (one spike doesn't stop anything):
 | Video conversion | CPU 85 °C, GPU 82 °C | CPU 75, GPU 72 | new conversions (settings above) |
 | OCR of image subtitles | CPU 90 °C | CPU 85 | the next image (fixed) |
 
-Translation pauses first, so the person watching keeps priority. The readings come from the same
+Translation pauses first, so the person watching keeps priority.
+
+**A conversion that runs is never stopped for heat**: the limits above only refuse new
+conversions; a running one goes on, and starts its next part (after a seek, a quality switch or
+the next three minutes) whatever the temperature. What keeps it cool is that the server converts
+**only a little ahead of the viewer**: each ffmpeg of a playback session reads the episode at 1.5
+times playing speed after a first 30 seconds read at once, and converts at most three minutes of
+video; the next part starts when the player comes near its end. Measured on the test server
+before this: NVENC converts 6 to 9.5 times faster than the episode plays, and a Hi10p episode
+(decoded on the CPU) took about 3 cores flat out and drove the CPU from 66 to 91 °C within
+seconds; paced, the same conversion needs about a sixth of that. The CPU decoder of such a file
+also uses at most 2 threads. The readings come from the same
 places as the translation's ([where they come from](../features/subtitle-translation.md)): the
 CPU from the host's `/sys` (thermal zones, else hwmon), the GPU from the file the language model's
 sidecar writes (`/llm-status/gpu-temp`). When they can't be read the log says "the CPU and GPU

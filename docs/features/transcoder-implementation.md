@@ -280,6 +280,14 @@ play it.
   one). When the original stalls, the player sends `PATCH {quality: "auto", originalStalled:
   true}`; the session keeps the stall and Auto converts from then on, starting on the best tier
   under the original's bitrate (or under the hint, when lower).
+- **Paced, not flat out** (test-server run, 2026-12-26): a playback session's ffmpeg (converted,
+  repackaged or its audio) reads its input with `-readrate 1.5 -readrate_initial_burst 30` and a
+  head covers at most 180 s of video (`cassette/pacing.go`), so the encoder stays about three
+  minutes ahead of where the head started, and the next head starts when the player's requests
+  come near the end (prefetch), with a burst of its own; a seek or a tier switch is a new head as
+  before. Before, a head converted its 100 segments as fast as it could (NVENC 6 to 9.5× playing
+  speed; a Hi10p source took ~3 cores and reached 91 °C within seconds). A CPU decoder (Hi10p,
+  AV1 12-bit, H.264 of unknown depth) gets `-threads 2`. The local files' transcoder isn't paced.
 - **At most three tiers per session,** never above the source's resolution (a 720p release
   offers 720p and 480p). "Auto" lists the encoded tiers (1080p, 720p, 480p) in its master
   playlist, all cut on the same 4 s boundaries, so hls.js switches cleanly; it starts on the

@@ -299,3 +299,10 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   caps of 512 MiB per session and 1.5 GiB for all, least recently read first; the
   `FileStream.CachedUntil` method this PR had added is gone again. Tests in
   `loopback/cache_test.go` (`-race -count=50`); see `docs/getting-started/video-conversion.md`.
+- **The converter works only a little ahead of the viewer** (test-server run; Seanime's cassette
+  `pipeline.go`, new `pacing.go`; `encoder.go`): a head converted its whole range (100 segments)
+  as fast as ffmpeg could, 6 to 9.5 times playing speed, and a Hi10p source decoded on the CPU
+  drove the CPU past 90 °C. A remote source's head (the playback sessions') now reads at 1.5
+  times playing speed after a 30 s burst (`-readrate`, `-readrate_initial_burst`) and covers at
+  most 180 s of video; a CPU decoder gets 2 threads. The local files' transcoder is unchanged.
+  Tests in `pacing_test.go`, `encoder_test.go`; see `docs/getting-started/video-conversion.md`.
