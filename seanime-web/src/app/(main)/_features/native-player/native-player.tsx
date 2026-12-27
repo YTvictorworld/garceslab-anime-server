@@ -39,7 +39,7 @@ import {
     nativePlayer_switchAudioTrackAtom,
 } from "./native-player.atoms"
 import { OriginalStallWatch } from "./original-stall"
-import { sessionEndedMessage, VIEWER_SESSION_TOUCH_MS, type ViewerSessionEnded } from "./session-ended"
+import { keepSessionAlive, sessionEndedMessage, VIEWER_SESSION_TOUCH_MS, type ViewerSessionEnded } from "./session-ended"
 import {
     autoPlaysOriginal,
     chosenQuality,
@@ -642,12 +642,16 @@ export function NativePlayer() {
 
     // While the player is open, paused or not, it asks the server something every few minutes: any
     // request counts for this device's viewer session, which otherwise expires after 15 min
-    // without one (a paused video makes none) and gives its slot away.
+    // without one (a paused video makes none) and gives its slot away. A tab paused for two hours
+    // stops: it was forgotten, and its slot goes back.
     const touchingPlayback = state.playbackInfo && !__isElectronDesktop__ ? state.playbackInfo.id : ""
     React.useEffect(() => {
         if (!touchingPlayback) return
+        let pausedSince: number | null = null
         const timer = window.setInterval(() => {
-            void sessionRequestsRef.current.touch().catch(() => {})
+            const next = keepSessionAlive(!!videoElementRef.current?.paused, pausedSince, Date.now())
+            pausedSince = next.pausedSince
+            if (next.touch) void sessionRequestsRef.current.touch().catch(() => {})
         }, VIEWER_SESSION_TOUCH_MS)
         return () => window.clearInterval(timer)
     }, [touchingPlayback])

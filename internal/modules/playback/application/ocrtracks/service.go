@@ -130,6 +130,8 @@ type Options struct {
 	// Thermometer returns the shared reader (nil: no heat wait).
 	Thermometer func() Thermometer
 	// Changed hears a track's new state (the players are told, plan §8.3).
+	// It may run while the service holds its lock (Enqueue's "working"): it must not call back
+	// into the service.
 	Changed func(file domain.OCRFile, track int64, state domain.OCRState)
 	Logger  Logger
 	Now     func() time.Time
@@ -227,7 +229,7 @@ func (s *Service) Enqueue(job Job, owner string) (domain.OCRState, error) {
 	_ = s.opts.Store.SetState(Record{File: job.File, Track: job.Track, Lang: job.Lang, State: domain.OCRWorking, Update: s.opts.Now(),
 		Failures: failures, Error: lastError})
 	// Told before it can run too, so "working" never comes after the run's own "failed" or
-	// "ready" (the callback sends an event and doesn't call back into the service).
+	// "ready". It runs under s.mu: Options.Changed must not call back into the service.
 	s.changed(job.File, job.Track, domain.OCRWorking)
 	s.queue = append(s.queue, job)
 	s.mu.Unlock()

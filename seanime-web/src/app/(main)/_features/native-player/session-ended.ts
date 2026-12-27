@@ -9,6 +9,19 @@
 /** How often an open player tells the server it is still there (the session's idle timeout is 15 min). */
 export const VIEWER_SESSION_TOUCH_MS = 4 * 60_000
 
+/** A player paused this long stops keeping its session alive: a forgotten tab gives its slot back. */
+export const FORGOTTEN_PAUSE_MS = 2 * 60 * 60_000
+
+/**
+ * Whether the open player tells the server it is still there now, and since when it is paused
+ * (null: playing). A forgotten paused tab stops after FORGOTTEN_PAUSE_MS.
+ */
+export function keepSessionAlive(paused: boolean, pausedSince: number | null, now: number): { touch: boolean, pausedSince: number | null } {
+    if (!paused) return { touch: true, pausedSince: null }
+    const since = pausedSince ?? now
+    return { touch: now - since < FORGOTTEN_PAUSE_MS, pausedSince: since }
+}
+
 export type ViewerSessionEnded = { sessionId?: string, reason?: string, mediaId?: number, episodeNumber?: number }
 
 type Playing = { media?: { id?: number } | null, episode?: { episodeNumber?: number } | null } | null | undefined
