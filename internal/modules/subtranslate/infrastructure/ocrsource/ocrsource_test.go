@@ -74,6 +74,15 @@ func TestOCRTrackIsATranslationSource(t *testing.T) {
 	require.Equal(t, []int{3}, inner.lines, "the file's own tracks still come from the file")
 
 	err = New(inner, fakeOCR{}).Lines(context.Background(), file, TrackBase+3, -1, func([]domain.Line) error { return nil })
-	require.True(t, errors.Is(err, application.ErrUnreadable), "an OCR track that isn't ready (any more)")
+	require.True(t, errors.Is(err, application.ErrSourceNotReady), "an OCR track that isn't ready (any more)")
+	// Test-server run: an old ready-but-empty OCR track ("no SRT cues found") is not ready either,
+	// never a format error retried every few seconds.
+	err = New(inner, emptyOCR{}).Lines(context.Background(), file, TrackBase+3, -1, func([]domain.Line) error { return nil })
+	require.True(t, errors.Is(err, application.ErrSourceNotReady), err)
 	require.Len(t, New(inner, nil).ocrTracks(file), 0)
 }
+
+// emptyOCR has a "ready" track with no text (stored before the OCR's empty-track fix).
+type emptyOCR struct{ fakeOCR }
+
+func (emptyOCR) ReadySRT(playback.OCRFileRef, int64) ([]byte, bool) { return []byte("\n"), true }

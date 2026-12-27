@@ -275,3 +275,23 @@ func TestProgressResetsTheRetryWait(t *testing.T) {
 	h.ext.mu.Unlock()
 	require.Less(t, gap, 2*time.Minute, "after progress the next retry comes after the short wait")
 }
+
+// Test-server run (#100): a job whose source is an OCR track with no lines yet (an old empty one
+// being run again) retried every few seconds on "no SRT cues found". A source that isn't ready
+// ends the job at once, without retries; the OCR's "ready" event starts a new one.
+func TestSourceNotReadyEndsTheJobWithoutRetries(t *testing.T) {
+	h := newHarness(t)
+	f := file(99)
+	h.ext.add(f, english(), 30)
+	h.ext.mu.Lock()
+	h.ext.failWith = fmt.Errorf("%w: OCR track 3", application.ErrSourceNotReady)
+	h.ext.mu.Unlock()
+	st := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
+	require.Eventually(t, func() bool {
+		s, _ := h.svc.JobStatusFor(context.Background(), st.JobID, "")
+		return s.State == subtranslate.StateFailed
+	}, 10*time.Second, time.Millisecond)
+	s, _ := h.svc.JobStatusFor(context.Background(), st.JobID, "")
+	require.Contains(t, s.Error, "aren't recognised yet")
+	require.Equal(t, 1, h.reads(), "read once, not retried")
+}

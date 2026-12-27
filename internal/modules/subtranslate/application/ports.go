@@ -186,6 +186,12 @@ type Extractor interface {
 // server that doesn't answer range requests…): retrying won't help.
 var ErrUnreadable = errors.New("the file's subtitles can't be read")
 
+// ErrSourceNotReady means the source track isn't there yet: an OCR track not recognised (or
+// recognised empty, from before the test-server fix of #100, and being run again). Not a
+// transient error to retry: the job ends, and the track's "ready" event starts a new one once it
+// has lines.
+var ErrSourceNotReady = errors.New("the subtitles aren't recognised yet")
+
 // ErrSourceFormat means part of a track can't be parsed (a malformed element at some place of
 // the file): after a few readings in a row that end there without progress, the episode is
 // finished with the lines read.

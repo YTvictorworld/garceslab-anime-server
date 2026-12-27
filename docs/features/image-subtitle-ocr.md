@@ -30,7 +30,9 @@ or French text track.
   row, both reading the whole file, give the track up: it has no images). Both wait for
   the next try like any failure, so a track is never stored "ready" with nothing in it (one
   stored that way before is run again). A ready track with no line kept isn't announced to the
-  translation nor listed for it.
+  translation nor listed for it. A translation job whose OCR source has no lines yet (not recognised, or an
+  empty track being run again) ends at once ("the image subtitles aren't recognised yet"),
+  without retries; the track's ready event starts a new job once it has lines.
 - Only image tracks numbered 1 to 64 (the demuxer selects tracks with a 64-bit mask); others are
   never picked (`400 OCR_TRACK` on demand).
 

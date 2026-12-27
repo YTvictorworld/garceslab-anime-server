@@ -259,6 +259,9 @@ func (o *playbackOCR) ReadyTracks(f playback.OCRFileRef) []playback.OCRTrackInfo
 
 // ReadySRT implements playback.OCRTracks.
 func (o *playbackOCR) ReadySRT(f playback.OCRFileRef, track int64) ([]byte, bool) {
+	if !o.hasLines(domain.OCRFile(f), track) {
+		return nil, false // not ready, or ready with nothing in it (being run again)
+	}
 	srt, state, err := o.svc.SRT(domain.OCRFile(f), track)
 	if err != nil || state != domain.OCRReady {
 		return nil, false

@@ -632,6 +632,10 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 		lj.job.LinesTotal, lj.job.LinesDone, lj.job.LinesFallback = total, done, fallback
 	case errors.Is(err, ErrNoSubtitleIndex):
 		fail = "this file has no index of its subtitles, and reading it whole is off (Settings → Translation)"
+	case errors.Is(err, ErrSourceNotReady):
+		// No retry loop on a track that has no lines yet: the OCR's "ready" event (with lines)
+		// starts a new job (test-server run: two jobs retried an empty OCR track every few seconds).
+		fail = "the image subtitles aren't recognised yet; the translation starts once they are"
 	case errors.Is(err, ErrUnreadable):
 		fail = "this file's subtitles can't be read"
 	case errors.Is(err, context.Canceled):

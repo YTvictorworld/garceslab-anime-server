@@ -4,6 +4,7 @@
 package ocrsource
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"sort"
@@ -96,8 +97,9 @@ func (s *Source) Lines(ctx context.Context, f domain.FileRef, track int, focus t
 		return fmt.Errorf("%w: no OCR", application.ErrUnreadable)
 	}
 	text, ok := s.ocr.ReadySRT(ref(f), int64(track-TrackBase))
-	if !ok {
-		return fmt.Errorf("%w: OCR track %d is not ready", application.ErrUnreadable, track-TrackBase)
+	if !ok || len(bytes.TrimSpace(text)) == 0 {
+		// Not recognised (yet), or an empty track being run again: not a format error to retry.
+		return fmt.Errorf("%w: OCR track %d", application.ErrSourceNotReady, track-TrackBase)
 	}
 	file, err := srt.Parse(text)
 	if err != nil {
