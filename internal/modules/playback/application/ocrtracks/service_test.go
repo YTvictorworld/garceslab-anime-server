@@ -401,3 +401,29 @@ func TestOCRReadyButEmptyTrackIsRunAgain(t *testing.T) {
 	require.True(t, s.Settled(file))
 	require.Equal(t, 1, rec.count())
 }
+
+// slowStateStore writes "working" late, like a busy database.
+type slowStateStore struct{ *memStore }
+
+func (s slowStateStore) SetState(r Record) error {
+	time.Sleep(30 * time.Millisecond)
+	return s.memStore.SetState(r)
+}
+
+// Review of #376: Enqueue stored "working" after queueing the job, so a run that failed at once
+// saved its failure (count and retry time) first and was overwritten: the track stayed "working"
+// for ever and ran again with no wait. "working" is stored before the job can run.
+func TestOCRFastFailureIsNotOverwrittenByWorking(t *testing.T) {
+	store := slowStateStore{newMemStore()}
+	s := New(Options{Store: store, Recognizer: &fakeRecognizer{n: 0}})
+	s.Start()
+	t.Cleanup(s.Close)
+	_, err := s.Enqueue(Job{File: file, Track: 4, Lang: "eng"}, "")
+	require.NoError(t, err)
+	require.Eventually(t, func() bool { r, ok := store.Get(file, 4); return ok && r.State == domain.OCRFailed }, 5*time.Second, time.Millisecond)
+	time.Sleep(100 * time.Millisecond)
+	r, _ := store.Get(file, 4)
+	require.Equal(t, domain.OCRFailed, r.State, "still failed")
+	require.Equal(t, 1, r.Failures)
+	require.True(t, s.Settled(file) || !r.Retryable(time.Now()), "it waits before another run")
+}

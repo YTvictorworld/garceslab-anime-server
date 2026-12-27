@@ -219,11 +219,16 @@ func (s *Service) Enqueue(job Job, owner string) (domain.OCRState, error) {
 		s.owner[key] = owner
 	}
 	s.running[key] = true
-	s.queue = append(s.queue, job)
-	s.mu.Unlock()
+	// "working" is stored before the job can run: stored after, it overwrote the result of a
+	// run that failed at once (a failure count and a retry time), and the track stayed
+	// "working" for ever and ran again with no wait (review of #376).
 	_ = s.opts.Store.SetState(Record{File: job.File, Track: job.Track, Lang: job.Lang, State: domain.OCRWorking, Update: s.opts.Now(),
 		Failures: failures})
+	// Told before it can run too, so "working" never comes after the run's own "failed" or
+	// "ready" (the callback sends an event and doesn't call back into the service).
 	s.changed(job.File, job.Track, domain.OCRWorking)
+	s.queue = append(s.queue, job)
+	s.mu.Unlock()
 	select {
 	case s.wake <- struct{}{}:
 	default:
