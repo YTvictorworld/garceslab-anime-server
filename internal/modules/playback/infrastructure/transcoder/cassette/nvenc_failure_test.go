@@ -4,8 +4,9 @@ package cassette
 // kept apart so it is tested on every run. On the test server's RTX 3050 Laptop (driver
 // 595.71.05) the 13th session failed with "OpenEncodeSessionEx failed: incompatible client key
 // (21)" while 2077 MiB were free, and the test said "the video memory ran out first": the
-// GeForce driver's session cap answers with that error (and some drivers with "out of memory"
-// from the encoder) whatever the free memory is.
+// GeForce driver's session cap answers with that error whatever the free memory is. Only that
+// error counts as the cap; another encoder error is the memory when little was free, else
+// "something else" (its text is logged).
 
 import (
 	"strings"
@@ -30,19 +31,8 @@ func nvencFailureCause(stderr string, freeMiB int, freeKnown bool) string {
 	case strings.Contains(stderr, "incompatible client key"):
 		// NV_ENC_ERR_INCOMPATIBLE_CLIENT_KEY (21): the GeForce driver's cap of encode sessions.
 		return "the driver's session limit"
-	case strings.Contains(stderr, "OpenEncodeSessionEx failed") && strings.Contains(stderr, "out of memory"):
-		// NV_ENC_ERR_OUT_OF_MEMORY (10): what some drivers answer at the session cap too; only
-		// the free memory tells them apart.
-		if lowMemory {
-			return "the video memory"
-		}
-		if freeKnown {
-			return "the driver's session limit"
-		}
-		return "the driver's session limit or the video memory (the free memory couldn't be read)"
-	case strings.Contains(stderr, "OpenEncodeSessionEx failed"):
-		return "the driver's session limit"
 	case lowMemory:
+		// Anything else (the encoder's own "out of memory" too) with little memory free.
 		return "the video memory"
 	}
 	return "something else"
@@ -61,11 +51,11 @@ func TestNVENCFailureCause(t *testing.T) {
 	}{
 		{"the test server's 13th session: the key error with 2 GB free", keyErr, 2077, true, "the driver's session limit"},
 		{"the key error with little memory free is still the driver's cap", keyErr, 100, true, "the driver's session limit"},
-		{"the encoder's out of memory with plenty free: the driver's cap", encOOM, 2077, true, "the driver's session limit"},
+		{"the encoder's out of memory with plenty free: not known to be the cap", encOOM, 2077, true, "something else"},
 		{"the encoder's out of memory with little free: the memory", encOOM, 150, true, "the video memory"},
-		{"the encoder's out of memory, free memory unknown", encOOM, 0, false, "the driver's session limit or the video memory (the free memory couldn't be read)"},
+		{"the encoder's out of memory, free memory unknown", encOOM, 0, false, "something else"},
 		{"CUDA couldn't allocate: the memory", cudaOOM, 2077, true, "the video memory"},
-		{"another open failure", "OpenEncodeSessionEx failed: unsupported device (2)", 2077, true, "the driver's session limit"},
+		{"another open failure: only the key error is the cap", "OpenEncodeSessionEx failed: unsupported device (2)", 2077, true, "something else"},
 		{"something unrelated with plenty free", "Conversion failed!", 2077, true, "something else"},
 		{"something unrelated with little free", "Conversion failed!", 50, true, "the video memory"},
 	}
