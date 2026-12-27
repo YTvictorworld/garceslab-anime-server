@@ -289,7 +289,9 @@ episode ahead also needs the profile's automatic translation.
    so the job can finish without the TV or the debrid service. An ASS line is split by the track's own `[Events]`
    Format (a track with `Format: Layer, Start, End, Style, Text` used to be translated with its
    fields as text: "1,0,Predeterminado,..."), and the translated file always gets the standard
-   Format line for its standard Dialogue lines.
+   Format line for its standard Dialogue lines. A translation finished before that fix from such a track (its saved
+   source lines still start with `1,0,Default,`) is deleted the next time its file plays, and made
+   again.
 3. **Translation.** Chunks of lines go to the model with the lines before (and their
    translation) and a few after as context, the series' glossary and the variant's rules. Tags
    become placeholders the model must copy (`⟦1⟧`); the answer is forced into a JSON shape with
