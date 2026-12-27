@@ -11,8 +11,11 @@ import (
 //	direct  the device plays the file as it is (no server work)
 //	remux   the video and audio play, the file format doesn't: copied into HLS segments (CPU)
 //	audio   the video plays, the chosen audio doesn't: video copied, audio converted to AAC (CPU)
-//	full    the video doesn't play, a lower quality or Auto was chosen, or the video can't be
-//	        copied (no usable seek index): converted to H.264 8-bit, per quality tier (GPU)
+//	auto    Auto was chosen and the connection carries the original: the video copied into HLS
+//	        segments as remux or audio would (CPU), so a stall can still step down to a tier
+//	full    the video doesn't play, a lower quality or Auto was chosen (and the original doesn't
+//	        fit or stalled), or the video can't be copied (no usable seek index): converted to
+//	        H.264 8-bit, per quality tier (GPU)
 //
 // The decision is pure: whether the server has a free conversion slot, is too hot or has a GPU
 // is checked by the use case, which may step down to a copy path (§4.4). Subtitles never change
@@ -53,6 +56,9 @@ type Request struct {
 	// Quality is the chosen quality; "" means original (the use case maps a missing quality
 	// to its default, home or away, before asking).
 	Quality Quality
+	// OriginalStalled is true once Auto played the original and it stalled on this device (the
+	// player says so): Auto then converts, starting on a tier below the original's bitrate.
+	OriginalStalled bool
 }
 
 // Decision is how the stream plays.
@@ -113,9 +119,15 @@ type Rung func(src Source, p ClientProfile, req Request) (Decision, bool)
 // Ladder is an ordered list of rungs, cheapest first.
 type Ladder []Rung
 
-// DefaultLadder is direct → remux → audio → full.
+// DefaultLadder is direct → remux → audio → auto (copied) → full.
 func DefaultLadder() Ladder {
-	return Ladder{DirectRung, RemuxRung, AudioRung, FullRung}
+	return Ladder{DirectRung, RemuxRung, AudioRung, AutoCopyRung, FullRung}
+}
+
+// CopyLadder is the ladder without direct play (the device can't play the file directly right
+// now, or the stream already is a playback session): remux → audio → auto (copied) → full.
+func CopyLadder() Ladder {
+	return Ladder{RemuxRung, AudioRung, AutoCopyRung, FullRung}
 }
 
 // DecidePath decides how a file plays on a device with the default ladder.
@@ -395,6 +407,60 @@ func AudioRung(src Source, p ClientProfile, req Request) (Decision, bool) {
 	}, true
 }
 
+// autoMarginNum/autoMarginDen is how much faster than the original's bitrate the connection must be for Auto to
+// play the original: 1.5 (a 50% margin), as the measured speed varies and the bitrate peaks.
+const (
+	autoMarginNum = 3
+	autoMarginDen = 2
+)
+
+// AutoFitsOriginal reports whether Auto may play the original: known is false when the device's
+// bandwidth or the file's bitrate isn't known (it can't be checked), and then fits is true: the
+// original is tried first and the player steps down to a converted tier if it stalls (the GPU
+// is used only when needed). When both are known, it fits with the margin or it doesn't.
+func AutoFitsOriginal(src Source, p ClientProfile) (fits, known bool) {
+	if p.BandwidthKbps <= 0 || src.BitrateKbps <= 0 {
+		return true, false
+	}
+	return p.BandwidthKbps*autoMarginDen >= src.BitrateKbps*autoMarginNum, true
+}
+
+// AutoCopyRung: Auto was chosen, the original hasn't stalled, the connection carries it (or its
+// speed can't be checked yet) and the video and audio can be copied into HLS segments (the remux
+// or audio rung applies to the original): the video is copied, no GPU. It is always a playback
+// session, never direct play, so the quality menu stays and a stall can step down to a converted
+// tier (plan §4.4).
+func AutoCopyRung(src Source, p ClientProfile, req Request) (Decision, bool) {
+	if req.Quality != QualityAuto || req.OriginalStalled {
+		return Decision{}, false
+	}
+	fits, known := AutoFitsOriginal(src, p)
+	if !fits {
+		return Decision{}, false
+	}
+	o := req
+	o.Quality = QualityOriginal
+	var d Decision
+	ok := false
+	for _, rung := range []Rung{RemuxRung, AudioRung} {
+		if d, ok = rung(src, p, o); ok {
+			break
+		}
+	}
+	if !ok {
+		return Decision{}, false
+	}
+	reasons := []string{reasonAutoOriginal(known)}
+	for _, r := range d.Reasons {
+		if r != reasonRemux() {
+			reasons = append(reasons, r)
+		}
+	}
+	d.Quality = QualityAuto
+	d.Reasons = reasons
+	return d, true
+}
+
 // FullRung converts the video to H.264 8-bit: at the source's size (shrunk to what the device
 // shows) for quality original, at the chosen tier, or at every offered tier for Auto. The audio
 // is copied when it can be, else converted to AAC.
@@ -430,7 +496,11 @@ func FullRung(src Source, p ClientProfile, req Request) (Decision, bool) {
 		}
 	case QualityAuto:
 		video.Tiers = OfferedTiers(v, p)
-		d.Reasons = append(d.Reasons, reasonQualityChosen(QualityAuto))
+		if req.OriginalStalled {
+			d.Reasons = append(d.Reasons, reasonAutoStalled())
+		} else {
+			d.Reasons = append(d.Reasons, reasonQualityChosen(QualityAuto))
+		}
 	default:
 		for _, t := range OfferedTiers(v, p) {
 			if t.Quality == req.Quality {
@@ -456,10 +526,21 @@ func FullRung(src Source, p ClientProfile, req Request) (Decision, bool) {
 		}
 	}
 	if req.Quality == QualityAuto {
-		video.StartTier = startTier(video.Tiers, p.BandwidthKbps, audioKbps(d.Audio))
+		video.StartTier = startTier(video.Tiers, autoBandwidth(src, p, req), audioKbps(d.Audio))
 	}
 	d.Video = video
 	return d, true
+}
+
+// autoBandwidth is the bandwidth Auto's first tier is chosen by: the device's measured one, but
+// once the original stalled, no more than the original's bitrate (it didn't fit, whatever the
+// last measurement said).
+func autoBandwidth(src Source, p ClientProfile, req Request) int {
+	bw := p.BandwidthKbps
+	if req.OriginalStalled && src.BitrateKbps > 0 && (bw <= 0 || bw > src.BitrateKbps) {
+		bw = src.BitrateKbps
+	}
+	return bw
 }
 
 // audioKbps estimates the audio's share of the bandwidth for choosing Auto's first tier: the

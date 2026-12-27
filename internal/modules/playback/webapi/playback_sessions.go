@@ -190,14 +190,15 @@ func (h *Handler) HandleGetPlaybackSession(c echo.Context) error {
 // HandlePatchPlaybackSession
 //
 //	@summary changes a playback session's audio track or quality.
-//	@desc The server decides again for the same file and device; the answer has the new link.
+//	@desc The server decides again for the same file and device; the answer has the new link. originalStalled: Auto's original stalled in the player, so Auto converts from now on in this session.
 //	@returns webapi.PlaybackSession
 //	@param id - string - true - "The session id"
 //	@route /api/v1/playback/sessions/{id} [PATCH]
 func (h *Handler) HandlePatchPlaybackSession(c echo.Context) error {
 	type body struct {
-		AudioTrack *int64  `json:"audioTrack"`
-		Quality    *string `json:"quality"`
+		AudioTrack      *int64  `json:"audioTrack"`
+		Quality         *string `json:"quality"`
+		OriginalStalled *bool   `json:"originalStalled"`
 	}
 	var b body
 	if err := c.Bind(&b); err != nil {
@@ -207,7 +208,7 @@ func (h *Handler) HandlePatchPlaybackSession(c echo.Context) error {
 	if !ok {
 		return nil
 	}
-	v, err := svc.Patch(c.Request().Context(), c.Param("id"), clientID, playbacksession.PatchRequest{AudioTrack: b.AudioTrack, Quality: b.Quality})
+	v, err := svc.Patch(c.Request().Context(), c.Param("id"), clientID, playbacksession.PatchRequest{AudioTrack: b.AudioTrack, Quality: b.Quality, OriginalStalled: b.OriginalStalled != nil && *b.OriginalStalled})
 	if err != nil {
 		return httpx.Error(c, err)
 	}

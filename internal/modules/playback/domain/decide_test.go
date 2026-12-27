@@ -154,13 +154,26 @@ func summary(d Decision) string {
 }
 
 const (
-	rDirect = "This device plays the file as it is"
-	rMKV    = "This device can't open MKV files; the server repackages the video and audio without converting them"
-	rTrack  = "This device plays only the first audio track of a file; the server repackages it so the chosen track plays"
-	rCues   = "This file has no seek index the server can use to copy the video; the server converts it instead"
-	rAuto   = "Auto quality chosen; the server converts the video"
-	rPGS    = "This device can't draw image subtitles; they are shown as text once the server has recognised them"
+	rDirect      = "This device plays the file as it is"
+	rMKV         = "This device can't open MKV files; the server repackages the video and audio without converting them"
+	rTrack       = "This device plays only the first audio track of a file; the server repackages it so the chosen track plays"
+	rCues        = "This file has no seek index the server can use to copy the video; the server converts it instead"
+	rAuto        = "Auto quality chosen; the server converts the video"
+	rPGS         = "This device can't draw image subtitles; they are shown as text once the server has recognised them"
+	rAutoFast    = "Auto quality chosen; the connection is fast enough for the original, so the server repackages it without converting"
+	rAutoUnknown = "Auto quality chosen; the connection's speed isn't known yet, so the original plays first and a lower quality follows if it stalls"
+	rAutoStalled = "Auto quality chosen; the original stalled on this connection, so the server converts the video"
 )
+
+func withBandwidth(p ClientProfile, kbps int) ClientProfile {
+	p.BandwidthKbps = kbps
+	return p
+}
+
+func withBitrate(s Source, kbps int) Source {
+	s.BitrateKbps = kbps
+	return s
+}
 
 func TestDecidePath_Table(t *testing.T) {
 	f := fixtures()
@@ -228,12 +241,37 @@ func TestDecidePath_Table(t *testing.T) {
 		{"Chrome, second AAC track chosen", f.dualAAC, p.chrome, Request{AudioTrack: 3}, "remux original | video copy:h264 | audio copy:aac:2ch#3", []string{rTrack}},
 		{"Chrome, Auto at 3.8 Mbps", f.h264AAC, func() ClientProfile { c := p.chrome; c.BandwidthKbps = 3800; return c }(), Request{Quality: QualityAuto},
 			"full auto | video encode:h264[1080p:1920x1080@6000 720p:1280x720@3000 480p:854x480@1200] start 720p | audio copy:aac:2ch#2", []string{rAuto}},
-		{"Chrome, Auto, bandwidth unknown", f.dts, p.chrome, Request{Quality: QualityAuto},
-			"full auto | video encode:h264[1080p:1920x1080@6000 720p:1280x720@3000 480p:854x480@1200] start 1080p | audio encode:aac:6ch#2@384",
-			[]string{rAuto, "The audio is DTS 5.1; the server converts it to AAC"}},
+		// Auto plays the original, copied (no GPU), when the connection carries it with a 50%
+		// margin (the 8.8 Mbps file needs 13.2 Mbps), or when its speed isn't known yet: a stall
+		// then steps down to a converted tier.
+		{"Chrome, Auto, bandwidth unknown: the original, copied", f.dts, p.chrome, Request{Quality: QualityAuto},
+			"audio auto | video copy:h264 | audio encode:aac:6ch#2@384",
+			[]string{rAutoUnknown, "The audio is DTS 5.1; the server converts it to AAC"}},
+		{"Chrome, Auto at 20 Mbps: plays directly, but Auto copies it into a session", f.h264AAC, withBandwidth(p.chrome, 20000), Request{Quality: QualityAuto},
+			"remux auto | video copy:h264 | audio copy:aac:2ch#2", []string{rAutoFast}},
+		{"Chrome, Auto at exactly 1.5 times the bitrate", f.h264AAC, withBandwidth(p.chrome, 13200), Request{Quality: QualityAuto},
+			"remux auto | video copy:h264 | audio copy:aac:2ch#2", []string{rAutoFast}},
+		{"Chrome, Auto just under 1.5 times the bitrate: converted", f.h264AAC, withBandwidth(p.chrome, 13199), Request{Quality: QualityAuto},
+			"full auto | video encode:h264[1080p:1920x1080@6000 720p:1280x720@3000 480p:854x480@1200] start 1080p | audio copy:aac:2ch#2", []string{rAuto}},
+		{"Chrome, Auto, the file's bitrate unknown: the original, copied", withBitrate(f.h264AAC, 0), withBandwidth(p.chrome, 3800), Request{Quality: QualityAuto},
+			"remux auto | video copy:h264 | audio copy:aac:2ch#2", []string{rAutoUnknown}},
+		{"Chrome, Auto at 20 Mbps, HEVC can't be copied: converted", f.hevc10Opus, withBandwidth(p.chrome, 20000), Request{Quality: QualityAuto},
+			"full auto | video encode:h264[1080p:1920x1080@6000 720p:1280x720@3000 480p:854x480@1200] start 1080p | audio encode:aac:2ch#2@128",
+			[]string{rAuto, "The audio is Opus, which the server can't repackage for this device; it converts it to AAC"}},
+		{"Chrome, Auto at 20 Mbps, no seek index: converted", f.noCues, withBandwidth(p.chrome, 20000), Request{Quality: QualityAuto},
+			"full auto | video encode:h264[1080p:1920x1080@6000 720p:1280x720@3000 480p:854x480@1200] start 1080p | audio copy:aac:2ch#2", []string{rAuto}},
+		{"Chrome, Auto, the original stalled, bandwidth unknown: converted below the original's bitrate", withBitrate(f.h264AAC, 5000), p.chrome,
+			Request{Quality: QualityAuto, OriginalStalled: true},
+			"full auto | video encode:h264[1080p:1920x1080@6000 720p:1280x720@3000 480p:854x480@1200] start 720p | audio copy:aac:2ch#2", []string{rAutoStalled}},
+		{"Chrome, Auto, the original stalled although the last measurement said 20 Mbps", withBitrate(f.h264AAC, 5000), withBandwidth(p.chrome, 20000),
+			Request{Quality: QualityAuto, OriginalStalled: true},
+			"full auto | video encode:h264[1080p:1920x1080@6000 720p:1280x720@3000 480p:854x480@1200] start 720p | audio copy:aac:2ch#2", []string{rAutoStalled}},
+		{"Chrome, Auto, the original stalled, the measurement is lower still", f.h264AAC, withBandwidth(p.chrome, 1500),
+			Request{Quality: QualityAuto, OriginalStalled: true},
+			"full auto | video encode:h264[1080p:1920x1080@6000 720p:1280x720@3000 480p:854x480@1200] start 480p | audio copy:aac:2ch#2", []string{rAutoStalled}},
 		{"Chrome, 1080p on a 720p release", f.h264720, p.chrome, Request{Quality: Quality1080p}, "full 720p | video encode:h264[720p:1280x720@3000] | audio copy:aac:2ch#2",
 			[]string{"720p chosen; the server converts the video", "This release is smaller than 1080p, so it plays at 720p"}},
-		{"Chrome, Auto on a 720p release", f.h264720, p.chrome, Request{Quality: QualityAuto},
+		{"Chrome, Auto at 3.8 Mbps on a 720p release", f.h264720, withBandwidth(p.chrome, 3800), Request{Quality: QualityAuto},
 			"full auto | video encode:h264[720p:1280x720@3000 480p:854x480@1200] start 720p | audio copy:aac:2ch#2", []string{rAuto}},
 		{"Chrome, Auto on a 360p release", f.h264360, p.chrome, Request{Quality: QualityAuto}, "direct original | video copy:h264 | audio copy:aac:2ch#2",
 			[]string{rDirect, "This release is smaller than 480p, so lower qualities aren't offered; it plays at the original quality"}},
@@ -241,6 +279,8 @@ func TestDecidePath_Table(t *testing.T) {
 
 		// Firefox without MKV.
 		{"Firefox, MKV: repackaged", f.h264AAC, p.firefox, Request{}, "remux original | video copy:h264 | audio copy:aac:2ch#2", []string{rMKV}},
+		{"Firefox, MKV on Auto at 20 Mbps: repackaged, and it says why", f.h264AAC, withBandwidth(p.firefox, 20000), Request{Quality: QualityAuto},
+			"remux auto | video copy:h264 | audio copy:aac:2ch#2", []string{rAutoFast, rMKV}},
 		{"Firefox, MP4: direct", f.mp4, p.firefox, Request{}, "direct original | video copy:h264 | audio copy:aac:2ch#2", []string{rDirect}},
 		{"Firefox, HEVC 10-bit + Opus in MKV: HEVC isn't copied into MPEG-TS for a browser", f.hevc10Opus, p.firefox, Request{},
 			"full original | video encode:h264[original:1920x1080@6000] | audio encode:aac:2ch#2@128",
@@ -337,12 +377,13 @@ func TestDecidePath_Errors(t *testing.T) {
 // ladder's rules, and it is the cheapest one (no earlier rung applies to the checked request).
 func TestDecidePath_Exhaustive(t *testing.T) {
 	ps := profiles()
-	profileList := map[string]ClientProfile{"tv": ps.tv, "chrome": ps.chrome, "firefox": ps.firefox, "safari": ps.safari, "no-hls": ps.noHLS}
+	profileList := map[string]ClientProfile{"tv": ps.tv, "chrome": ps.chrome, "firefox": ps.firefox, "safari": ps.safari, "no-hls": ps.noHLS,
+		"chrome-20mbps": withBandwidth(ps.chrome, 20000), "firefox-1.5mbps": withBandwidth(ps.firefox, 1500)}
 	qualities := []Quality{"", QualityOriginal, Quality1080p, Quality720p, Quality480p, QualityAuto}
 	rungs := []struct {
 		path Path
 		rung Rung
-	}{{PathDirect, DirectRung}, {PathRemux, RemuxRung}, {PathAudio, AudioRung}, {PathFull, FullRung}}
+	}{{PathDirect, DirectRung}, {PathRemux, RemuxRung}, {PathAudio, AudioRung}, {"auto-copy", AutoCopyRung}, {PathFull, FullRung}}
 
 	n := 0
 	for srcName, s := range fixtures().all() {
@@ -358,80 +399,88 @@ func TestDecidePath_Exhaustive(t *testing.T) {
 			for _, q := range qualities {
 				for _, at := range audioTracks {
 					for _, sub := range subTracks {
-						req := Request{AudioTrack: at, SubtitleTrack: sub, Quality: q}
-						name := fmt.Sprintf("%s/%s/%q/audio %d/sub %d", srcName, pName, q, at, sub)
-						n++
-						d, err := DecidePath(s, p, req)
-						if err != nil {
-							require.ErrorIs(t, err, ErrNoPlayablePath, name)
-							require.False(t, p.PlaysHLS(), "%s: only a device without HLS can be left without a path", name)
-							continue
-						}
-						require.NotEmpty(t, d.Reasons, name)
-						require.Equal(t, OfferedQualities(s, p), d.Qualities, name)
-						require.Contains(t, d.Qualities, d.Quality, "%s: the quality that plays is in the menu", name)
-						require.Equal(t, d.Path.NeedsConversion(), d.Video.Action == ActionEncode, name)
-
-						// The chosen (or default) audio track is the one planned.
-						wantTrack := at
-						if wantTrack == 0 {
-							if a, ok := s.DefaultAudio(); ok {
-								wantTrack = a.Track
+						for _, stalled := range []bool{false, true} {
+							req := Request{AudioTrack: at, SubtitleTrack: sub, Quality: q, OriginalStalled: stalled}
+							name := fmt.Sprintf("%s/%s/%q/audio %d/sub %d/stalled %v", srcName, pName, q, at, sub, stalled)
+							n++
+							d, err := DecidePath(s, p, req)
+							if err != nil {
+								require.ErrorIs(t, err, ErrNoPlayablePath, name)
+								require.False(t, p.PlaysHLS(), "%s: only a device without HLS can be left without a path", name)
+								continue
 							}
-						}
-						if wantTrack == 0 {
-							require.Equal(t, ActionNone, d.Audio.Action, name)
-						} else {
-							require.Equal(t, wantTrack, d.Audio.Track, name)
-						}
+							require.NotEmpty(t, d.Reasons, name)
+							require.Equal(t, OfferedQualities(s, p), d.Qualities, name)
+							require.Contains(t, d.Qualities, d.Quality, "%s: the quality that plays is in the menu", name)
+							require.Equal(t, d.Path.NeedsConversion(), d.Video.Action == ActionEncode, name)
 
-						switch d.Path {
-						case PathDirect:
-							require.Equal(t, QualityOriginal, d.Quality, name)
-							require.True(t, p.PlaysContainer(s.Container), name)
-							require.True(t, videoPlayable(s.Video, p), name)
-							require.NotEqual(t, ActionEncode, d.Audio.Action, name)
-						case PathRemux, PathAudio:
-							require.Equal(t, QualityOriginal, d.Quality, name)
-							require.True(t, s.Seek.VideoKeyframes, "%s: copying the video needs the Cues", name)
-							require.True(t, p.PlaysHLS(), name)
-							require.Equal(t, ActionCopy, d.Video.Action, name)
-							require.True(t, tsCopyable(s.Video, p), "%s: %s copied into MPEG-TS", name, s.Video.Codec)
-							if d.Path == PathRemux {
-								require.NotEqual(t, ActionEncode, d.Audio.Action, name)
+							// The chosen (or default) audio track is the one planned.
+							wantTrack := at
+							if wantTrack == 0 {
+								if a, ok := s.DefaultAudio(); ok {
+									wantTrack = a.Track
+								}
+							}
+							if wantTrack == 0 {
+								require.Equal(t, ActionNone, d.Audio.Action, name)
 							} else {
-								require.Equal(t, ActionEncode, d.Audio.Action, name)
+								require.Equal(t, wantTrack, d.Audio.Track, name)
 							}
-						case PathFull:
-							require.Equal(t, VideoH264, d.Video.Codec, name)
-							require.NotEmpty(t, d.Video.Tiers, name)
-							require.LessOrEqual(t, len(d.Video.Tiers), MaxTiers, name)
-							for _, tier := range d.Video.Tiers {
-								if p.MaxHeight > 0 {
-									require.LessOrEqual(t, tier.Height, p.MaxHeight, name)
-								}
-								if tier.Quality == QualityOriginal {
-									require.LessOrEqual(t, tier.Height, s.Video.Height, name)
-								}
-							}
-							require.Equal(t, d.Quality == QualityAuto, d.Video.StartTier != "", name)
-						default:
-							t.Fatalf("%s: unexpected path %s", name, d.Path)
-						}
-						if d.Audio.Action == ActionEncode {
-							require.Equal(t, AudioAAC, d.Audio.Codec, name)
-							require.Contains(t, []int{2, 6}, d.Audio.Channels, name)
-						}
 
-						// The cheapest: no earlier rung applies to the checked request.
-						checked, _, err := checkRequest(s, p, req)
-						require.NoError(t, err)
-						for _, r := range rungs {
-							if r.path == d.Path {
-								break
+							switch d.Path {
+							case PathDirect:
+								require.Equal(t, QualityOriginal, d.Quality, name)
+								require.True(t, p.PlaysContainer(s.Container), name)
+								require.True(t, videoPlayable(s.Video, p), name)
+								require.NotEqual(t, ActionEncode, d.Audio.Action, name)
+							case PathRemux, PathAudio:
+								if d.Quality == QualityAuto {
+									// Auto playing the original, copied: never once it stalled.
+									require.Equal(t, QualityAuto, req.Quality, name)
+									require.False(t, req.OriginalStalled, name)
+								} else {
+									require.Equal(t, QualityOriginal, d.Quality, name)
+								}
+								require.True(t, s.Seek.VideoKeyframes, "%s: copying the video needs the Cues", name)
+								require.True(t, p.PlaysHLS(), name)
+								require.Equal(t, ActionCopy, d.Video.Action, name)
+								require.True(t, tsCopyable(s.Video, p), "%s: %s copied into MPEG-TS", name, s.Video.Codec)
+								if d.Path == PathRemux {
+									require.NotEqual(t, ActionEncode, d.Audio.Action, name)
+								} else {
+									require.Equal(t, ActionEncode, d.Audio.Action, name)
+								}
+							case PathFull:
+								require.Equal(t, VideoH264, d.Video.Codec, name)
+								require.NotEmpty(t, d.Video.Tiers, name)
+								require.LessOrEqual(t, len(d.Video.Tiers), MaxTiers, name)
+								for _, tier := range d.Video.Tiers {
+									if p.MaxHeight > 0 {
+										require.LessOrEqual(t, tier.Height, p.MaxHeight, name)
+									}
+									if tier.Quality == QualityOriginal {
+										require.LessOrEqual(t, tier.Height, s.Video.Height, name)
+									}
+								}
+								require.Equal(t, d.Quality == QualityAuto, d.Video.StartTier != "", name)
+							default:
+								t.Fatalf("%s: unexpected path %s", name, d.Path)
 							}
-							_, ok := r.rung(s, p, checked)
-							require.False(t, ok, "%s: %s applies before %s", name, r.path, d.Path)
+							if d.Audio.Action == ActionEncode {
+								require.Equal(t, AudioAAC, d.Audio.Codec, name)
+								require.Contains(t, []int{2, 6}, d.Audio.Channels, name)
+							}
+
+							// The cheapest: no earlier rung applies to the checked request.
+							checked, _, err := checkRequest(s, p, req)
+							require.NoError(t, err)
+							for _, r := range rungs {
+								if r.path == d.Path {
+									break
+								}
+								_, ok := r.rung(s, p, checked)
+								require.False(t, ok, "%s: %s applies before %s", name, r.path, d.Path)
+							}
 						}
 					}
 				}
@@ -455,7 +504,7 @@ func TestLadder_PluggedRung(t *testing.T) {
 	}
 	l := DefaultLadder()
 	l = slices.Insert(l, len(l)-1, Rung(passthrough))
-	require.Len(t, l, 5)
+	require.Len(t, l, 6)
 
 	av1 := src("av1", &VideoStream{Track: 1, Codec: VideoAV1, Profile: ProfileAV1Main, BitDepth: 10, Width: 1920, Height: 1080}, aud(AudioAAC, 2, true))
 	av1.Subtitles = []SubtitleStream{{Track: 3, Kind: SubtitleImage}}

@@ -232,6 +232,16 @@ func choose(t *testing.T, h *harness, quality string, n domain.Network, allowDir
 		Link: "https://debrid.example.invalid/dl?token=FAKE-DEBRID", Profile: chrome(), Quality: quality, Network: n, AllowDirect: allowDirect})
 }
 
+// chooseAway starts on the tailnet with a measured bandwidth (the owner's away-from-home upload is
+// about 3.8 Mbps: Auto converts an 8.8 Mbps file).
+func chooseAway(t *testing.T, h *harness, quality string, bandwidthKbps int, allowDirect bool) (Choice, error) {
+	t.Helper()
+	p := chrome()
+	p.BandwidthKbps = bandwidthKbps
+	return h.svc.Choose(context.Background(), ChooseRequest{ClientID: "laptop", ViewerSessionID: "vs-1",
+		Link: "https://debrid.example.invalid/dl?token=FAKE-DEBRID", Profile: p, Quality: quality, Network: domain.NetworkTailnet, AllowDirect: allowDirect})
+}
+
 func playURLRev(t *testing.T, playURL string) int {
 	t.Helper()
 	_, r, ok := strings.Cut(playURL, "&r=")
@@ -413,17 +423,26 @@ func TestServeRefusesWhatIsntThisViewersSession(t *testing.T) {
 	}
 }
 
-// Over the tailnet or the internet a start without a quality is on Auto; with no encoder yet
-// (step 12) that steps down to the original when the device plays it, with a notice. A file the
-// device can't play at all answers CONVERSION_UNAVAILABLE in plain words.
+// Over the tailnet or the internet a start without a quality is on Auto. With the bandwidth
+// unknown, Auto plays the original copied into a session (no conversion needed, so no notice);
+// with a measured bandwidth too low for it and no encoder (step 12) it steps down to the
+// original when the device plays it, with a notice. A file the device can't play at all answers
+// CONVERSION_UNAVAILABLE in plain words.
 func TestDefaultQualityAndStepDown(t *testing.T) {
 	h := newHarness(t, h264(domain.AudioStream{Codec: domain.AudioAAC, Channels: 2, Default: true}))
 	c, err := choose(t, h, "", domain.NetworkTailnet, true)
 	require.NoError(t, err)
+	require.Equal(t, domain.PathRemux, c.Decision.Path, "Auto's original is a session, so it can step down")
+	require.Equal(t, domain.QualityAuto, c.Decision.Quality)
+	require.Empty(t, c.Notice)
+	require.NotNil(t, c.Session)
+	require.Equal(t, domain.NetworkTailnet, h.logs.lines[0].Network)
+
+	c, err = chooseAway(t, h, "", 3800, true)
+	require.NoError(t, err)
 	require.Equal(t, domain.PathDirect, c.Decision.Path)
 	require.Equal(t, domain.QualityOriginal, c.Decision.Quality)
 	require.Equal(t, noticeUnavailable, c.Notice, "no conversion budget: the original, with the notice")
-	require.Equal(t, domain.NetworkTailnet, h.logs.lines[0].Network)
 
 	_, err = choose(t, h, "4k", domain.NetworkLAN, true)
 	var coded *Error
@@ -760,8 +779,7 @@ func TestConversionStepsDownToTheOriginal(t *testing.T) {
 func TestPatchWithTheSameDecisionKeepsTheSession(t *testing.T) {
 	b := &fakeBudget{err: ErrConversionBusy}
 	h := withBudget(t, h264(domain.AudioStream{Codec: domain.AudioAAC, Channels: 2, Default: true}), b)
-	c, err := h.svc.Choose(context.Background(), ChooseRequest{ClientID: "laptop", Link: "x", Profile: chrome(),
-		Quality: "auto", Network: domain.NetworkTailnet, AllowDirect: false})
+	c, err := chooseAway(t, h, "auto", 3800, false)
 	require.NoError(t, err)
 	require.Equal(t, noticeBusy, c.Notice, "stepped down to the original")
 	id := c.Session.SessionID
@@ -824,7 +842,7 @@ func TestConversionWithoutAnOriginalToFallBackTo(t *testing.T) {
 func TestPatchKeepsOneConversionSlot(t *testing.T) {
 	b := &fakeBudget{}
 	h := withBudget(t, h264(domain.AudioStream{Codec: domain.AudioAAC, Channels: 2, Default: true}), b)
-	c, err := choose(t, h, "720p", domain.NetworkTailnet, false)
+	c, err := chooseAway(t, h, "720p", 3800, false)
 	require.NoError(t, err)
 	require.Equal(t, domain.PathFull, c.Decision.Path)
 	id := c.Session.SessionID
@@ -843,4 +861,53 @@ func TestPatchKeepsOneConversionSlot(t *testing.T) {
 	require.Equal(t, 1, b.holding())
 	h.svc.EndForClient("laptop")
 	require.Zero(t, b.holding())
+}
+
+// Auto with the bandwidth unknown plays the original copied, holding no conversion slot; when the
+// player says it stalled, Auto converts (the session keeps that: asking Auto again doesn't go
+// back to the original); with no slot free then, the original goes on with the busy notice and
+// the 30 s retry converts once one frees.
+func TestAutoOriginalStallStepsDownToAConvertedTier(t *testing.T) {
+	b := &fakeBudget{}
+	src := h264(domain.AudioStream{Codec: domain.AudioAAC, Channels: 2, Default: true})
+	src.BitrateKbps = 5000
+	h := withBudget(t, src, b)
+	c, err := choose(t, h, "", domain.NetworkTailnet, true)
+	require.NoError(t, err)
+	require.Equal(t, domain.PathRemux, c.Decision.Path)
+	require.Equal(t, domain.QualityAuto, c.Decision.Quality)
+	require.Zero(t, b.holding(), "the original needs no slot")
+	id := c.Session.SessionID
+
+	auto := "auto"
+	v, err := h.svc.Patch(context.Background(), id, "laptop", PatchRequest{Quality: &auto, OriginalStalled: true})
+	require.NoError(t, err)
+	require.Equal(t, domain.PathFull, v.Decision.Path)
+	require.Equal(t, domain.QualityAuto, v.Decision.Quality)
+	require.Equal(t, domain.Quality720p, v.Decision.Video.StartTier, "below the original's 5 Mbps")
+	require.Contains(t, v.PlayURL, "&r=1", "reopened: the player reloads")
+	require.Equal(t, 1, b.holding())
+
+	v, err = h.svc.Patch(context.Background(), id, "laptop", PatchRequest{Quality: &auto})
+	require.NoError(t, err)
+	require.Equal(t, domain.PathFull, v.Decision.Path, "Auto stays converted once the original stalled")
+	require.Contains(t, v.PlayURL, "&r=1", "the same decision: not reopened")
+
+	// No slot when it stalls: the original goes on, with the notice the player retries on.
+	b2 := &fakeBudget{err: ErrConversionBusy}
+	h2 := withBudget(t, src, b2)
+	c, err = choose(t, h2, "", domain.NetworkTailnet, true)
+	require.NoError(t, err)
+	id = c.Session.SessionID
+	v, err = h2.svc.Patch(context.Background(), id, "laptop", PatchRequest{Quality: &auto, OriginalStalled: true})
+	require.NoError(t, err)
+	require.Equal(t, domain.PathRemux, v.Decision.Path)
+	require.Equal(t, domain.QualityOriginal, v.Decision.Quality)
+	require.Equal(t, noticeBusy, v.Notice)
+	b2.mu.Lock()
+	b2.err = nil
+	b2.mu.Unlock()
+	v, err = h2.svc.Patch(context.Background(), id, "laptop", PatchRequest{Quality: &auto})
+	require.NoError(t, err)
+	require.Equal(t, domain.PathFull, v.Decision.Path, "the retry converts: the stall is remembered")
 }

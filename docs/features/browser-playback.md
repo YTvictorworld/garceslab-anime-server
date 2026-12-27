@@ -71,8 +71,21 @@ the browser now lets the server decide how it plays on this browser, and the pla
   Original shows the release's bitrate next to it ("about 9 Mbps"), so it is clear why it may
   stall away from home. Picking one asks the server for a new decision and the episode continues
   from the same moment.
-- **Auto** lets the player switch between the converted qualities by the measured speed of the
-  connection; the menu shows the one playing now, "Auto (720p)".
+- **Auto** plays the **original** when the connection carries it, so the graphics card is used
+  only when it is needed: when the last speed the player measured to the server is at least
+  **1.5 times the release's bitrate** (a 50% margin; an 8.8 Mbps release needs 13.2 Mbps) and the
+  server can play the original by repackaging it (copying the video, on the CPU), the menu shows
+  **"Auto (Original)"**. Auto's original is always a repackaged stream, never direct play, so the
+  quality menu stays and the player can step down. When the speed is measured and too low, Auto
+  converts as before and the player switches between the converted qualities by the measured
+  speed; the menu shows the one playing now, "Auto (720p)".
+- **Auto when the speed isn't known yet** (the first episode in this browser, or a release whose
+  bitrate the server can't read): the original plays first, and **if it stalls** (two waits for
+  data within a minute, or one wait of 6 s, not counting the start or a seek) the player asks the
+  server to convert and continues at the same moment on a converted quality below the original's
+  bitrate. Once the original stalled, Auto stays converted for the rest of the episode. If the
+  server can't convert right then, the original goes on with the usual notice and the player
+  checks every 30 seconds, as below.
 - **Where it starts:** on **Original at home** (the LAN) and on **Auto away from home** (the
   tailnet and the internet). A quality the person picks is remembered by the browser **for where
   it was picked**, at home or away, and asked for on the next episode there: Original picked at
@@ -146,7 +159,10 @@ RTX 3050 Laptop would report; a real one from the test server replaces it later.
    the session (`GET /api/v1/playback/sessions/{id}`): the qualities, the notice, the reasons
    (`native-player.tsx`, `playback-quality.ts`).
 3. A quality change is `PATCH /api/v1/playback/sessions/{id}` with `{quality}`; the answer has the
-   new stream address, and the player reloads it at the same position. Every 30 s the player asks
+   new stream address, and the player reloads it at the same position. When Auto plays the
+   original (the session's `quality` is `auto` and its `path` isn't `full`), the player watches
+   for stalls (`original-stall.ts`) and sends `{quality: "auto", originalStalled: true}` once; the
+   server keeps the stall with the session's request, so Auto stays converted afterwards. Every 30 s the player asks
    for the session again: it keeps a paused session alive (the server ends one nobody asked
    anything of for 60 s) and, on Auto stepped down to the original, it asks for Auto again once
    `GET /api/v1/playback/conversion` says a slot is free and the server isn't too hot.
@@ -261,8 +277,10 @@ password is set); the debrid link stays on the server, as for the desktop app
 - Web (vitest), the quality menu (#100 PR 2): `client-profile.test.ts` (the profile from fake
   Chrome, Firefox, an older Chromium, Edge and Safari; "supported and smooth"; kept for a day),
   `stream-restart.test.ts` (the failing codec from the generated test videos' headers, taken out of
-  the stored profile; when a restart applies), `playback-quality.test.ts` (the menu's entries and labels, Original at home and Auto away, the
-  remembered choice, the notices, when Auto asks again), `stream-playback-type.test.ts` (debrid
+  the stored profile; when a restart applies), `playback-quality.test.ts` (the menu's entries and labels, Original at home and Auto away,
+  "Auto (Original)", the remembered choice, the notices, when Auto asks again),
+  `original-stall.test.ts` (when Auto's original counts as stalling: two waits within a minute, one
+  of 6 s, not at the start or after a seek), `stream-playback-type.test.ts` (debrid
   starts ask for `browser`), `server-error-messages.test.ts` (the playback error codes).
 - Web (vitest): `browser-playback.test.ts` runs the check against the real headers of the generated
   test videos with fake browsers modelled on the measurements above (Chrome, Firefox, an older

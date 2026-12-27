@@ -38,7 +38,9 @@ import {
     nativePlayer_stateAtom,
     nativePlayer_switchAudioTrackAtom,
 } from "./native-player.atoms"
+import { OriginalStallWatch } from "./original-stall"
 import {
+    autoPlaysOriginal,
     chosenQuality,
     isOlderDecision,
     isPlaybackSessionWatch,
@@ -469,14 +471,16 @@ export function NativePlayer() {
     }
 
     // Asks the server for another quality (PATCH): the stream continues from the same position
-    // at its new address. automatic: the 30 s check on Auto, not the person.
-    async function changeSessionQuality(quality: PlaybackQuality, automatic: boolean) {
+    // at its new address. automatic: the 30 s check on Auto, not the person. stalled: Auto's
+    // original stalled, the server converts from now on (also automatic, but the stream reloads
+    // to whatever the server answers, since the session's plan changed).
+    async function changeSessionQuality(quality: PlaybackQuality, automatic: boolean, stalled = false) {
         // One PATCH at a time: "switching" is read from React state, which a second click (or
         // the 30 s retry) can read before the first change set it.
-        await patchFlight.current.run(() => patchSessionQuality(quality, automatic))
+        await patchFlight.current.run(() => patchSessionQuality(quality, automatic, stalled))
     }
 
-    async function patchSessionQuality(quality: PlaybackQuality, automatic: boolean) {
+    async function patchSessionQuality(quality: PlaybackQuality, automatic: boolean, stalled: boolean) {
         const current = stateRef.current
         const sessionId = current.playbackInfo?.id
         const session = current.session
@@ -490,20 +494,20 @@ export function NativePlayer() {
             return
         })
         try {
-            const decision = await sessionRequestsRef.current.patch(sessionId, { quality })
+            const decision = await sessionRequestsRef.current.patch(sessionId, stalled ? { quality, originalStalled: true } : { quality })
             if (!decision || stateRef.current.playbackInfo?.id !== sessionId) return
             const video = videoElementRef.current
             const position = { currentTime: video?.currentTime ?? 0, paused: video?.paused ?? false }
             setState(draft => {
                 if (!draft.playbackInfo || draft.playbackInfo.id !== sessionId) return
                 draft.session = { decision, requested: quality, switching: false }
-                if (shouldReloadAfterChange(automatic, decision, quality, draft.playbackInfo.streamUrl)) {
+                if (shouldReloadAfterChange(automatic && !stalled, decision, quality, draft.playbackInfo.streamUrl)) {
                     draft.playbackInfo.streamUrl = sessionStreamUrl(decision.playUrl)
                     draft.initialState = position
                 }
                 return
             })
-            if (decision.notice && (!automatic || !steppedDown(decision, quality))) toast.info(decision.notice, { duration: 8000 })
+            if (decision.notice && (!automatic || stalled || !steppedDown(decision, quality))) toast.info(decision.notice, { duration: 8000 })
         }
         catch (err) {
             setState(draft => {
@@ -568,6 +572,41 @@ export function NativePlayer() {
         }, SESSION_CHECK_INTERVAL_MS)
         return () => window.clearInterval(timer)
     }, [sessionId])
+
+    // Auto playing the original: when it stalls (original-stall.ts), the server converts instead,
+    // once per session (the server keeps it: asking Auto again stays converted).
+    const watchesStalls = !!state.session && state.session.requested === "auto" && autoPlaysOriginal(state.session.decision)
+    const stallSessionId = watchesStalls ? sessionId : null
+    React.useEffect(() => {
+        const video = videoElement
+        if (!stallSessionId || !video) return
+        const watch = new OriginalStallWatch()
+        let done = false
+        const stepDown = () => {
+            if (done) return
+            done = true
+            log.info("Auto's original stalls; asking the server for a converted quality")
+            void changeSessionQuality("auto", true, true)
+        }
+        const onPlaying = () => watch.playing(Date.now())
+        const onSeeking = () => watch.seeking(Date.now())
+        const onWaiting = () => {
+            if (watch.waiting(Date.now())) stepDown()
+        }
+        if (!video.paused && video.readyState >= 3) watch.playing(Date.now())
+        video.addEventListener("playing", onPlaying)
+        video.addEventListener("seeking", onSeeking)
+        video.addEventListener("waiting", onWaiting)
+        const timer = window.setInterval(() => {
+            if (watch.check(Date.now())) stepDown()
+        }, 1000)
+        return () => {
+            video.removeEventListener("playing", onPlaying)
+            video.removeEventListener("seeking", onSeeking)
+            video.removeEventListener("waiting", onWaiting)
+            window.clearInterval(timer)
+        }
+    }, [stallSessionId, videoElement])
 
     // The server's OCR tracks of image subtitles (#100 §5.4): a ready one is added as a text track,
     // once per playback; the server says when one changes (playback-ocr). Only for debrid

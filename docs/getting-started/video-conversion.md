@@ -139,6 +139,16 @@ quality** the tailnet is away from home: a browser there starts on **Auto**, at 
 **Original**. Playback links carry a token bound to the session and the device, and never appear
 in the logs.
 
+**Auto uses the graphics card only when it's needed** (owner decision, 2026-12-26): when the
+browser's last measured speed to the server is at least 1.5 times the release's bitrate and the
+server can copy the video (repackaging, on the CPU), Auto plays the original ("Auto
+(Original)"). When the speed is measured and too low, Auto converts as before. When the speed
+isn't known yet (the first episode in a browser) or the release's bitrate can't be read, Auto
+starts on the original too, and the player asks for a converted quality as soon as the original
+stalls; from then on that episode stays converted. The decision's log line says which ("Auto
+quality chosen; the connection is fast enough for the original…", "…the connection's speed isn't
+known yet…", "…the original stalled on this connection…").
+
 ## Settings and variables
 
 | Variable | Default | What it does |

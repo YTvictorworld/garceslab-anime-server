@@ -265,8 +265,17 @@ play it.
 | 1080p | NVENC, 6 Mbps (max 6.6) | AAC stereo 128 kbps, or copy when playable | ≈ 7 Mbps |
 | 720p | NVENC, 3 Mbps (max 3.3) | same | ≈ 3.5 Mbps: the owner's 3.8 Mbps away-from-home upload |
 | 480p | NVENC, 1.2 Mbps (max 1.4) | same | ≈ 1.6 Mbps: mobile data |
-| Auto | hls.js switches between the encoded tiers by the measured bandwidth | same | the connection |
+| Auto | the original copied (`remux`/`audio`) when the bandwidth hint is at least 1.5 times the source's bitrate, or unknown; else hls.js switches between the encoded tiers by the measured bandwidth | same | the connection |
 
+- **Auto plays the original when the connection carries it** (owner decision, 2026-12-26: the GPU
+  only when it's needed). The `auto` rung of the ladder, before `full`: Auto, the original hasn't
+  stalled, the profile's bandwidth hint is at least 1.5 times the file's bitrate (or the hint or
+  the bitrate is unknown: it can't be checked, so the original is tried) and the remux or audio
+  rung applies to the original. The decision is `remux`/`audio` with quality `auto` ("Auto
+  (Original)" in the menu), always a session (never direct play: the menu and the step-down need
+  one). When the original stalls, the player sends `PATCH {quality: "auto", originalStalled:
+  true}`; the session keeps the stall and Auto converts from then on, starting on the best tier
+  under the original's bitrate (or under the hint, when lower).
 - **At most three tiers per session,** never above the source's resolution (a 720p release
   offers 720p and 480p). "Auto" lists the encoded tiers (1080p, 720p, 480p) in its master
   playlist, all cut on the same 4 s boundaries, so hls.js switches cleanly; it starts on the
@@ -626,7 +635,8 @@ estimate for this server, if any.
 
 - The player's settings menu gets **Quality: Auto, Original, 1080p, 720p, 480p** (only the tiers
   the session offers). Picking one sends `PATCH {quality}` and continues from the same position.
-- On Auto, the menu shows the tier playing now ("Auto (720p)").
+- On Auto, the menu shows the tier playing now ("Auto (720p)"), or "Auto (Original)" while Auto
+  plays the original (section 4.2).
 - Away from home the player starts on Auto (section 4.2); the browser remembers a manual choice.
 - The notices of section 4.4 show as a short message over the player and stay in "Playback info".
 

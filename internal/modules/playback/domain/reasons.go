@@ -56,6 +56,17 @@ func reasonQualityChosen(q Quality) string {
 	return fmt.Sprintf("%s chosen; the server converts the video", q)
 }
 
+func reasonAutoOriginal(known bool) string {
+	if known {
+		return "Auto quality chosen; the connection is fast enough for the original, so the server repackages it without converting"
+	}
+	return "Auto quality chosen; the connection's speed isn't known yet, so the original plays first and a lower quality follows if it stalls"
+}
+
+func reasonAutoStalled() string {
+	return "Auto quality chosen; the original stalled on this connection, so the server converts the video"
+}
+
 func reasonTierNotOffered(asked, got Quality, byDevice bool) string {
 	if byDevice {
 		return fmt.Sprintf("This device shows up to %s, so %s isn't offered; it plays at %s", got, asked, got)

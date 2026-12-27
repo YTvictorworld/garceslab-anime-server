@@ -2,7 +2,9 @@
 // playback session (an episode the server repackages or converts): Auto, Original, 1080p, 720p
 // and 480p, only the ones the session offers. Picking one asks the server for a new decision
 // (PATCH {quality}); "Auto" lets hls.js switch between the converted tiers by the measured speed
-// and shows the tier playing now ("Auto (720p)"). Away from home (tailnet, internet) the player
+// and shows the tier playing now ("Auto (720p)"). When the connection carries the original (or its
+// speed isn't known yet), Auto plays the original copied ("Auto (Original)") and steps down to a
+// converted tier if it stalls (original-stall.ts). Away from home (tailnet, internet) the player
 // starts on Auto, at home on Original; a choice the person made is remembered by this browser.
 //
 // Pure functions (playback-quality.test.ts).
@@ -45,6 +47,14 @@ export function chosenQuality(session: Pick<Playback_PlaybackSession, "quality" 
     return isPlaybackQuality(session.quality) ? session.quality : requested
 }
 
+/**
+ * Whether Auto plays the original, copied by the server (the connection carries it, or its speed
+ * isn't known yet): a stall then asks the server to convert (original-stall.ts).
+ */
+export function autoPlaysOriginal(session: Pick<Playback_PlaybackSession, "quality" | "path"> | null | undefined): boolean {
+    return !!session && session.quality === "auto" && session.path !== "full"
+}
+
 const tierLabel: Record<PlaybackQuality, string> = {
     auto: "Auto",
     original: "Original",
@@ -54,10 +64,10 @@ const tierLabel: Record<PlaybackQuality, string> = {
 }
 
 /** The label of the chosen quality ("Auto (720p)" while Auto plays the 720p tier). */
-export function qualityLabel(quality: PlaybackQuality, playingTier: string | null | undefined, session?: Pick<Playback_PlaybackSession, "quality" | "notice">): string {
+export function qualityLabel(quality: PlaybackQuality, playingTier: string | null | undefined, session?: Pick<Playback_PlaybackSession, "quality" | "notice" | "path">): string {
     if (quality === "auto") {
-        // Stepped down: Auto plays the original for now.
-        if (session && steppedDown(session, "auto")) return "Auto (Original)"
+        // Stepped down, or the connection carries the original: Auto plays the original.
+        if (session && (steppedDown(session, "auto") || autoPlaysOriginal(session))) return "Auto (Original)"
         return playingTier ? `Auto (${playingTier})` : "Auto"
     }
     return tierLabel[quality]
@@ -67,7 +77,7 @@ export type QualityMenuOption = { value: PlaybackQuality, label: string, moreInf
 
 /** The menu: the session's qualities in the menu's order, with the source's bitrate next to Original. */
 export function qualityMenuOptions(
-    session: Pick<Playback_PlaybackSession, "qualities" | "quality" | "notice" | "sourceBitrateKbps">,
+    session: Pick<Playback_PlaybackSession, "qualities" | "quality" | "notice" | "path" | "sourceBitrateKbps">,
     requested: PlaybackQuality,
     playingTier: string | null | undefined,
 ): QualityMenuOption[] {

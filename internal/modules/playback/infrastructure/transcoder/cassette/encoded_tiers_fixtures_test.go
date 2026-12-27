@@ -93,7 +93,9 @@ func runEncodedTiers(t *testing.T, enc VideoEncoder) {
 		t.Run(name, func(t *testing.T) {
 			path := filepath.Join(dir, name)
 			src := describeFixture(t, path)
-			d, err := domain.DecidePath(src, convertEverything(), domain.Request{Quality: domain.QualityAuto})
+			// Auto converting every tier: the original stalled (with the bandwidth unknown, Auto
+			// would play the original copied first).
+			d, err := domain.DecidePath(src, convertEverything(), domain.Request{Quality: domain.QualityAuto, OriginalStalled: true})
 			require.NoError(t, err)
 			require.Equal(t, domain.PathFull, d.Path)
 			key := SessionKey("enc-" + strings.NewReplacer(".", "-").Replace(name))

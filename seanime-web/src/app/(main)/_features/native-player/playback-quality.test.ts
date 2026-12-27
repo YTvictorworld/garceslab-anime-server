@@ -2,6 +2,7 @@ import type { Playback_PlaybackSession } from "@/api/generated/types"
 import { describe, expect, it } from "vitest"
 import {
     aboutMbps,
+    autoPlaysOriginal,
     chosenQuality,
     defaultQualityFor,
     isOlderDecision,
@@ -113,6 +114,26 @@ describe("the quality menu", () => {
         expect(aboutMbps(1500)).toBe("about 1.5 Mbps")
         expect(aboutMbps(12400)).toBe("about 12 Mbps")
         expect(aboutMbps(0)).toBe("")
+    })
+})
+
+describe("Auto playing the original (the connection carries it, or its speed isn't known yet)", () => {
+    it("the menu says Auto (Original), with no notice", () => {
+        const s = session({ quality: "auto", path: "remux", video: { action: "copy", codec: "h264" } })
+        expect(autoPlaysOriginal(s)).toBe(true)
+        expect(steppedDown(s, "auto")).toBe(false)
+        expect(chosenQuality(s, "auto")).toBe("auto")
+        expect(qualityLabel("auto", "Original", s)).toBe("Auto (Original)")
+        expect(qualityLabel("auto", null, s)).toBe("Auto (Original)")
+        expect(qualityMenuOptions(s, "auto", null)[0]).toEqual({ value: "auto", label: "Auto (Original)" })
+        expect(autoPlaysOriginal(session({ quality: "auto", path: "audio" }))).toBe(true)
+    })
+
+    it("not once Auto converts, nor for the original picked by the person", () => {
+        expect(autoPlaysOriginal(session())).toBe(false)
+        expect(autoPlaysOriginal(session({ quality: "original", path: "remux" }))).toBe(false)
+        expect(autoPlaysOriginal(null)).toBe(false)
+        expect(qualityLabel("auto", "720p", session())).toBe("Auto (720p)")
     })
 })
 

@@ -282,3 +282,12 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   `api/hooks/playback_sessions.hooks.ts`): the Transcoding page gets a "Video conversion" section
   with the server's self-check, the slots in use, the temperatures, the limit and the four heat
   temperatures (saved with the mediastream settings; untouched defaults stay unset).
+- **Auto plays the original when the connection carries it** (test-server run; new `auto` rung in
+  `domain/decide.go`, `domain/reasons.go`; `playbacksession/service.go`,
+  `webapi/playback_sessions.go`; Seanime's web player `native-player.tsx`, new
+  `original-stall.ts`, `playback-quality.ts`): Auto used to convert every time; it now copies the
+  original (no GPU) into a playback session when the browser's bandwidth hint is at least 1.5
+  times the file's bitrate, or when either is unknown, and the player asks the server to convert
+  (`PATCH {originalStalled: true}`) as soon as that original stalls. Tests in
+  `domain/decide_test.go`, `playbacksession/service_test.go`, `original-stall.test.ts`,
+  `playback-quality.test.ts`; see `docs/features/browser-playback.md`.

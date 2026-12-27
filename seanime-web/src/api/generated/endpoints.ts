@@ -2026,7 +2026,7 @@ export const API_ENDPOINTS = {
         /**
          *  @description
          *  Route changes a playback session's audio track or quality.
-         *  The server decides again for the same file and device; the answer has the new link.
+         *  The server decides again for the same file and device; the answer has the new link. originalStalled: Auto's original stalled in the player, so Auto converts from now on in this session.
          */
         PatchPlaybackSession: {
             key: "PLAYBACK-SESSIONS-patch-playback-session",

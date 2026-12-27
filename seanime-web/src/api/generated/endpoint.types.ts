@@ -1833,6 +1833,7 @@ export type GetPlaybackSession_Variables = {
 export type PatchPlaybackSession_Variables = {
     audioTrack?: number
     quality?: string
+    originalStalled?: boolean
 }
 
 /**

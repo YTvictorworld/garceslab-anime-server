@@ -220,7 +220,7 @@ func (s *Service) Choose(ctx context.Context, req ChooseRequest) (Choice, error)
 func (s *Service) decide(ctx context.Context, id string, desc domain.Source, p domain.ClientProfile, req domain.Request, allowDirect, wait bool, onQueue func(int)) (domain.Decision, string, func(), error) {
 	ladder := domain.DefaultLadder()
 	if !allowDirect {
-		ladder = domain.Ladder{domain.RemuxRung, domain.AudioRung, domain.FullRung}
+		ladder = domain.CopyLadder()
 	}
 	d, err := ladder.Decide(desc, p, req)
 	if err != nil {
@@ -284,6 +284,9 @@ func firstReason(d domain.Decision) string {
 type PatchRequest struct {
 	AudioTrack *int64
 	Quality    *string
+	// OriginalStalled says Auto's original stalled on the device: Auto converts from then on in
+	// this session (it is kept with the session's request; false changes nothing).
+	OriginalStalled bool
 }
 
 // Patch decides again for the same file and device: the session is reopened on the converter
@@ -317,6 +320,9 @@ func (s *Service) Patch(ctx context.Context, id, clientID string, p PatchRequest
 			return View{}, badRequest(fmt.Sprintf("Unknown quality %q.", *p.Quality), domain.ErrUnknownQuality)
 		}
 		req.Quality = q
+	}
+	if p.OriginalStalled {
+		req.OriginalStalled = true
 	}
 	d, notice, release, err := s.decide(ctx, id, desc, profile, req, false, false, nil)
 	if err != nil {

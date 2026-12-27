@@ -5734,7 +5734,7 @@
       "HandlePatchPlaybackSession",
       "",
       "\t@summary changes a playback session's audio track or quality.",
-      "\t@desc The server decides again for the same file and device; the answer has the new link.",
+      "\t@desc The server decides again for the same file and device; the answer has the new link. originalStalled: Auto's original stalled in the player, so Auto converts from now on in this session.",
       "\t@returns webapi.PlaybackSession",
       "\t@param id - string - true - \"The session id\"",
       "\t@route /api/v1/playback/sessions/{id} [PATCH]",
@@ -5745,7 +5745,7 @@
     "api": {
       "summary": "changes a playback session's audio track or quality.",
       "descriptions": [
-        "The server decides again for the same file and device; the answer has the new link."
+        "The server decides again for the same file and device; the answer has the new link. originalStalled: Auto's original stalled in the player, so Auto converts from now on in this session."
       ],
       "endpoint": "/api/v1/playback/sessions/{id}",
       "methods": [
@@ -5780,6 +5780,15 @@
           "goType": "string",
           "usedStructType": "",
           "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "OriginalStalled",
+          "jsonName": "originalStalled",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
           "required": false,
           "descriptions": []
         }

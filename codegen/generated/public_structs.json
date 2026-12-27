@@ -67484,6 +67484,15 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "OriginalStalled",
+        "jsonName": "OriginalStalled",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -72073,6 +72082,15 @@
         "typescriptType": "Playback_Quality",
         "usedTypescriptType": "Playback_Quality",
         "usedStructName": "modules/playback/domain.Quality",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "OriginalStalled",
+        "jsonName": "OriginalStalled",
+        "goType": "bool",
+        "typescriptType": "boolean",
         "required": true,
         "public": true,
         "comments": []
