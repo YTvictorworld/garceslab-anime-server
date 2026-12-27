@@ -25,7 +25,7 @@ func TestRequestLogHidesTheAddressSecrets(t *testing.T) {
 		BeforeNext: func(c echo.Context) { c.Set(requestStartKey, time.Now()) }, AfterNextEnricher: requestLogFields}))
 	e.GET("/api/v1/directstream/att/:name", func(c echo.Context) error { return c.String(http.StatusOK, "font") })
 
-	const token = "eyJhbGciOiJIUzI1NiJ9.SECRETSECRETSECRETSECRET.abcdefghijklmnop"
+	token := "FAKE-PLAYBACK-TOKEN-" + strings.Repeat("SECRET", 6) // built here: not a literal secret scanners flag
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/directstream/att/Font.ttf?id=7&token="+token, nil)
 	req.Header.Set("Referer", "http://192.0.2.1/player?token="+token)
 	rec := httptest.NewRecorder()
