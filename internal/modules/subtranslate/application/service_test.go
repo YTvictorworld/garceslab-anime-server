@@ -507,3 +507,35 @@ func TestMemoryWithFormatLeftoversIsTranslatedAgain(t *testing.T) {
 	require.NotEmpty(t, m[line0])
 	require.NotContains(t, m[line0], "],[", "the memory is overwritten with the new translation")
 }
+
+// #378: a translation finished before the ASS fix, made from the raw fields of a short-format
+// track ("1,0,Default,..."), was served for ever. It is deleted when its file is asked for again
+// and made anew; a clean finished translation is kept.
+func TestStaleASSTranslationIsMadeAgain(t *testing.T) {
+	h := newHarness(t)
+	f := file(120)
+	h.ext.add(f, english(), 10)
+	st := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
+	h.waitDone(st.JobID)
+
+	// Clean: asked again, the same job.
+	again := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
+	require.Equal(t, st.JobID, again.JobID)
+
+	// Made from raw fields (as before the fix): its saved source lines hold them.
+	src, ok, err := h.files.LoadSource(st.JobID)
+	require.NoError(t, err)
+	require.True(t, ok)
+	for i := range src.Lines {
+		src.Lines[i].Text = fmt.Sprintf("%d,0,Default,%s", i+1, src.Lines[i].Text)
+	}
+	require.NoError(t, h.files.SaveSource(st.JobID, src))
+	// A new service (as after the update): nothing remembered.
+	h.stop()
+	h.start()
+	redo := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
+	require.NotEqual(t, st.JobID, redo.JobID, "a new job")
+	_, err = h.store.GetJob(context.Background(), st.JobID)
+	require.Error(t, err, "the stale job is gone")
+	h.waitDone(redo.JobID)
+}
