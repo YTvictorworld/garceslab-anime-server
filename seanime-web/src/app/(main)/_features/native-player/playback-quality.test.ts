@@ -2,6 +2,7 @@ import type { Playback_PlaybackSession } from "@/api/generated/types"
 import { describe, expect, it } from "vitest"
 import {
     aboutMbps,
+    hlsBufferConfig,
     autoPlaysOriginal,
     chosenQuality,
     defaultQualityFor,
@@ -258,5 +259,13 @@ describe("reloading after a quality change", () => {
         expect(shouldReloadAfterChange(false, stillBusy, "auto", current)).toBe(true)
         // A retry that got a converted tier reloads.
         expect(shouldReloadAfterChange(true, session({ quality: "auto", playUrl: "/api/v1/playback/hls/s1/master.m3u8?token=c&r=2" }), "auto", current)).toBe(true)
+    })
+})
+
+describe("hls.js's buffer for a playback session", () => {
+    it("stays near a minute (it buffered minutes of 480p, and the server converted them)", () => {
+        expect(hlsBufferConfig("{{SERVER_URL}}/api/v1/playback/hls/s1/master.m3u8?token=t&r=0")).toEqual({ maxBufferLength: 30, maxMaxBufferLength: 60 })
+        expect(hlsBufferConfig("/api/v1/mediastream/transcode/master.m3u8")).toEqual({})
+        expect(hlsBufferConfig(undefined)).toEqual({})
     })
 })

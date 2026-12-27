@@ -2,7 +2,7 @@ import { vc_audioManager } from "@/app/(main)/_features/video-core/video-core"
 import { hasStartupGap } from "@/app/(main)/_features/video-core/_lib/hls-buffer"
 import { getPreferredHlsQualityLevel } from "@/app/(main)/_features/video-core/_lib/hls-quality"
 import { vc_autoPlayVideoAtom } from "@/app/(main)/_features/video-core/video-core.atoms"
-import { tierFromPlaylistUrl } from "@/app/(main)/_features/native-player/playback-quality"
+import { hlsBufferConfig, tierFromPlaylistUrl } from "@/app/(main)/_features/native-player/playback-quality"
 import { logger } from "@/lib/helpers/debug"
 import Hls, { ErrorData, Events, Level } from "hls.js"
 import { atom, useAtomValue } from "jotai"
@@ -129,6 +129,7 @@ export function useVideoCoreHls({
                 enableWorker: true,
                 lowLatencyMode: false,
                 backBufferLength: 90,
+                ...hlsBufferConfig(streamUrl), // a playback session buffers about a minute (#100)
                 enableWebVTT: true,
                 renderTextTracksNatively: false, // don't use native text tracks for subtitles
             })

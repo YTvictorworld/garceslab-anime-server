@@ -39,6 +39,7 @@ func (k PipelineKind) String() string {
 // head represents an ffmpeg process encoding segments
 type head struct {
 	segment int32              // Current segment (updated as ffmpeg writes segments).
+	first   int32              // First segment of this head's work (its start).
 	end     int32              // First segment NOT included in this head's work.
 	cmd     *exec.Cmd          // The ffmpeg process.
 	stdin   io.WriteCloser     // Used to gracefully quit ffmpeg via "q".
@@ -69,6 +70,9 @@ type Pipeline struct {
 	// lastRequested is the segment the player asked for last: it and the next three are never
 	// removed to stay within the disk caps.
 	lastRequested atomic.Int32
+
+	// pacedPrefetching is true while a paced prefetch's head is starting (pacing.go): one at a time.
+	pacedPrefetching atomic.Bool
 
 	// reuseKey names the pipeline's quality or audio track in the session's record of finished
 	// segments (Session.completed), shared by every pipeline of that quality or track.
@@ -461,6 +465,12 @@ func (p *Pipeline) prefetch(current int32) {
 	p.headsMu.RLock()
 	defer p.headsMu.RUnlock()
 
+	if p.session.Remote {
+		// A paced session (pacing.go) prefetches by its own rule.
+		p.pacedPrefetchLocked(current, length)
+		return
+	}
+
 	for i := current + 1; i <= min(current+lookAhead, length-1); i++ {
 		if p.segments.IsReady(i) {
 			continue
@@ -551,7 +561,7 @@ func (p *Pipeline) runHead(ctx context.Context, start int32) error {
 	}
 	p.activeHeadsWg.Add(1)
 	encoderID := len(p.heads)
-	p.heads = append(p.heads, head{segment: start, end: end, cancel: headCancel})
+	p.heads = append(p.heads, head{segment: start, first: start, end: end, cancel: headCancel})
 	p.headsMu.Unlock()
 	// Until its ffmpeg is registered, any way out (a panic too) frees the head's slot: a slot
 	// left as {segment, end, cmd: nil} looks like an encoder working on that range, so requests

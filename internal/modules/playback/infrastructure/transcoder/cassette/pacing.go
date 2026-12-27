@@ -1,6 +1,10 @@
 package cassette
 
-import "fmt"
+import (
+	"fmt"
+
+	"seanime/internal/util"
+)
 
 // Pacing a playback session's ffmpeg (#100, found on the test server): a head used to convert its
 // whole range (100 segments, 3 to 7 minutes of video) as fast as it could. NVENC converts 6 to
@@ -63,4 +67,48 @@ func (p *Pipeline) pacedEnd(start, end int32) int32 {
 		}
 	}
 	return end
+}
+
+// pacedPrefetchSeconds is how near the end of the head serving the player's requests they must
+// come before the next head starts (seconds of video).
+const pacedPrefetchSeconds = 30
+
+// pacedPrefetchLocked is a paced session's prefetch (headsMu held for reading): the next head
+// starts only when the player's requests come within pacedPrefetchSeconds of the end of the head
+// serving them, and only if no head runs beyond it already: at most one head ahead. Seanime's rule
+// (a look-ahead that grows with the request rate, up to 30 segments) started the head after next
+// each time a head finished, and with hls.js buffering minutes ahead the converter ran 5 to 9
+// minutes ahead of the viewer (test-server run, review of #376).
+func (p *Pipeline) pacedPrefetchLocked(current, length int32) {
+	cover := -1
+	for i, h := range p.heads {
+		if h.segment >= 0 && h.first <= current && current < h.end {
+			if cover < 0 || h.end > p.heads[cover].end {
+				cover = i
+			}
+		}
+	}
+	if cover < 0 {
+		return // no head serves these requests: the next request starts one
+	}
+	end := p.heads[cover].end
+	if end >= length || p.segments.IsReady(end) {
+		return
+	}
+	for i, h := range p.heads {
+		if i != cover && h.segment >= 0 && h.first >= end-1 {
+			return // one head ahead already
+		}
+	}
+	if p.session.Keyframes.Get(end)-p.session.Keyframes.Get(current) > pacedPrefetchSeconds {
+		return // not near the end yet
+	}
+	if !p.pacedPrefetching.CompareAndSwap(false, true) {
+		return // another request's prefetch is starting it
+	}
+	go func(s int32) {
+		defer p.pacedPrefetching.Store(false)
+		defer util.RecoverInModule(panicModule)
+		_ = p.runHead(p.ctx, s)
+	}(end)
 }

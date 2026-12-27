@@ -212,3 +212,14 @@ export function shouldReloadAfterChange(
     // The revision, not the whole link: the link's token is signed again on every answer.
     return playUrlRevision(answer.playUrl) !== playUrlRevision(currentStreamUrl)
 }
+
+/**
+ * hls.js's buffer for a stream (#100, test-server run): hls.js buffers up to maxBufferSize (60 MB)
+ * worth of a low-bitrate tier, more than five minutes of 480p, and the server converts what it is
+ * asked for, so a playback session ran minutes ahead of the viewer. A playback session's buffer
+ * stays near a minute; other HLS streams keep hls.js's defaults.
+ */
+export function hlsBufferConfig(url: string | null | undefined): { maxBufferLength?: number, maxMaxBufferLength?: number } {
+    if (!(url ?? "").includes("/api/v1/playback/hls/")) return {}
+    return { maxBufferLength: 30, maxMaxBufferLength: 60 }
+}

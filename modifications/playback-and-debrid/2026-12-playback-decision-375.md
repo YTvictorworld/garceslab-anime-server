@@ -328,3 +328,11 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   within a minute of a paced conversion; it is now paced by media time: at most 60 s of video
   ahead of the player (the media time of a byte position from the file's Cues), without Cues 3
   times the average bitrate after a 120 s burst. Tests in `playbacksessions/paced_reader_test.go`.
+- **The converter starts its next part only near the end of the current one** (test-server run;
+  Seanime's cassette `pipeline.go` prefetch, `pacing.go`; the web player's `video-core-hls.ts`,
+  `playback-quality.ts`): a paced session's next head starts when the requests come within 30 s of
+  the end of the head serving them, at most one head ahead, instead of Seanime's growing
+  look-ahead; hls.js buffers about a minute of a playback session instead of up to 60 MB. The
+  subtitle side channel's allowed media time grows at twice the wall clock (players at up to 2x).
+  Tests in `pacing_test.go` (`TestPacedPrefetchStartsTheNextHeadNearTheEndOnly`),
+  `playback-quality.test.ts`, `paced_reader_test.go`.

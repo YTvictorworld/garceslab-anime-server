@@ -78469,6 +78469,17 @@
         "comments": []
       },
       {
+        "name": "pacedPrefetching",
+        "jsonName": "pacedPrefetching",
+        "goType": "atomic.Bool",
+        "typescriptType": "Bool",
+        "usedTypescriptType": "Bool",
+        "usedStructName": "atomic.Bool",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "reuseKey",
         "jsonName": "reuseKey",
         "goType": "string",

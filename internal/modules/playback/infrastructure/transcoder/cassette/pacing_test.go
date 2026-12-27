@@ -207,3 +207,61 @@ read -r _ || true`)
 	// further ahead is Seanime's rule, in seconds, and not the request's.)
 	require.NotContains(t, strings.Fields(string(b)), "1", "no new head for the next segment")
 }
+
+// Test-server run (review of #376): Seanime's prefetch, a look-ahead that grows with the request
+// rate, started the next head a minute or more before the player's requests reached the current
+// head's end, and with hls.js buffering minutes ahead the converter ran 5 to 9 minutes ahead. A
+// paced session starts the next head only when the requests come within 30 s of the end of the
+// head serving them, and never more than one head ahead.
+func TestPacedPrefetchStartsTheNextHeadNearTheEndOnly(t *testing.T) {
+	starts := filepath.Join(t.TempDir(), "starts")
+	// A head lists the first 85 segments of its range at once, then is slow (paced).
+	ffmpeg := writeScript(t, "ffmpeg", `out=""; start=0; prev=""
+for a in "$@"; do
+	if [ "$prev" = "-segment_start_number" ]; then start=$a; fi
+	prev=$a; out=$a
+done
+echo "$start" >> '`+starts+`'
+s=$start; while [ $s -lt $((start + 85)) ]; do f=$(printf "$out" "$s"); : > "$f"; echo "${f##*/}"; s=$((s + 1)); done
+read -r _ || true`)
+	c := newTestCassette(t, ffmpeg, writeScript(t, "ffprobe", sixKeyframes))
+	var kf []float64
+	for i := range 600 {
+		kf = append(kf, float64(2*i))
+	}
+	src := remoteSource("session-prefetch", "http://127.0.0.1:43999/source/session-prefetch?k=FAKEsecret")
+	src.Remote = true
+	src.Keyframes = kf
+	get := func(seg int32) {
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		_, err := c.SessionVideoSegment(ctx, src, P480, seg, "client")
+		require.NoError(t, err, "segment %d", seg)
+	}
+	heads := func() []string {
+		b, err := os.ReadFile(starts)
+		require.NoError(t, err)
+		return strings.Fields(string(b))
+	}
+
+	// The first head covers segments 0-89 (180 s) and has listed 85 of them. Requests 60 s
+	// from its end: no next head.
+	get(0)
+	time.Sleep(300 * time.Millisecond) // the fake head lists its 85 segments
+	for _, seg := range []int32{1, 2, 30, 60} {
+		get(seg)
+	}
+	time.Sleep(100 * time.Millisecond)
+	require.Equal(t, []string{"0"}, heads(), "a minute from the end: nothing more")
+
+	// 20 s from its end: the next head (segment 90, its pre-segment 89).
+	get(80)
+	require.Eventually(t, func() bool { return len(heads()) == 2 }, 2*time.Second, 10*time.Millisecond)
+	require.Equal(t, []string{"0", "89"}, heads())
+
+	// More requests near the end: no second head ahead.
+	get(81)
+	get(84)
+	time.Sleep(100 * time.Millisecond)
+	require.Equal(t, []string{"0", "89"}, heads(), "one head ahead at most")
+}
