@@ -113,16 +113,22 @@ func (l *PlaybackLane) AcquireFor(p *Profile, clientID string) error {
 // renewed the lane since, and if nothing plays through the server right now. release reports
 // whether it freed the lane; calling it more than once is harmless.
 func (l *PlaybackLane) AcquireForStart(p *Profile, clientID string) (release func() bool, err error) {
+	release, _, err = l.AcquireForStartGen(p, clientID)
+	return release, err
+}
+
+// AcquireForStartGen implements profiles.PlaybackLane.
+func (l *PlaybackLane) AcquireForStartGen(p *Profile, clientID string) (release func() bool, gen uint64, err error) {
 	wasFree, gen, err := l.acquire(p, clientID)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	return func() bool {
 		if !wasFree {
 			return false
 		}
 		return l.releaseGen(gen)
-	}, nil
+	}, gen, nil
 }
 
 // acquire takes the lane and reports whether it was free before and the acquisition's number.

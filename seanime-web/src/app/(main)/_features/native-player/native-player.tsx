@@ -653,6 +653,8 @@ export function NativePlayer() {
                 const r = restartForPlaying()
                 if (!info || info.id !== directStallId || !r) return
                 const network = await currentNetwork()
+                // The first network question can take a moment: another episode may play by then.
+                if (stateRef.current.playbackInfo?.id !== directStallId) return
                 const already = stallRestartedRef.current === episodeKey(info)
                 const action = already ? { kind: "hint" as const } : directStallAction(loadChosenQuality(browserStorage(), networkClass(network)))
                 if (action.kind === "hint") {

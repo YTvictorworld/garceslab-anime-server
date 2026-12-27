@@ -53,6 +53,9 @@ type PlaybackLane interface {
 	// again, only if this call took it while it was free and nobody took it since (true when it
 	// did).
 	AcquireForStart(p *Profile, clientID string) (release func() bool, err error)
+	// AcquireForStartGen is AcquireForStart that also returns the lane's generation this call
+	// took (for ReleaseIfIdle: read afterwards, another start could have renewed it already).
+	AcquireForStartGen(p *Profile, clientID string) (release func() bool, gen uint64, err error)
 	// ActiveOwner reports whether a relayed playback holds the lane right now, and its owner.
 	ActiveOwner() (*Profile, bool)
 	// Owner returns the profile that owns the lane (nil if none); OwnerID its id (0).

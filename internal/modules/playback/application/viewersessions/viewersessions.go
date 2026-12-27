@@ -254,13 +254,13 @@ func (s *Service) relayClaim(ctx context.Context, clientID string) func() (func(
 		if lane == nil {
 			return func() {}, nil
 		}
-		release, err := lane.AcquireForStart(profiles.FromContext(ctx), clientID)
+		release, gen, err := lane.AcquireForStartGen(profiles.FromContext(ctx), clientID)
 		if err != nil {
 			return nil, err
 		}
 		free := s.laneReleaser(clientID, release)
 		s.claimMu.Lock()
-		s.claimer, s.claimProfile, s.claimGen = clientID, profiles.FromContext(ctx), lane.Generation()
+		s.claimer, s.claimProfile, s.claimGen = clientID, profiles.FromContext(ctx), gen
 		s.claimMu.Unlock()
 		return func() {
 			s.claimMu.Lock()
