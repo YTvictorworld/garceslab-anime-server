@@ -554,3 +554,15 @@ func TestEventsReachOnlyTheDevicesWatchingTheJob(t *testing.T) {
 	}
 }
 
+// Test server: the same file got two translation jobs, one from an auto-selected start (with
+// the file's path) and one from a hand-picked start (without it). Both find the same job now.
+func TestTheSameFileWithAndWithoutItsPathIsOneJob(t *testing.T) {
+	h := newHarness(t)
+	f := file(140)
+	h.ext.add(f, english(), 20)
+	auto := h.svc.StreamStatus(context.Background(), req(f, 1, "tv1"))
+	byHand := req(f, 1, "tv1")
+	byHand.FilePath = ""
+	picked := h.svc.StreamStatus(context.Background(), byHand)
+	require.Equal(t, auto.JobID, picked.JobID)
+}

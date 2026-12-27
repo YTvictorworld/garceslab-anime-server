@@ -278,6 +278,9 @@ episode ahead also needs the profile's automatic translation.
 
 ## How it works (server)
 
+0. **The file.** A job belongs to a file: its debrid service, info hash and file id (the file's
+   path only when there is no file id; an auto-selected start sends the path and a hand-picked
+   one doesn't, which gave the same file two jobs before the database's version 2 rekeyed them).
 1. **Decision.** The file's subtitle tracks come from the release's track probe cache, or from
    the file's header (≤ 2 MB). A complete Spanish track means nothing to do and no record. Else
    the best text track is chosen: complete before forced or signs, by language order, ASS before

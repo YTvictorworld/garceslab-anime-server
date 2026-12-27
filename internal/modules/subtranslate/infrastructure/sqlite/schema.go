@@ -3,7 +3,36 @@
 // settings. It is a separate file, so no other database changes.
 package sqlite
 
-import "seanime/internal/shared/sqlitex"
+import (
+	"seanime/internal/modules/subtranslate/domain"
+	"seanime/internal/shared/sqlitex"
+
+	"gorm.io/gorm"
+)
+
+// rekeyFiles recomputes every job's file key without its file path (domain.FileRef.Key): the
+// jobs a start with the path and one without made for the same file are found by both, and no
+// finished translation is lost. The result keys stay as they are (unique, opaque).
+func rekeyFiles(tx *gorm.DB) error {
+	type row struct {
+		ID       string
+		Provider string
+		InfoHash string
+		FileID   string
+		FilePath string
+	}
+	var rows []row
+	if err := tx.Raw(`SELECT id, provider, info_hash, file_id, file_path FROM subtitle_jobs`).Scan(&rows).Error; err != nil {
+		return err
+	}
+	for _, r := range rows {
+		key := domain.FileRef{Provider: r.Provider, InfoHash: r.InfoHash, FileID: r.FileID, FilePath: r.FilePath}.Key()
+		if err := tx.Exec(`UPDATE subtitle_jobs SET file_key = ? WHERE id = ?`, key, r.ID).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
 // FileName is the database file in the data folder.
 const FileName = "subtranslate.db"
@@ -14,6 +43,7 @@ func Schema() sqlitex.ModuleSchema {
 		Module: "subtranslate",
 		Migrations: []sqlitex.Migration{
 			{Version: 1, Name: "jobs, requests, glossary, translation memory, airing queue, settings", Apply: sqlitex.ExecAll(schemaV1()...)},
+			{Version: 2, Name: "file keys without the file path", Apply: rekeyFiles},
 		},
 	}
 }
