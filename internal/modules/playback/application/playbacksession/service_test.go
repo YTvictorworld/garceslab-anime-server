@@ -943,3 +943,89 @@ func TestPatchBetweenAutoAndOriginalOnTheSameCopyKeepsTheSession(t *testing.T) {
 	require.Equal(t, noticeBusy, v.Notice)
 	require.Contains(t, v.PlayURL, "&r=0", "the copied stream goes on")
 }
+
+// Test-server run (#100, HIGH): a session started without a slot kept a stand-in "release", so a
+// later patch to a converted quality took a slot and dropped it: closing the player left the
+// slot held until a restart ("converting other videos" for every later start). Each path now
+// gives the slot back exactly once.
+func TestConversionSlotIsGivenBackOnEveryPath(t *testing.T) {
+	eac3 := h264(domain.AudioStream{Codec: domain.AudioEAC3, Channels: 6, Default: true})
+	q := func(s string) *string { return &s }
+
+	t.Run("original (audio converted), then 720p, then the player closes", func(t *testing.T) {
+		b := &fakeBudget{}
+		h := withBudget(t, eac3, b)
+		c, err := choose(t, h, "original", domain.NetworkLAN, true)
+		require.NoError(t, err)
+		require.Equal(t, domain.PathAudio, c.Decision.Path)
+		require.Zero(t, b.holding())
+		v, err := h.svc.Patch(context.Background(), c.Session.SessionID, "laptop", PatchRequest{Quality: q("720p")})
+		require.NoError(t, err)
+		require.Equal(t, domain.PathFull, v.Decision.Path)
+		require.Equal(t, 1, b.holding())
+		require.NoError(t, h.svc.Delete(c.Session.SessionID, "laptop"))
+		require.Zero(t, b.holding(), "the slot is given back when the session ends")
+	})
+
+	t.Run("Auto stepped down, upgraded by the 30 s retry, then idle", func(t *testing.T) {
+		b := &fakeBudget{err: ErrConversionBusy}
+		h := withBudget(t, eac3, b)
+		c, err := chooseAway(t, h, "auto", 3800, true)
+		require.NoError(t, err)
+		require.Equal(t, noticeBusy, c.Notice)
+		b.mu.Lock()
+		b.err = nil
+		b.mu.Unlock()
+		v, err := h.svc.Patch(context.Background(), c.Session.SessionID, "laptop", PatchRequest{Quality: q("auto")})
+		require.NoError(t, err)
+		require.Equal(t, domain.PathFull, v.Decision.Path)
+		require.Equal(t, 1, b.holding())
+		h.advance(IdleLifetime)
+		h.svc.EndIdle()
+		require.Zero(t, b.holding())
+	})
+
+	t.Run("converted, then back to the original, then converted again", func(t *testing.T) {
+		b := &fakeBudget{}
+		h := withBudget(t, eac3, b)
+		c, err := chooseAway(t, h, "720p", 3800, false)
+		require.NoError(t, err)
+		id := c.Session.SessionID
+		_, err = h.svc.Patch(context.Background(), id, "laptop", PatchRequest{Quality: q("original")})
+		require.NoError(t, err)
+		require.Zero(t, b.holding(), "a plan without conversion frees it")
+		_, err = h.svc.Patch(context.Background(), id, "laptop", PatchRequest{Quality: q("480p")})
+		require.NoError(t, err)
+		require.Equal(t, 1, b.holding())
+		h.svc.Close()
+		require.Zero(t, b.holding())
+	})
+}
+
+// Patches and ends racing on many sessions leave no slot held (run with -race).
+func TestConversionSlotsRace(t *testing.T) {
+	b := &fakeBudget{}
+	h := withBudget(t, h264(domain.AudioStream{Codec: domain.AudioEAC3, Channels: 6, Default: true}), b)
+	var wg sync.WaitGroup
+	for i := range 8 {
+		client := fmt.Sprintf("c%d", i)
+		c, err := h.svc.Choose(context.Background(), ChooseRequest{ClientID: client, Link: "x", Profile: chrome(),
+			Quality: "original", Network: domain.NetworkLAN, AllowDirect: true})
+		require.NoError(t, err)
+		id := c.Session.SessionID
+		for j, quality := range []string{"720p", "original", "480p", "auto", "1080p"} {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				qq := quality
+				_, _ = h.svc.Patch(context.Background(), id, client, PatchRequest{Quality: &qq})
+				if j == 4 {
+					_ = h.svc.Delete(id, client)
+				}
+			}()
+		}
+	}
+	wg.Wait()
+	h.svc.Close()
+	require.Zero(t, b.holding())
+}

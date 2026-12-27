@@ -163,12 +163,17 @@ func (s *Service) Choose(ctx context.Context, req ChooseRequest) (Choice, error)
 		src.Close()
 		return Choice{}, err
 	}
-	if release == nil {
-		release = func() {}
+	// release stays nil when no slot was taken: sess.release is the session's slot or nil, never a
+	// stand-in, or Patch would take a nil-looking session for one holding a slot and drop the slot
+	// a later conversion takes (it stayed held until a restart).
+	freeSlot := func() {
+		if release != nil {
+			release()
+		}
 	}
 	s.log(id, req.ClientID, profile, req.Network, desc, d, notice)
 	if d.Path == domain.PathDirect {
-		release()
+		freeSlot()
 		metadata := src.Metadata()
 		src.Close()
 		return Choice{Decision: d, Notice: notice, Metadata: metadata}, nil
@@ -181,7 +186,7 @@ func (s *Service) Choose(ctx context.Context, req ChooseRequest) (Choice, error)
 	}
 	sess.key = sessionKey(id, 0)
 	if err := s.opts.Transcoder.Open(sess.key, src.Input(), desc, d); err != nil {
-		release()
+		freeSlot()
 		src.Close()
 		return Choice{}, conversionUnavailable(firstReason(d))
 	}
@@ -194,7 +199,7 @@ func (s *Service) Choose(ctx context.Context, req ChooseRequest) (Choice, error)
 		s.mu.Unlock()
 		sess.subtitles.Close()
 		s.opts.Transcoder.Close(sess.key)
-		release()
+		freeSlot()
 		src.Close()
 		return Choice{}, sessionEnded()
 	}
@@ -346,7 +351,8 @@ func (s *Service) Patch(ctx context.Context, id, clientID string, p PatchRequest
 	if s.sessions[id] == sess && samePlan(sess.decision, d) {
 		sess.request, sess.decision, sess.notice = req, d, notice
 		sess.lastUsed = s.opts.Now()
-		if release != nil && sess.release == nil {
+		if release != nil {
+			// The session's slot (the budget hands the same one to the same session): kept.
 			sess.release = release
 		}
 		view := s.viewLocked(sess)
@@ -382,7 +388,7 @@ func (s *Service) Patch(ctx context.Context, id, clientID string, p PatchRequest
 	// returns the same slot), a plan without conversion frees it.
 	var free func()
 	switch {
-	case d.Path.NeedsConversion() && sess.release == nil:
+	case d.Path.NeedsConversion() && release != nil:
 		sess.release = release
 	case !d.Path.NeedsConversion() && sess.release != nil:
 		free, sess.release = sess.release, nil
