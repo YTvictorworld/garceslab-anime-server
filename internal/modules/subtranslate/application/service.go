@@ -59,6 +59,8 @@ type Service struct {
 	checked      time.Time
 	models       []string
 	live         map[string]*liveJob
+	// cleanASSJobs are finished ASS jobs whose source lines were checked clean (stale_ass.go).
+	cleanASSJobs map[string]bool
 	running      int
 	extractN     int
 	started      bool
