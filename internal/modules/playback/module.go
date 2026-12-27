@@ -84,6 +84,8 @@ type Deps struct {
 	FileCacher *filecache.Cacher
 	// TrackProbeCacheDir keeps the MKV track lists read by the subtitle-aware auto-select.
 	TrackProbeCacheDir string
+	// DataDir is the app data folder: the transcoder's folder before its settings are loaded.
+	DataDir string
 	// Releases are the releases module's services (nil: streams can't choose a release).
 	Releases releases.Releases
 	// Viewers returns the viewer sessions registry and Lane the relayed playback lane (both nil
@@ -350,6 +352,7 @@ func New(deps Deps) *Module {
 			WSEventManager:       deps.WSEventManager,
 			FileCacher:           deps.FileCacher,
 			MediacoreCoordinator: coordinator,
+			DataDir:              deps.DataDir,
 		}),
 		sessions: viewersessions.New(viewersessions.Ports{
 			Viewers: deps.Viewers,

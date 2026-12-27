@@ -242,6 +242,7 @@ func newPlayback(deps core.PlaybackDeps) *core.PlaybackParts {
 		Providers:              deps.Providers,
 		FileCacher:             deps.FileCacher,
 		TrackProbeCacheDir:     deps.TrackProbeCacheDir,
+		DataDir:                deps.DataDir,
 		Releases:               deps.Releases,
 		Viewers:                deps.Viewers,
 		Lane:                   deps.Lane,

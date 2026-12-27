@@ -5999,6 +5999,15 @@
         "comments": []
       },
       {
+        "name": "DataDir",
+        "jsonName": "DataDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "Releases",
         "jsonName": "Releases",
         "goType": "releases.Releases",
@@ -79980,6 +79989,17 @@
         ]
       },
       {
+        "name": "dataDir",
+        "jsonName": "dataDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": false,
+        "comments": [
+          " the app data folder (playbackDir's fallback)"
+        ]
+      },
+      {
         "name": "playbackMu",
         "jsonName": "playbackMu",
         "goType": "sync.Mutex",
@@ -80081,6 +80101,15 @@
         "usedTypescriptType": "Filecache_Cacher",
         "usedStructName": "filecache.Cacher",
         "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DataDir",
+        "jsonName": "DataDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
         "public": true,
         "comments": []
       }
@@ -83362,6 +83391,15 @@
       {
         "name": "TrackProbeCacheDir",
         "jsonName": "TrackProbeCacheDir",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "DataDir",
+        "jsonName": "DataDir",
         "goType": "string",
         "typescriptType": "string",
         "required": true,

@@ -274,7 +274,9 @@ type PlaybackDeps struct {
 	// FileCacher keeps the transcoder's media information (refactor step S-15 (d)).
 	FileCacher         *filecache.Cacher
 	TrackProbeCacheDir string
-	Releases           releases.Releases
+	// DataDir is the app data folder (the transcoder's fallback folder, #100).
+	DataDir  string
+	Releases releases.Releases
 	// Viewers returns the viewer sessions registry and Lane the relayed playback lane (nil
 	// without profiles); the module reads them on every call (refactor step S-15 (d)).
 	Viewers func() sessions.Registry

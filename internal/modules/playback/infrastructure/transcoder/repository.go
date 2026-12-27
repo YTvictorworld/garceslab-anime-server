@@ -35,6 +35,7 @@ type (
 		initMu       sync.Mutex
 		cacheDir     string // where attachments are stored
 		transcodeDir string // where stream segments are stored
+		dataDir      string // the app data folder (playbackDir's fallback)
 
 		// playbackCassette is the browsers' playback sessions' converter (playback_cassette.go),
 		// guarded by playbackMu.
@@ -56,6 +57,9 @@ type (
 		WSEventManager       events.WSEventManagerInterface
 		MediacoreCoordinator player.Coordinator
 		FileCacher           *filecache.Cacher
+		// DataDir is the app data folder: playbackDir's fallback before the transcode folder is
+		// known (#100).
+		DataDir string
 	}
 )
 
@@ -68,6 +72,7 @@ func NewRepository(opts *NewRepositoryOptions) *Repository {
 		mediacoreCoordinator: opts.MediacoreCoordinator,
 		fileCacher:           opts.FileCacher,
 		disk:                 cassette.NewDiskBudget(0, 0),
+		dataDir:              opts.DataDir,
 		mediaInfoExtractor:   videofile.NewMediaInfoExtractor(opts.FileCacher, opts.Logger),
 	}
 	ret.playbackManager = NewPlaybackManager(ret)

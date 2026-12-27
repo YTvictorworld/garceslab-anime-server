@@ -42,14 +42,19 @@ func (r *Repository) PlaybackCassette() (*cassette.Cassette, error) {
 	return c, nil
 }
 
-// playbackDir is the transcode folder (on the data volume, cache.transcodeDir), or a folder in
-// the system's temporary folder before the module is initialised.
+// playbackDir is the transcode folder (on the data volume, cache.transcodeDir). Before the
+// module is initialised it is that folder's default in the app data folder (on disk: the
+// system's temporary folder is a RAM disk in the container), and the system's temporary folder
+// only without a data folder (tests).
 func (r *Repository) playbackDir() string {
 	_, dir := r.dirs()
-	if dir == "" {
-		dir = filepath.Join(os.TempDir(), "garceslab-transcode")
+	switch {
+	case dir != "":
+		return dir
+	case r.dataDir != "":
+		return filepath.Join(r.dataDir, "cache", "transcode")
 	}
-	return dir
+	return filepath.Join(os.TempDir(), "garceslab-transcode")
 }
 
 // PlaybackSourcesDir is where the playback sessions' file cache goes (#100: the loopback source's
