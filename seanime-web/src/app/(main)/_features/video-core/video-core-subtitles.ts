@@ -6,7 +6,7 @@ import { VideoCore_VideoPlaybackInfo, VideoCore_VideoSubtitleTrack, VideoCoreSet
 import { logger } from "@/lib/helpers/debug"
 import { detectTrackLanguage } from "@/lib/helpers/language"
 import { assEventFields, pickDefaultSubtitleTrack } from "@/app/(main)/_features/video-core/video-core-subtitle-pick"
-import { eventsToPopulate, RenderedEvents, upsertAction } from "@/app/(main)/_features/video-core/video-core-rendered-events"
+import { eventsToPopulate, RenderedEvents, renderedForPopulate, stillCurrent, upsertAction } from "@/app/(main)/_features/video-core/video-core-rendered-events"
 import { getAssetUrl } from "@/lib/server/assets"
 import JASSUB from "jassub"
 import type { ASSEvent } from "jassub/dist/worker/util"
@@ -401,6 +401,8 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
             this._setRendererTrack(codecPrivate, trackNumber)
             // Apply customization to Default styles
             await this._applySubtitleCustomization()
+            // Garceslab Anime: another track was selected meanwhile: it draws its own events.
+            if (!stillCurrent(this.currentTrackNumber, trackNumber)) return
 
             this._populateEventTrack(trackNumber)
         }
@@ -1047,9 +1049,12 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
         // using the new settings logic
         if (this.libassRenderer) {
             await this.libassRenderer.ready
+            // Garceslab Anime: a newer selection replaced this track meanwhile: nothing to redraw.
+            if (!stillCurrent(this.currentTrackNumber, track)) return
             this._setRendererTrack(this.eventTracks[track]?.info.codecPrivate?.slice(0, -1) || this.defaultSubtitleHeader,
                 this.eventTracks[track] ? track : undefined)
             await this._applySubtitleCustomization()
+            if (!stillCurrent(this.currentTrackNumber, track)) return
         }
 
         // Re-run the selection logic to populate events
@@ -1075,8 +1080,7 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
 
         // The track was set just before (with an awaited customization in between). Translated
         // events (Seanime's translation) arrive out of order, so their places aren't tracked.
-        if (this.shouldTranslate) this.rendered = null
-        else if (this.rendered?.track !== trackNumber) this.rendered = new RenderedEvents(trackNumber)
+        this.rendered = renderedForPopulate(this.rendered, trackNumber, !!this.shouldTranslate)
         for (const [key, cached] of eventsToPopulate(this.rendered, trackEventMap.entries())) {
             if (this.shouldTranslate) {
                 if (cached.translatedAssEvent) {

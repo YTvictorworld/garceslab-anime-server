@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { eventsToPopulate, RenderedEvents, upsertAction } from "./video-core-rendered-events"
+import { eventsToPopulate, RenderedEvents, renderedForPopulate, stillCurrent, upsertAction } from "./video-core-rendered-events"
 
 describe("updating the subtitle track on screen in place", () => {
     it("remembers where each appended event went", () => {
@@ -73,5 +73,64 @@ describe("a line that arrives while the track is being set up", () => {
 
     it("without places (Seanime's translation on) everything is populated", () => {
         expect(eventsToPopulate(null, [["a", 1], ["b", 2]])).toEqual([["a", 1], ["b", 2]])
+    })
+})
+
+// Two selections overlapping within one customization await: selectTrack(E) sets E and waits,
+// selectTrack(T) sets T and waits, then E's wait ends first. The manager's steps, on a fake
+// renderer (setTrack empties it).
+describe("two subtitle tracks selected one right after the other", () => {
+    const E = 3
+    const T = 90001
+    const tracks: Record<number, string[]> = { [E]: ["e1", "e2", "e3"], [T]: ["t1", "t2"] }
+
+    function run(eResumesBeforeT: boolean) {
+        let renderer: string[] = []
+        let rendered: RenderedEvents | null = null
+        let current = -1
+        const setTrack = (n: number) => {
+            current = n
+            renderer = []
+            rendered = new RenderedEvents(n)
+        }
+        const resume = (n: number) => {
+            if (!stillCurrent(current, n)) return // the fix: a replaced selection draws nothing
+            rendered = renderedForPopulate(rendered, n, false)
+            for (const [k] of eventsToPopulate(rendered, tracks[n].map(k => [k, k] as [string, string]))) {
+                renderer.push(k)
+                if (rendered && rendered.track === current) rendered.appended(k)
+            }
+        }
+        setTrack(E) // selectTrack(E), then its await
+        setTrack(T) // selectTrack(T), then its await
+        if (eResumesBeforeT) {
+            resume(E)
+            resume(T)
+        } else {
+            resume(T)
+            resume(E)
+        }
+        return { renderer, rendered: rendered as RenderedEvents | null }
+    }
+
+    for (const order of [true, false]) {
+        it(`only the later track's lines are drawn, and its places are right (${order ? "older" : "newer"} wait ends first)`, () => {
+            const { renderer, rendered } = run(order)
+            expect(renderer).toEqual(["t1", "t2"])
+            expect(rendered?.track).toBe(T)
+            expect(rendered?.indexOf("t1")).toBe(0)
+            expect(rendered?.indexOf("t2")).toBe(1)
+            expect(upsertAction({ onScreen: true, existed: true, rendered, track: T, key: "t2" })).toBe("replace-in-place")
+        })
+    }
+
+    it("another track's record is never used: places unknown, a replacement redraws", () => {
+        const other = new RenderedEvents(E)
+        expect(renderedForPopulate(other, T, false)).toBeNull()
+        expect(renderedForPopulate(null, T, false)).toBeNull()
+        const own = new RenderedEvents(T)
+        expect(renderedForPopulate(own, T, false)).toBe(own)
+        expect(renderedForPopulate(own, T, true)).toBeNull()
+        expect(upsertAction({ onScreen: true, existed: true, rendered: null, track: T, key: "t1" })).toBe("redraw")
     })
 })

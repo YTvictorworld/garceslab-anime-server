@@ -51,3 +51,19 @@ export function eventsToPopulate<T>(rendered: RenderedEvents | null, entries: It
     }
     return out
 }
+
+/**
+ * The places a populate records into: the ones started at this track's setTrack. Another track's
+ * record (an overlapping selection set it), or none, gives null: places unknown, so a later
+ * replacement redraws the track instead of updating a wrong line. Translating (Seanime's own
+ * translation, out of order): null.
+ */
+export function renderedForPopulate(rendered: RenderedEvents | null, track: number, translating: boolean): RenderedEvents | null {
+    if (translating) return null
+    return rendered && rendered.track === track ? rendered : null
+}
+
+/** Whether a selection or reload still applies after its await (no newer selection replaced it). */
+export function stillCurrent(currentTrack: number, track: number): boolean {
+    return currentTrack === track
+}
