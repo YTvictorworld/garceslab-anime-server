@@ -117,10 +117,15 @@ function isEntry(value: unknown): value is PendingCompletionSave {
 }
 
 /** The stored queue: the saves, and when a save was last sent or cancelled (tombstones, epoch ms). */
-export type StoredCompletionQueue = { entries: PendingCompletionSave[], removed: Record<string, number> }
+export type StoredCompletionQueue = {
+    entries: PendingCompletionSave[]
+    removed: Record<string, number>
+    /** Written in the first format (a plain list, by a tab of an older version): no tombstones known. */
+    legacy: boolean
+}
 
 export function parseStoredCompletionQueue(json: string | null | undefined): StoredCompletionQueue {
-    const empty: StoredCompletionQueue = { entries: [], removed: {} }
+    const empty: StoredCompletionQueue = { entries: [], removed: {}, legacy: false }
     if (!json) return empty
     try {
         const parsed: unknown = JSON.parse(json)
@@ -133,7 +138,7 @@ export function parseStoredCompletionQueue(json: string | null | undefined): Sto
         for (const [key, at] of Object.entries(removedRaw)) {
             if (typeof at === "number") removed[key] = at
         }
-        return { entries: list.filter(isEntry).map(entry => ({ ...entry, key: completionSaveKey(entry) })), removed }
+        return { entries: list.filter(isEntry).map(entry => ({ ...entry, key: completionSaveKey(entry) })), removed, legacy: Array.isArray(parsed) }
     }
     catch {
         return empty
@@ -354,9 +359,10 @@ export function createCompletionSaveQueue(deps: CompletionSaveDeps): CompletionS
                 // Already queued: newer details, still one entry.
                 existing.malId = request.malId ?? existing.malId
                 existing.totalEpisodes = request.totalEpisodes || existing.totalEpisodes
-                // An explicit save of the episode isn't checked against the list any more.
+                // An explicit save of the episode isn't checked against the list any more, and is a
+                // new save: another tab's earlier cancel of it doesn't drop it.
                 if (!request.auto) existing.auto = false
-                storeEntry(existing)
+                if (!storeEntry(existing, !request.auto)) return key
             } else {
                 const entry = { ...request, key, createdAt: deps.now(), attempts: 0 }
                 entries.set(key, entry)
@@ -391,7 +397,7 @@ export function createCompletionSaveQueue(deps: CompletionSaveDeps): CompletionS
         },
         sync() {
             ensureLoaded()
-            const { entries: storedList, removed } = parseStoredCompletionQueue(deps.load())
+            const { entries: storedList, removed, legacy } = parseStoredCompletionQueue(deps.load())
             const stored = new Set(storedList.map(entry => entry.key))
             const lost: PendingCompletionSave[] = []
             for (const entry of Array.from(entries.values())) {
@@ -399,7 +405,9 @@ export function createCompletionSaveQueue(deps: CompletionSaveDeps): CompletionS
                     // Sent or cancelled by another tab. A request of ours still out finishes, but
                     // isn't stored, retried or reported (`cancelled` in run).
                     forgetLocal(entry.key)
-                } else if (!stored.has(entry.key)) {
+                } else if (!stored.has(entry.key) && !legacy) {
+                    // (Written by a tab of an older version: no tombstones to tell a lost save from a
+                    // sent one, so nothing is written back on that basis.)
                     // Lost when two tabs wrote at the same moment: this tab still holds it.
                     lost.push(entry)
                 }

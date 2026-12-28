@@ -48,8 +48,10 @@ it was a fixed 80 %.
   global playlists hear, once per loaded file). When you unmarked the episode with the eye during
   this playback, the event says so (`keepProgress`) and the server doesn't mark it again: neither
   the media core nor a global playlist, which still moves on to the next episode. Plugins see the
-  flag too. If you unmark it within 15 s after that event, the unmark is sent again 3 s later and
-  once more after those 15 s, in case the server was still saving the completion.
+  flag too. If you unmark it within 15 s after that event, the unmark is checked again 3 s later
+  and once more after those 15 s, in case the server was still saving the completion: only when
+  the list shows the episode watched again is progress N − 1 written again (a plain write that
+  leaves other queued saves alone; progress moved further ahead, e.g. on the TV, is kept).
 - With the server setting **Automatically update progress** off, nothing is marked by
   itself, as before; the eye and "Mark as watched and continue" still work.
 
@@ -72,7 +74,8 @@ sent as the profile that is watching, through a small queue kept in the browser 
   A save that is sent or cancelled leaves a dated mark, so no tab writes it back (also when its own
   request for it was still out), and a tab forgets those when the other tab changes the queue. A
   save missing for any other reason (two tabs writing at the same moment) is written back by the
-  tab that holds it.
+  tab that holds it, except when a tab of an older version wrote the queue in its old format (no
+  marks to tell the cases apart). Asking for an episode explicitly again always saves it.
 - **Unmarking drops later saves:** marking an episode unwatched with an eye (row or player) first
   drops the queued saves of that anime's later episodes (in any tab) and waits for one already
   sent, so the lower progress reaches the server last.

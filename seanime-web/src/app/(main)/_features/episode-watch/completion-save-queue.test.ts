@@ -453,3 +453,52 @@ describe("two tabs and requests in flight", () => {
         expect(outcomes).toEqual([[x, "saved"], [x, "saved"]])
     })
 })
+
+describe("third review", () => {
+    it("an explicit save of an episode another tab cancelled (not seen yet) is still saved", async () => {
+        const clock = fakeClock()
+        const tabA = setup({ clock, online: false })
+        const tabB = setup({ clock, shared: tabA.state })
+        const x = tabA.queue.save({ ...episode(5), auto: true })
+        expect(tabB.queue.isPending(x)).toBe(true)
+        await tabA.queue.cancel(x)
+        // Tab B hasn't heard the cancel; the user now asks for this episode explicitly there.
+        tabA.state.online = true
+        tabB.queue.save(episode(5))
+        await settle()
+        expect(tabB.server.calls).toHaveLength(1)
+        expect(tabB.outcomes).toEqual([[x, "saved"]])
+    })
+
+    it("an auto save another tab cancelled isn't brought back by saving it again automatically", async () => {
+        const clock = fakeClock()
+        const tabA = setup({ clock, online: false })
+        const tabB = setup({ clock, shared: tabA.state })
+        const x = tabA.queue.save({ ...episode(5), auto: true })
+        expect(tabB.queue.isPending(x)).toBe(true)
+        await tabA.queue.cancel(x)
+        tabA.state.online = true
+        tabB.queue.save({ ...episode(5), auto: true })
+        await settle()
+        expect(tabB.server.calls).toHaveLength(0)
+        expect(parseCompletionQueue(tabA.state.stored)).toEqual([])
+    })
+
+    it("doesn't write back saves missing from a queue stored in the old format (an older tab wrote it)", () => {
+        const { state, queue } = setup({ online: false })
+        const x = queue.save(episode(5))
+        // An older tab rewrote the queue as a plain list, without this save and without tombstones.
+        state.stored = JSON.stringify([])
+        queue.sync()
+        expect(parseCompletionQueue(state.stored)).toEqual([])
+        // Still held here, and sent by this tab as usual.
+        expect(queue.isPending(x)).toBe(true)
+    })
+
+    it("reads a queue stored in the old format", async () => {
+        const stored = JSON.stringify([{ ...episode(5), createdAt: 1_000_000 - 60_000, attempts: 1 }])
+        const { server, queue } = setup({ stored })
+        await queue.flush("page load")
+        expect(server.calls).toHaveLength(1)
+    })
+})

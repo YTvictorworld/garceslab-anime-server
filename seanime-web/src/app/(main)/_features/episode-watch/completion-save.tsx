@@ -9,6 +9,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
 import { useAtomValue } from "jotai"
 import React from "react"
+import { progressAfterMarkUnwatched, unmarkResendNeeded } from "./mark-watched"
 import { createCompletionSaveQueue, type CompletionSaveQueue, type CompletionSaveRequest, type PendingCompletionSave } from "./completion-save-queue"
 
 /**
@@ -127,6 +128,35 @@ export function cancelQueuedSavesAfter(mediaId: number, progress: number): Promi
         && save.profileId === scope.profileId
         && save.mediaId === mediaId
         && save.episodeNumber > progress)
+}
+
+/**
+ * The delayed resend of an unmark (the server may still have been saving the
+ * completion it heard): a plain progress write of N - 1 that leaves the other
+ * queued saves alone, sent only when the list shows episode N watched again.
+ * Resolves whether it was sent.
+ */
+export async function resendUnmark(mediaId: number, episodeNumber: number, totalEpisodes: number): Promise<boolean> {
+    try {
+        const entry = await buildSeaQuery<Anime_Entry>({
+            endpoint: API_ENDPOINTS.ANIME_ENTRIES.GetAnimeEntry.endpoint.replace("{id}", String(mediaId)),
+            method: "GET",
+            password,
+        })
+        if (!unmarkResendNeeded(entry?.listData?.progress, episodeNumber)) return false
+        await buildSeaQuery<boolean>({
+            endpoint: API_ENDPOINTS.ANIME_ENTRIES.UpdateAnimeEntryProgress.endpoint,
+            method: "POST",
+            data: { mediaId, episodeNumber: progressAfterMarkUnwatched(episodeNumber), totalEpisodes },
+            password,
+        })
+        log.info(`Sent the unmark of episode ${episodeNumber} of ${mediaId} again (the completion had landed after it)`)
+        return true
+    }
+    catch {
+        // Can't tell or can't send: leave the list as it is.
+        return false
+    }
 }
 
 export function flushCompletionSaves(reason: string) {

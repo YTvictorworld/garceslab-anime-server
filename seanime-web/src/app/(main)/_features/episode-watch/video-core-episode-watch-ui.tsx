@@ -1,11 +1,14 @@
+import { API_ENDPOINTS } from "@/api/generated/endpoints"
 import { useGetAnimeEntry } from "@/api/hooks/anime_entries.hooks"
 import { MediaCoreControlButtonIcon } from "@/app/(main)/_features/media-core/media-core-control-bar"
 import { vc_isMobile, vc_miniPlayer, vc_videoElement } from "@/app/(main)/_features/video-core/video-core-atoms"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/components/ui/core/styling"
+import { useQueryClient } from "@tanstack/react-query"
 import { atom, useAtom, useAtomValue } from "jotai"
 import React from "react"
 import { LuEye, LuEyeOff } from "react-icons/lu"
+import { resendUnmark } from "./completion-save"
 import { useSaveEpisodeProgress } from "./episode-watched-eye"
 import { offerMarkOnNextEpisode, playerEyeProgress, unmarkResendDelays, watchedEyeToggle } from "./mark-watched"
 import { vc_episodeWatch } from "./use-video-core-episode-watch"
@@ -35,6 +38,7 @@ export function VideoCoreWatchedEyeButton() {
     const isMiniPlayer = useAtomValue(vc_miniPlayer)
     const { watch, progress } = usePlayerEye()
     const save = useSaveEpisodeProgress(watch?.mediaId)
+    const qc = useQueryClient()
     const [saving, setSaving] = React.useState(false)
     const latestWatch = React.useRef(watch)
     latestWatch.current = watch
@@ -59,12 +63,15 @@ export function VideoCoreWatchedEyeButton() {
                     // The server may still be saving the "completed" it just heard: send the unmark
                     // again after it (soon, and at the end of the window), unless the user marked it
                     // again or another episode plays by then.
-                    const { playbackId, mediaId, totalEpisodes } = watch
-                    const progress = toggle.nextProgress
+                    const { playbackId, mediaId, totalEpisodes, episodeNumber } = watch
                     for (const delay of unmarkResendDelays(watch.actions.lastCompletedReportAt(), Date.now())) {
                         setTimeout(() => {
                             const now = latestWatch.current
-                            if (now?.playbackId === playbackId && now.choice === "unmarked") void save(mediaId, totalEpisodes, progress, null)
+                            if (now?.playbackId === playbackId && now.choice === "unmarked") {
+                                void resendUnmark(mediaId, episodeNumber, totalEpisodes).then(sent => {
+                                    if (sent) void qc.invalidateQueries({ queryKey: [API_ENDPOINTS.ANIME_ENTRIES.GetAnimeEntry.key, String(mediaId)] })
+                                })
+                            }
                         }, delay)
                     }
                 }

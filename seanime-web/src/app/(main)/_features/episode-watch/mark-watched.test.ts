@@ -11,6 +11,7 @@ import {
     trustedEndingStart,
     unmarkMayBeOvertaken,
     unmarkResendDelays,
+    unmarkResendNeeded,
     watchedEyeToggle,
 } from "./mark-watched"
 
@@ -140,5 +141,17 @@ describe("sending an unmark again", () => {
         expect(unmarkResendDelays(1_000_000, 1_000_000 + 2_000)).toEqual([3_000, 14_000])
         expect(unmarkResendDelays(1_000_000, 1_000_000 + 13_000)).toEqual([3_000])
         expect(unmarkResendDelays(1_000_000, 1_000_000 + 20_000)).toEqual([])
+    })
+})
+
+describe("the delayed resend of an unmark", () => {
+    it("only fixes the list when it shows the unmarked episode watched again", () => {
+        expect(unmarkResendNeeded(5, 5)).toBe(true)
+        // Someone moved it ahead (maybe on another device): left alone.
+        expect(unmarkResendNeeded(9, 5)).toBe(false)
+        // Already unmarked, or lower: nothing to do.
+        expect(unmarkResendNeeded(4, 5)).toBe(false)
+        expect(unmarkResendNeeded(2, 5)).toBe(false)
+        expect(unmarkResendNeeded(null, 5)).toBe(false)
     })
 })

@@ -210,3 +210,14 @@ export function unmarkResendDelays(completedReportedAt: number | null, now: numb
     const windowEnd = completedReportedAt! + UNMARK_RACE_WINDOW_MS - now + 1_000
     return windowEnd > UNMARK_RESEND_DELAY_MS ? [UNMARK_RESEND_DELAY_MS, windowEnd] : [UNMARK_RESEND_DELAY_MS]
 }
+
+/**
+ * Whether the delayed resend of an unmark still has something to fix: only
+ * when the list shows the unmarked episode watched again (the server's own
+ * save of the completion landed after the unmark). Progress past it (someone
+ * moved it ahead, maybe on another device), or already at N - 1 or lower,
+ * is left alone.
+ */
+export function unmarkResendNeeded(listProgress: number | null | undefined, episodeNumber: number): boolean {
+    return listProgress === episodeNumber
+}
