@@ -1084,7 +1084,7 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 				})
 			}
 		case PlayerEventVideoCompleted:
-			payload := &clientVideoStatusPayload{}
+			payload := &clientVideoCompletedPayload{}
 			if err := playerEvent.UnmarshalAs(&payload); err == nil && payload != nil {
 				vc.updatePlaybackStatusFn(func() {
 					vc.playbackStatus.Duration = payload.Duration
@@ -1092,8 +1092,9 @@ func (vc *VideoCore) handleClientEvent(clientEvent *events.WebsocketClientEvent)
 					vc.playbackStatus.Paused = payload.Paused
 				})
 				vc.PushEvent(&VideoCompletedEvent{
-					CurrentTime: payload.CurrentTime,
-					Duration:    payload.Duration,
+					CurrentTime:  payload.CurrentTime,
+					Duration:     payload.Duration,
+					KeepProgress: payload.KeepProgress,
 				})
 			}
 		case PlayerEventVideoFullscreen:

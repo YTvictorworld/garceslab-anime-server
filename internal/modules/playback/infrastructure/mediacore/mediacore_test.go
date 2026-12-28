@@ -455,6 +455,26 @@ func TestCoordinatorUpdatesProgressWhenTerminatedRightAfterCompletion(t *testing
 	requireProgressCalls(t, fakePlatform, 13)
 }
 
+// A completion the user had unmarked during the playback (web player eye) doesn't mark the
+// episode watched again, but it is still a completion for everything else.
+func TestCoordinatorKeepsProgressWhenCompletionAsksTo(t *testing.T) {
+	_, backend, fakePlatform := newProgressTestCoordinator(t)
+
+	backend.eventsCh <- webPlayerLoadedEvent("/library/episode-13.mkv", 13)
+	completed := webPlayerCompletedEvent("/library/episode-13.mkv")
+	completed.KeepProgress = true
+	backend.eventsCh <- completed
+
+	require.Never(t, func() bool {
+		return len(fakePlatform.UpdateEntryProgressCalls()) > 0
+	}, 300*time.Millisecond, 10*time.Millisecond)
+
+	// The next completion without the flag updates it as usual.
+	backend.eventsCh <- webPlayerLoadedEvent("/library/episode-14.mkv", 14)
+	backend.eventsCh <- webPlayerCompletedEvent("/library/episode-14.mkv")
+	requireProgressCalls(t, fakePlatform, 14)
+}
+
 func TestCoordinatorDoesNotUpdateProgressWhenDisabled(t *testing.T) {
 	coordinator, backend, fakePlatform := newProgressTestCoordinator(t)
 

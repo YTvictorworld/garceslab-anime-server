@@ -210,6 +210,9 @@ type (
 		BaseEvent
 		CurrentTime float64
 		Duration    float64
+		// KeepProgress: the episode completed, but its list progress must not be updated (the
+		// user marked it unwatched during this playback). Playlists still move on.
+		KeepProgress bool
 	}
 	EndedEvent struct {
 		BaseEvent
