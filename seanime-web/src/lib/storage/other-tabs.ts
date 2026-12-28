@@ -15,6 +15,11 @@ import { createJSONStorage } from "jotai/utils"
  *   section is saved as whole objects: a tab that missed another's change would save its old
  *   copy over it.
  *
+ * Values a tab loads from the profile (entering it) are not announced: the other tabs on the
+ * profile have them already, and announcing them could cancel a change another tab is about to
+ * save (quietly). A tab that takes another's value is told first (onValueFromProfileTab), so it
+ * counts it as saved instead of saving it again over a change made in between (on the TV).
+ *
  * Without profiles nothing changes: every tab follows the `storage` events, as in Seanime.
  * (jotai also reads localStorage again when an atom is mounted; ProfilePlayerPrefsSync uses both
  * player settings atoms for as long as it runs, so they stay mounted and that read happens only
@@ -43,6 +48,31 @@ export function holdProfileTab(profileId: number): () => void {
         const i = holds.indexOf(hold)
         if (i >= 0) holds.splice(i, 1)
     }
+}
+
+let quiet = 0
+
+/** Runs fn without announcing its writes to the other tabs (values loaded from the profile). */
+export function quietly(fn: () => void) {
+    quiet++
+    try {
+        fn()
+    }
+    finally {
+        quiet--
+    }
+}
+
+type ReceivedListener = (key: string, value: unknown) => void
+const receivedListeners = new Set<ReceivedListener>()
+
+/**
+ * Called with a value another tab on this profile wrote, just before this tab takes it: the
+ * profile has it already, so this tab must not save it again.
+ */
+export function onValueFromProfileTab(listener: ReceivedListener): () => void {
+    receivedListeners.add(listener)
+    return () => void receivedListeners.delete(listener)
 }
 
 /** Whether other tabs' `storage` events are followed (only without a profile in this tab). */
@@ -91,7 +121,7 @@ export function withProfileTabs<V, S extends SyncedStorage<V>>(storage: S, norma
         setItem: (key: string, value: V) => {
             const ret = setItem(key, value)
             const profileId = currentProfileTab()
-            if (profileId !== null) {
+            if (profileId !== null && quiet === 0) {
                 try {
                     sharedChannel()?.postMessage({ key, profileId, value } satisfies Message)
                 }
@@ -112,7 +142,9 @@ export function withProfileTabs<V, S extends SyncedStorage<V>>(storage: S, norma
                 const profileId = currentProfileTab()
                 if (profileId === null || msg.profileId !== profileId) return
                 const value = normalize(msg.value)
-                if (value !== null) callback(value)
+                if (value === null) return
+                receivedListeners.forEach(listener => listener(key, value))
+                callback(value)
             }
             ch?.addEventListener("message", onMessage as EventListener)
             return () => {

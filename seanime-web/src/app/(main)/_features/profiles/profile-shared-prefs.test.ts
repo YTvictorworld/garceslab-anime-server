@@ -4,6 +4,7 @@ import {
     changedSharedPrefs,
     localSharedPrefs,
     planProfilePrefsLoad,
+    snapshotWithReceived,
     withoutSharedMediaCore,
     withoutSharedVideoCore,
     withSharedMediaCore,
@@ -99,5 +100,28 @@ describe("entering a profile (#393)", () => {
         expect(again.videoCore.preferredSubtitleLanguage).toBe("en,eng,english")
         expect(again.seedShared).toEqual({})
         expect(again.seedWeb).toEqual({})
+    })
+})
+
+describe("a value taken from another tab on the profile (second review, L-b)", () => {
+    it("counts as saved: the tab has nothing to save afterwards", () => {
+        const synced = {
+            videoCore: JSON.stringify({ subtitleDelay: 0 }),
+            mediaCore: JSON.stringify({ version: 2, volume: 1 }),
+            shared: { preferredSubtitleLanguages: "spa", preferredAudioLanguages: "jpn", skipFillerEpisodes: false, timeZone: "" },
+        }
+        const videoCore = { preferredSubtitleLanguage: "fra", subtitleDelay: 2 }
+        const mediaCore = { version: 2, volume: 0.4, skipFillerEpisodes: true }
+        let next = snapshotWithReceived(synced, "videoCore", videoCore, videoCoreDefaults)
+        next = snapshotWithReceived(next, "mediaCore", mediaCore, videoCoreDefaults)
+
+        // What the save step compares (ProfilePlayerPrefsSync): nothing differs.
+        expect(JSON.stringify(withoutSharedVideoCore(videoCore))).toBe(next.videoCore)
+        expect(JSON.stringify(withoutSharedMediaCore(mediaCore))).toBe(next.mediaCore)
+        const now = localSharedPrefs({ ...videoCoreDefaults, ...videoCore }, mediaCore, "")
+        expect(changedSharedPrefs(next.shared, now)).toBeNull()
+        // The audio languages the other tab didn't set read as the default, like the save step.
+        expect(next.shared.preferredAudioLanguages).toBe(videoCoreDefaults.preferredAudioLanguage)
+        expect(next.shared.timeZone).toBe("")
     })
 })

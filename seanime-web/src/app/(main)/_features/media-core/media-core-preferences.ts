@@ -35,7 +35,8 @@ export const mediaCoreDefaultPreferences: MediaCorePreferences = {
     skipFillerEpisodes: false,
 }
 
-const PREFERENCES_KEY = "sea-media-core-preferences"
+export const MEDIA_CORE_PREFERENCES_KEY = "sea-media-core-preferences"
+const PREFERENCES_KEY = MEDIA_CORE_PREFERENCES_KEY
 
 function parsePreferences(value: unknown): MediaCorePreferences | null {
     if (!value || typeof value !== "object") return null

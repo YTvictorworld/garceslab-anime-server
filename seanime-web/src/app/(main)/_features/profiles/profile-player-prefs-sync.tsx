@@ -1,17 +1,19 @@
 import { getMyPlayerPrefsRequest, patchMyPlayerPrefsRequest } from "@/api/hooks/profiles.hooks"
 import { serverAuthTokenAtom } from "@/app/(main)/_atoms/server-status.atoms"
-import { mediaCoreDefaultPreferences, mediaCorePreferencesAtom } from "@/app/(main)/_features/media-core/media-core-preferences"
+import { MEDIA_CORE_PREFERENCES_KEY, mediaCoreDefaultPreferences, mediaCorePreferencesAtom } from "@/app/(main)/_features/media-core/media-core-preferences"
 import {
     changedSharedPrefs,
     localSharedPrefs,
     planProfilePrefsLoad,
+    snapshotWithReceived,
+    type SyncedSnapshot,
     type SharedPrefs,
     withoutSharedMediaCore,
     withoutSharedVideoCore,
 } from "@/app/(main)/_features/profiles/profile-shared-prefs"
-import { vc_initialSettings, vc_settingsRaw } from "@/app/(main)/_features/video-core/video-core.atoms"
+import { VC_SETTINGS_KEY, vc_initialSettings, vc_settingsRaw } from "@/app/(main)/_features/video-core/video-core.atoms"
 import { migrateSubtitleDefault } from "@/app/(main)/_features/video-core/video-core-subtitle-default"
-import { holdProfileTab } from "@/lib/storage/other-tabs"
+import { holdProfileTab, onValueFromProfileTab, quietly } from "@/lib/storage/other-tabs"
 import { applyLoadedTimeZone, enterProfileTimeZone, type ProfileTimeZoneLoad, timeZoneEditsAtom, timeZoneSettingAtom } from "@/lib/time-zone/profile-time-zone"
 import { useAtom, useAtomValue, useStore } from "jotai"
 import React from "react"
@@ -60,7 +62,7 @@ export function ProfilePlayerPrefsSync({ profileId }: { profileId: number }) {
 
     // The last values known to be on the server, null until loaded: the web section's objects
     // (JSON, without the shared fields) and the shared settings.
-    const synced = React.useRef<{ videoCore: string, mediaCore: string, shared: SharedPrefs } | null>(null)
+    const synced = React.useRef<SyncedSnapshot | null>(null)
     const latest = React.useRef({ videoCore, mediaCore })
     latest.current = { videoCore, mediaCore }
 
@@ -82,8 +84,11 @@ export function ProfilePlayerPrefsSync({ profileId }: { profileId: number }) {
                 })
                 const nextVideoCore = plan.videoCore
                 const nextMediaCore = plan.mediaCore
-                setVideoCore(nextVideoCore)
-                setMediaCore(nextMediaCore)
+                // Loaded from the profile: not announced to the other tabs (they have it already).
+                quietly(() => {
+                    setVideoCore(nextVideoCore)
+                    setMediaCore(nextMediaCore)
+                })
                 const sharedSeed: SharedPrefs = { ...plan.seedShared }
 
                 // The profile's zone, unless one was picked meanwhile: that pick is saved with the
@@ -113,6 +118,13 @@ export function ProfilePlayerPrefsSync({ profileId }: { profileId: number }) {
         // Once per profile (the component remounts on a switch).
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [profileId])
+
+    // A value another tab on this profile saved: it is on the server already, don't save it again.
+    React.useEffect(() => onValueFromProfileTab((key, value) => {
+        if (!synced.current || !value || typeof value !== "object") return
+        if (key === VC_SETTINGS_KEY) synced.current = snapshotWithReceived(synced.current, "videoCore", value, vc_initialSettings)
+        else if (key === MEDIA_CORE_PREFERENCES_KEY) synced.current = snapshotWithReceived(synced.current, "mediaCore", value, vc_initialSettings)
+    }), [])
 
     React.useEffect(() => {
         if (!synced.current) return

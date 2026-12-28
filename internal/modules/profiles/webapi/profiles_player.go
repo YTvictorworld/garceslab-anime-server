@@ -24,7 +24,7 @@ func (h *Handler) registerProfilePlayerRoutes(v1 *echo.Group) {
 // HandleGetMyPlayerPrefs
 //
 //	@summary returns the current profile's player preferences: shared (the settings the TV and the web share) and one section per client (tv, web).
-//	@desc Empty sections mean the profile has not saved any yet: the client keeps its local values. "shared" holds the subtitle and audio languages, skip filler and recaps, and the time zone; a profile saved before it gets them from the device sections (a real choice over an app's default, then the TV's copy). Once the profile has a tv section, it carries a copy of the shared values for older TV apps.
+//	@desc Empty sections mean the profile has not saved any yet: the client keeps its local values. "shared" holds the subtitle and audio languages, skip filler and recaps, and the time zone; a profile saved before it gets them from the device sections (a real choice over an app's default, then the TV's copy). When the profile has a tv section, it is returned with a copy of the shared values for older TV apps. A profile without shared values has no "shared" key.
 //	@route /api/v1/profiles/me/player-prefs [GET]
 //	@returns settings.PlayerPrefs
 func (h *Handler) HandleGetMyPlayerPrefs(c echo.Context) error {

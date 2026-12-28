@@ -61,8 +61,9 @@ type WebPlayerPrefs struct {
 }
 
 // PlayerPrefs is profile_settings.value.player.
-// Shared: the settings the TV and the web share (#393, player_shared.go); once the profile has a
-// TV section, it carries a copy of them for the TV apps that read only `tv`.
+// Shared: the settings the TV and the web share (#393, player_shared.go). The stored TV section
+// keeps what the TV sent; read through Resolved, it carries a copy of the shared values for the
+// TV apps that read only `tv`.
 type PlayerPrefs struct {
 	Shared    *SharedPlayerPrefs `json:"shared,omitempty"`
 	TV        *TVPlayerPrefs     `json:"tv,omitempty"`
@@ -195,7 +196,8 @@ func ParsePlayerPrefs(raw json.RawMessage) (*PlayerPrefs, error) {
 // settings sent in a device section follow the rules in player_shared.go.
 type PlayerPrefsPatch map[string]json.RawMessage
 
-// Apply returns cur with the patch applied (and its shared section resolved).
+// Apply returns cur with the patch applied and its shared section resolved, in the stored form:
+// the TV section holds what the TV sent (Resolved adds the shared values to it for reading).
 func (patch PlayerPrefsPatch) Apply(cur *PlayerPrefs) (*PlayerPrefs, error) {
 	next := cur.clonePrefs()
 	next.resolveShared()
@@ -224,8 +226,7 @@ func (patch PlayerPrefsPatch) Apply(cur *PlayerPrefs) (*PlayerPrefs, error) {
 			if err := strictUnmarshal(withoutRetiredTVKeys(raw), &in); err != nil {
 				return nil, fmt.Errorf("%w: player.tv: %v", ErrInvalidSetting, err)
 			}
-			tvBefore := tvShared(next.TV)
-			shared.tvFirstCopy = tvBefore.isEmpty()
+			shared.tvSaved = tvShared(next.TV)
 			if next.TV == nil {
 				next.TV = &TVPlayerPrefs{}
 			}

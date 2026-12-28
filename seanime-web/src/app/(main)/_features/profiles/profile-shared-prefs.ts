@@ -114,3 +114,29 @@ export function planProfilePrefsLoad<V extends VideoCoreLike & { subtitleDefault
     mediaCore = withSharedMediaCore(mediaCore, shared)
     return { videoCore, mediaCore, seedWeb, seedShared }
 }
+
+/** The last values known to be on the server (ProfilePlayerPrefsSync): the web section's objects
+ * as JSON (without the shared fields) and the shared settings. */
+export type SyncedSnapshot = { videoCore: string, mediaCore: string, shared: SharedPrefs }
+
+/**
+ * The snapshot after this tab took a value another tab on the profile saved (lib/storage/
+ * other-tabs.ts): the profile has it already, so it counts as saved and this tab doesn't save it
+ * again (which could undo a change made on the TV in between). `part` is which object it is.
+ */
+export function snapshotWithReceived(synced: SyncedSnapshot, part: "videoCore" | "mediaCore", value: object, videoCoreDefaults: VideoCoreLike): SyncedSnapshot {
+    if (part === "videoCore") {
+        const local = localSharedPrefs({ ...videoCoreDefaults, ...(value as VideoCoreLike) }, {}, "")
+        return {
+            ...synced,
+            videoCore: JSON.stringify(withoutSharedVideoCore(value)),
+            shared: { ...synced.shared, preferredSubtitleLanguages: local.preferredSubtitleLanguages, preferredAudioLanguages: local.preferredAudioLanguages },
+        }
+    }
+    const skip = (value as MediaCoreLike).skipFillerEpisodes
+    return {
+        ...synced,
+        mediaCore: JSON.stringify(withoutSharedMediaCore(value)),
+        shared: { ...synced.shared, skipFillerEpisodes: typeof skip === "boolean" ? skip : synced.shared.skipFillerEpisodes },
+    }
+}

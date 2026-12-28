@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest"
-import { followsOtherTabs, holdProfileTab, setPlayerSettingsChannelForTests, withProfileTabs } from "./other-tabs"
+import { followsOtherTabs, holdProfileTab, onValueFromProfileTab, quietly, setPlayerSettingsChannelForTests, withProfileTabs } from "./other-tabs"
 
 /** One browser's tabs: each tab's channel delivers to the other tabs' listeners. */
 function fakeBrowser() {
@@ -114,5 +114,36 @@ describe("other tabs' player settings (#390)", () => {
         browser.channelOf(2).postMessage({ key: "k", profileId: 7, value: 1 })
         browser.channelOf(2).postMessage({ key: "k", profileId: 8, value: 2 })
         expect(seen).toEqual([2])
+    })
+
+    it("values loaded from the profile aren't announced: they could cancel another tab's change (second review, L-a)", () => {
+        const browser = fakeBrowser()
+        setPlayerSettingsChannelForTests(browser.channelOf(1))
+        const received: unknown[] = []
+        browser.channelOf(2).addEventListener("message", (e: MessageEvent) => received.push(e.data))
+        const fake = fakeStorage()
+        const storage = withProfileTabs(fake.storage)
+        hold(7)
+        quietly(() => storage.setItem("k", 1))
+        expect(fake.written).toEqual([1])
+        expect(received).toEqual([])
+        storage.setItem("k", 2)
+        expect(received).toEqual([{ key: "k", profileId: 7, value: 2 }])
+    })
+
+    it("a tab is told about a value from another tab before taking it, so it doesn't save it again (second review, L-b)", () => {
+        const browser = fakeBrowser()
+        setPlayerSettingsChannelForTests(browser.channelOf(1))
+        const fake = fakeStorage()
+        const events: string[] = []
+        withProfileTabs(fake.storage, v => typeof v === "number" ? v : null).subscribe!("k", v => events.push(`took ${v}`), 0)
+        const stop = onValueFromProfileTab((key, value) => events.push(`told ${key}=${value}`))
+        hold(7)
+        browser.channelOf(2).postMessage({ key: "k", profileId: 7, value: 3 })
+        browser.channelOf(2).postMessage({ key: "k", profileId: 8, value: 4 })
+        browser.channelOf(2).postMessage({ key: "k", profileId: 7, value: "bad" })
+        stop()
+        browser.channelOf(2).postMessage({ key: "k", profileId: 7, value: 5 })
+        expect(events).toEqual(["told k=3", "took 3", "took 5"])
     })
 })

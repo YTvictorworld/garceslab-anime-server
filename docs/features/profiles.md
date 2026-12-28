@@ -62,7 +62,8 @@ subtitle language on the TV and the web player uses it too (#393). Everything el
 size and style, volume, speed, quality...) stays per device.
 
 They are the `shared` section of `GET/PATCH /api/v1/profiles/me/player-prefs`. Every field is
-optional (missing = not saved yet: the device keeps its own value or default):
+optional (missing = not saved yet: the device keeps its own value or default). A profile with
+none of them has no `shared` key at all (never `"shared": {}`):
 
 ```json
 {
@@ -106,27 +107,36 @@ and `preferredAudioLanguage`, the media core's `skipFillerEpisodes` and the Time
 `web.mediaCore.skipFillerEpisodes`, `web.timeZone`). Both apps seeded a profile with their whole
 snapshot, defaults included, so when the two copies disagree:
 
-- a copy equal to a default doesn't beat a real choice on the other device. The defaults are
-  the apps' subtitle lists (Spanish first, and the previous English-only lists), their audio
-  lists (`jpn, jp, ja, japanese` on the TV, `jpn,jp,jap,japanese` on the web), "skip filler"
-  off and the Automatic time zone (`""`), compared ignoring case and spaces;
-- between two real choices (or two defaults), the TV's wins: the stored data has no time per
-  device to tell which one changed last, and the TV's copy is the one the auto-select and the
-  translation used until now.
+- the values are ranked: a real choice over an app's **current default** over a **previous
+  default**. Compared ignoring case and spaces:
+
+  | Setting | Current defaults | Previous defaults |
+  |---|---|---|
+  | Subtitle languages | `es-419,spa,es,spanish,eng,en,english` (TV and web) | `eng,en,english` (TV), `en,eng,english` (web), `eng` (web, until 2025-08) |
+  | Audio languages | `jpn,jp,ja,japanese` (TV), `jpn,jp,jap,japanese` (web) | `jpn` (web, until 2025-12) |
+  | Skip filler | off | |
+  | Time zone | `""` (Automatic) | |
+
+- between two values of the same rank, the TV's wins: the stored data has no time per device to
+  tell which one changed last, and the TV's copy is the one the auto-select and the translation
+  used until now.
 
 Reading never writes; the next save stores the values worked out this way.
 
 **TV apps written before the shared section** read and write only `tv`, so during the move:
 
-- once the profile has a `tv` section (a TV synced it), it carries a copy of the four shared
-  values, so such an app shows the values set on the web;
+- the stored `tv` section keeps only what the TV sent. When the preferences are read (`GET`,
+  and the answer to a `PATCH`), a profile that has a `tv` section gets the four shared values
+  copied into it, so such an app shows the values set on the web;
 - a profile without a `tv` section doesn't get one made up: a TV app joining it sends its own
-  values as its **first copy**. There its defaults don't replace real shared values (a web
-  choice stays), and its real choices replace shared values that are only defaults. Until it
+  values as its **first copy**, field by field (the TV app sends its snapshot in two requests,
+  the time zone alone, in either order). A field the stored `tv` section has no value of its own
+  for is a first copy: it replaces the shared value only when it ranks higher (above), so its
+  defaults don't replace a web choice and its real choices replace shared defaults. Until it
   enters the profile again, that TV keeps showing its own values;
-- after the first copy, a value it writes in `tv` changes the shared value when it differs from
-  it (the TV sends only what changed; the same value changes nothing; a change back to a default
-  counts);
+- after its first copy of a field, a value it writes in `tv` changes the shared value when it
+  differs from it (the TV sends only what changed; the same value changes nothing; a change back
+  to a default counts);
 - in one request, `shared` wins over `tv`, and `tv` over `web`.
 
 **Web pages opened before the update** (a tab not reloaded yet) save `web.videoCore` and
@@ -154,7 +164,10 @@ B's profile (and, for the shared settings, onto B's TV). The browser's `storage`
 which profile wrote, so they are ignored; each write is also announced on a `BroadcastChannel`
 with the tab's profile, and only the tabs on that profile take it. Tabs on one profile have to
 stay in step: the web section is saved as whole objects, so a tab that missed another's change
-would save its old copy over it. Without profiles every tab follows the others, as in Seanime.
+would save its old copy over it. Values a tab loads on entering the profile are not announced
+(the other tabs have them, and it could cancel a change another tab is about to save), and a
+value taken from another tab counts as saved in the taking tab, so it isn't saved again over a
+change made on the TV in between. Without profiles every tab follows the others, as in Seanime.
 Code: `seanime-web/src/lib/storage/other-tabs.ts` (tests in `other-tabs.test.ts`).
 
 ### Default subtitle languages: Spanish first

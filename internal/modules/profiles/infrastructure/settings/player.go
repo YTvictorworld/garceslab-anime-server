@@ -49,5 +49,6 @@ func (s *Store) PatchPlayerPrefs(ctx context.Context, profileID int64, patch Pla
 	if err := s.Save(ctx, profileID, st); err != nil {
 		return nil, err
 	}
-	return next, nil
+	// The answer is what a read returns (the TV section with the shared values copied in).
+	return next.Resolved(), nil
 }

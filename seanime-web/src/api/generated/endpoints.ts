@@ -2229,7 +2229,7 @@ export const API_ENDPOINTS = {
         /**
          *  @description
          *  Route returns the current profile's player preferences: shared (the settings the TV and the web share) and one section per client (tv, web).
-         *  Empty sections mean the profile has not saved any yet: the client keeps its local values. "shared" holds the subtitle and audio languages, skip filler and recaps, and the time zone; a profile saved before it gets them from the device sections (a real choice over an app's default, then the TV's copy). Once the profile has a tv section, it carries a copy of the shared values for older TV apps.
+         *  Empty sections mean the profile has not saved any yet: the client keeps its local values. "shared" holds the subtitle and audio languages, skip filler and recaps, and the time zone; a profile saved before it gets them from the device sections (a real choice over an app's default, then the TV's copy). When the profile has a tv section, it is returned with a copy of the shared values for older TV apps. A profile without shared values has no "shared" key.
          */
         GetMyPlayerPrefs: {
             key: "PROFILES-PLAYER-get-my-player-prefs",
