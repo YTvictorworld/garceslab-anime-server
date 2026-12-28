@@ -13,7 +13,7 @@ import { useTorrentSearchSelectedStreamEpisode } from "@/app/(main)/entry/_conta
 import { TorrentDownloadFileSelection } from "@/app/(main)/entry/_containers/torrent-search/torrent-download-file-selection"
 import { TorrentDownloadModal } from "@/app/(main)/entry/_containers/torrent-search/torrent-download-modal"
 import { __torrentSearch_selectionAtom, TorrentSelectionType } from "@/app/(main)/entry/_containers/torrent-search/torrent-search-drawer"
-import { episodeNotFoundCard, isEpisodeSearchEmpty } from "@/app/(main)/_features/stream-start/episode-not-found"
+import { createSearchEmptyGate, episodeNotFoundCard } from "@/app/(main)/_features/stream-start/episode-not-found"
 import { useHandleStartTorrentStream } from "@/app/(main)/entry/_containers/torrent-stream/_lib/handle-torrent-stream"
 import {
     __torrentSearch_fileSelectionTorrentAtom,
@@ -99,6 +99,8 @@ export function TorrentSearchContainer({ type, entry }: { type: TorrentSelection
         smartSearchBest,
         setSmartSearchBest,
         data,
+        dataUpdatedAt,
+        searchKey,
         isLoading,
         isFetching,
         soughtEpisode,
@@ -180,23 +182,30 @@ export function TorrentSearchContainer({ type, entry }: { type: TorrentSelection
 
     // Garceslab Anime: like the TV app, a release search for the episode to stream that comes back
     // empty opens the "Sorry, we couldn't find this episode" card ("Try again" searches again).
-    // Not for a typed query, a resolution filter, a batch search or a search for another episode.
-    const searchEmpty = isEpisodeSearchEmpty({
+    // Not for a typed query, a resolution filter, a batch search or a search for another episode,
+    // and only once the debounced search ran with what the viewer typed (the results shown until
+    // then are the previous search's).
+    const searchEmptyGate = React.useRef(createSearchEmptyGate())
+    const searchEmptyState = {
+        searchKey,
         streaming: type !== "download",
         answered: !!data && !isLoading && searchType === Torrent_SearchType.SMART && !smartSearchBatch && !hasOneWarning
-            && !!torrentSearchStreamEpisode && smartSearchEpisode === torrentSearchStreamEpisode.episodeNumber,
+            && !!torrentSearchStreamEpisode && debouncedSmartSearchEpisode === torrentSearchStreamEpisode.episodeNumber,
         fetching: isFetching,
         failed: isError,
         count: (data?.torrents?.length ?? 0) + (data?.previews?.length ?? 0),
-        typedQuery: globalFilter ?? "",
+        typedQuery: debouncedGlobalFilter ?? "",
         resolution: smartSearchResolution ?? "",
-    })
-    const searchEmptyShownFor = React.useRef<unknown>(null)
+        typing: (globalFilter ?? "") !== (debouncedGlobalFilter ?? "") || smartSearchEpisode !== debouncedSmartSearchEpisode,
+    }
     React.useEffect(() => {
-        if (!searchEmpty || searchEmptyShownFor.current === data) return
-        searchEmptyShownFor.current = data
-        episodeNotFoundCard.showSearchEmpty(() => void refetch())
-    }, [searchEmpty, data])
+        if (!searchEmptyGate.current.check(searchEmptyState)) return
+        episodeNotFoundCard.showSearchEmpty(() => {
+            searchEmptyGate.current.rearm()
+            void refetch()
+        })
+    }, [searchKey, dataUpdatedAt, isFetching, isLoading, isError, searchEmptyState.answered, searchEmptyState.typing, searchEmptyState.count,
+        searchEmptyState.typedQuery, searchEmptyState.resolution])
 
     const providerOptions = React.useMemo(() => [
         ...(providerExtensions?.map(ext => ({

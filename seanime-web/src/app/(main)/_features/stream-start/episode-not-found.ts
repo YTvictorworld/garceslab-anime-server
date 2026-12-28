@@ -105,6 +105,16 @@ export function createEpisodeNotFoundCard() {
             nextRetry = null
             armedStart = null
         },
+        /**
+         * The start request settled (useServerMutation's own onSettled, which React Query runs
+         * even when the per-call callbacks are skipped: the component unmounted, or a newer call
+         * of the same hook): disarms the start registered with this request.
+         */
+        endStartFor(request: unknown) {
+            if (typeof request !== "object" || request === null) return
+            const startId = requests.get(request)
+            if (startId !== undefined) this.endStart(startId)
+        },
         /** The start request's HTTP error (client-scoped): opens the card for its start. */
         reportStartRequestError(error: unknown, request: unknown): boolean {
             if (!isEpisodeNotFoundError(error)) return false
@@ -169,17 +179,57 @@ export const episodeNotFoundCard: EpisodeNotFoundCard = createEpisodeNotFoundCar
  * A query typed by the viewer can be misspelt and a resolution filter can hide releases, so those
  * keep the list's own "no results" text (the TV app's isEpisodeSearchEmpty).
  */
-export function isEpisodeSearchEmpty(search: {
+export type EpisodeSearchState = {
     streaming: boolean
     answered: boolean
     fetching: boolean
     failed: boolean
     count: number
+    /** The query the shown results were searched with (the debounced one, not the input's text). */
     typedQuery: string
     resolution: string
-}): boolean {
-    return search.streaming && search.answered && !search.fetching && !search.failed && search.count === 0
+    /**
+     * The viewer changed the query or the episode and the search hasn't run with it yet (the
+     * input is debounced): the results shown are the previous search's.
+     */
+    typing: boolean
+}
+
+export function isEpisodeSearchEmpty(search: EpisodeSearchState): boolean {
+    return search.streaming && search.answered && !search.typing && !search.fetching && !search.failed && search.count === 0
         && search.typedQuery.trim() === "" && search.resolution.trim() === ""
+}
+
+/**
+ * When an empty search opens the card: once per search (its key: the variables it ran with), and
+ * once more after each "Try again" (rearm), even when the new answer is the same object (React
+ * Query keeps the reference of an identical answer). The automatic retries of an airing show's
+ * empty search don't reopen it.
+ */
+export function createSearchEmptyGate() {
+    let lastKey: string | null = null
+    let armed = false
+    return {
+        /** True when the card should open now for this search state. */
+        check(search: EpisodeSearchState & { searchKey: string }): boolean {
+            if (search.searchKey !== lastKey) {
+                lastKey = search.searchKey
+                armed = true
+            }
+            if (!armed || !isEpisodeSearchEmpty(search)) return false
+            armed = false
+            return true
+        },
+        /** "Try again" searches again: its answer may open the card again. */
+        rearm() {
+            armed = true
+        },
+    }
+}
+
+/** The start hooks' useServerMutation `settled`: disarms the start of this request. */
+export function settleStartRequest(card: EpisodeNotFoundCard = episodeNotFoundCard) {
+    return (variables: unknown): void => card.endStartFor(variables)
 }
 
 /**

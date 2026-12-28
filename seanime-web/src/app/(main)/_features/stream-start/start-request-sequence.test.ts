@@ -1,6 +1,6 @@
 import { MutationObserver, QueryClient } from "@tanstack/query-core"
 import { describe, expect, it, vi } from "vitest"
-import { createEpisodeNotFoundCard, type EpisodeNotFoundCard, quietStartRequestError } from "./episode-not-found"
+import { createEpisodeNotFoundCard, type EpisodeNotFoundCard, quietStartRequestError, settleStartRequest } from "./episode-not-found"
 
 /**
  * The start hooks' arm/disarm sequence, run through React Query's own mutation callbacks
@@ -24,6 +24,7 @@ function tab(card: EpisodeNotFoundCard) {
     const client = new QueryClient()
     const toasts: string[] = []
     const quietError = quietStartRequestError(card)
+    const settled = settleStartRequest(card)
     let answer: (() => Promise<boolean>) = async () => true
     const observer = new MutationObserver<boolean, Error, Vars>(client, {
         mutationFn: () => answer(),
@@ -32,15 +33,22 @@ function tab(card: EpisodeNotFoundCard) {
             if (quietError(error, variables)) return
             toasts.push(error.message)
         },
+        // useServerMutation's onSettled: `settled` (the hooks pass settleStartRequest).
+        onSettled: (_data, _error, variables) => settled(variables),
     })
     // useMutation subscribes to its observer; query-core only runs the per-call callbacks of a
     // subscribed observer.
-    observer.subscribe(() => {})
+    const unsubscribe = observer.subscribe(() => {})
     return {
         toasts,
+        /** The component that started it unmounted: React Query skips the per-call callbacks. */
+        unmount: () => unsubscribe(),
         /** handleStreamSelection: registers the start (not a preload) and settles it on the answer. */
-        async start(variables: Vars, result: () => Promise<boolean>, onAnswer?: () => void) {
-            answer = result
+        async start(variables: Vars, result: () => Promise<boolean>, onAnswer?: () => void, beforeAnswer?: () => void) {
+            answer = async () => {
+                beforeAnswer?.()
+                return result()
+            }
             const startId = variables.preload ? null : card.beginStart(() => void this.start(variables, result), variables)
             await observer.mutate(variables, {
                 onSuccess: () => card.endStart(startId),
@@ -128,5 +136,17 @@ describe("stream start reports, in the server's orders", () => {
         await vi.waitFor(() => expect(card.state()).toEqual({ open: true, id: 2 }))
         expect(fail).toHaveBeenCalledTimes(2)
         expect(t.toasts).toEqual([])
+    })
+
+    it("a start whose component unmounted before the answer is still disarmed (the hook's own onSettled)", async () => {
+        const card = createEpisodeNotFoundCard()
+        const a = tab(card)
+        await a.start({ mediaId: 1 }, async () => {
+            throw httpError("PLAYBACK_BUSY")
+        }, undefined, () => a.unmount())
+        expect(card.reportAbortOpen(NOT_FOUND)).toBe(false)
+        a.broadcastFailed(EVENT_NOT_FOUND)
+        expect(card.state().open).toBe(false)
+        expect(card.canRetry()).toBe(false)
     })
 })

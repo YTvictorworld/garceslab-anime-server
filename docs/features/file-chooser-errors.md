@@ -104,14 +104,16 @@ starts (`seanime-web/src/app/(main)/_features/stream-start/`):
 - **Episode not found** (`episode-not-found.ts`, `episode-not-found-card.tsx`): when a start
   fails because no release of the episode exists (auto-select's "no torrents found"), or the
   release search for the episode to stream comes back empty (no typed query, no resolution
-  filter), a card says "Sorry, we couldn't find this episode" with OK and Try again (the same
+  filter; only once the debounced search ran with what the viewer typed, once per search and
+  again after Try again, not on an airing show's automatic retries), a card says "Sorry, we couldn't find this episode" with OK and Try again (the same
   start, or the same search, again), instead of an error toast with the server's text. Only
   reports meant for this tab open it: the start request's own HTTP error (a prepared next
   episode isn't registered and never opens it) and the browser player's `abort-open`, which the
   server sends only to the starting client. The `debrid-stream-state` failure event goes to
   every client (it has no client id), so it never opens the card; it only keeps the error toast
   away while this tab's start is in flight or its card shows. A start can open the card only
-  until its answer (success or error), so a start that failed another way (viewing slots full,
+  until its answer (success or error; also disarmed from the hook's own `onSettled`, which runs
+  when the component unmounted), so a start that failed another way (viewing slots full,
   network error) can't be revived by another viewer's failure. The tests run the real React
   Query callback order (`start-request-sequence.test.ts`).
 

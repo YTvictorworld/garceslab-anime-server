@@ -220,6 +220,11 @@ type ServerMutationProps<R, V = void> = UseMutationOptions<R | undefined, SeaErr
      * card), so no error toast is shown for it.
      */
     quietError?: (error: SeaError, variables: V) => boolean
+    /**
+     * Garceslab Anime: called when the request settled, from the hook's own onSettled, which React
+     * Query runs even when the per-call callbacks are skipped (unmounted, or not the latest call).
+     */
+    settled?: (variables: V) => void
 }
 
 /**
@@ -232,6 +237,8 @@ export function useServerMutation<R = void, V = void>(
         endpoint,
         method,
         quietError,
+        settled,
+        onSettled,
         ...options
     }: ServerMutationProps<R, V>) {
 
@@ -266,6 +273,10 @@ export function useServerMutation<R = void, V = void>(
             })
         },
         ...options,
+        onSettled: (...args) => {
+            settled?.(args[2])
+            return onSettled?.(...args)
+        },
     })
 }
 

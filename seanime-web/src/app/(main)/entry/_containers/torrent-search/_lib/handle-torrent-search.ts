@@ -173,7 +173,7 @@ export function useHandleTorrentSearch(props: TorrentSearchHookProps) {
         && !warnings.extensionDoesNotSupportSmartSearch
         && !warnings.extensionDoesNotSupportBestRelease
         && !!providerExtensions // Provider extensions must be loaded
-    const { data: _data, isLoading: _isLoading, isFetching: _isFetching, isError: _isError, refetch } = useSearchTorrent(
+    const { data: _data, isLoading: _isLoading, isFetching: _isFetching, isError: _isError, refetch, dataUpdatedAt } = useSearchTorrent(
         searchVariables,
         searchEnabled,
     )
@@ -290,6 +290,8 @@ export function useHandleTorrentSearch(props: TorrentSearchHookProps) {
         setSmartSearchBest,
         soughtEpisode,
         data: _data,
+        dataUpdatedAt,
+        searchKey,
         isLoading: _isLoading,
         isFetching: _isFetching,
         isError: _isError,

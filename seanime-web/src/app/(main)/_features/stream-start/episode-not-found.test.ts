@@ -3,6 +3,7 @@ import {
     createEpisodeNotFoundCard,
     EPISODE_NOT_FOUND_TEXT,
     isEpisodeNotFoundError,
+    createSearchEmptyGate,
     isEpisodeSearchEmpty,
 } from "./episode-not-found"
 
@@ -121,7 +122,7 @@ describe("the episode not found card", () => {
 })
 
 describe("isEpisodeSearchEmpty", () => {
-    const base = { streaming: true, answered: true, fetching: false, failed: false, count: 0, typedQuery: "", resolution: "" }
+    const base = { streaming: true, answered: true, fetching: false, failed: false, count: 0, typedQuery: "", resolution: "", typing: false }
     it("is true only for an answered, empty search for the episode itself", () => {
         expect(isEpisodeSearchEmpty(base)).toBe(true)
         expect(isEpisodeSearchEmpty({ ...base, count: 1 })).toBe(false)
@@ -131,5 +132,42 @@ describe("isEpisodeSearchEmpty", () => {
         expect(isEpisodeSearchEmpty({ ...base, typedQuery: "frieren" })).toBe(false)
         expect(isEpisodeSearchEmpty({ ...base, resolution: "1080" })).toBe(false)
         expect(isEpisodeSearchEmpty({ ...base, streaming: false })).toBe(false)
+        expect(isEpisodeSearchEmpty({ ...base, typing: true })).toBe(false)
+    })
+})
+
+describe("createSearchEmptyGate (the release list's empty search)", () => {
+    const answered = { streaming: true, answered: true, fetching: false, failed: false, count: 0, typedQuery: "", resolution: "", typing: false }
+
+    it("clearing a misspelt query doesn't open the card over that query's empty result", () => {
+        const gate = createSearchEmptyGate()
+        // The search for "frierne" came back empty: a typed query, so no card.
+        expect(gate.check({ ...answered, searchKey: "q=frierne", typedQuery: "frierne" })).toBe(false)
+        // The viewer cleared the box; the debounced search hasn't run yet: still the old results.
+        expect(gate.check({ ...answered, searchKey: "q=frierne", typedQuery: "frierne", typing: true })).toBe(false)
+        // The search without a query runs, then answers with releases: no card.
+        expect(gate.check({ ...answered, searchKey: "q=", fetching: true })).toBe(false)
+        expect(gate.check({ ...answered, searchKey: "q=", count: 4 })).toBe(false)
+    })
+
+    it("switching the episode away and back within the debounce doesn't open it over stale data", () => {
+        const gate = createSearchEmptyGate()
+        expect(gate.check({ ...answered, searchKey: "ep=3", count: 5 })).toBe(false)
+        expect(gate.check({ ...answered, searchKey: "ep=3", count: 5, typing: true })).toBe(false)
+        expect(gate.check({ ...answered, searchKey: "ep=3", count: 5 })).toBe(false)
+    })
+
+    it("opens once per empty search, again after Try again even with the same answer, not on automatic retries", () => {
+        const gate = createSearchEmptyGate()
+        const empty = { ...answered, searchKey: "ep=12" }
+        expect(gate.check({ ...empty, fetching: true })).toBe(false)
+        expect(gate.check(empty)).toBe(true)
+        expect(gate.check(empty)).toBe(false) // re-render
+        expect(gate.check({ ...empty, fetching: true })).toBe(false) // an airing show's automatic retry
+        expect(gate.check(empty)).toBe(false)
+        gate.rearm() // Try again
+        expect(gate.check({ ...empty, fetching: true })).toBe(false)
+        expect(gate.check(empty)).toBe(true)
+        expect(gate.check({ ...empty, searchKey: "ep=13" })).toBe(true) // another search
     })
 })
