@@ -4,6 +4,7 @@ import { useAutoPlaySelectedTorrent } from "@/app/(main)/_features/autoplay/auto
 import { useSelectedDebridService } from "@/app/(main)/_hooks/use-server-status"
 import { FileChooserProblemView } from "@/app/(main)/_features/stream-start/file-chooser-problem"
 import { fileChooserProblem } from "@/app/(main)/_features/stream-start/file-chooser-state"
+import { getProfileErrorMessage } from "@/api/client/requests"
 import { useHandleStartDebridStream } from "@/app/(main)/entry/_containers/debrid-stream/_lib/handle-debrid-stream"
 import { useTorrentSearchSelectedStreamEpisode } from "@/app/(main)/entry/_containers/torrent-search/_lib/handle-torrent-selection"
 import { __torrentSearch_selectionAtom } from "@/app/(main)/entry/_containers/torrent-search/torrent-search-drawer"
@@ -54,7 +55,7 @@ export function DebridStreamFileSelectionModal(props: DebridStreamFileSelectionM
 
     // Garceslab Anime (#151): why there are no files to pick (the server's errorCode), with
     // "Play anyway" and "Auto-select" when the release isn't ready but can still play.
-    const problem = !selectedTorrent ? null : fileChooserProblem({ isLoading, previews, error: previewsError })
+    const problem = !selectedTorrent ? null : fileChooserProblem({ isLoading, previews, error: previewsError, profileMessage: getProfileErrorMessage })
 
     function closeChooser() {
         setSelectedTorrent(undefined)

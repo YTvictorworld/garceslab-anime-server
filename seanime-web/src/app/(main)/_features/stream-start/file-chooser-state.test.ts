@@ -3,6 +3,7 @@ import {
     canPlayAnyway,
     FILE_LIST_ERROR_FALLBACK,
     FILE_LIST_PENDING_FALLBACK,
+    fileChooserErrorText,
     fileChooserProblem,
     fileChooserProblemTitle,
     fileChooserRetry,
@@ -87,5 +88,24 @@ describe("fileChooserProblem", () => {
             const problem = fileChooserProblem({ isLoading: false, previews: undefined, error: axiosError(500, { error: text, errorCode: "DEBRID_ERROR" }) })!
             expect(problem.message, text).not.toMatch(/torbox|real-?debrid|all-?debrid|https?:|abc123|secretvalue/i)
         }
+    })
+})
+
+describe("fileChooserErrorText (the error kind, worded like the web's toasts)", () => {
+    const profileMessage = (err: string) => err.startsWith("PROFILE_REQUIRED") ? "Choose a profile first."
+        : err.startsWith("LANES_FULL") ? "All 3 viewing slots are in use. Try again when someone stops watching." : ""
+
+    it("never shows a raw code: profile and lane codes, other coded errors", () => {
+        const required = fileChooserProblem({ isLoading: false, previews: undefined, error: axiosError(403, { error: "PROFILE_REQUIRED" }), profileMessage })!
+        expect(required.message).toBe("Choose a profile first.")
+        const lanes = fileChooserProblem({ isLoading: false, previews: undefined, error: axiosError(409, { error: "LANES_FULL: All 3 viewing slots are in use" }), profileMessage })!
+        expect(lanes.message).toMatch(/Try again when someone stops watching/)
+        expect(fileChooserErrorText(axiosError(500, { error: "SEARCH_RATE_LIMITED" }))).toBe("Too many searches right now. Wait a minute and try again.")
+        expect(fileChooserErrorText(axiosError(500, { error: "SOME_NEW_CODE" }))).not.toMatch(/SOME_NEW_CODE/)
+    })
+
+    it("keeps a plain server sentence as it is, scrubbed, without an 'Error:' prefix", () => {
+        expect(fileChooserErrorText(axiosError(500, { error: "TorBox isn't answering. Try again in a moment.", errorCode: "DEBRID_ERROR" })))
+            .toBe("the streaming service isn't answering. Try again in a moment.")
     })
 })

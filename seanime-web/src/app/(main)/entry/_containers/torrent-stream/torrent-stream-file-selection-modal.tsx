@@ -3,6 +3,7 @@ import { useGetTorrentstreamTorrentFilePreviews } from "@/api/hooks/torrentstrea
 import { useAutoPlaySelectedTorrent } from "@/app/(main)/_features/autoplay/autoplay"
 import { FileChooserProblemView } from "@/app/(main)/_features/stream-start/file-chooser-problem"
 import { fileChooserProblem } from "@/app/(main)/_features/stream-start/file-chooser-state"
+import { getProfileErrorMessage } from "@/api/client/requests"
 import { useTorrentSearchSelectedStreamEpisode } from "@/app/(main)/entry/_containers/torrent-search/_lib/handle-torrent-selection"
 import { __torrentSearch_selectionAtom } from "@/app/(main)/entry/_containers/torrent-search/torrent-search-drawer"
 import { useHandleStartTorrentStream } from "@/app/(main)/entry/_containers/torrent-stream/_lib/handle-torrent-stream"
@@ -41,7 +42,7 @@ export function TorrentstreamFileSelectionModal({ entry }: { entry: Anime_Entry 
 
     // Garceslab Anime (#151): why there are no files to pick (the server's errorCode). Torrent
     // streaming can't start without the list, so a release that isn't ready only offers Retry.
-    const problem = !selectedTorrent ? null : fileChooserProblem({ isLoading, previews: filePreviews, error: previewsError })
+    const problem = !selectedTorrent ? null : fileChooserProblem({ isLoading, previews: filePreviews, error: previewsError, profileMessage: getProfileErrorMessage })
 
     const { setAutoPlayTorrent } = useAutoPlaySelectedTorrent()
 
