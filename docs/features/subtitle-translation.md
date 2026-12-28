@@ -34,6 +34,14 @@ The implementation plan, with the order of the code, is in
   translated ahead, and pressing Next uses that same release. If the next episode hasn't aired,
   it waits in the airing queue and is translated as soon as a cached release appears.
 - Two people watching the same file share one translation.
+- **In the web player** (a debrid stream played in the browser) the track shows up in the
+  subtitle list the same way, with its percentage while it is being made, and fills in as lines
+  arrive. A profile whose first subtitle language is Spanish and whose file has no real Spanish
+  track switches to it by itself once it has translated lines around where you are watching
+  (until then the player's usual choice stays, e.g. English); a track you picked yourself is never
+  changed, and a forced or "Signs" track never wins over it. With "translate automatically" off,
+  an existing translation is still in the list, but never chosen by itself. Seanime's own
+  "Translation" panel (Google) is a different thing and is left as it was.
 
 ## Privacy
 
@@ -333,6 +341,13 @@ All routes need a profile (`/api/v1/subtranslate/…`):
 
 The `external-player-open-url` payload carries `subtitleTranslation` (the same object as
 `/jobs/:id`, with `maxWaitSec`, `autoTranslate` and `gapFallback`), so the TV knows at once. The
+web player never gets that payload (its stream plays through the server's built-in player), so
+after its stream starts the server sends it `native-player-subtitle-translation` (`mediaId`,
+`episodeNumber` and the same `subtitleTranslation`), only to that device; the episode lets the
+player ignore a late answer for an earlier one. Then it asks `/jobs/:id/lines?since=<seq>` when a
+`subtitle-translation` or `subtitle-translation-chunk` event says there is something newer (and
+checks `/jobs/:id` every 20 s while the job runs, in case an event was missed), and posts
+`/jobs/:id/position` on a seek or a pause. Torrent streams and local files have no translation. The
 websocket events `subtitle-translation` (status, at most every 2 s) and
 `subtitle-translation-chunk` (new lines) go only to the devices watching the job now: a device
 that left the player, or started another file (it watches one file at a time), gets no more of
