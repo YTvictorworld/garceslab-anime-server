@@ -8,7 +8,8 @@ Episode cards can show whether an episode is **canon**, **filler**, **recap** or
 
 ## Where they show
 
-- **Web:** episode cards on the anime page, "Continue watching", and the autoplay prompt.
+- **Web:** episode cards on the anime page, "Continue watching", the autoplay prompt, and the
+  player's top bar next to the episode number.
 - **TV:** episode cards, "Continue watching" and the home hero, the player's top bar, its
   *Next episode* button and the **Up next** card. The TV's player setting **Skip filler and
   recaps** (per profile) makes "next episode" jump over FILLER and RECAP episodes.

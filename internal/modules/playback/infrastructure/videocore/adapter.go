@@ -282,9 +282,10 @@ func (a *Adapter) toEvent(ev VideoEvent) player.Event {
 		}
 	case *VideoCompletedEvent:
 		return &player.CompletedEvent{
-			BaseEvent:   base,
-			CurrentTime: e.CurrentTime,
-			Duration:    e.Duration,
+			BaseEvent:    base,
+			CurrentTime:  e.CurrentTime,
+			Duration:     e.Duration,
+			KeepProgress: e.KeepProgress,
 		}
 	case *VideoEndedEvent:
 		return &player.EndedEvent{

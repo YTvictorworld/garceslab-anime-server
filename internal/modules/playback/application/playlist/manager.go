@@ -496,6 +496,9 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 			session   player.SessionKey
 			gen       uint64
 			completed bool
+			// keepProgress: the completion asked not to update the list progress (Garceslab
+			// Anime #386: the user marked the episode unwatched in the web player).
+			keepProgress bool
 		}
 		// isWatched reports whether ev comes from the session that plays the current episode (or,
 		// while the playlist starts and no episode is current yet, from the session loaded then).
@@ -565,6 +568,7 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 						// This session now plays the current episode (none while the playlist starts).
 						_, gen := m.getCurrentEpisodeGen()
 						watching.session, watching.gen, watching.completed = event.GetSessionKey(), gen, false
+						watching.keepProgress = false
 						if m.setStateIfCurrent(ctx, StateStarted) {
 							m.playerType.Store(playerType)
 						}
@@ -574,7 +578,8 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 							return
 						}
 						watching.completed = true
-						m.markCompletedIfCurrent(watching.gen)
+						watching.keepProgress = event.(*player.CompletedEvent).KeepProgress
+						m.markCompletedIfCurrent(watching.gen, watching.keepProgress)
 						m.setStateIfCurrent(ctx, StateCompleted)
 
 					case *player.EndedEvent:
@@ -584,7 +589,7 @@ func (m *Manager) startPlaylist(playlist *anime.Playlist, options *startPlaylist
 						// Only an episode that is playing can end: with none current when its session
 						// loaded (the playlist was still starting) there is nothing to move on from.
 						if watching.completed && watching.gen != 0 {
-							m.markCompletedIfCurrent(watching.gen)
+							m.markCompletedIfCurrent(watching.gen, watching.keepProgress)
 							m.playNextEpisodeAfter(watching.gen)
 						}
 						m.setStateIfCurrent(ctx, StateIdle)
@@ -738,21 +743,23 @@ func (m *Manager) markCurrentAsCompleted() {
 	if !ok {
 		return
 	}
-	m.markEpisodeCompleted(currentEpisode)
+	m.markEpisodeCompleted(currentEpisode, false)
 }
 
 // markCompletedIfCurrent marks the current episode as completed only if gen is still its number
 // (see episodeGen): a player session's "completed" counts for the episode it played, not for one
 // the user moved on to since (#314).
-func (m *Manager) markCompletedIfCurrent(gen uint64) {
+func (m *Manager) markCompletedIfCurrent(gen uint64, keepProgress bool) {
 	episode, currentGen := m.getCurrentEpisodeGen()
 	if episode == nil || gen == 0 || currentGen != gen {
 		return
 	}
-	m.markEpisodeCompleted(episode)
+	m.markEpisodeCompleted(episode, keepProgress)
 }
 
-func (m *Manager) markEpisodeCompleted(currentEpisode *anime.PlaylistEpisode) {
+// markEpisodeCompleted marks the episode completed in the playlist (so it moves on) and updates
+// the list progress, unless keepProgress (the user marked it unwatched during the playback).
+func (m *Manager) markEpisodeCompleted(currentEpisode *anime.PlaylistEpisode, keepProgress bool) {
 	m.logger.Trace().Msg("playlist: Marking current episode as completed")
 
 	data, ok := m.getPlaylistData()
@@ -775,6 +782,9 @@ func (m *Manager) markEpisodeCompleted(currentEpisode *anime.PlaylistEpisode) {
 			if err := store.UpdatePlaylist(data.playlist); err != nil {
 				m.logger.Error().Err(err).Msg("playlist: Failed to update playlist")
 			}
+		}
+		if keepProgress {
+			return
 		}
 		// update the progress
 		err := m.platformRef.Get().UpdateEntryProgress(context.Background(), currentEpisode.Episode.BaseAnime.GetID(), currentEpisode.Episode.ProgressNumber, currentEpisode.Episode.BaseAnime.Episodes)
