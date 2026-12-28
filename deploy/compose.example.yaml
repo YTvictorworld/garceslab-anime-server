@@ -1,0 +1,172 @@
+# Garceslab Anime: an example Docker Compose file for self-hosting.
+#
+# Copy it as compose.yaml into a folder of your own (for the translation part, also copy this
+# repository's deploy/llm/llama-swap.yaml into an llm/ folder next to it), change the version,
+# and start it.
+#
+# The services it starts:
+#   garceslab-anime   the server and web interface (always)
+#   llm               OPTIONAL: the language model server for the automatic Spanish subtitles
+#   llm-temp          OPTIONAL: writes the graphics card's temperature for the translation's
+#                     thermal guard
+# The two optional ones belong to the "translation" profile and need an NVIDIA card:
+#
+#   docker compose up -d                          # the server only
+#   docker compose --profile translation up -d    # the whole stack
+#
+# To make a plain `docker compose up -d` start the whole stack, put the line
+# COMPOSE_PROFILES=translation in a file named .env next to compose.yaml.
+#
+# Explained step by step in docs/getting-started/self-hosting-webos.md. The other parts marked
+# OPTIONAL (the NVIDIA card for the server, the translation settings) are off until you uncomment
+# them; everything else works on any Linux x86-64 machine with Docker.
+#
+# Nothing here is a secret: the server password is set later in the web interface
+# (Settings -> Server), never in this file.
+
+services:
+  garceslab-anime:
+    container_name: garceslab-anime
+    # Pick ONE of the two ways to get the server (replace v1.3.0 with the release you want):
+    #
+    # a) the prebuilt image from GHCR (fastest; `docker compose pull` to update):
+    image: ghcr.io/ytvictorworld/garceslab-anime-server:v1.3.0
+    #
+    # b) or build it yourself from the same release tag (comment out `image:` above):
+    # build:
+    #   context: https://github.com/YTvictorworld/garceslab-anime-server.git#v1.3.0
+    #   args:
+    #     VERSION: v1.3.0
+    restart: unless-stopped
+    ports:
+      - "43211:43211"
+    environment:
+      SEANIME_SERVER_HOST: "0.0.0.0"
+      SEANIME_SERVER_PORT: "43211"
+      # Every client must choose a profile before it can read or change user data.
+      SEANIME_PROFILES_ENFORCE: "true"
+
+      # OPTIONAL, NVIDIA card (see the `devices:` block below): what the driver gives the container.
+      #   video   = the encoder and decoder, for converting video to lower qualities
+      #   compute = CUDA, for resizing on the card (the translation model uses CUDA too, in its
+      #             own container)
+      #   utility = nvidia-smi, for the card's memory, usage and temperature readings
+      # NVIDIA_DRIVER_CAPABILITIES: "compute,video,utility"
+
+      # OPTIONAL, automatic translation (start with `--profile translation`). These override
+      # Settings -> Translation in the web interface, which can also set them instead.
+      # SEANIME_SUBTRANSLATE_ENABLED: "true"
+      # SEANIME_SUBTRANSLATE_URL: "http://garceslab-llm:8080/v1"
+    volumes:
+      # Settings, profiles, lists and caches. Back this volume up.
+      - garceslab_anime_data:/home/seanime
+      # Optional: your own anime files, read-only (replace the left side with your folder).
+      # - /path/to/your/anime:/anime:ro
+      # OPTIONAL, automatic translation: the GPU temperature written by `llm-temp` below, read by
+      # the thermal guard that pauses translation when the machine runs hot.
+      # - llm_status:/llm-status:ro
+
+    # OPTIONAL, NVIDIA card: lower qualities (1080p, 720p, 480p, Auto) for watching in a browser
+    # away from home. Without a card the server works the same, only without those qualities.
+    # The host needs the NVIDIA driver (520.56.06 or newer) and the NVIDIA Container Toolkit
+    # with CDI: on NixOS `hardware.nvidia-container-toolkit.enable = true;`, on other
+    # distributions `sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml`.
+    # devices:
+    #   - nvidia.com/gpu=all
+
+    # Hardening, the same as on the owner's server: the filesystem is read-only except the data volume and
+    # /tmp, the process can't gain privileges and has no Linux capabilities.
+    read_only: true
+    tmpfs:
+      # Streams are buffered here (about 1.2 GB per episode being watched), and so are converted
+      # video segments while someone watches (at most 4 GB for all). 8 GB covers three viewers.
+      # It takes RAM only as it fills, but keep it below your free RAM.
+      - /tmp:size=8g,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  # ---------------------------------------------------------------------------------------------
+  # OPTIONAL, automatic Spanish subtitles: a local language model translates subtitles when a
+  # file has none in Spanish. Needs the NVIDIA card (a 4 GB card is enough). Nothing is sent to
+  # any outside service. Started only with `docker compose --profile translation up -d`.
+  # The whole feature: docs/features/subtitle-translation.md.
+  #
+  # Before the first start:
+  #   1. Make the model file Qwen3-4B-Instruct-2507-IQ4_XS.gguf (about 2.3 GB) as described in
+  #      "Getting the model" of that page. Create the containers and volumes without starting
+  #      them, then copy the file into the models volume:
+  #        docker compose --profile translation create
+  #        docker run --rm -v <project>_llm_models:/m -v "$PWD:/src:ro" alpine \
+  #          cp /src/Qwen3-4B-Instruct-2507-IQ4_XS.gguf /m/
+  #      (<project> is the name of this compose file's folder; `docker volume ls` shows it.)
+  #   2. llm/llama-swap.yaml (in this repository next to this file) tells llama-swap which model
+  #      to load. The minimal version is:
+  #        models:
+  #          equilibrado:
+  #            cmd: llama-server --port ${PORT} -m /models/Qwen3-4B-Instruct-2507-IQ4_XS.gguf -ngl 99 -c 8192 -np 1 --poll 0 -t 2 --jinja --no-webui
+  #            ttl: 300       # unload the model after 5 idle minutes, freeing the card
+  #      The repository's file adds the settings measured on a 4 GB laptop card.
+  #      Copy it into llm/ BEFORE the first `--profile translation` command: if it is missing,
+  #      Docker creates an empty directory in its place.
+  #   3. On a laptop card, build llm/libblocksync.so (see "Heat: the CUDA busy-wait" in that page)
+  #      and uncomment its line below; without it the CPU runs much hotter while translating.
+  #      On a desktop card you can skip it: the log then shows a harmless "cannot be preloaded
+  #      ... ignored" warning, or delete the env: / LD_PRELOAD lines from llama-swap.yaml.
+  #   4. Make the status volume writable for the sidecar's user, once:
+  #        docker run --rm -v <project>_llm_status:/s alpine chown 1000:1000 /s
+  # Then in the web interface: Settings -> Translation -> Test connection.
+  # ---------------------------------------------------------------------------------------------
+  llm:
+    container_name: garceslab-llm
+    profiles: ["translation"]
+    image: ghcr.io/mostlygeek/llama-swap:v286-cuda-b13709-non-root   # keep a fixed tag
+    restart: unless-stopped
+    devices:
+      - nvidia.com/gpu=all
+    command: ["--config", "/config/llama-swap.yaml", "--listen", ":8080"]
+    volumes:
+      - llm_models:/models
+      - ./llm/llama-swap.yaml:/config/llama-swap.yaml:ro
+      # - ./llm/libblocksync.so:/config/libblocksync.so:ro   # laptop cards, see step 3
+    security_opt:
+      - no-new-privileges:true
+    # `cap_drop: [ALL]` is likely fine here too (the image runs as a non-root user), but it isn't
+    # tested with the card on this service, so it is left out.
+    # No `ports:`: only the server reaches it, by name, on this compose project's network.
+
+  # The card's temperature for the thermal guard: writes nvidia-smi's reading to the shared status
+  # volume every 5 seconds (the server's container doesn't run nvidia-smi itself).
+  llm-temp:
+    container_name: garceslab-llm-temp
+    profiles: ["translation"]
+    image: ghcr.io/mostlygeek/llama-swap:v286-cuda-b13709-non-root   # any image with a shell; CDI adds nvidia-smi
+    user: "1000:1000"
+    restart: unless-stopped
+    devices:
+      - nvidia.com/gpu=all
+    entrypoint: ["sh", "-c", "while true; do nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits > /status/gpu-temp.tmp && mv /status/gpu-temp.tmp /status/gpu-temp; sleep 5; done"]
+    # This replaces the image's own healthcheck, which asks llama-swap on port 8080 (not running
+    # here). Healthy while the reading is fresh: written in the last 30 seconds, the same age the
+    # server still trusts.
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /status/gpu-temp && test $$(( $$(date +%s) - $$(stat -c %Y /status/gpu-temp) )) -lt 30"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    volumes:
+      - llm_status:/status   # the only place it can write
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  garceslab_anime_data:
+  llm_models:
+  llm_status:
