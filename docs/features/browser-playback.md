@@ -1,12 +1,17 @@
 # Watching torrent and debrid streams in the browser
-<!-- summary: The browser plays torrent and debrid streams in the page when it can play the release as it is (no conversion), checks first and explains when it can't, under the server's existing access rules (the tailnet counts as home); which formats play in Chrome, Edge and Firefox -->
+<!-- summary: The browser plays torrent and debrid streams in the page: as they are when it can, and for debrid streams repackaged or converted by the server with a quality menu (Original, 1080p, 720p, 480p, Auto; Auto away from home); checks first and explains when it can't, under the server's existing access rules (the tailnet counts as home); which formats play in Chrome, Edge and Firefox -->
 
 Since #372 (the first step of #100), a web browser plays torrent and debrid episodes **in the
 page**, with the same player as the desktop app: subtitles (ASS with the file's fonts, SRT, PGS),
-the audio menu, seeking. Before, a browser always fell back to "open in an external player". The
-server doesn't convert anything yet: the browser plays the file **as it is**, so it only works when
-the browser can decode the release's video and audio. Repackaging and audio conversion on the
-server come next (#100, PR 2).
+the audio menu, seeking. Before, a browser always fell back to "open in an external player".
+
+A **torrent** episode plays **as it is**, so it works when the browser can decode the release's
+video and audio. A **debrid** episode (since #100 PR 2) plays as it is when it can, and otherwise
+the server **repackages** it, **converts its audio**, or **converts its video** to a lower quality
+on the GPU, with a quality menu for watching away from home ([below](#lower-qualities-and-auto-debrid-streams-100-pr-2)).
+Image subtitles also become text tracks ([Image subtitles to text](image-subtitle-ocr.md)). The
+owner's side (the graphics card, the conversion limit, heat) is in
+[Video conversion and subtitle recognition](../getting-started/video-conversion.md).
 
 ## What the person using the app sees
 
@@ -53,6 +58,158 @@ message for a DTS release:
 ![PGS image subtitles](../images/browser-playback-pgs.webp)
 ![The audio menu in a browser that plays one track](../images/browser-playback-audio-menu.webp)
 ![The message for a release whose audio the browser can't play](../images/browser-playback-cant-play.webp)
+
+## Lower qualities and Auto (debrid streams, #100 PR 2)
+
+Away from home the connection to the server is often slower than a release needs (about 3.8
+Mbps from outside against about 8.8 Mbps for a typical 1080p release), so a **debrid** stream in
+the browser now lets the server decide how it plays on this browser, and the player gets a
+**quality menu**. Torrent streams and the desktop app are unchanged.
+
+- **Settings → Quality** in the player: **Auto, Original, 1080p, 720p, 480p**, only the ones the
+  episode offers (never above the release's own size: a 720p release offers 720p and 480p).
+  Original shows the release's bitrate next to it ("about 9 Mbps"), so it is clear why it may
+  stall away from home. Picking one asks the server for a new decision and the episode continues
+  from the same moment.
+- **The menu during direct play** (owner decision 2026-12-27): a debrid episode the browser plays
+  as it is also has **Settings → Quality**, on **Original** ("Playback info" says it plays
+  directly): Auto, Original (with the file's bitrate) and the converted qualities the video
+  allows. Picking another one than Original starts the episode again through the server with
+  that quality, same release and file, at the same moment; the pick is remembered for this
+  network as in a playback session (the player asks the server which network it sees:
+  `GET /api/v1/playback/network`).
+- **Direct play that stalls** (same stall rule as Auto's original below) starts again through the
+  server on **Auto**, converted under the original's bitrate (the start's `originalStalled`), at
+  the same moment, with "This connection can't carry the original quality; it continues on
+  Auto." and the stored speed hint lowered. Once per episode: if the server has no conversion
+  slot and plays the original again, a second stall only gets the hint. When Original was picked
+  on this network in this browser it is respected, with a one-time hint: "This is stalling: pick
+  Auto or a lower quality in Settings → Quality."
+- **Auto** plays the **original** when the connection carries it, so the graphics card is used
+  only when it is needed: when the last speed the player measured to the server is at least
+  **1.5 times the release's bitrate** (a 50% margin; an 8.8 Mbps release needs 13.2 Mbps) and the
+  server can play the original by repackaging it (copying the video, on the CPU), the menu shows
+  **"Auto (Original)"**. Auto's original is always a repackaged stream, never direct play, so the
+  quality menu stays and the player can step down. When the speed is measured and too low, Auto
+  converts as before and the player switches between the converted qualities by the measured
+  speed; the menu shows the one playing now, "Auto (720p)".
+- **Auto when the speed isn't known yet** (the first episode in this browser, or a release whose
+  bitrate the server can't read): the original plays first, and **if it stalls** (two waits for
+  data within a minute, or one wait of 6 s; a wait right after a seek only when it lasts 10 s; the
+  original not starting within 12 s of its first data; nothing counts while paused) the player asks the server to
+  convert and continues at the same moment on a converted quality below the original's bitrate.
+  Once the original stalled, Auto stays converted for the rest of the episode, and the browser
+  lowers its stored speed hint under the original's bitrate, so the next episode on this
+  connection starts converted (the speed measured then replaces the hint). If the
+  server can't convert right then, the original goes on with the usual notice and the player
+  checks every 30 seconds, as below.
+- **Where it starts:** on **Original at home** (the LAN) and on **Auto away from home** (the
+  tailnet and the internet). A quality the person picks is remembered by the browser **for where
+  it was picked**, at home or away, and asked for on the next episode there: Original picked at
+  home doesn't follow the laptop to the tailnet, where it would stall (the start sends both picks,
+  `qualityByNetwork`, and the server uses the one for the network it sees the device on).
+- **When the server can't convert right now** it plays the original if this browser can, and says
+  why in a short message over the player that also stays in the menu and in **Settings → Playback
+  info**: "The server is converting other videos right now, so this plays at the original
+  quality.", "The server is too hot to convert video right now, so this plays at the original
+  quality." or "This server can't make lower qualities right now." On Auto the player checks every
+  30 seconds and moves to a converted quality once the server has a free conversion slot. When the
+  original can't play here either, the start waits up to 60 s for a slot ("Waiting for the server
+  to free a conversion slot (1 ahead)") and then shows a plain error.
+- **Settings → Playback info** shows the quality, the notice and why the server plays it this way
+  (for example "Auto quality chosen; the server converts the video").
+- **Audio tracks:** a repackaged or converted episode lists every audio track of the file, so the
+  audio menu switches tracks in Chrome and Firefox too. When a debrid episode plays **directly** in
+  a browser that plays only one track (Chrome, Firefox), the audio menu lists the tracks anyway:
+  picking another one starts the episode again through the server, repackaged (or with that
+  track's audio converted), at the same moment. Chromium counts as playing one track even when
+  it exposes the media element's `audioTracks` (it doesn't switch a Matroska file's tracks: on
+  the test server the video went back to 0:00 with the first track still playing), and so does a
+  browser whose check gave no answer (`audio-switch.ts`).
+- **When the server ends this device's playback** (the same profile started playing on another
+  device, the owner stopped it in Settings → Profiles, the profile was deleted): the player stops
+  and says so ("This profile started playing on another device.") instead of playing on what it
+  had buffered (`session-ended.ts`, the `viewer-session-ended` event), and the server ends that
+  episode's relayed playback. A session that expires (45 s disconnected, or 15 min without a
+  request: the browser is gone, a closed tab says nothing) ends the relayed playback too; an open
+  player, paused or not, asks the server something every 4 minutes so its session doesn't expire
+  (not after two hours paused: a forgotten tab gives its slot back).
+- **A release the browser said it plays but can't** (the player's error "can't decode" or "not
+  supported" during direct play): the episode starts again through the server, same release and
+  file, at the same moment. When the error came after the file's metadata loaded (real evidence
+  of a decode failure), the codec that failed is left out of the capabilities for that restart,
+  so the server repackages or converts it; it is stored in the browser's capabilities (for the
+  rest of their day) only when the same codec fails again on another episode. An error before
+  the metadata (often an HTTP error of the stream) just starts again as it was. Once per episode;
+  a second failure shows the message as before.
+- **The TV** has no quality menu: it is at home and plays the original.
+
+![Settings with the Quality entry, on Auto](../images/browser-quality-settings-menu.webp)
+![The quality menu on Auto, playing the 720p quality](../images/browser-quality-menu-auto.webp)
+![The quality menu when the server has no free conversion slot](../images/browser-quality-menu-notice.webp)
+![Playback info](../images/browser-playback-info.webp)
+
+(Screenshots: the web built from this branch, in Chromium at 1920×1080, playing generated test
+streams with the connection limited to 3.8 and 8 Mbps; the server's answers about the playback
+were simulated, since the development machine has no GPU.)
+
+### The admin's settings
+
+**Settings → Transcoding / Direct Play → Video conversion (debrid streams in the browser)** shows
+the server's self-check ("Video conversion: ready (NVIDIA GeForce RTX 3050 Laptop GPU, driver 595.71.05)", or why
+not), how many conversions run now against the limit, and the temperatures the heat guard reads.
+It sets **Videos converted at once** (default 2, 0 turns conversion off, at most 32) and the
+temperatures at which no new conversion starts and at which they start again (CPU 85/75 °C, GPU
+82/72 °C by default). A setting never changed stays unset, so it follows the server's default;
+values the server would refuse are explained before saving. Changes apply to the next conversion,
+without a restart. More in the [owner's guide](../getting-started/video-conversion.md).
+
+![Before: no video conversion section](../images/video-conversion-settings-before.webp)
+![After: the Video conversion section](../images/video-conversion-settings-after.webp)
+
+(Simulated: the screenshot was taken on a development machine without a GPU, with the status an
+RTX 3050 Laptop would report; a real one from the test server replaces it later.)
+
+### How it works
+
+1. A debrid start in a browser with "Play in the browser" asks for the playback type `browser`
+   (`chooseDebridStreamPlaybackType` in `entry/_lib/stream-playback-type.ts`) and sends the
+   browser's **capability profile** and, when the person chose one before, the **quality**
+   (`_features/native-player/client-profile.ts`, `client-profile-env.ts`). The profile asks
+   MediaCapabilities (`media-source`, only "supported and smooth" counts) about H.264 up to High 10,
+   HEVC Main and Main 10, AV1, and AAC, Opus, FLAC, AC-3, E-AC-3 and MP3 in stereo and 5.1, with
+   `canPlayType` as the fallback; a browser that opens Matroska itself is also asked about each
+   codec inside Matroska (Firefox plays FLAC in MP4 but not in MKV). It is kept for a day; the
+   last speed hls.js measured to this server goes with it as the bandwidth hint.
+2. The server plays the file directly (PR 1's path, with the same check in the browser) or opens a
+   **playback session** (repackaged, audio converted or video converted). For a session the player
+   gets an HLS stream (`/api/v1/playback/hls/{id}/master.m3u8`), skips the browser check and reads
+   the session (`GET /api/v1/playback/sessions/{id}`): the qualities, the notice, the reasons
+   (`native-player.tsx`, `playback-quality.ts`).
+3. A quality change is `PATCH /api/v1/playback/sessions/{id}` with `{quality}`; the answer has the
+   new stream address, and the player reloads it at the same position. When Auto plays the
+   original (the session's `quality` is `auto` and its `path` isn't `full`), the player watches
+   for stalls (`original-stall.ts`) and sends `{quality: "auto", originalStalled: true}` once; the
+   server keeps the stall with the session's request, so Auto stays converted afterwards. Every 30 s the player asks
+   for the session again: it keeps a paused session alive (the server ends one nobody asked
+   anything of for 60 s) and, on Auto stepped down to the original, it asks for Auto again once
+   `GET /api/v1/playback/conversion` says a slot is free and the server isn't too hot.
+4. **Starting again** (§9.3 and §8.5): a debrid start in a browser leaves the player an action
+   that starts the same episode again (`nativePlayer_restartStreamAtom`, set in
+   `handle-debrid-stream.ts`; `stream-restart.ts`). For another audio track it sends the start's
+   new `audioTrack` (the server's decision then repackages, its master playlist marking that
+   track `DEFAULT=YES` and listing it first, since the browser doesn't pick tracks
+   itself); after a media error 3 or 4 it first takes the failing codec out of the stored profile
+   (`failingCodec`, `withoutCodec`, `markCodecUnsupported` in `client-profile.ts`: the video's when
+   no picture was decoded, else the audio track playing). The new playback continues at the
+   position the old one had.
+5. The quality menu is an entry of the player's settings menu
+   (`video-core/video-core-playback-quality.tsx`); the player's own HLS quality button is hidden
+   for a session, since the quality is chosen on the server.
+
+A client tells whether the server has these playback sessions from `GET /api/v1/status`:
+`"capabilities": {"serverConversion": true}` (in the restricted status too). Whether it can
+convert right now is `GET /api/v1/playback/conversion`.
 
 ## Which releases play directly
 
@@ -167,8 +324,30 @@ The stream's address the browser gets is the server's own (with the server's sig
 password is set); the debrid link stays on the server, as for the desktop app
 (`directstream/token_leak_test.go`).
 
+A playback session's playlists and segments (`/api/v1/playback/hls/{id}/…?token=…`) are opened
+by the session's own token, which is bound to the session, the device that opened it and these
+paths, and lasts the session's life (at most 12 h). Every child playlist and segment address in
+the playlists carries the same token. The token is a bearer token: on its own it opens that
+session's playlists and segments until the session ends (at most 12 h), so a player that sends no
+header and no cookie (the TV's native HLS player, or a video element in an app loaded from
+`file://`) needs nothing else, and gets no identity cookie from these requests. The device match
+applies only when a request names its device (the `X-Seanime-Client-Id` header or the client
+cookie): then it must be the session's device. A wrong, expired or other
+session's token gets `401` from the password check (with a server password) or the "playback
+ended" answer (`404`). These routes need no profile, and their CORS answer allows any origin
+without credentials (the TV's app has the `null` origin); the other routes keep the trusted
+origins.
+
 ## Tests
 
+- Web (vitest), the quality menu (#100 PR 2): `client-profile.test.ts` (the profile from fake
+  Chrome, Firefox, an older Chromium, Edge and Safari; "supported and smooth"; kept for a day),
+  `stream-restart.test.ts` (the failing codec from the generated test videos' headers, taken out of
+  the stored profile; when a restart applies), `playback-quality.test.ts` (the menu's entries and labels, Original at home and Auto away,
+  "Auto (Original)", the remembered choice, the notices, when Auto asks again),
+  `original-stall.test.ts` (when Auto's original counts as stalling: two waits within a minute, one
+  of 6 s, not at the start or after a seek), `stream-playback-type.test.ts` (debrid
+  starts ask for `browser`), `server-error-messages.test.ts` (the playback error codes).
 - Web (vitest): `browser-playback.test.ts` runs the check against the real headers of the generated
   test videos with fake browsers modelled on the measurements above (Chrome, Firefox, an older
   Chromium, Edge with the extensions, Safari), the messages, the advice (TV or external player), and

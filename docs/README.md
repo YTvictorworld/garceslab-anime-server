@@ -21,6 +21,7 @@ Setting up the server and the TV app.
 |---|---|
 | [Configuration](getting-started/configuration.md) | Every environment variable Garceslab Anime adds, with defaults |
 | [Self-hosting Garceslab Anime with an LG webOS TV](getting-started/self-hosting-webos.md) | Docker Compose, server password, installing the TV app, first run, profiles, PINs, optional AniList import, troubleshooting |
+| [Video conversion, lower qualities and subtitle recognition: the owner's guide](getting-started/video-conversion.md) | Setting up the server for browser playback away from home: the NVIDIA card in compose.yaml, the Video conversion settings (limit and heat), what runs on the CPU and the GPU and when it stops for heat, disk use, OCR of image subtitles with Tesseract, the log lines and messages, and how to check each part |
 
 <!-- END GENERATED INDEX: getting-started -->
 
@@ -32,12 +33,13 @@ What Garceslab Anime adds to Seanime, and how each feature behaves.
 
 | Page | What it covers |
 |---|---|
-| [Watching torrent and debrid streams in the browser](features/browser-playback.md) | The browser plays torrent and debrid streams in the page when it can play the release as it is (no conversion), checks first and explains when it can't, under the server's existing access rules (the tailnet counts as home); which formats play in Chrome, Edge and Firefox |
+| [Watching torrent and debrid streams in the browser](features/browser-playback.md) | The browser plays torrent and debrid streams in the page: as they are when it can, and for debrid streams repackaged or converted by the server with a quality menu (Original, 1080p, 720p, 480p, Auto; Auto away from home); checks first and explains when it can't, under the server's existing access rules (the tailnet counts as home); which formats play in Chrome, Edge and Firefox |
 | [Catalog cache: AniList answers from memory and catalog-cache.db first](features/catalog-cache.md) | The two-level, cache-first AniList cache of catalog data (memory LRU and catalog-cache.db): what it keeps, for how long, and how to watch it |
 | [Resume position of each episode](features/episode-resume-positions.md) | The per-episode resume positions of the current profile (GET /api/v1/continuity/episodes), for the TV to resume every episode where it was left |
 | [Episode tags: CANON / FILLER / RECAP / MIX](features/episode-tags.md) | CANON / FILLER / RECAP / MIX episode tags from MyAnimeList data, providers and caching |
 | [What extensions may reach on the network](features/extension-network-access.md) | The allowed domains of an extension's fetch, how redirects are checked, private and local addresses, and TLS certificate checks |
 | [File chooser errors](features/file-chooser-errors.md) | Why a release's file list can't be shown: the machine codes (errorCode, retryable, details) of the file chooser routes, and what clients do with each |
+| [Image subtitles to text (OCR)](features/image-subtitle-ocr.md) | A release whose wanted subtitles are only images (PGS) gets a text track read by Tesseract on the server, once per file: "English (OCR, automatic)" in the players, and a source for the translation; signs skipped, low-confidence lines dropped, one thread at low priority, waits when the CPU is hot |
 | [Phase 2: up to three people watching at once (direct play)](features/phase2-direct-play.md) | Up to three viewers at once: direct play of debrid streams, viewer sessions, "Now watching", limits, tests |
 | [Profiles and extensions (plugins)](features/profiles-extensions.md) | Which profile a plugin's list reads and writes act for (the owner of the playback), when they are refused, writing plugins for profiles |
 | [Profiles, phase 3: AniList-like features](features/profiles-phase3.md) | Favourites, entry editor, custom lists, stats, private import: endpoints and export format |
@@ -47,7 +49,7 @@ What Garceslab Anime adds to Seanime, and how each feature behaves.
 | [Automatic subtitle translation: implementation plan](features/subtitle-translation-implementation.md) | How the subtitle translation plan (with its six addenda) maps onto the module architecture: the subtranslate module, its database, the events from playback and library, "prepare the next episode" (#76), the steps and their tests |
 | [Automatic Spanish subtitles](features/subtitle-translation.md) | Spanish subtitles translated on your own server by a local language model when a file has none: how it works, running the GPU container, settings, the API for the TV, privacy and limits |
 | [Search as you type (title index)](features/title-search.md) | Search as you type with the local title index (anime-offline-database, ODbL) |
-| [Watching any stream in the browser and on the TV: the plan](features/transcoder-implementation.md) | Implementation plan for issue #100, the whole design: device profiles, a direct / remux / audio / full decision ladder, lower qualities (1080p, 720p, 480p, Auto) converted on the GPU for slow connections, an owner-set limit of simultaneous conversions shared with translation, device-aware auto-select ranking, OCR of image subtitles into text; browser direct play (PR 1) is done |
+| [Watching any stream in the browser and on the TV: the plan](features/transcoder-implementation.md) | Implementation plan for issue #100, the whole design: device profiles, a direct / remux / audio / full decision ladder, lower qualities (1080p, 720p, 480p, Auto) converted on the GPU for slow connections, an owner-set limit of simultaneous conversions shared with translation, device-aware auto-select ranking, OCR of image subtitles into text; PR 1 and PR 2 (the server and the browser) are done, the TV (PR 3) is next |
 | [TV app updates (optional)](features/tv-updates.md) | Optional TV app updates confirmed from the web or the TV: the updater URL and token, the server and updater APIs, the playback check, security |
 | [Watching episodes in the web player](features/web-episode-watching.md) | The web player's episode flow, with the TV's rules: every episode resumes from its own position, an episode counts as watched at its credits or 85 % (retried until the server confirms), the watched eye on episode rows and in the player, "Mark as watched and continue", Skip filler and recaps, and the Up next card |
 | [Web: seasons row, time zone and live refresh](features/web-seasons-and-time-zone.md) | The web anime page's seasons row, the per-profile Time zone setting for airing times, Upcoming cards like the TV's, the tag pill in the player and the refresh after a reconnect |
@@ -79,7 +81,7 @@ Working on the code: generated types, tests and dependencies.
 | Page | What it covers |
 |---|---|
 | [Codegen: the generated API types](development/codegen.md) | The generated API types of the web and the TV: running codegen, how type names are chosen (by import path for `internal/modules`), adding a module, regenerating the AniList client, the "Stable codegen" CI check |
-| [Dependencies and updates](development/dependencies.md) | Dependabot updates, and the chromedp v0.24 migration of the extensions' `ChromeDP` API with its tests |
+| [Dependencies and updates](development/dependencies.md) | Dependabot updates, the chromedp v0.24 migration of the extensions' `ChromeDP` API with its tests, the image's pinned jellyfin-ffmpeg (NVIDIA driver needs) and Tesseract OCR packages |
 | [Generated test videos](development/test-videos.md) | Small generated test videos for every format the server and the players handle (H.264, Hi10p, HEVC, AC-3, E-AC-3, DTS, TrueHD, FLAC 5.1, ASS, SRT, PGS, no seek index), how to make them, the test that checks them and the web's copy of their headers |
 | [Go tests](development/testing.md) | Go tests: the known-failing list, data races and the race detector, keeping tests deterministic, characterization tests of startup, settings and playback, the playlist / media player flake (#10), custom sources during an extension reload (#72), SQLite "disk I/O error (5898)" under load (#162), panics in playback background goroutines (#336) |
 

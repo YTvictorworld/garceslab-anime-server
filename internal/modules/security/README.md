@@ -13,6 +13,10 @@ what they allow and refuse, their answers and the order of the middleware didn't
 - `webapi/local_security.go`, `webapi/strict_security.go`, `webapi/request_boundary.go`: the
   trusted local origin and host checks, the strict mode boundaries (local only actions, allowed
   folders) and the guards of the settings and actions that run programs on the server's machine;
+- `webapi/network.go`: where a request comes from, LAN, tailnet or internet (`RequestNetwork`,
+  from the same client address as the access checks: a forwarded header only from a trusted
+  proxy). Only the default playback quality reads it (#100: the original at home, Auto away); it
+  changes no access rule, the tailnet still counts as home for access;
 - `webapi/auth.go`: the AniList login and logout routes (`/auth/login`, `/auth/logout`), which
   answer with the server status of the system module.
 

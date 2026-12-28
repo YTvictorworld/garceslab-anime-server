@@ -1,4 +1,4 @@
-== mobile server, open (178 routes), client lan
+== mobile server, open (187 routes), client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 GET /api/v1/anilist/collection -> 500 application/json {error="no cached data available"}
@@ -17,7 +17,7 @@ GET /api/v1/anilist/studio-details/:id -> (reaches the network, not probed)
 GET /api/v1/anime/episode-collection/:id -> (reaches the network, not probed)
 POST /api/v1/announcements -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/auth/login -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 DELETE /api/v1/auto-select/profile -> 200 application/json {data:bool}
 GET /api/v1/auto-select/profile -> 200 application/json {data:{batchPreference:string bestReleasePreference:string dbId:number excludeTerms:null multipleAudioPreference:string multipleSubsPreference:string preferredCodecs:null preferredLanguages:null preferredSources:null providers:null releaseGroups:null requireCodec:bool requireLanguage:bool requireSource:bool resolutions:null}}
 POST /api/v1/auto-select/profile -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -127,7 +127,7 @@ GET /api/v1/mediastream/file -> 404 (empty)
 GET /api/v1/mediastream/local-subtitles -> 404 (empty)
 POST /api/v1/mediastream/preload -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/request -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/mediastream/settings -> 200 application/json {data:{createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
+GET /api/v1/mediastream/settings -> 200 application/json {data:{conversionCpuPause:null conversionCpuResume:null conversionGpuPause:null conversionGpuResume:null createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number maxSimultaneousConversions:null preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
 PATCH /api/v1/mediastream/settings -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/shutdown-transcode -> 200 application/json {data:bool}
 GET /api/v1/mediastream/subs/* -> 500 application/json {message:string}
@@ -146,6 +146,15 @@ POST /api/v1/open-in-explorer -> 400 application/json {error="code=400, message=
 POST /api/v1/playback-manager/manual-tracking/cancel -> 501 application/json {code:string error="Manual progress tracking: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/manual-tracking/start -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/playback-manager/sync-current-progress -> 501 application/json {code:string error="Manual progress tracking: this feature is parked in Garceslab Anime"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
+GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/network -> 200 application/json {data:{network:string}}
+GET /api/v1/playback/ocr -> 200 application/json {data:[]}
+POST /api/v1/playback/ocr -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/playback/ocr/:trackId -> 404 (empty)
+DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+PATCH /api/v1/playback/sessions/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -159,7 +168,7 @@ PATCH /api/v1/settings/auto-downloader -> 400 application/json {error="code=400,
 PATCH /api/v1/settings/media-player -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/settings/path -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+GET /api/v1/status -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/theme -> 200 application/json {data:{accentColor:string animeEntryScreenLayout:string animeLibraryCollectionDefaultSorting:string backgroundColor:string continueWatchingDefaultSorting:string createdAt:string customCSS:string disableCarouselAutoScroll:bool disableLibraryScreenGenreSelector:bool disableSidebarTransparency:bool enableBlurringEffects:bool enableColorSettings:bool enableMediaCardBlurredBackground:bool enableMediaPageBlurredBackground:bool expandSidebarOnHover:bool hideAnimeSpoilerDescriptions:bool hideAnimeSpoilerSkipNextEpisode:bool hideAnimeSpoilerThumbnails:bool hideAnimeSpoilerTitles:bool hideAnimeSpoilers:bool hideDownloadedEpisodeCardFilename:bool hideEpisodeCardDescription:bool hideTopNavbar:bool homeItems:null id:number libraryScreenBannerType:string libraryScreenCustomBackgroundBlur:string libraryScreenCustomBackgroundImage:string libraryScreenCustomBackgroundOpacity:number libraryScreenCustomBannerImage:string libraryScreenCustomBannerOpacity:number libraryScreenCustomBannerPosition:string mangaLibraryCollectionDefaultSorting:string mediaPageBannerInfoBoxSize:string mediaPageBannerSize:string mediaPageBannerType:string mobileCustomCSS:string showAnimeUnwatchedCount:bool showEpisodeCardAnimeInfo:bool showMangaUnreadCount:bool sidebarBackgroundColor:string smallerEpisodeCarouselSize:bool unpinnedMenuItems:null updatedAt:string useLegacyEpisodeCard:bool}}

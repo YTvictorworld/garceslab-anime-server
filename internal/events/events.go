@@ -81,6 +81,8 @@ const (
 
 	DebridDownloadProgress = "debrid-download-progress"
 	DebridStreamState      = "debrid-stream-state"
+	// PlaybackOCR is an OCR track's new state (#100 §5): {fileKey, track, id, state}.
+	PlaybackOCR = "playback-ocr"
 
 	StreamAutoSelectStatus = "stream-auto-select-status"
 

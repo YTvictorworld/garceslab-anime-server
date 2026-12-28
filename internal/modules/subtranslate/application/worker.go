@@ -453,7 +453,7 @@ func (s *Service) finishChunk(ctx context.Context, lj *liveJob, id int64, in Chu
 		_ = s.d.Store.MemoryPut(context.Background(), mediaID, target, model, memory)
 		s.growGlossary(lj, mediaID, props, pairs, in)
 		for _, c := range clients {
-			s.d.Events.SendTo(c, subtranslate.EventChunk, chunkEvent)
+			s.sendToWatcher(lj, c, subtranslate.EventChunk, chunkEvent)
 		}
 	}
 	s.persist(lj)
@@ -529,6 +529,19 @@ func (lj *liveJob) clients() []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// sendToWatcher sends a job's event to a device only if it still watches the job, checked and
+// sent under s.mu: the recipients are picked before slow work (saving the lines, the glossary),
+// and meanwhile the device may have switched to another file or left the player, which happens
+// under s.mu too. The send only queues the message (it never blocks on the network).
+func (s *Service) sendToWatcher(lj *liveJob, clientID, event string, payload any) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if v, ok := lj.viewers[clientID]; !ok || !v.watching {
+		return
+	}
+	s.d.Events.SendTo(clientID, event, payload)
 }
 
 // startExtraction reads the job's source lines in a goroutine. Called with s.mu held.
@@ -634,6 +647,10 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 		lj.job.LinesTotal, lj.job.LinesDone, lj.job.LinesFallback = total, done, fallback
 	case errors.Is(err, ErrNoSubtitleIndex):
 		fail = "this file has no index of its subtitles, and reading it whole is off (Settings → Translation)"
+	case errors.Is(err, ErrSourceNotReady):
+		// No retry loop on a track that has no lines yet: the OCR's "ready" event (with lines)
+		// starts a new job (test-server run: two jobs retried an empty OCR track every few seconds).
+		fail = "the image subtitles aren't recognised yet; the translation starts once they are"
 	case errors.Is(err, ErrUnreadable):
 		fail = "this file's subtitles can't be read"
 	case errors.Is(err, context.Canceled):
@@ -672,6 +689,7 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 	if fail != "" {
 		lj.job.Status, lj.job.Error, lj.job.FinishedAt = domain.JobFailed, fail, now
 		delete(s.live, lj.job.ID)
+		s.ended[lj.job.ID] = domain.JobFailed
 	}
 	job := lj.job
 	total, done := lj.job.LinesTotal, lj.job.LinesDone
@@ -698,6 +716,7 @@ func (s *Service) finishJob(lj *liveJob) {
 		return
 	}
 	delete(s.live, lj.job.ID)
+	s.ended[lj.job.ID] = domain.JobDone
 	lines := make([]domain.Line, 0, len(lj.lines))
 	for _, l := range lj.lines {
 		if p, ok := lj.done[l.ReadOrder]; ok {
@@ -758,7 +777,8 @@ func (s *Service) resume(ctx context.Context) error {
 		lj := s.loadLiveJob(ctx, j)
 		lj.job.Status = domain.JobQueued
 		s.mu.Lock()
-		if _, ok := s.live[j.ID]; !ok {
+		_, isLive := s.live[j.ID]
+		if _, ended := s.ended[j.ID]; !isLive && !ended {
 			s.live[j.ID] = lj
 		}
 		s.mu.Unlock()

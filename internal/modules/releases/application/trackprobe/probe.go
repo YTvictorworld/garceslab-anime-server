@@ -316,7 +316,13 @@ func parseTracks(langs *Languages, ebmlRaw, tracksRaw []byte) (*Tracks, error) {
 			CodecID:   strings.TrimSpace(ti.CodecID),
 		}
 		switch ti.Type {
+		case matroska.TypeVideo:
+			if out.Video == nil {
+				out.Video = &VideoTrack{CodecID: t.CodecID, CodecPrivate: append([]byte(nil), ti.CodecPrivate...),
+					Width: int(ti.Video.PixelWidth), Height: int(ti.Video.PixelHeight)}
+			}
 		case matroska.TypeAudio:
+			t.Channels = int(ti.Audio.Channels)
 			out.Audio = append(out.Audio, t)
 		case matroska.TypeSubtitle:
 			t.Kind = SubtitleKind(t.CodecID)

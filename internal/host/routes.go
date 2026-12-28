@@ -5,7 +5,10 @@ import (
 	"path/filepath"
 	"seanime/internal/core"
 	"seanime/internal/modules/security"
+	"seanime/internal/shared/logging"
+	"strconv"
 	"strings"
+	"time"
 
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
@@ -65,6 +68,9 @@ func initRoutes(app *core.App, e *echo.Echo, mods routeModules) {
 		"/api/v1/torrent-client/list",
 		"/api/v1/proxy",
 		"/api/v1/directstream/stream",
+		// #100: a playback session's playlists and segments, one per few seconds, each with its
+		// ?token= (which must stay out of the logs).
+		"/api/v1/playback/hls/",
 	}
 
 	// Logging middleware
@@ -91,6 +97,12 @@ func initRoutes(app *core.App, e *echo.Echo, mods routeModules) {
 			// Add which file the request came from
 			return logger.Str("file", c.Path())
 		},
+		// The request's own fields are written here instead of lecho's, with the secrets of the
+		// address hidden: a font's or a subtitle's link carries the stream's ?token= (#100,
+		// test-server run: 150 lines with the whole token).
+		SkipDefaultFields: true,
+		BeforeNext:        func(c echo.Context) { c.Set(requestStartKey, time.Now()) },
+		AfterNextEnricher: requestLogFields,
 	}))
 
 	// Recovery middleware
@@ -166,4 +178,33 @@ func headMethodMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 
 		return next(c)
 	}
+}
+
+// requestStartKey is where the request logger keeps when a request began.
+const requestStartKey = "garceslab.requestStart"
+
+// requestLogFields are lecho's request fields, with the query secrets of the address and the
+// referer hidden (logging.RedactText: token=, k=, api keys…).
+func requestLogFields(c echo.Context, logger zerolog.Context) zerolog.Context {
+	req, res := c.Request(), c.Response()
+	latency := time.Duration(0)
+	if start, ok := c.Get(requestStartKey).(time.Time); ok {
+		latency = time.Since(start)
+	}
+	cl := req.Header.Get(echo.HeaderContentLength)
+	if cl == "" {
+		cl = "0"
+	}
+	return logger.
+		Str("remote_ip", c.RealIP()).
+		Str("host", req.Host).
+		Str("method", req.Method).
+		Str("uri", logging.RedactText(req.RequestURI)).
+		Str("user_agent", req.UserAgent()).
+		Int("status", res.Status).
+		Str("referer", logging.RedactText(req.Referer())).
+		Dur("latency", latency).
+		Str("latency_human", latency.String()).
+		Str("bytes_in", cl).
+		Str("bytes_out", strconv.FormatInt(res.Size, 10))
 }

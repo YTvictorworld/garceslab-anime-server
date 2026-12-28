@@ -6,12 +6,17 @@ GET /api/v1/mediastream/settings -> Internal Server Error
 PATCH /api/v1/mediastream/settings -> OK
 {
   "data": {
+    "conversionCpuPause": null,
+    "conversionCpuResume": null,
+    "conversionGpuPause": null,
+    "conversionGpuResume": null,
     "createdAt": "\u003ctime\u003e",
     "directPlayOnly": false,
     "disableAutoSwitchToDirectPlay": true,
     "ffmpegPath": "ffmpeg",
     "ffprobePath": "ffprobe",
     "id": 1,
+    "maxSimultaneousConversions": null,
     "preTranscodeEnabled": false,
     "preTranscodeLibraryDir": "",
     "transcodeEnabled": false,
@@ -26,12 +31,17 @@ PATCH /api/v1/mediastream/settings -> OK
 GET /api/v1/mediastream/settings -> OK
 {
   "data": {
+    "conversionCpuPause": null,
+    "conversionCpuResume": null,
+    "conversionGpuPause": null,
+    "conversionGpuResume": null,
     "createdAt": "\u003ctime\u003e",
     "directPlayOnly": false,
     "disableAutoSwitchToDirectPlay": true,
     "ffmpegPath": "ffmpeg",
     "ffprobePath": "ffprobe",
     "id": 1,
+    "maxSimultaneousConversions": null,
     "preTranscodeEnabled": false,
     "preTranscodeLibraryDir": "",
     "transcodeEnabled": false,

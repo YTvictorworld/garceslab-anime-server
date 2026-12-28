@@ -2,6 +2,9 @@ GET /api/v1/status -> OK
 {
   "data": {
     "anilistClientId": "",
+    "capabilities": {
+      "serverConversion": true
+    },
     "clientDevice": "desktop",
     "clientPlatform": "-",
     "clientUserAgent": "",
@@ -399,6 +402,9 @@ GET /api/v1/status -> OK
 {
   "data": {
     "anilistClientId": "",
+    "capabilities": {
+      "serverConversion": true
+    },
     "clientDevice": "desktop",
     "clientPlatform": "-",
     "clientUserAgent": "",
@@ -502,6 +508,9 @@ GET /api/v1/status (cookie) -> OK
 {
   "data": {
     "anilistClientId": "",
+    "capabilities": {
+      "serverConversion": true
+    },
     "clientDevice": "desktop",
     "clientPlatform": "-",
     "clientUserAgent": "",
@@ -605,6 +614,9 @@ GET /api/v1/status -> OK
 {
   "data": {
     "anilistClientId": "",
+    "capabilities": {
+      "serverConversion": true
+    },
     "clientDevice": "desktop",
     "clientPlatform": "-",
     "clientUserAgent": "",
@@ -696,6 +708,9 @@ GET /api/v1/status -> OK
 {
   "data": {
     "anilistClientId": "",
+    "capabilities": {
+      "serverConversion": true
+    },
     "clientDevice": "desktop",
     "clientPlatform": "-",
     "clientUserAgent": "",
@@ -797,6 +812,9 @@ GET /api/v1/status -> OK
 {
   "data": {
     "anilistClientId": "",
+    "capabilities": {
+      "serverConversion": true
+    },
     "clientDevice": "desktop",
     "clientPlatform": "-",
     "clientUserAgent": "",
@@ -952,6 +970,9 @@ GET /api/v1/status -> OK
 {
   "data": {
     "anilistClientId": "",
+    "capabilities": {
+      "serverConversion": true
+    },
     "clientDevice": "desktop",
     "clientPlatform": "-",
     "clientUserAgent": "",
@@ -1093,6 +1114,9 @@ GET /api/v1/status -> OK
 {
   "data": {
     "anilistClientId": "",
+    "capabilities": {
+      "serverConversion": true
+    },
     "clientDevice": "desktop",
     "clientPlatform": "-",
     "clientUserAgent": "",

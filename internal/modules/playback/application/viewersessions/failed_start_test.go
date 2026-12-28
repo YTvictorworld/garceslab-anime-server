@@ -25,12 +25,14 @@ type fakeStreams struct {
 	mu      sync.Mutex
 	failNow bool
 	hooks   []func()
+	claims  []func() (func(), error)
 }
 
 func (f *fakeStreams) StartStream(ctx context.Context, _ *playback.StartStreamOptions) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.hooks = append(f.hooks, playback.StartFailedHook(ctx))
+	f.claims = append(f.claims, playback.RelayClaim(ctx))
 	if f.failNow {
 		return errors.New("fake: no release")
 	}

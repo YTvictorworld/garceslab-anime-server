@@ -30,6 +30,18 @@ type (
 		CodecID string `json:"codecId,omitempty"`
 		// Kind is set on subtitle tracks only (text, image or unknown).
 		Kind Kind `json:"kind,omitempty"`
+		// Channels is an audio track's channel count (0: unknown, or a cache entry older than v4).
+		Channels int `json:"channels,omitempty"`
+	}
+
+	// VideoTrack is the file's first video track (Garceslab Anime #100, cache v4): what the
+	// playback decision needs to know whether a device plays it as it is.
+	VideoTrack struct {
+		CodecID string `json:"codecId,omitempty"`
+		// CodecPrivate is the Matroska CodecPrivate (the profile and bit depth are read from it).
+		CodecPrivate []byte `json:"codecPrivate,omitempty"`
+		Width        int    `json:"width,omitempty"`
+		Height       int    `json:"height,omitempty"`
 	}
 
 	// Tracks is the result of a probe.
@@ -45,6 +57,11 @@ type (
 		// looked for the duration (DurationMs is 0 for that reason, not because
 		// the file has none). Not stored: the entry's version says it.
 		DurationUnknown bool `json:"-"`
+		// Video is the first video track (nil: none, or VideoUnknown).
+		Video *VideoTrack `json:"video,omitempty"`
+		// VideoUnknown: read from a cache entry older than v4, which never kept the video track
+		// or the audio channels. Not stored: the entry's version says it.
+		VideoUnknown bool `json:"-"`
 		// CodecsUnknown: read from a cache entry older than v2, which kept only
 		// languages, names and the forced flag (Number, CodecID and Kind are
 		// empty). Not stored: the entry's version says it.
@@ -98,4 +115,30 @@ type TrackProbeOptions struct {
 	// OnProgress also receives the progress text (e.g. for the TV's
 	// loading screen); it must route to the requesting client only.
 	OnProgress func(detail string)
+
+	// Garceslab Anime (#100, plan §6): the requesting device. Fit says how a probed file plays
+	// on it (the playback decision with quality "original"); nil: no device ranking. The
+	// candidates are ranked, never dropped: the ones that play here without a conversion first,
+	// by subtitles, then the ones that need one.
+	Fit func(*Tracks) PlaybackFit
+	// DrawsImageSubtitles: the device draws image subtitles (PGS) itself (a browser); the TV
+	// doesn't, so for it an image track only counts once OCR made it text.
+	DrawsImageSubtitles bool
+	// Translatable are the subtitle languages translation turns into the preferred one
+	// (canonical keys; nil: English and French).
+	Translatable []string
 }
+
+// PlaybackFit is how a file plays on the requesting device.
+type PlaybackFit string
+
+const (
+	// FitUnknown: the file's tracks weren't read (or its video wasn't recorded).
+	FitUnknown PlaybackFit = ""
+	// FitDirect: the device plays the file as it is.
+	FitDirect PlaybackFit = "direct"
+	// FitRepackaged: the server repackages it or converts only its audio (CPU, cheap).
+	FitRepackaged PlaybackFit = "repackaged"
+	// FitConverted: the server converts its video (a GPU conversion slot).
+	FitConverted PlaybackFit = "converted"
+)

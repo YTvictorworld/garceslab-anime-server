@@ -25,10 +25,14 @@ import (
 	continuity "seanime/internal/modules/library/contracts/continuity"
 	"seanime/internal/modules/playback/application/debridstream"
 	"seanime/internal/modules/playback/application/manualtracking"
+	"seanime/internal/modules/playback/application/ocrtracks"
+	"seanime/internal/modules/playback/application/playbacksession"
 	"seanime/internal/modules/playback/application/playlist"
 	"seanime/internal/modules/playback/application/preparenext"
 	"seanime/internal/modules/playback/application/viewersessions"
 	playback "seanime/internal/modules/playback/contracts"
+	"seanime/internal/modules/playback/domain"
+	"seanime/internal/modules/playback/infrastructure/budget"
 	"seanime/internal/modules/playback/infrastructure/directstream"
 	"seanime/internal/modules/playback/infrastructure/mediacore"
 	"seanime/internal/modules/playback/infrastructure/nativeplayer"
@@ -42,6 +46,7 @@ import (
 	"seanime/internal/player"
 	"seanime/internal/releases/localfile"
 	"seanime/internal/shared/eventbus"
+	"seanime/internal/shared/thermal"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/util"
@@ -79,6 +84,8 @@ type Deps struct {
 	FileCacher *filecache.Cacher
 	// TrackProbeCacheDir keeps the MKV track lists read by the subtitle-aware auto-select.
 	TrackProbeCacheDir string
+	// DataDir is the app data folder: the transcoder's folder before its settings are loaded.
+	DataDir string
 	// Releases are the releases module's services (nil: streams can't choose a release).
 	Releases releases.Releases
 	// Viewers returns the viewer sessions registry and Lane the relayed playback lane (both nil
@@ -122,6 +129,14 @@ type Module struct {
 	prepareEnabled atomic.Pointer[func(ctx context.Context, profileID int64) bool]
 	progressSub    *eventbus.Subscription[library.EpisodeProgressEvent]
 	progressDone   chan struct{}
+	// nativePlayer sends the players' events (the playback sessions' subtitles).
+	nativePlayer *nativeplayer.NativePlayer
+	// playback are the browsers' playback sessions (#100; nil if they couldn't be set up).
+	playback *playbackSessions
+	// ocr recognises image subtitle tracks (#100 §5; nil without seanime.db).
+	ocr *playbackOCR
+	// clientID reads the client id a playback session link's request named (SetPorts).
+	clientID func(c echo.Context) string
 }
 
 // defaultShutdownTimeout: what Close waits for normally ends in milliseconds (a watch history
@@ -147,6 +162,10 @@ type Ports struct {
 	// ClientID and ClientPlatform read what the client identity middleware resolved.
 	ClientID       func(c echo.Context) string
 	ClientPlatform func(c echo.Context) string
+	// PresentedClientID is the client id the request named itself ("" when it named none: a
+	// native video player sends no header or cookie). The playback session links use it; nil:
+	// ClientID.
+	PresentedClientID func(c echo.Context) string
 	// The legacy access checks of the direct stream routes (S-15 (d)): may the request consume
 	// media (MediaConsumptionGuard answers 403, MediaConsumptionDenied only returns the error),
 	// and may it use this filesystem path in strict mode.
@@ -161,6 +180,12 @@ type Ports struct {
 	// PrepareNextEnabled reports whether a profile prepares the next episode (its player
 	// preference; nil: on).
 	PrepareNextEnabled func(ctx context.Context, profileID int64) bool
+	// Network is the request's network, "lan", "tailnet" or "internet" (the security module's
+	// classifier; #100: a browser's default quality).
+	Network func(c echo.Context) string
+	// Thermometer is the server's shared temperature reader (internal/shared/thermal; #100: no
+	// new video conversion when the machine runs hot; nil: no heat check).
+	Thermometer *thermal.Shared
 }
 
 // SetPorts sets the ports of the module's routes; call it before Routes.
@@ -182,6 +207,7 @@ func (m *Module) SetPorts(ports Ports) {
 	})
 	m.handler = webapi.NewHandler(tracking, m.sessions, webapi.Ports{
 		ClientID:                  ports.ClientID,
+		PresentedClientID:         ports.PresentedClientID,
 		ClientPlatform:            ports.ClientPlatform,
 		DirectStreams:             func() player.DirectStreams { return m.directStreams },
 		VideoCore:                 func() player.VideoCore { return m.videoCore },
@@ -189,7 +215,28 @@ func (m *Module) SetPorts(ports Ports) {
 		MediaConsumptionDenied:    ports.MediaConsumptionDenied,
 		StrictFilesystemPathGuard: ports.StrictFilesystemPathGuard,
 		LocalFiles:                ports.LocalFiles,
+		Network:                   ports.Network,
 	})
+	m.clientID = ports.ClientID
+	if ports.PresentedClientID != nil {
+		m.clientID = ports.PresentedClientID
+	}
+	if m.playback != nil {
+		m.handler.SetPlaybackSessions(m.playback.svc)
+		ps := m.playback
+		m.handler.SetConversionStatus(func() webapi.ConversionStatus { return ps.conversionStatus(m) })
+		if ports.Thermometer != nil {
+			var th budget.Thermometer = ports.Thermometer
+			ps.thermometer.Store(&th)
+		}
+	}
+	if m.ocr != nil {
+		if ports.Thermometer != nil {
+			var th ocrtracks.Thermometer = ports.Thermometer
+			m.ocr.thermometer.Store(&th)
+		}
+		m.handler.SetOCR(m.ocrRoutes())
+	}
 }
 
 // Name is the module's folder name.
@@ -219,10 +266,21 @@ func (m *Module) Routes(v1 *echo.Group) {
 
 // Start listens to the episode progress for "prepare the next episode" (prepare_next.go); the
 // players work on request.
-func (m *Module) Start(context.Context) error { return m.startPrepareNext() }
+func (m *Module) Start(context.Context) error {
+	if m.playback != nil {
+		m.playback.start() // the video converter's self-check and the conversion budget (#100)
+	}
+	if m.ocr != nil {
+		m.ocr.svc.Start() // the OCR worker (#100 §5)
+	}
+	return m.startPrepareNext()
+}
 
 // Stop ends "prepare the next episode"; core stops the media core on shutdown (Close), as before.
 func (m *Module) Stop(ctx context.Context) error {
+	if m.playback != nil {
+		m.playback.stop()
+	}
 	m.stopPrepareNext()
 	// Garceslab Anime: the translation state still on its way to a browser's player.
 	if m.debridClient != nil {
@@ -289,7 +347,10 @@ func New(deps Deps) *Module {
 		Releases:            deps.Releases,
 		Bus:                 deps.Bus,
 	})
+	// The browsers' playback sessions end with their viewer's session (set below, once built).
+	var sessionsOf *playbackSessions
 	m := &Module{
+		nativePlayer:    np,
 		deps:            deps,
 		shutdownTimeout: defaultShutdownTimeout,
 		videoCore:       vc,
@@ -303,6 +364,7 @@ func New(deps Deps) *Module {
 			WSEventManager:       deps.WSEventManager,
 			FileCacher:           deps.FileCacher,
 			MediacoreCoordinator: coordinator,
+			DataDir:              deps.DataDir,
 		}),
 		sessions: viewersessions.New(viewersessions.Ports{
 			Viewers: deps.Viewers,
@@ -312,8 +374,30 @@ func New(deps Deps) *Module {
 				return deps.TorrentRepository.ResolveMagnetLink(t)
 			},
 			Logger: deps.Logger,
+			// #100: a browser playing directly through the relay whose viewer session ended
+			// (stopped in Settings, replaced by another device, gone): its player's session on
+			// the media core is ended, so the relayed lane is free again.
+			EndRelayed: func(clientID string, mediaID, episode int) {
+				key, ok := coordinator.GetActiveSession()
+				if !ok || key.ClientID != clientID {
+					return
+				}
+				// Only that episode: the same device may have started another one meanwhile.
+				if info, ok := coordinator.GetActivePlaybackInfo(); ok && info != nil {
+					if mediaID != 0 && info.Media != nil && info.Media.GetID() != mediaID {
+						return
+					}
+					if episode != 0 && info.Episode != nil && info.Episode.EpisodeNumber != episode {
+						return
+					}
+				}
+				coordinator.Terminate(key)
+			},
 			// Garceslab Anime: the subtitle translation stops counting the device as a viewer.
 			OnStopped: func(clientID string, profileID int64) {
+				if sessionsOf != nil {
+					sessionsOf.svc.EndForClient(clientID)
+				}
 				if deps.Bus != nil {
 					eventbus.Publish(deps.Bus, eventbus.NewTopic[playback.StreamStoppedEvent](playback.StreamStoppedTopic),
 						playback.StreamStoppedEvent{ClientID: clientID, ProfileID: profileID})
@@ -322,6 +406,18 @@ func New(deps Deps) *Module {
 		}),
 	}
 	m.prepareNext = newPrepareNext(m, deps)
+	if o := newPlaybackOCR(deps); o != nil {
+		m.ocr = o
+		debridClient.SetOCRTrigger(o.trigger)
+	}
+	if ps, err := newPlaybackSessions(m, deps); err != nil {
+		if deps.Logger != nil {
+			deps.Logger.Error().Err(err).Msg("playback: Browsers' playback sessions are unavailable")
+		}
+	} else {
+		m.playback, sessionsOf = ps, ps
+		debridClient.SetBrowserSessions(browserSessions{svc: ps.svc})
+	}
 	return m
 }
 
@@ -371,6 +467,15 @@ func (m *Module) Close() error {
 	if m.sessions != nil {
 		m.sessions.Close()
 	}
+	if m.playback != nil {
+		m.playback.close(m.coordinator)
+	}
+	if m.ocr != nil {
+		m.ocr.svc.Close()
+	}
+	if m.transcoder != nil {
+		m.transcoder.ClosePlaybackCassette()
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), m.shutdownTimeout)
 	defer cancel()
 	return m.coordinator.Shutdown(ctx)
@@ -384,3 +489,36 @@ func (m *Module) InitializeDebridProvider(settings *models.DebridSettings) error
 
 // DebridSettings returns the debrid settings the provider was set from.
 func (m *Module) DebridSettings() *models.DebridSettings { return m.debridClient.GetSettings() }
+
+// ocrRoutes is what the OCR routes use: the OCR service, the sessions' and the direct plays'
+// files, and the on-demand request for a session's image track.
+func (m *Module) ocrRoutes() *webapi.OCRPort {
+	o := m.ocr
+	p := &webapi.OCRPort{
+		Tracks:      o.svc.Tracks,
+		SRT:         o.svc.SRT,
+		Allow:       o.svc.Allow,
+		PlayingFile: m.debridClient.PlayingFile,
+	}
+	if m.playback != nil {
+		svc := m.playback.svc
+		p.SessionFile = svc.SessionFile
+		p.Request = func(sessionID, clientID string, track int64) (domain.OCRState, error) {
+			file, open, sub, err := svc.OCRSource(sessionID, clientID, track)
+			if err != nil {
+				return "", err
+			}
+			lang, ok := domain.OCRLanguage(sub.Language)
+			if !ok {
+				return "", &playbacksession.Error{Code: "OCR_LANGUAGE", Status: http.StatusBadRequest,
+					Message: "Text can only be read from English, French or Spanish image subtitles.", Err: ocrtracks.ErrNotFound}
+			}
+			if !o.ready(lang) {
+				return "", &playbacksession.Error{Code: "OCR_UNAVAILABLE", Status: http.StatusServiceUnavailable,
+					Message: "This server can't read text from image subtitles right now.", Err: ocrtracks.ErrNotFound}
+			}
+			return o.enqueue(file, track, lang, open, sessionID)
+		}
+	}
+	return p
+}

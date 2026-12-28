@@ -175,6 +175,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · Debrid stream start: stall cutoff, no useless metadata lookup, messages that don't name the service](modifications/playback-and-debrid/2026-12-debrid-start-stall-cut-no-lookup-neutral-messages.md)
 - [2026-12 · Seeking in a direct stream no longer waits for the disk (#199)](modifications/playback-and-debrid/2026-12-direct-stream-seek-under-load-199.md)
 - [2026-12 · The file chooser says why a release's files can't be listed (#151)](modifications/playback-and-debrid/2026-12-file-chooser-says-why-151.md)
+- [2026-12 · Playing any stream on any device: the playback decision (#375)](modifications/playback-and-debrid/2026-12-playback-decision-375.md)
 - [2026-12 · A playlist playing no longer pins a CPU core when the server stops (#342)](modifications/playback-and-debrid/2026-12-playlist-closed-media-core-342.md)
 - [2026-12 · A playlist moves on to the next episode even when the episode ends while it is still loading (#304)](modifications/playback-and-debrid/2026-12-playlist-next-episode-not-dropped-304.md)
 - [2026-12 · Adding a debrid torrent or listing a release's files without an anime answers 400, not 500 (#209)](modifications/playback-and-debrid/2026-12-requests-without-media-209.md)
@@ -201,6 +202,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · The debrid API key stays on the server (#277)](modifications/privacy/2026-12-debrid-key-stays-on-server-277.md)
 - [2026-12 · Extension requests can't be redirected outside their allowed domains, and check TLS certificates (#302)](modifications/privacy/2026-12-extension-fetch-redirects-and-tls-302.md)
 - [2026-12 · Download links, magnet passkeys and download file names stay private and contained (#278)](modifications/privacy/2026-12-links-passkeys-and-file-names-278.md)
+- [2026-12 · The server's logs never name the debrid service (#376)](modifications/privacy/2026-12-logs-never-name-the-debrid-service-376.md)
 - [2026-12 · Provider links out of the logs (#79)](modifications/privacy/2026-12-provider-links-out-of-logs-79.md)
 - [2026-12 · Saved passwords and API keys stay on the server (#288)](modifications/privacy/2026-12-settings-secrets-stay-on-server-288.md)
 

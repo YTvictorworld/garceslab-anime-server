@@ -19,7 +19,7 @@ func newTestCassette(t *testing.T, ffmpegPath, ffprobePath string) *Cassette {
 	logger := zerolog.Nop()
 	c, err := New(&NewCassetteOptions{
 		Logger:      &logger,
-		HwAccelKind: "cpu",
+		HwAccelKind: "cpu", AllowCPUVideoEncoding: true,
 		TempOutDir:  t.TempDir(),
 		FfmpegPath:  ffmpegPath,
 		FfprobePath: ffprobePath,

@@ -9,6 +9,7 @@
 // Pure functions with the browser's answers passed in, so they are tested without a browser
 // (browser-playback.test.ts, against the headers of the generated test videos).
 
+import { browserSwitchesAudioTracks } from "./audio-switch"
 import type { MKVParser_TrackInfo, Nullish } from "@/api/generated/types"
 // Relative, so the unit tests (no path aliases) load it.
 import { plainServerErrorMessage, scrubSensitiveText } from "../../../../lib/server/server-error-messages"
@@ -371,6 +372,10 @@ export function currentBrowserMediaEnv(isChromium: boolean): BrowserMediaEnv {
         canPlayType: type => (video ? video.canPlayType(type) : "") as CanPlayTypeAnswer,
         decodingInfo: mc?.decodingInfo ? (config => mc.decodingInfo(config)) : undefined,
         isChromium,
-        canSwitchAudioTracks: typeof HTMLMediaElement !== "undefined" && "audioTracks" in HTMLMediaElement.prototype,
+        // Chromium may expose audioTracks but doesn't switch a Matroska file's tracks (audio-switch.ts).
+        canSwitchAudioTracks: browserSwitchesAudioTracks({
+            isChromium,
+            hasAudioTracksApi: typeof HTMLMediaElement !== "undefined" && "audioTracks" in HTMLMediaElement.prototype,
+        }),
     }
 }

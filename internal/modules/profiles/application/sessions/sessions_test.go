@@ -394,3 +394,27 @@ func TestConcurrentAcquireNeverExceedsMax(t *testing.T) {
 	require.Equal(t, 17, full)
 	require.Equal(t, 3, r.Count())
 }
+
+// Test-server run (#100): "All 3 viewing slots are in use (Erick, Erick and QA2)". One profile on
+// two devices still takes two slots (the relay's lane and a session), but is listed once with its
+// count. A profile holding a session when every slot is taken can start another episode: its own
+// session is replaced.
+func TestFullMessageListsAProfileOnce(t *testing.T) {
+	r, _, _, _ := newTestRegistry(t)
+	r.SetRelayedBusy(func() (int64, string, bool) { return 1, "Erick", true })
+	_, err := r.Acquire(req("web-erick", 1, "Erick", 1, 1))
+	require.NoError(t, err)
+	_, err = r.Acquire(req("tv-qa2", 2, "QA2", 1, 1))
+	require.NoError(t, err)
+	_, err = r.Acquire(req("tv-qa3", 3, "QA3", 1, 1))
+	var full *FullError
+	require.ErrorAs(t, err, &full)
+	require.Equal(t, "LANES_FULL: All 3 viewing slots are in use (Erick (2 devices) and QA2)", full.Error())
+
+	_, err = r.Acquire(req("web-erick", 1, "Erick", 1, 2))
+	require.NoError(t, err, "Erick's own session is replaced")
+	_, err = r.Acquire(req("laptop-erick", 1, "Erick", 1, 3))
+	require.NoError(t, err, "on another device too")
+	_, err = r.Acquire(req("tv-qa2", 2, "QA2", 1, 2))
+	require.NoError(t, err, "QA2's own session is replaced")
+}

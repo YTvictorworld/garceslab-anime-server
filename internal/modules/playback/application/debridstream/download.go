@@ -251,7 +251,7 @@ func (r *Repository) downloadFileR(ctx context.Context, tId string, downloadUrl 
 			return false
 		}
 
-		r.logger.Warn().Int("attempt", attempt+1).Int("maxAttempts", r.tune.attempts()).Str("downloadUrl", logging.RedactURL(downloadUrl)).Msg("debrid: Retrying download")
+		r.logger.Warn().Int("attempt", attempt+1).Int("maxAttempts", r.tune.attempts()).Str("downloadUrl", logging.RedactServiceURL(downloadUrl)).Msg("debrid: Retrying download")
 		select {
 		case <-ctx.Done():
 			return false
@@ -272,7 +272,7 @@ func (r *Repository) downloadFile(ctx context.Context, tId string, downloadUrl s
 	// Create a cancellable HTTP request
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, downloadUrl, nil)
 	if err != nil {
-		r.logger.Err(logging.RedactError(err)).Str("downloadUrl", logging.RedactURL(downloadUrl)).Msg("debrid: Failed to create request")
+		r.logger.Err(logging.RedactServiceError(err)).Str("downloadUrl", logging.RedactServiceURL(downloadUrl)).Msg("debrid: Failed to create request")
 		return false
 	}
 
@@ -305,13 +305,13 @@ func (r *Repository) downloadFile(ctx context.Context, tId string, downloadUrl s
 	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
-		r.logger.Err(logging.RedactError(err)).Str("downloadUrl", logging.RedactURL(downloadUrl)).Msg("debrid: Failed to execute request")
-		r.wsEventManager.SendEvent(events.ErrorToast, fmt.Sprintf("debrid: Failed to execute download request: %v", logging.RedactError(err)))
+		r.logger.Err(logging.RedactServiceError(err)).Str("downloadUrl", logging.RedactServiceURL(downloadUrl)).Msg("debrid: Failed to execute request")
+		r.wsEventManager.SendEvent(events.ErrorToast, fmt.Sprintf("debrid: Failed to execute download request: %v", logging.RedactServiceError(err)))
 		return false
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
-		r.logger.Warn().Int("statusCode", resp.StatusCode).Str("downloadUrl", logging.RedactURL(downloadUrl)).Msg("debrid: Download request failed")
+		r.logger.Warn().Int("statusCode", resp.StatusCode).Str("downloadUrl", logging.RedactServiceURL(downloadUrl)).Msg("debrid: Download request failed")
 		r.wsEventManager.SendEvent(events.ErrorToast, fmt.Sprintf("debrid: Download failed / Unexpected status code: %d", resp.StatusCode))
 		r.sendDownloadCancelledEvent(tId, downloadUrl, downloadMap)
 		return false
@@ -368,7 +368,7 @@ func (r *Repository) downloadFile(ctx context.Context, tId string, downloadUrl s
 	if filename == "downloaded_torrent" && urlExt != "" && urlFilenameOK {
 		filename = urlFilename
 		ext = urlExt
-		r.logger.Debug().Str("urlExt", urlExt).Str("filename", filename).Str("downloadUrl", logging.RedactURL(downloadUrl)).Msg("debrid: Extension found in URL, using it as file extension and file name")
+		r.logger.Debug().Str("urlExt", urlExt).Str("filename", filename).Str("downloadUrl", logging.RedactServiceURL(downloadUrl)).Msg("debrid: Extension found in URL, using it as file extension and file name")
 	}
 
 	r.logger.Debug().Str("filename", filename).Str("ext", ext).Msg("debrid: Starting download")
@@ -443,8 +443,8 @@ func (r *Repository) downloadFile(ctx context.Context, tId string, downloadUrl s
 				return false
 			}
 			_ = file.Close()
-			r.logger.Err(logging.RedactError(err)).Str("downloadUrl", logging.RedactURL(downloadUrl)).Msg("debrid: Failed to read from response body")
-			r.wsEventManager.SendEvent(events.ErrorToast, fmt.Sprintf("debrid: Download failed / Failed to read from response body: %v", logging.RedactError(err)))
+			r.logger.Err(logging.RedactServiceError(err)).Str("downloadUrl", logging.RedactServiceURL(downloadUrl)).Msg("debrid: Failed to read from response body")
+			r.wsEventManager.SendEvent(events.ErrorToast, fmt.Sprintf("debrid: Download failed / Failed to read from response body: %v", logging.RedactServiceError(err)))
 			r.sendDownloadCancelledEvent(tId, downloadUrl, downloadMap)
 			return false
 		}
@@ -452,7 +452,7 @@ func (r *Repository) downloadFile(ctx context.Context, tId string, downloadUrl s
 
 	if totalSize > 0 && totalBytes != totalSize {
 		_ = file.Close()
-		r.logger.Warn().Int64("totalBytes", totalBytes).Int64("totalSize", totalSize).Str("downloadUrl", logging.RedactURL(downloadUrl)).Msg("debrid: Download ended before expected size")
+		r.logger.Warn().Int64("totalBytes", totalBytes).Int64("totalSize", totalSize).Str("downloadUrl", logging.RedactServiceURL(downloadUrl)).Msg("debrid: Download ended before expected size")
 		r.wsEventManager.SendEvent(events.ErrorToast, fmt.Sprintf("debrid: Download failed / Expected %s but received %s", util.Bytes(uint64(totalSize)), util.Bytes(uint64(totalBytes))))
 		r.sendDownloadCancelledEvent(tId, downloadUrl, downloadMap)
 		return false

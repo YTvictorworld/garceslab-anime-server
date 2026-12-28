@@ -50,14 +50,32 @@ type Status struct {
 	ServerReady           bool                          `json:"serverReady"`
 	ServerHasPassword     bool                          `json:"serverHasPassword"`
 	ShowChangelogTour     string                        `json:"showChangelogTour"`
+	// Garceslab Anime: what this server can do that a client can't tell from the version.
+	Capabilities StatusCapabilities `json:"capabilities"`
 
 	// profiles-hook: local profiles (nil on restricted/unauthenticated status)
 	Profiles       *profiles.ProfilesStatus `json:"profiles,omitempty"`
 	CurrentProfile *profiles.Profile        `json:"currentProfile"`
 }
 
+// StatusCapabilities are Garceslab Anime's server features a client detects from the status
+// (fixed for a build; nothing private).
+type StatusCapabilities struct {
+	// ServerConversion: the server has the playback sessions of the video converter (#100):
+	// "browser" starts with the device's capability profile, /playback/sessions, /playback/hls,
+	// /playback/ocr and /playback/network. Whether it can convert right now (the GPU, the budget)
+	// is GET /playback/conversion; a release it can't convert still plays directly when it can.
+	ServerConversion bool `json:"serverConversion"`
+}
+
+// serverCapabilities are this build's capabilities.
+func serverCapabilities() StatusCapabilities {
+	return StatusCapabilities{ServerConversion: true}
+}
+
 func (h *Handler) newRestrictedStatus() *Status {
 	return &Status{
+		Capabilities:      serverCapabilities(),
 		User:              user.NewSimulatedUser(),
 		ServerReady:       h.App.ServerReady(),
 		ServerHasPassword: h.App.ServerPassword() != "",
@@ -134,6 +152,7 @@ func (h *Handler) NewStatus(c echo.Context) *Status {
 		ServerHasPassword:     h.App.ServerPassword() != "",
 		DisabledFeatures:      h.App.FeatureManager().DisabledFeatures,
 		ShowChangelogTour:     h.App.ShowTour(),
+		Capabilities:          serverCapabilities(),
 	}
 
 	h.fillProfilesStatus(c, status) // profiles-hook

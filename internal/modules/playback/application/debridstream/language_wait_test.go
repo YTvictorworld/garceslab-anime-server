@@ -229,6 +229,7 @@ func TestLanguageWait_Unit(t *testing.T) {
 	})
 	t.Run("status text", func(t *testing.T) {
 		assert.Equal(t, "Downloading the Spanish release… 37%", waitingMessage("Spanish", 37), "never the service's name")
-		assert.Equal(t, "TorBox", providerName("torbox"), "the logs may name it")
+		assert.Equal(t, "the debrid service", providerName("torbox"), "the logs never name it either (#100)")
+		assert.Equal(t, "the debrid service", providerName("realdebrid"))
 	})
 }

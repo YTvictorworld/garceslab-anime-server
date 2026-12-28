@@ -25,6 +25,9 @@ func (f *fakeDirectStreams) CancelDirectStreamOf(clientID, _ string, opts *playb
 		f.cancelled = append(f.cancelled, "bad options for "+clientID)
 		return true
 	}
+	if opts.NotifyStartStopped {
+		clientID += " (told)"
+	}
 	f.cancelled = append(f.cancelled, clientID)
 	return true
 }
@@ -86,3 +89,21 @@ type fakeLane struct{ profiles.PlaybackLane }
 
 func (fakeLane) ActiveOwner() (*profiles.Profile, bool)                           { return nil, false }
 func (fakeLane) SetCapacityFunc(func(p *profiles.Profile, clientID string) error) {}
+
+// #376 review: a session the device stopped itself ("stopped": no viewer-session-ended event)
+// asks the stream to tell the device about a start it stops; the other reasons, which send that
+// event, don't.
+func TestAStoppedSessionAsksItsStartToBeTold(t *testing.T) {
+	logger := zerolog.Nop()
+	streams := &fakeDirectStreams{}
+	reg := registry.New(registry.Options{Max: 3})
+	reg.SetOnRelease(OnSessionEnded(func() StreamCanceller { return streams }, &logger))
+	_, err := reg.Acquire(sessions.AcquireRequest{ClientID: "tv-a", ProfileID: 1, MediaID: 10, Episode: 1})
+	require.NoError(t, err)
+	tvB, err := reg.Acquire(sessions.AcquireRequest{ClientID: "tv-b", ProfileID: 2, MediaID: 20, Episode: 1})
+	require.NoError(t, err)
+	require.True(t, reg.Release("tv-a", 0, 0, sessions.ReasonStopped))
+	_, err = reg.ReleaseByID(tvB.ID, sessions.ReasonAdmin)
+	require.NoError(t, err)
+	require.Equal(t, []string{"tv-a (told)", "tv-b"}, streams.all())
+}

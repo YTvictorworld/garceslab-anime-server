@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { chooseStreamPlaybackType, streamsUseBuiltInPlayer, type StreamPlaybackTypeInput } from "./stream-playback-type"
+import { chooseDebridStreamPlaybackType, chooseStreamPlaybackType, streamsUseBuiltInPlayer, type StreamPlaybackTypeInput } from "./stream-playback-type"
 
 const browser: StreamPlaybackTypeInput = {
     isElectronDesktop: false,
@@ -47,5 +47,20 @@ describe("streamsUseBuiltInPlayer", () => {
         expect(streamsUseBuiltInPlayer({ ...browser, streamingChoice: "externalPlayerLink" })).toBe(false)
         expect(streamsUseBuiltInPlayer(desktop)).toBe(true)
         expect(streamsUseBuiltInPlayer({ ...desktop, electronUsesBuiltInPlayer: false })).toBe(false)
+    })
+})
+
+describe("chooseDebridStreamPlaybackType", () => {
+    it("a browser playing debrid streams itself asks the server to choose how (\"browser\")", () => {
+        expect(chooseDebridStreamPlaybackType(browser)).toBe("browser")
+        expect(chooseDebridStreamPlaybackType({ ...browser, externalPlayerLink: "vlc://{url}" })).toBe("browser")
+    })
+
+    it("the external player and the desktop app are unchanged", () => {
+        const withLink = { ...browser, externalPlayerLink: "vlc://{url}" }
+        expect(chooseDebridStreamPlaybackType({ ...withLink, force: "playbackmanager" })).toBe("externalPlayerLink")
+        expect(chooseDebridStreamPlaybackType({ ...withLink, streamingChoice: "externalPlayerLink" })).toBe("externalPlayerLink")
+        expect(chooseDebridStreamPlaybackType(desktop)).toBe("nativeplayer")
+        expect(chooseDebridStreamPlaybackType({ ...desktop, force: "playbackmanager", externalPlayerLink: "vlc://{url}" })).toBe("externalPlayerLink")
     })
 })

@@ -14,6 +14,8 @@ type (
 	Settings                 = player.DirectStreamSettings
 	// PlayDebridStreamOptions are the debrid stream start's (its DirectStreams port).
 	PlayDebridStreamOptions = debridstream.PlayDebridStreamOptions
+	// WatchHLSOptions is a browser's playback session (the start's DirectStreams port, #100).
+	WatchHLSOptions = debridstream.WatchHLSOptions
 )
 
 var (

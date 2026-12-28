@@ -52,7 +52,7 @@ func newSlotTestPipelineWithLogger(t *testing.T, ffmpeg string, logger zerolog.L
 	ffprobe := writeScript(t, "ffprobe", `printf '0.000000,K__\n2.000000,K__\n4.000000,K__\n6.000000,K__\n8.000000,K__\n10.000000,K__\n'`)
 	c, err := New(&NewCassetteOptions{
 		Logger:      &logger,
-		HwAccelKind: "cpu",
+		HwAccelKind: "cpu", AllowCPUVideoEncoding: true,
 		TempOutDir:  t.TempDir(),
 		FfmpegPath:  ffmpeg,
 		FfprobePath: ffprobe,

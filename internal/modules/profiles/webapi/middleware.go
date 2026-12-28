@@ -88,7 +88,9 @@ func Middleware(s profiles.Service, lane profiles.PlaybackLane, cfg MiddlewareCo
 				}
 			}
 
-			if s.Enforced() && !IsPublicRoute(req.Method, routePath(c)) && !IsPublicRoute(req.Method, req.URL.Path) {
+			// The matched route only (#376 review): the decoded URL path could start with a public
+			// prefix while Echo, which routes on the raw path, matched another route.
+			if s.Enforced() && !IsPublicRoute(req.Method, routePath(c)) {
 				return reject(c, profiles.ErrProfileRequired)
 			}
 			clientID := ""
@@ -104,12 +106,12 @@ func Middleware(s profiles.Service, lane profiles.PlaybackLane, cfg MiddlewareCo
 }
 
 // routePath returns the matched route template (e.g. /api/v1/profiles/:id/select),
-// or the raw path if routing hasn't happened.
+// or the escaped path as Echo routes it if routing hasn't happened.
 func routePath(c echo.Context) string {
 	if p := c.Path(); p != "" {
 		return p
 	}
-	return c.Request().URL.Path
+	return c.Request().URL.EscapedPath()
 }
 
 // acquireLaneIfPlayback takes the playback lane for p on the routes that start a

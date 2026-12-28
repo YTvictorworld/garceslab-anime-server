@@ -48,6 +48,13 @@ type Settings struct {
 	// the library's binary path is set once (nil: set on every call).
 	FFprobe *videofile.FFprobe
 
+	// cpuEncodingAllowed lets the local files' transcoder encode video on the CPU (libx264): only
+	// for CI and development machines (GARCESLAB_VIDEO_ENCODER=x264, or a test's option).
+	cpuEncodingAllowed bool
+
+	// disk keeps the segments within the disk caps (nil: no caps).
+	disk *DiskBudget
+
 	// ffmpegWaitDelay is defaultFfmpegWaitDelay when zero (tests make it longer).
 	ffmpegWaitDelay time.Duration
 	// previousStopLimit is defaultPreviousStopLimit when zero (tests change it). It is read when a

@@ -824,7 +824,7 @@ func (m *Manager) preStreamError(stream Stream, err error) {
 
 	// The error is shown on the player (the TV): a debrid download link in it carries the
 	// service's token (#278).
-	m.streamError(stream.ClientId(), logging.RedactError(err), target)
+	m.streamError(stream.ClientId(), logging.RedactServiceError(err), target)
 	m.unloadStream(stream)
 	// #257: the start that handed over this stream hears that it failed (its viewing slot is
 	// freed). Only for the stream still being played: a replaced one returned above.
@@ -872,7 +872,7 @@ func (m *Manager) getContentTypeAndLengthWithHeaders(url string, headers http.He
 	// Try HEAD request first
 	headReq, err := http.NewRequest(http.MethodHead, url, nil)
 	if err != nil {
-		return "", 0, fmt.Errorf("failed to create HEAD request: %w", logging.RedactError(err))
+		return "", 0, fmt.Errorf("failed to create HEAD request: %w", logging.RedactServiceError(err))
 	}
 	overrideHeaders(headReq.Header, headers)
 
@@ -901,7 +901,7 @@ func (m *Manager) getContentTypeAndLengthWithHeaders(url string, headers http.He
 
 		m.Logger.Trace().Int("status", resp.StatusCode).Msg("directstream(debrid): HEAD response not usable, falling back to GET")
 	} else {
-		m.Logger.Trace().Err(logging.RedactError(err)).Msg("directstream(debrid): HEAD request failed")
+		m.Logger.Trace().Err(logging.RedactServiceError(err)).Msg("directstream(debrid): HEAD request failed")
 	}
 
 	// Fall back to GET with Range request (either HEAD failed or no content type in headers)
@@ -914,7 +914,7 @@ func (m *Manager) getContentTypeAndLengthWithHeaders(url string, headers http.He
 
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
-		return "", 0, fmt.Errorf("failed to create GET request: %w", logging.RedactError(err))
+		return "", 0, fmt.Errorf("failed to create GET request: %w", logging.RedactServiceError(err))
 	}
 
 	overrideHeaders(req.Header, headers)
@@ -922,7 +922,7 @@ func (m *Manager) getContentTypeAndLengthWithHeaders(url string, headers http.He
 
 	resp, err = getClient.Do(req)
 	if err != nil {
-		return "", 0, fmt.Errorf("GET request failed: %w", logging.RedactError(err))
+		return "", 0, fmt.Errorf("GET request failed: %w", logging.RedactServiceError(err))
 	}
 	defer resp.Body.Close()
 
@@ -960,7 +960,7 @@ func (m *Manager) getContentTypeAndLengthWithHeaders(url string, headers http.He
 	buf := make([]byte, 512)
 	n, err := io.ReadFull(resp.Body, buf)
 	if err != nil && err != io.EOF && err != io.ErrUnexpectedEOF {
-		return "", 0, fmt.Errorf("failed to read response body: %w", logging.RedactError(err))
+		return "", 0, fmt.Errorf("failed to read response body: %w", logging.RedactServiceError(err))
 	}
 
 	contentType = http.DetectContentType(buf[:n])
@@ -980,11 +980,11 @@ func (m *Manager) FetchStreamInfo(streamUrl string) (info *StreamInfo, canStream
 func (m *Manager) FetchStreamInfoWithHeaders(streamUrl string, headers http.Header) (info *StreamInfo, canStream bool) {
 	_, isArchive := IsArchive(streamUrl)
 
-	m.Logger.Debug().Str("url", logging.RedactURL(streamUrl)).Msg("directstream(http): Fetching stream info")
+	m.Logger.Debug().Str("url", logging.RedactServiceURL(streamUrl)).Msg("directstream(http): Fetching stream info")
 
 	// If we were able to verify that the stream URL is an archive, we can't stream it
 	if isArchive {
-		m.Logger.Warn().Str("url", logging.RedactURL(streamUrl)).Msg("directstream(http): Stream URL is an archive, cannot stream")
+		m.Logger.Warn().Str("url", logging.RedactServiceURL(streamUrl)).Msg("directstream(http): Stream URL is an archive, cannot stream")
 		return nil, false
 	}
 
@@ -1008,13 +1008,13 @@ func (m *Manager) FetchStreamInfoWithHeaders(streamUrl string, headers http.Head
 
 	contentType, contentLength, err := m.getContentTypeAndLengthWithHeaders(streamUrl, headers)
 	if err != nil {
-		m.Logger.Error().Err(logging.RedactError(err)).Str("url", logging.RedactURL(streamUrl)).Msg("directstream(http): Failed to fetch content type and length")
+		m.Logger.Error().Err(logging.RedactServiceError(err)).Str("url", logging.RedactServiceURL(streamUrl)).Msg("directstream(http): Failed to fetch content type and length")
 		return nil, false
 	}
 
 	// If not a video content type, we can't stream it
 	if !strings.HasPrefix(contentType, "video/") && contentType != "application/octet-stream" && contentType != "application/force-download" {
-		m.Logger.Warn().Str("url", logging.RedactURL(streamUrl)).Str("contentType", contentType).Msg("directstream(http): Stream URL has an invalid content type, cannot stream")
+		m.Logger.Warn().Str("url", logging.RedactServiceURL(streamUrl)).Str("contentType", contentType).Msg("directstream(http): Stream URL has an invalid content type, cannot stream")
 		return nil, false
 	}
 

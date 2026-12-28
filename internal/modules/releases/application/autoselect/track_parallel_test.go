@@ -215,11 +215,11 @@ func TestPreferTracks_UnreadCandidatesUseTheirSource(t *testing.T) {
 	assert.Equal(t, "cr", res.OriginalTorrent.InfoHash)
 	assert.Contains(t, out, "Picked "+cr+" (spa subs likely (CR release))")
 	assert.Contains(t, out, "[DKB] Show - S01E09 [1080p][HEVC x265 10bit].mkv: timed out after 0.")
-	assert.Contains(t, out, "s getting a link from TorBox")
+	assert.Contains(t, out, "s getting a link from the debrid service")
 	assert.Contains(t, out, cr+": timed out after 0.")
-	assert.Contains(t, out, "getting a link from TorBox, spa subs likely (CR release)")
+	assert.Contains(t, out, "getting a link from the debrid service, spa subs likely (CR release)")
 	assert.Contains(t, out, `"timedOut":2`)
-	assert.Contains(t, out, `"step":"getting a link from TorBox"`)
+	assert.Contains(t, out, `"step":"getting a link from the debrid service"`)
 	assert.NotContains(t, out, "stub://")
 }
 

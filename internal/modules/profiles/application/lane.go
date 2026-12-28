@@ -113,16 +113,22 @@ func (l *PlaybackLane) AcquireFor(p *Profile, clientID string) error {
 // renewed the lane since, and if nothing plays through the server right now. release reports
 // whether it freed the lane; calling it more than once is harmless.
 func (l *PlaybackLane) AcquireForStart(p *Profile, clientID string) (release func() bool, err error) {
+	release, _, err = l.AcquireForStartGen(p, clientID)
+	return release, err
+}
+
+// AcquireForStartGen implements profiles.PlaybackLane.
+func (l *PlaybackLane) AcquireForStartGen(p *Profile, clientID string) (release func() bool, gen uint64, err error) {
 	wasFree, gen, err := l.acquire(p, clientID)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	return func() bool {
 		if !wasFree {
 			return false
 		}
 		return l.releaseGen(gen)
-	}, nil
+	}, gen, nil
 }
 
 // acquire takes the lane and reports whether it was free before and the acquisition's number.
@@ -232,6 +238,38 @@ func (l *PlaybackLane) Context(ctx context.Context) context.Context {
 		return profiles.WithProfile(ctx, p)
 	}
 	return ctx
+}
+
+// ReleaseIfIdle implements profiles.PlaybackLane: the browser that held the lane to play directly
+// is gone (its viewer session ended, #100), so the grace kept for a start being prepared doesn't
+// apply.
+func (l *PlaybackLane) ReleaseIfIdle(p *Profile, gen uint64) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.acquiredAt.IsZero() && l.owner == nil {
+		return false
+	}
+	if l.gen != gen {
+		// Taken or renewed since (the same profile's TV starting through the relay): it is
+		// theirs now, even while it is still being prepared.
+		return false
+	}
+	if (p == nil) != (l.owner == nil) || (p != nil && l.owner.ID != p.ID) {
+		return false
+	}
+	if l.active != nil && l.active() {
+		return false
+	}
+	l.owner = nil
+	l.acquiredAt = time.Time{}
+	return true
+}
+
+// Generation implements profiles.PlaybackLane.
+func (l *PlaybackLane) Generation() uint64 {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	return l.gen
 }
 
 // ForgetProfile releases the lane if p owns it (profile deleted).

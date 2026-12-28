@@ -43,7 +43,7 @@ func newPanicTestCassette(t *testing.T, hooks func(h *testHooks)) (c *Cassette, 
 	logger := zerolog.Nop()
 	c, err := New(&NewCassetteOptions{
 		Logger:      &logger,
-		HwAccelKind: "cpu",
+		HwAccelKind: "cpu", AllowCPUVideoEncoding: true,
 		TempOutDir:  t.TempDir(),
 		FfmpegPath:  ffmpeg,
 		FfprobePath: ffprobe,

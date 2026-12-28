@@ -144,14 +144,9 @@ func waitingMessage(language string, percent int) string {
 	return fmt.Sprintf("Downloading the %s release… %d%%", language, percent)
 }
 
-// providerName names the debrid service in the server's logs (never in what a client reads).
-func providerName(id string) string {
-	switch strings.ToLower(id) {
-	case "torbox":
-		return "TorBox"
-	case "realdebrid":
-		return "Real-Debrid"
-	}
+// providerName names the debrid service in the server's logs: never by its name, whichever it
+// is (the logs are shared when asking for help; #100's privacy check greps them for the names).
+func providerName(string) string {
 	return "the debrid service"
 }
 
@@ -188,7 +183,7 @@ func (s *StreamManager) startFallback(ctx context.Context, f fallbackStart) (sel
 	if gaveUp {
 		f.run.move(domain.StartStalled, reason)
 	} else {
-		reason = logging.RedactText(err.Error()) // #272: logged below
+		reason = logging.RedactServiceText(err.Error()) // #272: logged below
 	}
 	f.run.move(domain.StartAdding, fmt.Sprintf("the %s release wasn't ready (%s): adding another release", f.waitLanguage, reason))
 	s.repository.logger.Info().Msgf("debridstream: %s did not prepare the %s release %q (%s); starting %q instead",
@@ -198,9 +193,7 @@ func (s *StreamManager) startFallback(ctx context.Context, f fallbackStart) (sel
 		TorrentName: fallback.torrent.Name,
 		Message:     fmt.Sprintf("%s release not ready, starting another release…", f.waitLanguage),
 	})
-	if f.opts.PlaybackType == PlaybackTypeNativePlayer {
-		s.repository.directStreamManager.UpdateOpenStep(f.opts.ClientId, fmt.Sprintf("%s not ready yet, playing another release", f.waitLanguage))
-	}
+	s.updatePlayerStep(f.opts, fmt.Sprintf("%s not ready yet, playing another release", f.waitLanguage))
 	// The waited-for torrent stays in the account: the service keeps
 	// preparing it, so the next play can find it cached.
 	fallbackId, addErr := f.provider.AddTorrent(debrid.AddTorrentOptions{

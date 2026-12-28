@@ -45,6 +45,8 @@ type (
 		downloadLoopCancelFunc context.CancelFunc
 		torrentRepository      *torrent.Repository
 		directStreamManager    DirectStreams
+		// browserSessions chooses how a browser plays a stream (#100; nil: browsers can't start).
+		browserSessions BrowserSessions
 		// providers builds the provider adapters (the debrid module, refactor step S-13).
 		providers debrid.ProviderFactory
 
@@ -69,6 +71,8 @@ type (
 		// trackPreferenceFunc reads the requesting profile's TV player languages (profiles-hook,
 		// SetTrackPreference); nil: none.
 		trackPreferenceFunc atomic.Pointer[TrackPreferenceFunc]
+		// ocrTrigger asks for the OCR of a starting file's image subtitles (#100 §5; nil: none).
+		ocrTrigger atomic.Pointer[OCRTrigger]
 		// tune are the waits, retries and system calls tests shorten or fake (zero: defaults).
 		tune tunables
 
@@ -90,6 +94,8 @@ type (
 
 		TorrentRepository   *torrent.Repository
 		DirectStreamManager DirectStreams
+		// BrowserSessions chooses how a browser plays a stream (#100; nil: "browser" starts fail).
+		BrowserSessions     BrowserSessions
 		MetadataProviderRef *util.Ref[metadata_provider.Provider]
 		PlatformRef         *util.Ref[platform.Platform]
 		// Providers builds the provider the debrid settings name (the debrid module, passed
@@ -113,6 +119,9 @@ type (
 // stream can't choose a release or its file.
 var errReleasesUnavailable = errors.New("choosing a release is not available in this build")
 
+// SetBrowserSessions sets how browsers' starts choose their path (#100). Call it before any start.
+func (r *Repository) SetBrowserSessions(b BrowserSessions) { r.browserSessions = b }
+
 func NewRepository(opts *NewRepositoryOptions) (ret *Repository) {
 	ret = &Repository{
 		provider:       mo.None[debrid.Provider](),
@@ -130,6 +139,7 @@ func NewRepository(opts *NewRepositoryOptions) (ret *Repository) {
 		ctxMap:                result.NewMap[string, context.CancelFunc](),
 		previousStreamOptions: mo.None[*StartStreamOptions](),
 		directStreamManager:   opts.DirectStreamManager,
+		browserSessions:       opts.BrowserSessions,
 		releases:              opts.Releases,
 		hooks:                 opts.HookManager,
 		bus:                   opts.Bus,
@@ -211,7 +221,7 @@ func (r *Repository) InitializeProvider(settings *models.DebridSettings) error {
 	r.setProv(provider)
 
 	if r.prov().IsAbsent() {
-		r.logger.Warn().Str("provider", settings.Provider).Msg("debrid: No provider set")
+		r.logger.Warn().Bool("providerChosen", settings.Provider != "").Msg("debrid: No provider set") // never its name (#100)
 		// Stop the download loop if it's running
 		r.startOrStopDownloadLoop()
 		return nil
@@ -220,7 +230,7 @@ func (r *Repository) InitializeProvider(settings *models.DebridSettings) error {
 	// Authenticate the provider
 	err := r.prov().MustGet().Authenticate(r.sett().ApiKey)
 	if err != nil {
-		r.logger.Err(logging.RedactError(err)).Msg("debrid: Failed to authenticate")
+		r.logger.Err(logging.RedactServiceError(err)).Msg("debrid: Failed to authenticate")
 		r.setProv(mo.None[debrid.Provider]())
 		// Cancel the download loop if it's running
 		if r.downloadLoopCancelFunc != nil {

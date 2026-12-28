@@ -71,6 +71,7 @@ type AttachmentInfo struct {
 type CueInfo struct {
 	Time     uint64 // Time in nanoseconds
 	Position uint64 // Absolute byte position of the cluster
+	Track    uint64 // The track this cue indexes (CueTrack); 0 when the file doesn't say
 }
 
 // Metadata holds all extracted metadata.

@@ -18,6 +18,7 @@ type streamSlot struct {
 	clientId              string
 	isDirect              bool
 	sessionId             string // the viewer session a direct stream was started for ("": none, #256)
+	playbackType          StreamPlaybackType
 	mediaId               int
 	episodeNumber         int
 	mediaTitle            string
@@ -51,9 +52,10 @@ func (s *StreamManager) takeSlot(opts *StartStreamOptions) *streamSlot {
 func (s *StreamManager) takeSlotFor(opts *StartStreamOptions, sessionId string, current func() error) (*streamSlot, error) {
 	slot := &streamSlot{
 		clientId:      opts.ClientId,
-		isDirect:      opts.PlaybackType.IsDirect() && opts.ClientId != "",
+		isDirect:      opts.PlaybackType.TakesViewerSession() && opts.ClientId != "",
 		mediaId:       opts.MediaId,
 		episodeNumber: opts.EpisodeNumber,
+		playbackType:  opts.PlaybackType,
 	}
 	if slot.isDirect {
 		slot.sessionId = sessionId

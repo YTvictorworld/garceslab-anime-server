@@ -132,3 +132,17 @@ func TestLaneAcquireForStartRelease(t *testing.T) {
 	assert.ErrorIs(t, err, ErrPlaybackBusy)
 	assert.Nil(t, release)
 }
+
+// Fourth review of #376: the generation a start took comes from its own acquire, so a release
+// waiting on it never mistakes a later renewal for its own.
+func TestAcquireForStartGenReturnsItsOwnGeneration(t *testing.T) {
+	l := NewPlaybackLane()
+	a := &Profile{ID: 1, Name: "Ana"}
+	_, gen, err := l.AcquireForStartGen(a, "laptop")
+	require.NoError(t, err)
+	require.Equal(t, gen, l.Generation())
+	require.NoError(t, l.AcquireFor(a, "tv")) // renewed by another start
+	require.NotEqual(t, gen, l.Generation())
+	require.False(t, l.ReleaseIfIdle(a, gen), "not the first start's to free any more")
+	require.True(t, l.ReleaseIfIdle(a, l.Generation()))
+}

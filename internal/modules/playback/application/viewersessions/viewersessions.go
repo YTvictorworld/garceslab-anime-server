@@ -35,6 +35,11 @@ type Ports struct {
 	// ResolveMagnet returns the magnet link of a release (the torrent search).
 	ResolveMagnet func(t *hibiketorrent.AnimeTorrent) (string, error)
 	Logger        *zerolog.Logger
+	// EndRelayed ends the relayed playback of a client (its player's session on the media core),
+	// if the relay plays that client's stream of that episode (mediaID, episode; 0: any), so a
+	// newer start of the same device is never ended (nil: nothing to end). The media core lets
+	// go of it asynchronously.
+	EndRelayed func(clientID string, mediaID, episode int)
 	// OnStopped hears that a device stopped watching: its viewer session ended (Garceslab
 	// Anime: the subtitle translation stops counting it as a viewer; nil: nobody).
 	OnStopped func(clientID string, profileID int64)
@@ -50,6 +55,13 @@ type Service struct {
 	closed        bool
 	stopChecks    context.CancelFunc
 	checksDone    chan struct{}
+
+	// claimer is the client whose browser start took the relayed lane to play directly (#100;
+	// "" none): that client also holds a viewer session, which already counts as its slot.
+	claimMu      sync.Mutex
+	claimer      string
+	claimProfile *profiles.Profile // the claimer's profile (nil: none)
+	claimGen     uint64            // the lane's generation the claim took
 }
 
 // New builds the viewer sessions' playback side.
@@ -91,7 +103,9 @@ func (e *SlotError) Unwrap() error { return e.Err }
 // direct session it took is released (that session only, by its id: #256); so is the relayed lane (#250), right away or when the start
 // fails later, but only if this start took it while it was free and nobody took it since.
 func (s *Service) Start(ctx context.Context, opts *playback.StartStreamOptions, device string) error {
-	direct := opts.PlaybackType.IsDirect()
+	// A browser's start (#100) takes a viewer session too: a repackaged stream is its own session
+	// on the server's converter, not the single relayed lane.
+	direct := opts.PlaybackType.TakesViewerSession()
 	releaseLane := func() {}
 	sessionID := ""
 	if direct {
@@ -103,6 +117,12 @@ func (s *Service) Start(ctx context.Context, opts *playback.StartStreamOptions, 
 		// touches only this start, never a newer one on the same device.
 		sessionID = id
 		ctx = playback.WithViewerSession(ctx, sessionID, s.sessionState(opts.ClientId, sessionID))
+		if opts.PlaybackType == playback.PlaybackTypeBrowser {
+			// #100: when the browser plays the file directly it goes through the server's relay,
+			// which plays one stream at a time: it takes the relayed lane then, so a later start
+			// through the relay (another device) is refused instead of replacing its stream.
+			ctx = playback.WithRelayClaim(ctx, s.relayClaim(ctx, opts.ClientId))
+		}
 	} else {
 		release, err := s.acquireRelayedLane(ctx, opts.ClientId)
 		if err != nil {
@@ -219,10 +239,125 @@ func (s *Service) acquireRelayedLane(ctx context.Context, clientID string) (rele
 	if err != nil {
 		return nil, err
 	}
+	s.setClaimer("") // a relayed start holds the lane now, not a browser's direct play
 	if viewers := s.viewers(); viewers != nil && clientID != "" {
 		viewers.Release(clientID, 0, 0, sessions.ReasonNewSession)
 	}
 	return release, nil
+}
+
+// relayClaim takes the relayed lane for a browser's start that plays directly, keeping its viewer
+// session (the registry doesn't count the lane of a profile that has a session as another slot).
+func (s *Service) relayClaim(ctx context.Context, clientID string) func() (func(), error) {
+	return func() (func(), error) {
+		lane := s.lane()
+		if lane == nil {
+			return func() {}, nil
+		}
+		release, gen, err := lane.AcquireForStartGen(profiles.FromContext(ctx), clientID)
+		if err != nil {
+			return nil, err
+		}
+		free := s.laneReleaser(clientID, release)
+		s.claimMu.Lock()
+		s.claimer, s.claimProfile, s.claimGen = clientID, profiles.FromContext(ctx), gen
+		s.claimMu.Unlock()
+		return func() {
+			s.claimMu.Lock()
+			if s.claimer == clientID {
+				s.claimer, s.claimProfile = "", nil
+			}
+			s.claimMu.Unlock()
+			free()
+		}, nil
+	}
+}
+
+func (s *Service) setClaimer(clientID string) {
+	s.claimMu.Lock()
+	s.claimer, s.claimProfile = clientID, nil
+	s.claimMu.Unlock()
+}
+
+// endsPlayback reports whether a session that ended for reason stops its device's playback: the
+// same profile on another device, Settings → Stop, the profile deleted, the browser gone (see
+// below). The client starting another episode itself keeps it (its new start claims the lane
+// again); a failed start has no playback.
+func endsPlayback(reason sessions.Reason) bool {
+	switch reason {
+	case sessions.ReasonReplaced, sessions.ReasonAdmin, sessions.ReasonProfileGone,
+		// A closed tab says nothing: its websocket gone for 45 s (a network blip is shorter) or no
+		// request for the idle timeout (an open player keeps its session alive, also paused,
+		// until it gives up on a forgotten tab) means the browser is gone, and its relayed
+		// playback would otherwise keep the lane busy (third review of #376).
+		sessions.ReasonDisconnected, sessions.ReasonIdle:
+		return true
+	}
+	return false
+}
+
+// releaseWait bounds how long endClaim waits for the media core to let go of an ended playback
+// before it frees the lane.
+const releaseWait = 5 * time.Second
+
+// endClaim runs when a viewer session ends: if its client is the browser holding the relayed lane
+// to play directly and the reason stops its playback, that episode's relayed playback is ended
+// and the lane freed once the media core has let go of it (test-server run: the lane stayed
+// "relayed: <profile>" after the browser had gone and the session was stopped, and kept taking a
+// slot).
+func (s *Service) endClaim(vs sessions.ViewerSession, reason sessions.Reason) {
+	if !endsPlayback(reason) || vs.ClientID == "" {
+		return
+	}
+	s.claimMu.Lock()
+	if s.claimer != vs.ClientID {
+		s.claimMu.Unlock()
+		return
+	}
+	p, gen := s.claimProfile, s.claimGen
+	s.claimer, s.claimProfile = "", nil
+	s.claimMu.Unlock()
+	if s.ports.EndRelayed != nil {
+		s.ports.EndRelayed(vs.ClientID, vs.MediaID, vs.Episode)
+	}
+	lane := s.lane()
+	if lane == nil {
+		return
+	}
+	go func() {
+		// The media core ends its session asynchronously (its terminated event): the lane is
+		// freed once nothing plays through the server any more.
+		deadline := time.Now().Add(releaseWait)
+		for {
+			if lane.Generation() != gen {
+				return // taken or renewed since (another start): not this claim's to free
+			}
+			if lane.ReleaseIfIdle(p, gen) {
+				if s.ports.Logger != nil {
+					s.ports.Logger.Debug().Str("clientId", vs.ClientID).Msg("profiles: The relayed playback lane is free again (its browser's session ended)")
+				}
+				return
+			}
+			if time.Now().After(deadline) {
+				return
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+	}()
+}
+
+// laneHeldByViewer reports whether the lane (owned by p) is held by a browser's direct play whose
+// client still has its viewer session: only that exact device counts once. Another device of the
+// same profile on the relay still takes a slot of its own.
+func (s *Service) laneHeldByViewer(viewers sessions.Registry, p *profiles.Profile) bool {
+	s.claimMu.Lock()
+	claimer := s.claimer
+	s.claimMu.Unlock()
+	if claimer == "" || p == nil {
+		return false
+	}
+	vs, ok := viewers.Get(claimer)
+	return ok && vs.ProfileID == p.ID
 }
 
 // laneReleaser returns what a failed relayed start calls: it frees the lane the start took (once;
@@ -257,6 +392,11 @@ func (s *Service) Install() {
 		if !busy {
 			return 0, "", false
 		}
+		if s.laneHeldByViewer(viewers, p) {
+			// A browser playing directly holds the lane and its viewer session: one device, one
+			// slot (its session counts it).
+			return 0, "", false
+		}
 		if p == nil {
 			return 0, "", true
 		}
@@ -279,6 +419,7 @@ func (s *Service) Install() {
 	}, s.ports.Logger)
 	viewers.SetOnRelease(func(vs sessions.ViewerSession, reason sessions.Reason) {
 		ended(vs, reason)
+		s.endClaim(vs, reason)
 		if s.ports.OnStopped != nil {
 			s.ports.OnStopped(vs.ClientID, vs.ProfileID)
 		}
@@ -348,7 +489,10 @@ type StreamCanceller interface {
 func OnSessionEnded(streams func() StreamCanceller, logger *zerolog.Logger) func(sessions.ViewerSession, sessions.Reason) {
 	return func(s sessions.ViewerSession, reason sessions.Reason) {
 		if c := streams(); c != nil {
-			c.CancelDirectStreamOf(s.ClientID, s.ID, &playback.CancelStreamOptions{RemoveTorrent: false})
+			// The other reasons send the device "viewer-session-ended"; a "stopped" sends nothing,
+			// so a start it stops is told to the device by the stream.
+			c.CancelDirectStreamOf(s.ClientID, s.ID, &playback.CancelStreamOptions{RemoveTorrent: false,
+				NotifyStartStopped: reason == sessions.ReasonStopped})
 		}
 		logger.Debug().Str("session", s.ID).Int64("profileId", s.ProfileID).Str("reason", string(reason)).Msg("profiles: Viewer session ended")
 	}

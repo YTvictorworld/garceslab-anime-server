@@ -209,7 +209,7 @@ func TestExtractionStoppedByDestroyIsNotLoggedAsAnError(t *testing.T) {
 	logger := zerolog.New(&logs).Level(zerolog.DebugLevel)
 	c, err := New(&NewCassetteOptions{
 		Logger:      &logger,
-		HwAccelKind: "cpu",
+		HwAccelKind: "cpu", AllowCPUVideoEncoding: true,
 		TempOutDir:  t.TempDir(),
 		FfmpegPath:  "/nonexistent/ffmpeg",
 		FfprobePath: ffprobe,

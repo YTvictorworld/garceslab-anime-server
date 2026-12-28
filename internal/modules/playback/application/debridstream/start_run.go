@@ -49,7 +49,7 @@ func (r *startRun) moveIf(to domain.StartState, reason string, unlessThere bool)
 	// #272: reasons reach the client (an awaited start's answer: failure) and the log; they never
 	// hold a provider's link or token, whatever error text they were built from. They keep the
 	// debrid service's name for the log; failure() removes it for the client.
-	reason = logging.RedactText(reason)
+	reason = logging.RedactServiceText(reason)
 	r.mu.Lock()
 	from := r.machine.State()
 	if unlessThere && from == to {

@@ -9,6 +9,10 @@ var (
 	ErrNotAuthenticated     = fmt.Errorf("not authenticated")
 	ErrFailedToAuthenticate = fmt.Errorf("failed to authenticate")
 	ErrStreamInterrupted    = fmt.Errorf("stream interrupted")
+	// ErrUnexpectedAnswer replaces a service's answer that couldn't be decoded: Go's JSON errors
+	// name the type they decode into ("torbox.Torrent"), i.e. the service, and the logs never
+	// name it (#100).
+	ErrUnexpectedAnswer = fmt.Errorf("the debrid service's answer couldn't be read")
 )
 
 type (

@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"seanime/internal/shared/logging"
 	"strconv"
 	"strings"
 )
@@ -155,11 +156,13 @@ func (r *rangeReader) fill(off int64, want int64) error {
 	return nil
 }
 
-// sanitize drops the URL from net/http errors.
+// sanitize drops the URL from net/http errors, and the hosts and addresses that name the
+// debrid service (the CDN's IP in "dial tcp <ip>:443", #100).
 func sanitize(err error) error {
 	var ue *url.Error
+	link := ""
 	if errors.As(err, &ue) {
-		err = ue.Err
+		err, link = ue.Err, ue.URL
 	}
 	if errors.Is(err, context.DeadlineExceeded) {
 		return context.DeadlineExceeded
@@ -167,7 +170,7 @@ func sanitize(err error) error {
 	if errors.Is(err, context.Canceled) {
 		return context.Canceled
 	}
-	return fmt.Errorf("trackprobe: request failed: %s", stripURLs(err.Error()))
+	return fmt.Errorf("trackprobe: request failed: %s", stripURLs(logging.RedactServiceErrorOf(err, link).Error()))
 }
 
 // stripURLs removes anything that looks like a URL from s.

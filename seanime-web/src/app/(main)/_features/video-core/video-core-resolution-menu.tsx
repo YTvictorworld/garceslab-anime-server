@@ -1,3 +1,4 @@
+import { nativePlayer_stateAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
 import { vc_isFullscreen } from "@/app/(main)/_features/video-core/video-core-atoms"
 import { vc_miniPlayer } from "@/app/(main)/_features/video-core/video-core-atoms"
 import { vc_containerElement } from "@/app/(main)/_features/video-core/video-core-atoms"
@@ -43,7 +44,12 @@ export function VideoCoreResolutionMenu({ state, onVideoSourceChange, onHlsQuali
         return videoSources
     }, [hlsQualityLevels, videoSources])
 
-    if (isMiniPlayer || !levels?.length) return null
+    // Garceslab Anime (#100): a playback session's quality is chosen in the settings menu (the
+    // server converts it), not among the levels of its current playlist.
+    const nativePlayerState = useAtomValue(nativePlayer_stateAtom)
+    const isPlaybackSession = !!nativePlayerState.session && nativePlayerState.playbackInfo?.id === state.playbackInfo?.id
+
+    if (isMiniPlayer || !levels?.length || isPlaybackSession) return null
 
     return (
         <VideoCoreMenu

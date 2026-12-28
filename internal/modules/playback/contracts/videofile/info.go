@@ -73,6 +73,9 @@ type Audio struct {
 	// Is this stream tagged as forced? (useful only for subtitles)
 	IsForced bool   `json:"isForced"`
 	Channels uint32 `json:"channels"`
+	// Chosen (server only): the viewer picked this track for the session; the master playlist
+	// marks it AUTOSELECT=YES and no other, so a player's language rule keeps it (#376 review).
+	Chosen bool `json:"-"`
 }
 
 type Subtitle struct {

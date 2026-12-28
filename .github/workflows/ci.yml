@@ -109,12 +109,32 @@ jobs:
         run: mkdir -p web && echo ok > web/placeholder.txt
       # Ubuntu's ffmpeg has the encoders the script needs (libx264, libx265, libopus, and the
       # experimental DTS and TrueHD ones). See docs/development/test-videos.md.
-      - name: Install ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install ffmpeg and tesseract (English)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg tesseract-ocr tesseract-ocr-eng
       - name: Generate the test videos and check each one
         env:
           MEDIA_FIXTURES: "1"
         run: go test -count=1 -run 'TestGeneratedFixtures' -v ./internal/modules/playback/infrastructure/matroska/
+      - name: Repackage the test videos with ffmpeg (copy paths of #100)
+        env:
+          MEDIA_FIXTURES: "1"
+        run: go test -count=1 -run 'TestCopyPaths' -v ./internal/modules/playback/infrastructure/transcoder/cassette/
+      - name: Converted tiers with the CPU encoder (#100; NVENC runs on the GPU machine)
+        env:
+          MEDIA_FIXTURES: "1"
+        run: go test -count=1 -run 'TestEncodedTiers' -v ./internal/modules/playback/infrastructure/transcoder/cassette/
+      - name: Subtitles of a repackaged stream (side channel of #100)
+        env:
+          MEDIA_FIXTURES: "1"
+        run: go test -count=1 -run 'TestFixture' -v ./internal/modules/playback/infrastructure/transcoder/sidechannel/
+      - name: Browsers' playback sessions end to end (#100)
+        env:
+          MEDIA_FIXTURES: "1"
+        run: go test -count=1 -run 'TestFixture' -v ./internal/modules/playback/infrastructure/playbacksessions/
+      - name: OCR of the image subtitles (Tesseract, accuracy and sign skipping)
+        env:
+          MEDIA_FIXTURES: "1"
+        run: go test -count=1 -run 'TestFixture' -v ./internal/modules/playback/infrastructure/ocr/ ./internal/modules/playback/
 
   web:
     name: Web (build, audit)
@@ -158,9 +178,13 @@ jobs:
         with:
           context: .
           push: false
+          load: true
           tags: garceslab-anime-server:ci
           build-args: |
             VERSION=ci
             REVISION=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # ffmpeg has what playback needs (NVENC listed; it can't be opened without a GPU).
+      - name: Image smoke test
+        run: scripts/image-smoke.sh garceslab-anime-server:ci

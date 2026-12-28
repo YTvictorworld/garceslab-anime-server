@@ -8,6 +8,7 @@ import (
 	"context"
 	"seanime/internal/events"
 	playback "seanime/internal/modules/playback/contracts"
+	"seanime/internal/modules/playback/domain"
 	subtranslate "seanime/internal/modules/subtranslate/contracts"
 	"seanime/internal/shared/eventbus"
 	"sync"
@@ -177,6 +178,29 @@ func (r *Repository) publishStream(topic string, ev playback.StreamEvent) {
 		return
 	}
 	eventbus.Publish(r.bus, eventbus.NewTopic[playback.StreamEvent](topic), ev)
+}
+
+// OCRTrigger asks for the OCR of a starting file's image subtitles when the subtitles the profile
+// wants are only images (#100 §5.3 step 1): it reads the file's header in the background and
+// decides (nil: no OCR on this server).
+type OCRTrigger func(ctx context.Context, start playback.StreamEvent, file domain.OCRFile, link string, preferred []string)
+
+// SetOCRTrigger sets the OCR trigger.
+func (r *Repository) SetOCRTrigger(t OCRTrigger) {
+	if t == nil {
+		r.ocrTrigger.Store(nil)
+		return
+	}
+	r.ocrTrigger.Store(&t)
+}
+
+// requestOCR runs the trigger for a starting file, with the profile's preferred subtitle languages.
+func (r *Repository) requestOCR(ctx context.Context, start playback.StreamEvent, file domain.OCRFile, link string) {
+	t := r.ocrTrigger.Load()
+	if t == nil || !file.Valid() || link == "" {
+		return
+	}
+	(*t)(ctx, start, file, link, r.trackPreference(ctx, nil).Subtitles)
 }
 
 // announceSubtitleTranslation is called at the end of a successful start in a browser player: the

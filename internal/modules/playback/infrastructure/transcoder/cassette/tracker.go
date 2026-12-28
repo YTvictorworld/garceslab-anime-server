@@ -9,8 +9,9 @@ import (
 
 // ClientInfo represents a snapshot of client consumption
 type ClientInfo struct {
-	Client  string
-	Path    string
+	Client string
+	// Session is the session the client is playing (several clients may share one).
+	Session SessionKey
 	Quality *Quality
 	Audio   int32 // -1 means "unchanged / not set".
 	Head    int32 // -1 means "unchanged / not set".
@@ -20,16 +21,21 @@ type ClientInfo struct {
 type ClientTracker struct {
 	clients   map[string]ClientInfo
 	visitDate map[string]time.Time
-	lastUsage map[string]time.Time
+	lastUsage map[SessionKey]time.Time
 
 	// qualityActive and audioActive track the last time a segment was requested
-	qualityActive map[string]map[Quality]time.Time // path -> quality -> last used
-	audioActive   map[string]map[int32]time.Time   // path -> audio  -> last used
+	qualityActive map[SessionKey]map[Quality]time.Time // session -> quality -> last used
+	audioActive   map[SessionKey]map[int32]time.Time   // session -> audio  -> last used
 
 	cassette      *Cassette
-	deletedStream chan string
-	logger        *zerolog.Logger
-	killCh        chan struct{}
+	deletedStream chan SessionKey
+	// closedSession carries the sessions ended by CloseSession or destroyed: the tracker forgets
+	// them (with random keys per playback, keeping them would grow its maps without end).
+	closedSession chan SessionKey
+	// inspect runs a function on the loop (tests read the tracker's maps through it).
+	inspect chan func()
+	logger  *zerolog.Logger
+	killCh  chan struct{}
 }
 
 // NewClientTracker creates and starts a client tracker
@@ -37,11 +43,13 @@ func NewClientTracker(c *Cassette) *ClientTracker {
 	t := &ClientTracker{
 		clients:       make(map[string]ClientInfo),
 		visitDate:     make(map[string]time.Time),
-		lastUsage:     make(map[string]time.Time),
-		qualityActive: make(map[string]map[Quality]time.Time),
-		audioActive:   make(map[string]map[int32]time.Time),
+		lastUsage:     make(map[SessionKey]time.Time),
+		qualityActive: make(map[SessionKey]map[Quality]time.Time),
+		audioActive:   make(map[SessionKey]map[int32]time.Time),
 		cassette:      c,
-		deletedStream: make(chan string, 256),
+		deletedStream: make(chan SessionKey, 256),
+		closedSession: make(chan SessionKey, 64),
+		inspect:       make(chan func()),
 		logger:        c.logger,
 		killCh:        make(chan struct{}),
 	}
@@ -101,8 +109,14 @@ func (t *ClientTracker) loop() (stopped bool) {
 		case <-pipelineTicker.C:
 			t.purgeIdlePipelines(pipelineIdleTimeout)
 
-		case path := <-t.deletedStream:
-			t.maybeDestroySession(path)
+		case key := <-t.deletedStream:
+			t.maybeDestroySession(key)
+
+		case key := <-t.closedSession:
+			t.forgetSession(key)
+
+		case f := <-t.inspect:
+			f()
 		}
 	}
 }
@@ -111,7 +125,7 @@ func (t *ClientTracker) handleClientUpdate(info ClientInfo) {
 	old, exists := t.clients[info.Client]
 
 	// merge partial updates
-	if exists && old.Path == info.Path {
+	if exists && old.Session == info.Session {
 		if info.Quality == nil {
 			info.Quality = old.Quality
 		}
@@ -124,32 +138,32 @@ func (t *ClientTracker) handleClientUpdate(info ClientInfo) {
 	}
 	t.clients[info.Client] = info
 	t.visitDate[info.Client] = time.Now()
-	t.lastUsage[info.Path] = time.Now()
+	t.lastUsage[info.Session] = time.Now()
 
 	// record the last-active timestamp for the quality and audio track
 	if info.Quality != nil {
-		if t.qualityActive[info.Path] == nil {
-			t.qualityActive[info.Path] = make(map[Quality]time.Time)
+		if t.qualityActive[info.Session] == nil {
+			t.qualityActive[info.Session] = make(map[Quality]time.Time)
 		}
-		t.qualityActive[info.Path][*info.Quality] = time.Now()
+		t.qualityActive[info.Session][*info.Quality] = time.Now()
 	}
 	if info.Audio >= 0 {
-		if t.audioActive[info.Path] == nil {
-			t.audioActive[info.Path] = make(map[int32]time.Time)
+		if t.audioActive[info.Session] == nil {
+			t.audioActive[info.Session] = make(map[int32]time.Time)
 		}
-		t.audioActive[info.Path][info.Audio] = time.Now()
+		t.audioActive[info.Session][info.Audio] = time.Now()
 	}
 
 	if !exists {
 		return
 	}
-	if old.Path != info.Path {
-		t.killSessionIfDead(old.Path)
+	if old.Session != info.Session {
+		t.killSessionIfDead(old.Session)
 		return
 	}
 	// kill orphaned heads when playhead jumps far
 	if old.Head != -1 && abs32(info.Head-old.Head) > 100 {
-		t.killOrphanedHeads(old.Path, old.Quality, old.Audio)
+		t.killOrphanedHeads(old.Session, old.Quality, old.Audio)
 	}
 }
 
@@ -159,8 +173,8 @@ func (t *ClientTracker) purgeInactive(timeout time.Duration) {
 			continue
 		}
 		info := t.clients[client]
-		if !t.killSessionIfDead(info.Path) {
-			t.killOrphanedHeads(info.Path, info.Quality, info.Audio)
+		if !t.killSessionIfDead(info.Session) {
+			t.killOrphanedHeads(info.Session, info.Quality, info.Audio)
 		}
 		delete(t.clients, client)
 		delete(t.visitDate, client)
@@ -169,44 +183,44 @@ func (t *ClientTracker) purgeInactive(timeout time.Duration) {
 
 // purgeIdlePipelines kills pipelines whose last request is older than timeout
 func (t *ClientTracker) purgeIdlePipelines(timeout time.Duration) {
-	for path, qualities := range t.qualityActive {
+	for key, qualities := range t.qualityActive {
 		for q, lastUsed := range qualities {
 			if time.Since(lastUsed) < timeout {
 				continue
 			}
-			if t.killQualityIfDead(path, q) {
+			if t.killQualityIfDead(key, q) {
 				delete(qualities, q)
 			}
 		}
 		if len(qualities) == 0 {
-			delete(t.qualityActive, path)
+			delete(t.qualityActive, key)
 		}
 	}
-	for path, audios := range t.audioActive {
+	for key, audios := range t.audioActive {
 		for audio, lastUsed := range audios {
 			if time.Since(lastUsed) < timeout {
 				continue
 			}
-			if t.killAudioIfDead(path, audio) {
+			if t.killAudioIfDead(key, audio) {
 				delete(audios, audio)
 			}
 		}
 		if len(audios) == 0 {
-			delete(t.audioActive, path)
+			delete(t.audioActive, key)
 		}
 	}
 }
 
 // session / pipeline reaping
 
-func (t *ClientTracker) killSessionIfDead(path string) bool {
+func (t *ClientTracker) killSessionIfDead(key SessionKey) bool {
 	for _, c := range t.clients {
-		if c.Path == path {
+		if c.Session == key {
 			return false
 		}
 	}
-	t.logger.Trace().Str("path", path).Msg("cassette: reaping idle session")
-	s := t.cassette.getSessionByPath(path)
+	t.logger.Trace().Str("session", string(key)).Msg("cassette: reaping idle session")
+	s := t.cassette.lookupSession(key)
 	if s == nil {
 		return false
 	}
@@ -219,31 +233,54 @@ func (t *ClientTracker) killSessionIfDead(path string) bool {
 		case <-t.killCh:
 			return
 		case <-time.After(4 * time.Hour):
-			t.deletedStream <- path
+			t.deletedStream <- key
 		}
 	}()
 	return true
 }
 
-func (t *ClientTracker) maybeDestroySession(path string) {
-	if time.Since(t.lastUsage[path]) < 4*time.Hour {
+// sessionClosed tells the tracker a session ended, so it forgets it. It waits only for the loop
+// to take the key (the loop never waits for the caller), or for the tracker to stop.
+func (t *ClientTracker) sessionClosed(key SessionKey) {
+	select {
+	case t.closedSession <- key:
+	case <-t.killCh:
+	}
+}
+
+// forgetSession drops everything the tracker keeps about an ended session: its last use, its
+// pipelines' last requests, and the clients that were playing it.
+func (t *ClientTracker) forgetSession(key SessionKey) {
+	delete(t.lastUsage, key)
+	delete(t.qualityActive, key)
+	delete(t.audioActive, key)
+	for client, info := range t.clients {
+		if info.Session == key {
+			delete(t.clients, client)
+			delete(t.visitDate, client)
+		}
+	}
+}
+
+func (t *ClientTracker) maybeDestroySession(key SessionKey) {
+	if time.Since(t.lastUsage[key]) < 4*time.Hour {
 		return
 	}
 	// Destroying waits (boundedly) for the session's ffmpeg to exit: not on the tracker's loop.
 	go func() {
 		defer util.RecoverInModule(panicModule)
-		t.cassette.destroySession(path)
+		t.cassette.destroySession(key)
 	}()
 }
 
-func (t *ClientTracker) killAudioIfDead(path string, audio int32) bool {
+func (t *ClientTracker) killAudioIfDead(key SessionKey, audio int32) bool {
 	for _, c := range t.clients {
-		if c.Path == path && c.Audio == audio {
+		if c.Session == key && c.Audio == audio {
 			return false
 		}
 	}
-	t.logger.Trace().Int32("audio", audio).Str("path", path).Msg("cassette: reaping idle audio pipeline")
-	s := t.cassette.getSessionByPath(path)
+	t.logger.Trace().Int32("audio", audio).Str("session", string(key)).Msg("cassette: reaping idle audio pipeline")
+	s := t.cassette.lookupSession(key)
 	if s == nil {
 		return false
 	}
@@ -261,15 +298,15 @@ func (t *ClientTracker) killAudioIfDead(path string, audio int32) bool {
 	return true
 }
 
-func (t *ClientTracker) killQualityIfDead(path string, q Quality) bool {
+func (t *ClientTracker) killQualityIfDead(key SessionKey, q Quality) bool {
 	for _, c := range t.clients {
-		if c.Path == path && c.Quality != nil && *c.Quality == q {
+		if c.Session == key && c.Quality != nil && *c.Quality == q {
 			return false
 		}
 	}
-	t.logger.Trace().Str("quality", string(q)).Str("path", path).
+	t.logger.Trace().Str("quality", string(q)).Str("session", string(key)).
 		Msg("cassette: reaping idle video pipeline")
-	s := t.cassette.getSessionByPath(path)
+	s := t.cassette.lookupSession(key)
 	if s == nil {
 		return false
 	}
@@ -287,8 +324,8 @@ func (t *ClientTracker) killQualityIfDead(path string, q Quality) bool {
 	return true
 }
 
-func (t *ClientTracker) killOrphanedHeads(path string, quality *Quality, audio int32) {
-	s := t.cassette.getSessionByPath(path)
+func (t *ClientTracker) killOrphanedHeads(key SessionKey, quality *Quality, audio int32) {
+	s := t.cassette.lookupSession(key)
 	if s == nil {
 		return
 	}

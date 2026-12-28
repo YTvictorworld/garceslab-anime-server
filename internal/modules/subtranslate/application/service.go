@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"golang.org/x/sync/singleflight"
+	"seanime/internal/shared/thermal"
 	"sync"
 	"time"
 
@@ -60,6 +61,10 @@ type Service struct {
 	checked      time.Time
 	models       []string
 	live         map[string]*liveJob
+	// ended are the jobs that left live in a final state (cancelled, failed, done), marked under
+	// s.mu before that state reaches the database: a request working from an older row can't make
+	// such a job live again in between (#376 review). Retry clears the mark.
+	ended map[string]domain.JobStatus
 	// cleanASSJobs are finished ASS jobs whose source lines were checked clean (stale_ass.go).
 	cleanASSJobs map[string]bool
 	running      int
@@ -68,7 +73,7 @@ type Service struct {
 	prefetches   []time.Time
 	runCtx       context.Context // the loops' context (set by Start)
 	// thermal is the guard that pauses translation when the machine runs hot.
-	thermal       domain.ThermalGuard
+	thermal       thermal.Guard
 	nextChunkAt   time.Time // no chunk starts before (the pause between batches)
 	thermalWarned bool
 	// glossaryMu serializes the glossary's read-modify-writes (chunks and the web).
@@ -76,6 +81,9 @@ type Service struct {
 	// tracksFlight shares one read of a file's tracks between requests for the same file at
 	// the same moment (the playback start and the "stream ready" event both ask).
 	tracksFlight singleflight.Group
+	// tracksJoined is called by each asker once it shares a read of a file's tracks, tracksRead
+	// by each shared read itself (tests).
+	tracksJoined, tracksRead func()
 
 	wake   chan struct{}
 	cancel context.CancelFunc
@@ -89,7 +97,7 @@ func New(d Deps) *Service {
 	if d.Clock == nil {
 		d.Clock = realClock{}
 	}
-	return &Service{d: d, langs: lang.Default(), live: map[string]*liveJob{}, wake: make(chan struct{}, 1), settings: DefaultSettings()}
+	return &Service{d: d, langs: lang.Default(), live: map[string]*liveJob{}, ended: map[string]domain.JobStatus{}, wake: make(chan struct{}, 1), settings: DefaultSettings()}
 }
 
 type realClock struct{}
@@ -381,6 +389,11 @@ func maskSample() markers.Masked {
 func (s *Service) Warm(ctx context.Context, profileID int64) {
 	st, llm, online := s.current()
 	if !st.Enabled || !online || llm == nil || !s.prefsFor(ctx, profileID).AutoTranslate {
+		return
+	}
+	// The thermal guard holds new chunks: loading the model now would only take GPU memory from
+	// the video converter until it cools (#376 review).
+	if s.thermal.Paused() {
 		return
 	}
 	cctx, cancel := context.WithTimeout(ctx, 30*time.Second)

@@ -43,6 +43,7 @@ seanime.db manga_mappings parked/manga
 seanime.db media_fillers catalog
 seanime.db media_metadata_parents catalog
 seanime.db mediastream_settings playback
+seanime.db ocr_tracks playback
 seanime.db onlinestream_mappings parked/onlinestream
 seanime.db playlist_entries library
 seanime.db playlists library
