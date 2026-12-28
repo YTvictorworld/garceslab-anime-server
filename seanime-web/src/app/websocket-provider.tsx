@@ -8,6 +8,7 @@ import { useMainTab } from "@/hooks/use-main-tab"
 import { logger } from "@/lib/helpers/debug"
 import { getClientId, getClientIdentity, getClientIdProof, setClientIdentity, subscribeToClientIdentity } from "@/lib/server/client-id"
 import { getProfileToken, subscribeToProfileSession } from "@/lib/server/profile-session"
+import { useResyncOnReconnect } from "@/lib/server/use-resync-on-reconnect"
 import { WSEvents } from "@/lib/server/ws-events"
 import { __clientPlatform__, __isElectronDesktop__ } from "@/types/constants"
 import { atom, useAtom, useAtomValue, useSetAtom } from "jotai"
@@ -70,6 +71,9 @@ function WebsocketManagement() {
     const [socket, setSocket] = useAtom(websocketAtom)
     const [isConnected, setIsConnected] = useAtom(websocketConnectedAtom)
     const setConnectionErrorCount = useSetAtom(websocketConnectionErrorCountAtom)
+
+    // Garceslab Anime: what changed while the connection was down is read again when it comes back.
+    useResyncOnReconnect(isConnected)
 
     // Password set, user not yet logged in → ws connection fails (401), reconnect loop retries. Once the user logs in, serverAuthTokenRef updates,
     // next reconnect succeeds.

@@ -1,9 +1,11 @@
 import { Status } from "@/api/generated/types"
+import { CompletionSavesSync } from "@/app/(main)/_features/episode-watch/completion-save"
 import { CreateProfileScreen } from "@/app/(main)/_features/profiles/create-profile-screen"
 import { ProfilePlayerPrefsSync } from "@/app/(main)/_features/profiles/profile-player-prefs-sync"
 import { useProfileSwitcher } from "@/app/(main)/_features/profiles/use-profile-switcher"
 import { WhosWatching } from "@/app/(main)/_features/profiles/whos-watching"
 import { clearProfileSession, useProfileSession } from "@/lib/server/profile-session"
+import { LocalTimeZoneCopy } from "@/lib/time-zone/use-app-time-zone"
 import React from "react"
 
 type ProfilesGateProps = {
@@ -42,7 +44,13 @@ export function ProfilesGate({ status, children }: ProfilesGateProps) {
         }
     }, [enabled, sessionToken, sessionProfileId, currentId, fetchStatus, applyStatus])
 
-    if (!enabled) return children
+    // Garceslab Anime: without profiles the Time zone setting is kept in this browser, and the
+    // episode "watched" saves left by an earlier page load are sent from here.
+    if (!enabled) return <>
+        <LocalTimeZoneCopy />
+        <CompletionSavesSync />
+        {children}
+    </>
 
     if (status.profiles?.needsSetup && !session) {
         return <CreateProfileScreen firstRun />
@@ -55,6 +63,7 @@ export function ProfilesGate({ status, children }: ProfilesGateProps) {
     // Remount everything when the profile changes so no per-profile state survives.
     return <React.Fragment key={session.profileId}>
         <ProfilePlayerPrefsSync profileId={session.profileId} />
+        <CompletionSavesSync />
         {children}
     </React.Fragment>
 }

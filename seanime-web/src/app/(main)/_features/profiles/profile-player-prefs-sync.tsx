@@ -3,7 +3,8 @@ import { serverAuthTokenAtom } from "@/app/(main)/_atoms/server-status.atoms"
 import { mediaCoreDefaultPreferences, MediaCorePreferences, mediaCorePreferencesAtom } from "@/app/(main)/_features/media-core/media-core-preferences"
 import { vc_settingsRaw, VideoCoreSettings } from "@/app/(main)/_features/video-core/video-core.atoms"
 import { migrateSubtitleDefault } from "@/app/(main)/_features/video-core/video-core-subtitle-default"
-import { useAtom, useAtomValue } from "jotai"
+import { applyLoadedTimeZone, enterProfileTimeZone, type ProfileTimeZoneLoad, timeZoneEditsAtom, timeZoneSettingAtom } from "@/lib/time-zone/profile-time-zone"
+import { useAtom, useAtomValue, useStore } from "jotai"
 import React from "react"
 
 const SAVE_DELAY_MS = 1500
@@ -14,14 +15,30 @@ const SAVE_DELAY_MS = 1500
  * profile that has none yet takes this browser's as its first copy. Later
  * changes are saved back after a short pause. Rendered inside the per-profile
  * remount of ProfilesGate, so it starts again on every profile switch.
+ *
+ * Garceslab Anime: the Time zone setting (airing times, the Schedule) is
+ * saved here too, as `web.timeZone`. It lives in this tab's memory only
+ * (profile-time-zone.ts): entering a profile resets it to Automatic before the
+ * load (a failed load stays on Automatic, never the previous profile's zone),
+ * the profile's zone applies when it arrives, and a zone the viewer picked while
+ * it was loading is kept and saved.
  */
 export function ProfilePlayerPrefsSync({ profileId }: { profileId: number }) {
     const password = useAtomValue(serverAuthTokenAtom)
     const [videoCore, setVideoCore] = useAtom(vc_settingsRaw)
     const [mediaCore, setMediaCore] = useAtom(mediaCorePreferencesAtom)
+    const timeZone = useAtomValue(timeZoneSettingAtom)
+    const store = useStore()
+    const timeZoneLoad = React.useRef<ProfileTimeZoneLoad | null>(null)
+
+    // Before the first paint of the profile: Automatic, not the previous profile's zone.
+    React.useLayoutEffect(() => {
+        timeZoneLoad.current = enterProfileTimeZone(store)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [profileId])
 
     // The last values known to be on the server (JSON), null until loaded.
-    const synced = React.useRef<{ videoCore: string, mediaCore: string } | null>(null)
+    const synced = React.useRef<{ videoCore: string, mediaCore: string, timeZone: string } | null>(null)
     const latest = React.useRef({ videoCore, mediaCore })
     latest.current = { videoCore, mediaCore }
 
@@ -32,7 +49,7 @@ export function ProfilePlayerPrefsSync({ profileId }: { profileId: number }) {
             .then(prefs => {
                 if (cancelled) return
                 const web = prefs?.web
-                const seed: { videoCore?: unknown, mediaCore?: unknown } = {}
+                const seed: { videoCore?: unknown, mediaCore?: unknown, timeZone?: string } = {}
                 let nextVideoCore = latest.current.videoCore
                 let nextMediaCore = latest.current.mediaCore
                 if (web?.videoCore) {
@@ -52,8 +69,12 @@ export function ProfilePlayerPrefsSync({ profileId }: { profileId: number }) {
                 } else {
                     seed.mediaCore = nextMediaCore
                 }
-                synced.current = { videoCore: JSON.stringify(nextVideoCore), mediaCore: JSON.stringify(nextMediaCore) }
-                if (seed.videoCore || seed.mediaCore) {
+                // The profile's zone, unless one was picked meanwhile: that pick is saved with the
+                // seed (the save effect below doesn't run again by itself).
+                const zone = applyLoadedTimeZone(store, timeZoneLoad.current ?? { editsAtStart: store.get(timeZoneEditsAtom) }, web?.timeZone)
+                if (zone.save !== undefined) seed.timeZone = zone.save
+                synced.current = { videoCore: JSON.stringify(nextVideoCore), mediaCore: JSON.stringify(nextMediaCore), timeZone: zone.value }
+                if (seed.videoCore || seed.mediaCore || seed.timeZone !== undefined) {
                     void patchMyPlayerPrefsRequest({ web: seed as any }, password).catch(() => undefined)
                 }
             })
@@ -71,16 +92,18 @@ export function ProfilePlayerPrefsSync({ profileId }: { profileId: number }) {
         if (!synced.current) return
         const v = JSON.stringify(videoCore)
         const m = JSON.stringify(mediaCore)
-        if (v === synced.current.videoCore && m === synced.current.mediaCore) return
+        const tz = typeof timeZone === "string" ? timeZone : ""
+        if (v === synced.current.videoCore && m === synced.current.mediaCore && tz === synced.current.timeZone) return
         const timer = setTimeout(() => {
-            const patch: { videoCore?: unknown, mediaCore?: unknown } = {}
+            const patch: { videoCore?: unknown, mediaCore?: unknown, timeZone?: string } = {}
             if (synced.current && v !== synced.current.videoCore) patch.videoCore = videoCore
             if (synced.current && m !== synced.current.mediaCore) patch.mediaCore = mediaCore
-            synced.current = { videoCore: v, mediaCore: m }
+            if (synced.current && tz !== synced.current.timeZone) patch.timeZone = tz
+            synced.current = { videoCore: v, mediaCore: m, timeZone: tz }
             void patchMyPlayerPrefsRequest({ web: patch as any }, password).catch(() => undefined)
         }, SAVE_DELAY_MS)
         return () => clearTimeout(timer)
-    }, [videoCore, mediaCore, password])
+    }, [videoCore, mediaCore, timeZone, password])
 
     return null
 }

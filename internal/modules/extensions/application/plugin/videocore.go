@@ -404,10 +404,13 @@ func (p *VideoCore) convertEventToJSObject(event player.Event) goja.Value {
 			baseVideoEvent
 			CurrentTime float64 `json:"currentTime"`
 			Duration    float64 `json:"duration"`
+			// Garceslab Anime (#386): the user marked the episode unwatched, its progress isn't updated.
+			KeepProgress bool `json:"keepProgress"`
 		}{
 			baseVideoEvent: base,
 			CurrentTime:    ev.CurrentTime,
 			Duration:       ev.Duration,
+			KeepProgress:   ev.KeepProgress,
 		}
 	case *player.FullscreenChangedEvent:
 		jsEvent = &struct {

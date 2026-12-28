@@ -1,5 +1,11 @@
 import { Anime_Entry, Anime_Episode, Anime_EpisodeCollection } from "@/api/generated/types"
-import { getEpisodeMinutesRemaining, getEpisodePercentageComplete, useGetContinuityWatchHistory } from "@/api/hooks/continuity.hooks"
+import {
+    getEpisodeMinutesRemaining,
+    getEpisodePercentageComplete,
+    useGetContinuityEpisodeProgress,
+    useGetContinuityWatchHistory,
+} from "@/api/hooks/continuity.hooks"
+import { EpisodeWatchedEye } from "@/app/(main)/_features/episode-watch/episode-watched-eye"
 import { useEpisodeTags } from "@/api/hooks/episode_tags.hooks"
 import { EpisodeCard } from "@/app/(main)/_features/anime/_components/episode-card"
 import { EpisodeGridItem } from "@/app/(main)/_features/anime/_components/episode-grid-item"
@@ -43,6 +49,8 @@ export function TorrentStreamEpisodeSection(props: TorrentStreamEpisodeSectionPr
     } = props
 
     const { data: watchHistory } = useGetContinuityWatchHistory()
+    // Garceslab Anime: each episode's own position (the watch history keeps only the last one opened).
+    const { data: episodePositions } = useGetContinuityEpisodeProgress(entry.mediaId)
     const episodeTags = useEpisodeTags(entry.mediaId)
 
 
@@ -100,8 +108,8 @@ export function TorrentStreamEpisodeSection(props: TorrentStreamEpisodeSectionPr
                                 progressNumber={episode.progressNumber}
                                 episodeNumber={episode.episodeNumber}
                                 length={episode.episodeMetadata?.length}
-                                percentageComplete={getEpisodePercentageComplete(watchHistory, entry.mediaId, episode.episodeNumber)}
-                                minutesRemaining={getEpisodeMinutesRemaining(watchHistory, entry.mediaId, episode.episodeNumber)}
+                                percentageComplete={getEpisodePercentageComplete(watchHistory, entry.mediaId, episode.episodeNumber, episodePositions)}
+                                minutesRemaining={getEpisodeMinutesRemaining(watchHistory, entry.mediaId, episode.episodeNumber, episodePositions)}
                                 hasDiscrepancy={episodeCollection?.episodes?.findIndex(e => e.type === "special") !== -1}
                                 fallbackImage={[episode.baseAnime?.bannerImage, episode.baseAnime?.coverImage?.large,
                                     episode.baseAnime?.coverImage?.extraLarge]}
@@ -149,7 +157,16 @@ export function TorrentStreamEpisodeSection(props: TorrentStreamEpisodeSectionPr
                             episodeNumber={episode?.episodeNumber}
                             watchedProgress={entry.listData?.progress}
                             progressNumber={episode?.progressNumber}
+                            percentageComplete={episode ? getEpisodePercentageComplete(watchHistory, entry.mediaId, episode.episodeNumber, episodePositions) : 0}
+                            minutesRemaining={episode ? getEpisodeMinutesRemaining(watchHistory, entry.mediaId, episode.episodeNumber, episodePositions) : 0}
                             action={<>
+                                {episode && <EpisodeWatchedEye
+                                    mediaId={entry.mediaId}
+                                    episodeNumber={episode.progressNumber}
+                                    episodeType={episode.type}
+                                    progress={entry.listData?.progress}
+                                    totalEpisodes={entry.media?.episodes}
+                                />}
                                 <MediaEpisodeInfoModal
                                     title={episode?.displayTitle}
                                     image={episode?.episodeMetadata?.image}

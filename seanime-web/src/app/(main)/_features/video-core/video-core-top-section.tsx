@@ -4,6 +4,7 @@ import { vc_paused } from "@/app/(main)/_features/video-core/video-core-atoms"
 import { vc_miniPlayer } from "@/app/(main)/_features/video-core/video-core-atoms"
 import { vc_busy } from "@/app/(main)/_features/video-core/video-core-atoms"
 import { VideoCoreLifecycleState } from "@/app/(main)/_features/video-core/video-core.atoms"
+import { useEpisodeTag } from "@/api/hooks/episode_tags.hooks"
 import { useRouter } from "@/lib/navigation.ts"
 import { useThemeSettings } from "@/lib/theme/theme-hooks.ts"
 import { useAtomValue } from "jotai"
@@ -54,6 +55,10 @@ export function VideoCoreTopPlaybackInfo(props: { state: VideoCoreLifecycleState
         ? _episodeTitle
         : ""
 
+    // Garceslab Anime: the episode's CANON / FILLER / RECAP / MIX pill, as on the episode cards.
+    const playingEpisode = state.playbackInfo?.episode
+    const episodeTag = useEpisodeTag(playingEpisode?.type === "main" ? playingEpisode?.baseAnime?.id : null, playingEpisode?.episodeNumber)
+
     const onAnimeTitleClick = React.useCallback(() => {
         if (state.playbackInfo?.episode?.baseAnime?.id) {
             router.push(`/entry?id=${state.playbackInfo?.episode?.baseAnime?.id}`)
@@ -70,6 +75,7 @@ export function VideoCoreTopPlaybackInfo(props: { state: VideoCoreLifecycleState
             animeTitle={state.playbackInfo?.episode?.baseAnime?.title?.userPreferred}
             episodeDisplayTitle={displayTitle}
             episodeTitle={episodeTitle}
+            episodeTag={episodeTag}
             onAnimeTitleClick={onAnimeTitleClick}
             isMiniPlayer={isMiniPlayer}
             paused={paused}

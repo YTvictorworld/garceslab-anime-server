@@ -1,5 +1,10 @@
 import { Anime_Episode } from "@/api/generated/types"
-import { getEpisodeMinutesRemaining, getEpisodePercentageComplete, useGetContinuityWatchHistory } from "@/api/hooks/continuity.hooks"
+import {
+    getEpisodeMinutesRemaining,
+    getEpisodePercentageComplete,
+    useGetContinuityEpisodeProgress,
+    useGetContinuityWatchHistory,
+} from "@/api/hooks/continuity.hooks"
 import { usePlayNext } from "@/app/(main)/_atoms/playback.atoms"
 import { EpisodeCard } from "@/app/(main)/_features/anime/_components/episode-card"
 import { TRANSPARENT_SIDEBAR_BANNER_IMG_STYLE } from "@/app/(main)/_features/custom-ui/styles"
@@ -257,6 +262,7 @@ function EpisodeCardSidebar({ episode, isTransitioning }: EpisodeCardSidebarProp
     const serverStatus = useServerStatus()
     const { setPlayNext } = usePlayNext()
     const { data: watchHistory } = useGetContinuityWatchHistory()
+    const { data: episodePositions } = useGetContinuityEpisodeProgress(episode.baseAnime?.id)
 
     const handleEpisodeClick = () => {
         setPlayNext(episode.baseAnime?.id, () => {
@@ -314,8 +320,8 @@ function EpisodeCardSidebar({ episode, isTransitioning }: EpisodeCardSidebarProp
                         episodeNumber={episode.episodeNumber}
                         length={episode.episodeMetadata?.length}
                         hasDiscrepancy={episode.episodeNumber !== episode.progressNumber}
-                        percentageComplete={getEpisodePercentageComplete(watchHistory, episode.baseAnime?.id || 0, episode.episodeNumber)}
-                        minutesRemaining={getEpisodeMinutesRemaining(watchHistory, episode.baseAnime?.id || 0, episode.episodeNumber)}
+                        percentageComplete={getEpisodePercentageComplete(watchHistory, episode.baseAnime?.id || 0, episode.episodeNumber, episodePositions)}
+                        minutesRemaining={getEpisodeMinutesRemaining(watchHistory, episode.baseAnime?.id || 0, episode.episodeNumber, episodePositions)}
                         anime={{
                             id: episode?.baseAnime?.id || 0,
                             image: episode?.baseAnime?.coverImage?.medium,

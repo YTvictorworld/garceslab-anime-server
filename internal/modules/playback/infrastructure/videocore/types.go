@@ -215,6 +215,15 @@ type (
 		Duration    float64 `json:"duration"`
 		Paused      bool    `json:"paused"`
 	}
+	// clientVideoCompletedPayload is clientVideoStatusPayload plus Garceslab Anime's keepProgress:
+	// the user marked the episode unwatched during this playback, so completing it must not
+	// mark it watched again (docs/features/web-episode-watching.md).
+	clientVideoCompletedPayload struct {
+		CurrentTime  float64 `json:"currentTime"`
+		Duration     float64 `json:"duration"`
+		Paused       bool    `json:"paused"`
+		KeepProgress bool    `json:"keepProgress"`
+	}
 	clientVideoFullscreenPayload struct {
 		Fullscreen bool `json:"fullscreen"`
 	}
@@ -378,6 +387,8 @@ type (
 		BaseVideoEvent
 		CurrentTime float64 `json:"currentTime"`
 		Duration    float64 `json:"duration"`
+		// KeepProgress: don't update the list progress for this completion (the user unmarked it).
+		KeepProgress bool `json:"keepProgress,omitempty"`
 	}
 	VideoTimeUpdateEvent struct {
 		BaseVideoEvent

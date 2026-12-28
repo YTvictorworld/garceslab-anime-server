@@ -188,7 +188,9 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · A transcoding request never hangs after a stop that came while ffmpeg was starting (#284)](modifications/playback-and-debrid/2026-12-transcoder-stop-waits-starting-ffmpeg-284.md)
 - [2026-12 · The transcoder gives up on a stuck ffprobe, and going back to a file works again (#249, #251)](modifications/playback-and-debrid/2026-12-transcoder-stuck-ffprobe-and-file-switch-249-251.md)
 - [2026-12 · Releases TorBox hasn't cached yet (#74)](modifications/playback-and-debrid/2026-12-uncached-torbox-releases-74.md)
+- [2026-12 · The web player's episode flow follows the TV's rules (#386)](modifications/playback-and-debrid/2026-12-web-episode-watch-flow-386.md)
 - [2026-12 · The web player shows the server's Spanish translation as a subtitle track (#385)](modifications/playback-and-debrid/2026-12-web-player-translated-subtitles-385.md)
+- [2026-12 · The web explains why a release isn't ready and shows simple loading steps](modifications/playback-and-debrid/2026-12-web-stream-start-messages.md)
 - [2026-11 · Faster debrid stream start (#43)](modifications/playback-and-debrid/2026-11-faster-debrid-start-43.md)
 - [2026-11 · No panic without a desktop media player](modifications/playback-and-debrid/2026-11-playback-manager-without-player.md)
 
@@ -210,6 +212,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · The TV can read each episode's own resume position (#360)](modifications/profiles/2026-12-per-episode-resume-positions-360.md)
 - [2026-12 · A plugin can stop an episode progress update with an error from its hook (#192)](modifications/profiles/2026-12-progress-hook-errors-192.md)
 - [2026-12 · A start whose viewing session ended says so, and a late replaced start keeps the newer start's options (#263)](modifications/profiles/2026-12-start-session-ended-message-263.md)
+- [2026-12 · Web seasons row, per-profile time zone, Upcoming like the TV, tag in the player, refresh on reconnect (#388)](modifications/profiles/2026-12-web-seasons-time-zone-388.md)
 - [2026-11 · Plugin list writes act for the profile of the playback (#26)](modifications/profiles/2026-11-plugin-list-writes-26.md)
 - [2026-11 · Profiles phase 2: up to three people watching at once](modifications/profiles/2026-11-profiles-phase-2.md)
 - [2026-11 · Profiles phase 3: favourites, entry editor, custom lists, private AniList import](modifications/profiles/2026-11-profiles-phase-3.md)

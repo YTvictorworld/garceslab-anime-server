@@ -344,13 +344,15 @@ export function useVideoCoreSetupEvents(id: string,
         })
     }
 
-    function dispatchVideoCompletedEvent() {
+    /** Garceslab Anime: `keepProgress` asks the server not to mark the episode watched (the user unmarked it). */
+    function dispatchVideoCompletedEvent(keepProgress = false) {
         if (!videoElement) return
         log.trace("Video completed")
         sendEvent("video-completed", {
             currentTime: videoElement.currentTime,
             duration: videoElement.duration,
             paused: videoElement.paused,
+            keepProgress,
         })
     }
 

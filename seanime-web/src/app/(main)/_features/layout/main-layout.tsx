@@ -29,6 +29,7 @@ import { useMiscEventListeners } from "@/app/(main)/_listeners/misc-events.liste
 import { useSyncListener } from "@/app/(main)/_listeners/sync.listeners"
 import { useTorrentStreamListener } from "@/app/(main)/entry/_containers/torrent-stream/_lib/handle-torrent-stream"
 import { PlaybackPlayPill } from "@/app/(main)/entry/_containers/torrent-stream/playback-play-pill"
+import { EpisodeNotFoundCard } from "@/app/(main)/_features/stream-start/episode-not-found-card"
 import { ChapterDownloadsDrawer } from "@/app/(main)/manga/_containers/chapter-downloads/chapter-downloads-drawer"
 import { LoadingOverlayWithLogo } from "@/components/shared/loading-overlay-with-logo"
 import { AppLayout, AppLayoutContent, AppLayoutSidebar, AppSidebarProvider } from "@/components/ui/app-layout"
@@ -58,6 +59,7 @@ export const MainLayout = ({ children }: { children: React.ReactNode }) => {
             <GlobalPlaylistManager />
             <ChapterDownloadsDrawer />
             <PlaybackPlayPill />
+            <EpisodeNotFoundCard />
             <MediaPreviewModal />
             <PlaybackManagerProgressTracking />
             <ManualProgressTracking />
