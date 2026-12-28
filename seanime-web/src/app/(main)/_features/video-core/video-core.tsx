@@ -1,6 +1,9 @@
 import { getServerBaseUrl } from "@/api/client/server-url"
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
 import { useHandleCurrentMediaContinuity } from "@/api/hooks/continuity.hooks"
+import { useVideoCoreEpisodeWatch, vc_episodeWatch } from "@/app/(main)/_features/episode-watch/use-video-core-episode-watch"
+import { VideoCoreMarkWatchedPrompt, vc_markWatchedPrompt } from "@/app/(main)/_features/episode-watch/video-core-episode-watch-ui"
+import { VideoCoreUpNext } from "@/app/(main)/_features/episode-watch/video-core-up-next"
 import { useDirectstreamConvertSubs } from "@/api/hooks/directstream.hooks"
 import { MediaCoreBufferingOverlay, MediaCoreErrorOverlay, MediaCoreLoadingOverlay } from "@/app/(main)/_features/media-core/media-core-overlays"
 import { useNakamaWatchParty } from "@/app/(main)/_features/nakama/nakama-manager"
@@ -267,6 +270,8 @@ export function VideoCoreProvider(props: { id: string, children: React.ReactNode
                 vc_isSwiping,
                 vc_isMobile,
                 vc_swipeSeekTime,
+                vc_episodeWatch,
+                vc_markWatchedPrompt,
             ]}
         >
             {children}
@@ -409,6 +414,9 @@ const PlayerContent = React.memo<PlayerContentProps>(({
                         <VideoCoreOverlayDisplay />
 
                         <MediaCoreBufferingOverlay buffering={buffering} />
+
+                        <VideoCoreUpNext />
+                        <VideoCoreMarkWatchedPrompt />
 
                         {busy && (
                             <>
@@ -911,6 +919,8 @@ export function VideoCore(props: VideoCoreProps) {
     React.useEffect(() => {
         qc.invalidateQueries({ queryKey: [API_ENDPOINTS.CONTINUITY.GetContinuityWatchHistory.key] })
         qc.invalidateQueries({ queryKey: [API_ENDPOINTS.CONTINUITY.GetContinuityWatchHistoryItem.key] })
+        qc.invalidateQueries({ queryKey: [API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgress.key] })
+        qc.invalidateQueries({ queryKey: [API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgressBatch.key] })
 
     }, [state.playbackInfo?.id])
 
@@ -1312,9 +1322,9 @@ export function VideoCore(props: VideoCoreProps) {
         if (!videoRef.current) return
         const v = videoRef.current
 
-        // Video completed event
-        const percent = v.currentTime / v.duration
-        if (!!v.duration && !videoCompletedRef.current && percent >= 0.8) {
+        // Video completed event. Garceslab Anime: at the start of the ending credits or 85 %,
+        // whichever comes first (was 80 %); the "watched" save itself is useVideoCoreEpisodeWatch's.
+        if (episodeWatch.onTimeUpdate(v.currentTime, v.duration) && !videoCompletedRef.current) {
             videoCompletedRef.current = true
             onCompleted?.()
             dispatchVideoCompletedEvent()
@@ -1331,6 +1341,8 @@ export function VideoCore(props: VideoCoreProps) {
                 log.info("Skipping frontend auto next for native global playlist")
                 return
             }
+            // Garceslab Anime: the Up next card plays the next episode (its countdown runs at the end too).
+            if (!isGlobalPlaylistActive) return
             // videoRef?.current?.pause()
             playEpisode("next")
         }
@@ -1498,8 +1510,10 @@ export function VideoCore(props: VideoCoreProps) {
 
             // Restore previous position if available
             if (!state.playbackInfo.disableRestoreFromContinuity && !state.playbackInfo.initialState) {
-                if (state.playbackInfo?.episode?.progressNumber && watchHistory?.found && watchHistory.item?.episodeNumber === state.playbackInfo?.episode?.progressNumber) {
-                    const lastWatchedTime = getEpisodeContinuitySeekTo(state.playbackInfo?.episode?.progressNumber,
+                // Garceslab Anime: each episode resumes from its own position (the watch history only as fallback).
+                const resumeEpisodeNumber = state.playbackInfo?.episode?.episodeNumber || state.playbackInfo?.episode?.progressNumber
+                if (resumeEpisodeNumber) {
+                    const lastWatchedTime = getEpisodeContinuitySeekTo(resumeEpisodeNumber,
                         videoRef.current?.currentTime,
                         videoRef.current?.duration)
                     log.info("Watch continuity: Fetched last watched time", { lastWatchedTime })
@@ -1710,6 +1724,9 @@ export function VideoCore(props: VideoCoreProps) {
             duration,
             state?.playbackInfo?.media?.format,
         ])
+
+    // Garceslab Anime: when the episode counts as watched (credits or 85 %), the eye and Up next.
+    const episodeWatch = useVideoCoreEpisodeWatch(state.playbackInfo, chapterCues, resolvedSkipData, duration)
 
     // Inline mode
     if (inline) {

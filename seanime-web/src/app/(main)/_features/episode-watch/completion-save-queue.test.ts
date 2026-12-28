@@ -1,0 +1,270 @@
+import { describe, expect, it } from "vitest"
+import {
+    COMPLETION_MAX_AGE_MS,
+    COMPLETION_MAX_ATTEMPTS,
+    type CompletionSaveDeps,
+    type CompletionSaveOutcome,
+    completionRetryDelayMs,
+    completionSaveKey,
+    createCompletionSaveQueue,
+    isPermanentCompletionFailure,
+    parseCompletionQueue,
+    type PendingCompletionSave,
+} from "./completion-save-queue"
+
+/** Fake clock and timers: advance() runs the timers that are due, in order. */
+function fakeClock(start = 1_000_000) {
+    let now = start
+    let nextId = 1
+    const timers = new Map<number, { at: number, fn: () => void }>()
+    return {
+        now: () => now,
+        setTimer: (fn: () => void, ms: number) => {
+            const id = nextId++
+            timers.set(id, { at: now + ms, fn })
+            return id
+        },
+        clearTimer: (handle: unknown) => {
+            timers.delete(handle as number)
+        },
+        pendingTimers: () => timers.size,
+        nextDelay: () => Math.min(...Array.from(timers.values()).map(t => t.at - now)),
+        async advance(ms: number) {
+            const target = now + ms
+            for (; ;) {
+                await settle()
+                const due = Array.from(timers.entries())
+                    .filter(([, t]) => t.at <= target)
+                    .sort((a, b) => a[1].at - b[1].at)[0]
+                if (!due) break
+                timers.delete(due[0])
+                now = due[1].at
+                due[1].fn()
+                await settle()
+            }
+            now = target
+            await settle()
+        },
+    }
+}
+
+async function settle() {
+    for (let i = 0; i < 10; i++) await Promise.resolve()
+}
+
+type Reply = "ok" | { status?: number, error: string } | "hang"
+
+/** A fake update-progress endpoint answering from a script (then "ok"). */
+function fakeServer(script: Reply[] = []) {
+    const replies = [...script]
+    const calls: PendingCompletionSave[] = []
+    const successes: string[] = []
+    const hanging: (() => void)[] = []
+    return {
+        calls,
+        successes,
+        /** Lets the hanging requests succeed. */
+        release() {
+            for (const resolve of hanging.splice(0)) resolve()
+        },
+        send: async (save: PendingCompletionSave) => {
+            calls.push({ ...save })
+            const reply = replies.shift() ?? "ok"
+            if (reply === "hang") {
+                await new Promise<void>(resolve => hanging.push(resolve))
+                successes.push(save.key)
+                return
+            }
+            if (reply !== "ok") throw Object.assign(new Error(reply.error), { status: reply.status })
+            successes.push(save.key)
+        },
+    }
+}
+
+const SERVER = "http://server.test:43211"
+
+function setup(options: {
+    script?: Reply[]
+    stored?: string
+    online?: boolean
+    profileId?: number | null
+    alreadyWatched?: (save: PendingCompletionSave) => Promise<boolean>
+} = {}) {
+    const clock = fakeClock()
+    const server = fakeServer(options.script)
+    const state: { online: boolean, profileId: number | null, stored: string | null } = {
+        online: options.online ?? true,
+        profileId: "profileId" in options ? options.profileId ?? null : 1,
+        stored: options.stored ?? null,
+    }
+    const outcomes: [string, CompletionSaveOutcome][] = []
+    const deps: CompletionSaveDeps = {
+        load: () => state.stored,
+        persist: (json) => {
+            state.stored = json
+        },
+        send: server.send,
+        canSend: save => state.online && save.serverUrl === SERVER && save.profileId === state.profileId,
+        alreadyWatched: options.alreadyWatched,
+        now: clock.now,
+        setTimer: clock.setTimer,
+        clearTimer: clock.clearTimer,
+    }
+    const queue = createCompletionSaveQueue(deps)
+    queue.subscribe((save, outcome) => outcomes.push([save.key, outcome]))
+    return { clock, server, state, outcomes, queue }
+}
+
+const episode = (episodeNumber = 5, profileId: number | null = 1) => ({
+    serverUrl: SERVER,
+    profileId,
+    mediaId: 21,
+    malId: 7,
+    episodeNumber,
+    totalEpisodes: 12,
+})
+
+describe("the watched saves are retried until the server confirms them", () => {
+    it("waits 2 s, 5 s, 15 s, 30 s, then every 60 s", () => {
+        expect([0, 1, 2, 3, 4, 5, 9].map(completionRetryDelayMs)).toEqual([2_000, 2_000, 5_000, 15_000, 30_000, 60_000, 60_000])
+    })
+
+    it("gives up only when the server refuses the request itself", () => {
+        expect([undefined, 401, 403, 429, 500, 502, 503].map(isPermanentCompletionFailure)).toEqual(Array(7).fill(false))
+        expect([400, 404, 409, 422].map(isPermanentCompletionFailure)).toEqual([true, true, true, true])
+    })
+
+    it("is saved after a failure and a retry, and only then", async () => {
+        const { clock, server, outcomes, queue } = setup({ script: [{ status: 502, error: "Bad gateway" }] })
+        const key = queue.save(episode())
+        await settle()
+        expect(server.calls).toHaveLength(1)
+        expect(outcomes).toEqual([])
+        expect(queue.isPending(key)).toBe(true)
+        expect(clock.nextDelay()).toBe(2_000)
+
+        await clock.advance(1_999)
+        expect(server.calls).toHaveLength(1)
+        await clock.advance(1)
+        expect(server.calls).toHaveLength(2)
+        expect(outcomes).toEqual([[key, "saved"]])
+        expect(queue.isPending(key)).toBe(false)
+    })
+
+    it("sends a save waiting for its retry right away when the episode is left", async () => {
+        const { clock, server, outcomes, queue } = setup({ script: [{ error: "Network Error" }] })
+        const key = queue.save(episode())
+        await settle()
+        expect(clock.pendingTimers()).toBe(1)
+        await queue.flush("left the episode")
+        expect(server.calls).toHaveLength(2)
+        expect(outcomes).toEqual([[key, "saved"]])
+        expect(clock.pendingTimers()).toBe(0)
+    })
+
+    it("sends one request per episode when saves, flushes and retries meet", async () => {
+        const { server, outcomes, queue } = setup({ script: ["hang"] })
+        const key = queue.save(episode())
+        queue.save(episode())
+        void queue.flush("tab hidden")
+        void queue.flush("back online")
+        await settle()
+        expect(server.calls).toHaveLength(1)
+        server.release()
+        await settle()
+        expect(server.successes).toEqual([key])
+        expect(outcomes).toEqual([[key, "saved"]])
+    })
+
+    it("keeps a save made offline and sends it once the browser is back online", async () => {
+        const { server, state, outcomes, queue } = setup({ online: false })
+        const key = queue.save(episode())
+        await settle()
+        expect(server.calls).toHaveLength(0)
+        expect(parseCompletionQueue(state.stored).map(e => e.key)).toEqual([key])
+        state.online = true
+        await queue.flush("back online")
+        expect(outcomes).toEqual([[key, "saved"]])
+        expect(parseCompletionQueue(state.stored)).toEqual([])
+    })
+
+    it("drops the save when the server refuses it", async () => {
+        const { server, outcomes, queue, clock } = setup({ script: [{ status: 404, error: "not found" }] })
+        const key = queue.save(episode())
+        await settle()
+        expect(server.calls).toHaveLength(1)
+        expect(outcomes).toEqual([[key, "dropped"]])
+        expect(clock.pendingTimers()).toBe(0)
+    })
+})
+
+describe("saves from an earlier page load", () => {
+    const stored = (over: Partial<PendingCompletionSave> = {}) => JSON.stringify([{ ...episode(), createdAt: 1_000_000 - 60_000, attempts: 2, ...over }])
+
+    it("are sent only as the same profile on the same server", async () => {
+        const other = setup({ stored: stored(), profileId: 2 })
+        await other.queue.flush("page load")
+        expect(other.server.calls).toHaveLength(0)
+
+        const same = setup({ stored: stored() })
+        await same.queue.flush("page load")
+        expect(same.server.calls).toHaveLength(1)
+        expect(same.server.calls[0].attempts).toBe(3)
+        expect(same.outcomes).toEqual([[completionSaveKey(episode()), "saved"]])
+    })
+
+    it("are dropped when the list already has the episode (watched since on another device)", async () => {
+        const { server, outcomes, queue } = setup({ stored: stored(), alreadyWatched: async () => true })
+        await queue.flush("page load")
+        expect(server.calls).toHaveLength(0)
+        expect(outcomes).toEqual([[completionSaveKey(episode()), "already-watched"]])
+    })
+
+    it("are given up after 7 days or 30 attempts", async () => {
+        const old = setup({ stored: stored({ createdAt: 1_000_000 - COMPLETION_MAX_AGE_MS - 1 }) })
+        await old.queue.flush("page load")
+        expect(old.server.calls).toHaveLength(0)
+        expect(parseCompletionQueue(old.state.stored)).toEqual([])
+
+        const tried = setup({ stored: stored({ attempts: COMPLETION_MAX_ATTEMPTS }) })
+        await tried.queue.flush("page load")
+        expect(tried.server.calls).toHaveLength(0)
+    })
+
+    it("ignore broken storage", () => {
+        expect(parseCompletionQueue("{")).toEqual([])
+        expect(parseCompletionQueue(JSON.stringify([{ mediaId: "x" }]))).toEqual([])
+    })
+})
+
+describe("marking the episode unwatched", () => {
+    it("drops a save waiting for its retry", async () => {
+        const { clock, server, outcomes, queue } = setup({ script: [{ status: 500, error: "boom" }] })
+        const key = queue.save(episode())
+        await settle()
+        await queue.cancel(key)
+        await clock.advance(120_000)
+        expect(server.calls).toHaveLength(1)
+        expect(outcomes).toEqual([])
+        expect(queue.isPending(key)).toBe(false)
+    })
+
+    it("waits for a request already sent, so the lower progress reaches the server last", async () => {
+        // Regression: an unmark while the automatic save is in flight must not be overtaken by it.
+        const { server, outcomes, queue } = setup({ script: ["hang"] })
+        const key = queue.save(episode())
+        await settle()
+        let cancelled = false
+        const cancel = queue.cancel(key).then(() => {
+            cancelled = true
+        })
+        await settle()
+        expect(cancelled).toBe(false)
+        server.release()
+        await cancel
+        expect(cancelled).toBe(true)
+        // The request finished, but the cancelled save reports nothing and isn't retried.
+        expect(outcomes).toEqual([])
+        expect(queue.isPending(key)).toBe(false)
+    })
+})

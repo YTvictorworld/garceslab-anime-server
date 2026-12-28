@@ -1,5 +1,10 @@
-import { Anime_Episode, Continuity_WatchHistory } from "@/api/generated/types"
-import { getEpisodeMinutesRemaining, getEpisodePercentageComplete, useGetContinuityWatchHistory } from "@/api/hooks/continuity.hooks"
+import { Anime_Episode, Continuity_EpisodeProgress, Continuity_WatchHistory } from "@/api/generated/types"
+import {
+    getEpisodeMinutesRemaining,
+    getEpisodePercentageComplete,
+    useGetContinuityEpisodeProgressBatch,
+    useGetContinuityWatchHistory,
+} from "@/api/hooks/continuity.hooks"
 import { useEpisodeTag } from "@/api/hooks/episode_tags.hooks"
 import { usePlayNext } from "@/app/(main)/_atoms/playback.atoms"
 import { __libraryHeaderImageAtom } from "@/app/(main)/_features/anime-library/_components/library-header"
@@ -38,6 +43,9 @@ export function ContinueWatching({ episodes, isLoading, linkTemplate, withTitle 
     const spoilerActive = useContinueWatchingSpoilers(ts)
 
     const { data: watchHistory } = useGetContinuityWatchHistory()
+    // Garceslab Anime: each episode's own position, for all the row's anime in one request.
+    const mediaIds = React.useMemo(() => episodes.map(e => e.baseAnime?.id || 0), [episodes])
+    const { data: episodePositions } = useGetContinuityEpisodeProgressBatch(mediaIds)
 
     const setHeaderImage = useSetAtom(__libraryHeaderImageAtom)
     const [headerEpisode, setHeaderEpisode] = useAtom(__libraryHeaderEpisodeAtom)
@@ -187,6 +195,7 @@ export function ContinueWatching({ episodes, isLoading, linkTemplate, withTitle 
                                 overrideLink={linkTemplate}
                                 spoilerActive={spoilerActive}
                                 watchHistory={watchHistory}
+                                episodePositions={episodePositions?.[episode.baseAnime?.id || 0]}
                                 withEpisodeTag={idx < MAX_TAGGED_CARDS}
                             />
                         </CarouselItem>
@@ -201,12 +210,14 @@ export function ContinueWatching({ episodes, isLoading, linkTemplate, withTitle 
 /** Garceslab Anime: about what the row shows without scrolling far. */
 const MAX_TAGGED_CARDS = 10
 
-const _EpisodeCard = React.memo(({ episode, mRef, overrideLink, spoilerActive, watchHistory, withEpisodeTag }: {
+const _EpisodeCard = React.memo(({ episode, mRef, overrideLink, spoilerActive, watchHistory, episodePositions, withEpisodeTag }: {
     episode: Anime_Episode,
     mRef: React.RefObject<any>,
     overrideLink?: string
     spoilerActive: boolean
     watchHistory: Continuity_WatchHistory | undefined
+    /** Garceslab Anime: the anime's per-episode positions. */
+    episodePositions?: Continuity_EpisodeProgress[]
     /** Garceslab Anime: only the first cards ask for tags, so a long row doesn't send a burst of requests. */
     withEpisodeTag?: boolean
 }) => {
@@ -257,8 +268,8 @@ const _EpisodeCard = React.memo(({ episode, mRef, overrideLink, spoilerActive, w
             </div> : <EpisodeTorrentAvailabilityBadge status={episode.torrentAvailability} />}
             length={episode.episodeMetadata?.length}
             hasDiscrepancy={episode.episodeNumber !== episode.progressNumber}
-            percentageComplete={getEpisodePercentageComplete(watchHistory, episode.baseAnime?.id || 0, episode.episodeNumber)}
-            minutesRemaining={getEpisodeMinutesRemaining(watchHistory, episode.baseAnime?.id || 0, episode.episodeNumber)}
+            percentageComplete={getEpisodePercentageComplete(watchHistory, episode.baseAnime?.id || 0, episode.episodeNumber, episodePositions)}
+            minutesRemaining={getEpisodeMinutesRemaining(watchHistory, episode.baseAnime?.id || 0, episode.episodeNumber, episodePositions)}
             anime={{
                 id: episode?.baseAnime?.id || 0,
                 image: episode?.baseAnime?.coverImage?.medium,

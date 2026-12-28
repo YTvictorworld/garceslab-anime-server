@@ -100,7 +100,7 @@ export function ServerSettings(props: ServerSettingsProps) {
                     side="right"
                     name="autoUpdateProgress"
                     label="Automatically update progress"
-                    help="If enabled, your progress will be automatically updated when you watch 80% of an episode."
+                    help="If enabled, your progress is updated when you finish an episode. In the built-in player that is the start of its ending credits or 85%, whichever comes first."
                     moreHelp="Only applies to desktop and integrated players."
                     icon={<TbProgressCheck className="" />}
                 />

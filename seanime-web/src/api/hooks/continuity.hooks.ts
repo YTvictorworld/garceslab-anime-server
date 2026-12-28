@@ -1,7 +1,14 @@
 import { useServerMutation, useServerQuery } from "@/api/client/requests"
 import { GetContinuityWatchHistoryItem_Variables, UpdateContinuityWatchHistoryItem_Variables } from "@/api/generated/endpoint.types"
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
-import { Continuity_WatchHistory, Continuity_WatchHistoryItemResponse, Nullish } from "@/api/generated/types"
+import {
+    Continuity_EpisodeProgress,
+    Continuity_EpisodeProgressByMedia,
+    Continuity_WatchHistory,
+    Continuity_WatchHistoryItemResponse,
+    Nullish,
+} from "@/api/generated/types"
+import { type EpisodePositions, getEpisodeResumePosition, getSavedEpisodeMinutesLeft, getSavedEpisodePercent } from "@/app/(main)/_features/episode-watch/resume-position"
 import { useServerStatus } from "@/app/(main)/_hooks/use-server-status"
 import { logger } from "@/lib/helpers/debug"
 import { useQueryClient } from "@tanstack/react-query"
@@ -38,24 +45,44 @@ export function useGetContinuityWatchHistory() {
     })
 }
 
-export function getEpisodePercentageComplete(history: Nullish<Continuity_WatchHistory>, mediaId: number, progressNumber: number) {
-    if (!history) return 0
-    const item = history[mediaId]
-    if (!item || !item.currentTime || !item.duration) return 0
-    if (item.episodeNumber !== progressNumber) return 0
-    const ratio = item.currentTime / item.duration
-    if (ratio >= 0.9 || ratio < 0.05) return 0
-    return Math.round(ratio * 100)
+/**
+ * Garceslab Anime: an episode card's progress bar (percent, 0 = none), from the
+ * episode's own saved position (`positions`, the per-episode route), else the
+ * show's watch history when it is for this episode (resume-position.ts).
+ */
+export function getEpisodePercentageComplete(history: Nullish<Continuity_WatchHistory>, mediaId: number, progressNumber: number, positions?: EpisodePositions) {
+    return getSavedEpisodePercent(history, { mediaId, episodeNumber: progressNumber }, positions)
 }
 
-export function getEpisodeMinutesRemaining(history: Nullish<Continuity_WatchHistory>, mediaId: number, progressNumber: number) {
-    if (!history) return 0
-    const item = history[mediaId]
-    if (!item || !item.currentTime || !item.duration) return 0
-    if (item.episodeNumber !== progressNumber) return 0
-    const ratio = item.currentTime / item.duration
-    if (ratio >= 0.9 || ratio < 0.05) return 0
-    return Math.round((item.duration - item.currentTime) / 60)
+export function getEpisodeMinutesRemaining(history: Nullish<Continuity_WatchHistory>, mediaId: number, progressNumber: number, positions?: EpisodePositions) {
+    return getSavedEpisodeMinutesLeft(history, { mediaId, episodeNumber: progressNumber }, positions)
+}
+
+/** Garceslab Anime: the saved position of each episode of one anime (empty when watch continuity is off). */
+export function useGetContinuityEpisodeProgress(mediaId: Nullish<number | string>) {
+    const serverStatus = useServerStatus()
+    return useServerQuery<Array<Continuity_EpisodeProgress>>({
+        endpoint: API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgress.endpoint.replace("{mediaId}", String(mediaId)),
+        method: API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgress.methods[0],
+        queryKey: [API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgress.key, String(mediaId)],
+        enabled: !!serverStatus?.settings?.library?.enableWatchContinuity && !!mediaId && Number(mediaId) > 0,
+        muteError: true,
+        retry: 1,
+    })
+}
+
+/** Garceslab Anime: the saved position of each episode of several anime (Continue watching), in one request. */
+export function useGetContinuityEpisodeProgressBatch(mediaIds: number[]) {
+    const serverStatus = useServerStatus()
+    const ids = React.useMemo(() => Array.from(new Set(mediaIds.filter(id => id > 0))).sort((a, b) => a - b).slice(0, 100), [mediaIds])
+    return useServerQuery<Continuity_EpisodeProgressByMedia>({
+        endpoint: API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgressBatch.endpoint + "?mediaIds=" + ids.join(","),
+        method: API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgressBatch.methods[0],
+        queryKey: [API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgressBatch.key, ids.join(",")],
+        enabled: !!serverStatus?.settings?.library?.enableWatchContinuity && ids.length > 0,
+        muteError: true,
+        retry: 1,
+    })
 }
 
 export function useHandleContinuityWithMediaPlayer(playerRef: React.RefObject<HTMLVideoElement>,
@@ -105,24 +132,26 @@ export function useHandleCurrentMediaContinuity(mediaId: Nullish<number | string
     const serverStatus = useServerStatus()
 
     const { data: watchHistory, isLoading: watchHistoryLoading } = useGetContinuityWatchHistoryItem(mediaId)
+    // Garceslab Anime: each episode's own position (the watch history keeps only the last episode opened).
+    const { data: episodePositions, isLoading: episodePositionsLoading } = useGetContinuityEpisodeProgress(mediaId)
 
-    const waitForWatchHistory = watchHistoryLoading && serverStatus?.settings?.library?.enableWatchContinuity
+    const waitForWatchHistory = (watchHistoryLoading || episodePositionsLoading) && serverStatus?.settings?.library?.enableWatchContinuity
 
+    /** Where to resume the episode (0 = from the start): its own position, else the watch history's (resume-position.ts). */
     function getEpisodeContinuitySeekTo(episodeNumber: Nullish<number>, playerCurrentTime: Nullish<number>, playerDuration: Nullish<number>) {
-        if (!serverStatus?.settings?.library?.enableWatchContinuity || !mediaId || !watchHistory || !playerDuration || !episodeNumber) return 0
-        const item = watchHistory?.item
-        if (!item || !item.currentTime || !item.duration || item.episodeNumber !== episodeNumber) return 0
-        if (!(item.currentTime > 0 && item.currentTime < playerDuration) || (item.currentTime / item.duration) > 90) return 0
-        logger("CONTINUITY").info("Found last watched time", {
-            currentTime: item.currentTime,
-            duration: item.duration,
-            episodeNumber: item.episodeNumber,
-        })
-        return item.currentTime
+        if (!serverStatus?.settings?.library?.enableWatchContinuity || !mediaId || !playerDuration || !episodeNumber) return 0
+        const item = watchHistory?.found ? watchHistory.item : undefined
+        const history = item ? { [Number(mediaId)]: item } : null
+        const seekTo = getEpisodeResumePosition(history, { mediaId: Number(mediaId), episodeNumber }, episodePositions, playerDuration)
+        if (seekTo > 0) {
+            logger("CONTINUITY").info("Found last watched time", { seekTo, episodeNumber, perEpisode: !!episodePositions?.some(p => p.episodeNumber === episodeNumber) })
+        }
+        return seekTo
     }
 
     return {
         watchHistory,
+        episodePositions,
         waitForWatchHistory,
         shouldWaitForWatchHistory: serverStatus?.settings?.library?.enableWatchContinuity,
         getEpisodeContinuitySeekTo,
