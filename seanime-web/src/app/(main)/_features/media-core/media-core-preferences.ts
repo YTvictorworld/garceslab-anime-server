@@ -1,4 +1,4 @@
-import { unlessProfileTab } from "@/lib/storage/other-tabs"
+import { withProfileTabs } from "@/lib/storage/other-tabs"
 import { atomWithStorage } from "jotai/utils"
 
 export interface MediaCorePreferences {
@@ -112,8 +112,7 @@ const customStorage = {
     removeItem(key: string) {
         localStorage.removeItem(key)
     },
-    // Garceslab Anime (#390): with a profile in this tab, other tabs' changes are not followed.
-    subscribe: unlessProfileTab((key: string, callback: (value: MediaCorePreferences) => void, initialValue: MediaCorePreferences) => {
+    subscribe(key: string, callback: (value: MediaCorePreferences) => void, initialValue: MediaCorePreferences) {
         const handleStorage = (e: StorageEvent) => {
             if (e.key === key) {
                 if (e.newValue === null) {
@@ -129,12 +128,13 @@ const customStorage = {
         }
         window.addEventListener("storage", handleStorage)
         return () => window.removeEventListener("storage", handleStorage)
-    }),
+    },
 }
 
 export const mediaCorePreferencesAtom = atomWithStorage<MediaCorePreferences>(
     PREFERENCES_KEY,
     mediaCoreDefaultPreferences,
-    customStorage,
+    // Garceslab Anime (#390): with a profile in this tab, only tabs on the same profile are followed.
+    withProfileTabs<MediaCorePreferences, typeof customStorage>(customStorage, parsePreferences),
     { getOnInit: true }
 )

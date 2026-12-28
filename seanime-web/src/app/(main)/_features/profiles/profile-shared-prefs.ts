@@ -65,42 +65,35 @@ export function changedSharedPrefs(prev: SharedPrefs, next: SharedPrefs): Shared
     return changed ? out as SharedPrefs : null
 }
 
-/** The shared settings the profile doesn't have yet, from this browser (its first copy), or null. */
-export function missingSharedPrefs(server: SharedPrefs | null | undefined, local: SharedPrefs, keys: readonly (keyof SharedPrefs)[]): SharedPrefs | null {
-    const out: Record<string, unknown> = {}
-    let any = false
-    for (const key of keys) {
-        if (server?.[key] === undefined && local[key] !== undefined) {
-            out[key] = local[key]
-            any = true
-        }
-    }
-    return any ? out as SharedPrefs : null
-}
-
 type MigrateSubtitleDefault = <T extends { preferredSubtitleLanguage?: string, subtitleDefaultVersion?: number }>(settings: T) => T | null
 
 /**
  * What entering a profile does to the web player's settings (ProfilePlayerPrefsSync), the time
  * zone apart: the profile's web section replaces this browser's settings (this browser's stay when
  * the profile has none, and become its first copy), the profile's shared values go on top, and
- * the one-time Spanish-first subtitle default runs. `seedWeb` is what to save in the web section
- * (without the shared fields), `seedShared` the shared values to save: the migrated subtitle
- * languages, and this browser's values for the ones the profile doesn't have yet.
+ * the one-time Spanish-first subtitle default runs. A shared value the profile doesn't have yet
+ * shows the player's default, never this browser's stored one (it may be another profile's), and
+ * isn't saved until the viewer changes it. `seedWeb` is what to save in the web section (without
+ * the shared fields), `seedShared` the shared values to save (the migrated subtitle languages).
  */
 export function planProfilePrefsLoad<V extends VideoCoreLike & { subtitleDefaultVersion?: number }, M extends MediaCoreLike & { version: number }>(args: {
     web: { videoCore?: unknown, mediaCore?: unknown } | null | undefined
     shared: SharedPrefs | null | undefined
     localVideoCore: V
     localMediaCore: M
-    /** The video core defaults (for the shared values the browser's partial settings lack). */
+    /** The video core defaults (the shared languages the profile doesn't have yet). */
     videoCoreDefaults: VideoCoreLike
     mediaCoreDefaults: M
     migrateSubtitleDefault: MigrateSubtitleDefault
 }): { videoCore: V, mediaCore: M, seedWeb: { videoCore?: object, mediaCore?: object }, seedShared: SharedPrefs } {
-    const { web, shared } = args
+    const { web } = args
+    const shared: SharedPrefs = {
+        preferredSubtitleLanguages: args.shared?.preferredSubtitleLanguages ?? args.videoCoreDefaults.preferredSubtitleLanguage,
+        preferredAudioLanguages: args.shared?.preferredAudioLanguages ?? args.videoCoreDefaults.preferredAudioLanguage,
+        skipFillerEpisodes: args.shared?.skipFillerEpisodes ?? args.mediaCoreDefaults.skipFillerEpisodes,
+    }
     const seedWeb: { videoCore?: object, mediaCore?: object } = {}
-    let seedShared: SharedPrefs = {}
+    const seedShared: SharedPrefs = {}
 
     const savedVideoCore = web?.videoCore && typeof web.videoCore === "object" ? web.videoCore as V : undefined
     const baseVideoCore = withSharedVideoCore(savedVideoCore ?? args.localVideoCore, shared)
@@ -119,8 +112,5 @@ export function planProfilePrefsLoad<V extends VideoCoreLike & { subtitleDefault
         seedWeb.mediaCore = withoutSharedMediaCore(mediaCore)
     }
     mediaCore = withSharedMediaCore(mediaCore, shared)
-
-    const local = localSharedPrefs({ ...args.videoCoreDefaults, ...videoCore }, mediaCore, "")
-    seedShared = { ...missingSharedPrefs(shared, local, ["preferredSubtitleLanguages", "preferredAudioLanguages", "skipFillerEpisodes"]), ...seedShared }
     return { videoCore, mediaCore, seedWeb, seedShared }
 }

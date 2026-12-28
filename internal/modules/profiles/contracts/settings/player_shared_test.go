@@ -33,7 +33,8 @@ func sharedJSON(t *testing.T, p *PlayerPrefs) string {
 }
 
 // A profile saved before the shared section keeps its settings: the shared values come from the
-// device sections, the TV's copy first, the web's when the TV has none; invalid copies are skipped.
+// device sections (a real choice over a default, then the TV's copy; see
+// TestSharedPlayerPrefsDefaultsDontBeatRealChoices); invalid copies are skipped.
 func TestSharedPlayerPrefsResolvedFromDeviceSections(t *testing.T) {
 	cases := []struct {
 		name, stored, want string
@@ -43,8 +44,8 @@ func TestSharedPlayerPrefsResolvedFromDeviceSections(t *testing.T) {
 			`{"preferredSubtitleLanguages": "spa", "preferredAudioLanguages": "jpn", "skipFillerEpisodes": true, "timeZone": "America/Adak"}`},
 		{"web only", `{"web": {"videoCore": {"preferredSubtitleLanguage": "es-419,spa", "preferredAudioLanguage": "jpn", "subtitleDelay": 1}, "mediaCore": {"skipFillerEpisodes": true, "volume": 0.3}, "timeZone": ""}}`,
 			`{"preferredSubtitleLanguages": "es-419,spa", "preferredAudioLanguages": "jpn", "skipFillerEpisodes": true, "timeZone": ""}`},
-		{"both: the tv first, field by field", `{"tv": {"preferredSubtitleLanguages": "eng", "skipFillerEpisodes": false}, "web": {"videoCore": {"preferredSubtitleLanguage": "spa", "preferredAudioLanguage": "jpn"}, "mediaCore": {"skipFillerEpisodes": true}, "timeZone": "Europe/Madrid"}}`,
-			`{"preferredSubtitleLanguages": "eng", "preferredAudioLanguages": "jpn", "skipFillerEpisodes": false, "timeZone": "Europe/Madrid"}`},
+		{"both: field by field", `{"tv": {"preferredSubtitleLanguages": "eng", "skipFillerEpisodes": true}, "web": {"videoCore": {"preferredSubtitleLanguage": "spa", "preferredAudioLanguage": "jpn"}, "mediaCore": {"skipFillerEpisodes": false}, "timeZone": "Europe/Madrid"}}`,
+			`{"preferredSubtitleLanguages": "eng", "preferredAudioLanguages": "jpn", "skipFillerEpisodes": true, "timeZone": "Europe/Madrid"}`},
 		{"shared saved wins", `{"shared": {"preferredSubtitleLanguages": "fra"}, "tv": {"preferredSubtitleLanguages": "eng", "preferredAudioLanguages": "jpn"}}`,
 			`{"preferredSubtitleLanguages": "fra", "preferredAudioLanguages": "jpn"}`},
 		{"invalid web copies are skipped", `{"web": {"videoCore": {"preferredSubtitleLanguage": 5, "preferredAudioLanguage": ""}, "mediaCore": {"skipFillerEpisodes": "yes"}, "timeZone": "America/Santo_Domingo"}}`,
@@ -55,7 +56,9 @@ func TestSharedPlayerPrefsResolvedFromDeviceSections(t *testing.T) {
 			got := parsedPrefs(t, tc.stored).Resolved()
 			assert.JSONEq(t, tc.want, sharedJSON(t, got))
 			require.NoError(t, got.Validate())
-			if got.Shared == nil {
+			if got.Shared == nil || parsedPrefs(t, tc.stored).TV == nil {
+				// No TV section is made up for a profile without one.
+				assert.Nil(t, got.TV)
 				return
 			}
 			// The TV section carries the shared values for TV apps that read only `tv`.
@@ -128,7 +131,7 @@ func TestSharedPlayerPrefsValidation(t *testing.T) {
 // A TV app written before the shared section reads and writes only `tv`. It sends only the
 // values it changed, so a value that differs from the shared one is a change made on that TV.
 func TestSharedPlayerPrefsOldTVApp(t *testing.T) {
-	cur := parsedPrefs(t, `{"shared": {"preferredSubtitleLanguages": "spa", "skipFillerEpisodes": false}}`)
+	cur := parsedPrefs(t, `{"shared": {"preferredSubtitleLanguages": "spa", "skipFillerEpisodes": false}, "tv": {"speed": 1}}`)
 
 	// It reads the shared values in its own section.
 	read := cur.Resolved()
@@ -145,35 +148,35 @@ func TestSharedPlayerPrefsOldTVApp(t *testing.T) {
 	got = applyPatch(t, got, `{"tv": {"preferredSubtitleLanguages": "eng"}}`)
 	assert.Equal(t, "eng", *got.Shared.PreferredSubtitleLanguages)
 
-	// Clearing the TV section keeps the shared values (and the TV's copy of them).
+	// Clearing the TV section keeps the shared values; the next TV write is a first copy again.
 	got = applyPatch(t, got, `{"tv": null}`)
 	assert.Equal(t, "eng", *got.Shared.PreferredSubtitleLanguages)
-	require.NotNil(t, got.TV)
-	assert.Equal(t, "eng", *got.TV.PreferredSubtitleLanguages)
-	assert.Nil(t, got.TV.Speed)
+	assert.Nil(t, got.TV)
 }
 
 // A web page loaded before the update (an open tab) still saves web.videoCore and web.mediaCore as
 // whole objects, with its old copy of the shared values inside. Those count only when the saved
-// web copy has the field and the value differs from it: a tab that changes something else
-// resends its old value unchanged and must not undo a change made on the TV.
+// web copy has the field, still equals the shared value and the patch's value differs from it: a
+// tab that changes something else resends its old value unchanged and must not undo a change
+// made on the TV (see also TestSharedPlayerPrefsOldWebTabCantRevertTheTV).
 func TestSharedPlayerPrefsOldWebPage(t *testing.T) {
-	cur := parsedPrefs(t, `{"tv": {"preferredSubtitleLanguages": "eng"},
+	cur := parsedPrefs(t, `{"tv": {"preferredSubtitleLanguages": "spa"},
 		"web": {"videoCore": {"preferredSubtitleLanguage": "spa", "preferredAudioLanguage": "jpn", "subtitleDelay": 0}, "mediaCore": {"skipFillerEpisodes": false, "volume": 1}}}`)
-	assert.Equal(t, "eng", *cur.Resolved().Shared.PreferredSubtitleLanguages, "the TV's copy first")
-
-	// The old tab changes the subtitle delay: its (old) language comes along, unchanged.
-	got := applyPatch(t, cur, `{"web": {"videoCore": {"preferredSubtitleLanguage": "spa", "preferredAudioLanguage": "jpn", "subtitleDelay": 1}}}`)
-	assert.Equal(t, "eng", *got.Shared.PreferredSubtitleLanguages, "an unchanged web copy doesn't undo the shared value")
-	assert.JSONEq(t, `{"preferredSubtitleLanguage": "spa", "preferredAudioLanguage": "jpn", "subtitleDelay": 1}`, string(got.Web.VideoCore))
 
 	// The old tab changes the languages and "skip filler": they reach the shared values and the TV.
-	got = applyPatch(t, got, `{"web": {"videoCore": {"preferredSubtitleLanguage": "es-419", "preferredAudioLanguage": "jpn", "subtitleDelay": 1}, "mediaCore": {"skipFillerEpisodes": true, "volume": 1}}}`)
+	got := applyPatch(t, cur, `{"web": {"videoCore": {"preferredSubtitleLanguage": "es-419", "preferredAudioLanguage": "jpn", "subtitleDelay": 0}, "mediaCore": {"skipFillerEpisodes": true, "volume": 1}}}`)
 	assert.Equal(t, "es-419", *got.Shared.PreferredSubtitleLanguages)
 	assert.Equal(t, "es-419", *got.TV.PreferredSubtitleLanguages)
 	assert.True(t, *got.Shared.SkipFillerEpisodes)
 	assert.True(t, *got.TV.SkipFillerEpisodes)
 	assert.Equal(t, "jpn", *got.Shared.PreferredAudioLanguages)
+
+	// Then the TV changes the subtitle languages, and the old tab changes the subtitle delay: its
+	// (now old) language comes along, unchanged, and doesn't undo the TV's change.
+	got = applyPatch(t, got, `{"tv": {"preferredSubtitleLanguages": "eng"}}`)
+	got = applyPatch(t, got, `{"web": {"videoCore": {"preferredSubtitleLanguage": "es-419", "preferredAudioLanguage": "jpn", "subtitleDelay": 1}}}`)
+	assert.Equal(t, "eng", *got.Shared.PreferredSubtitleLanguages, "an unchanged web copy doesn't undo the shared value")
+	assert.JSONEq(t, `{"preferredSubtitleLanguage": "es-419", "preferredAudioLanguage": "jpn", "subtitleDelay": 1}`, string(got.Web.VideoCore))
 
 	// web.timeZone is sent only when it changes, so it always counts.
 	got = applyPatch(t, got, `{"web": {"timeZone": "Europe/Madrid"}}`)
@@ -212,4 +215,77 @@ func TestSharedPlayerPrefsCleared(t *testing.T) {
 	// Cleared and set again in the same request: the device value applies.
 	got = applyPatch(t, cur, `{"shared": null, "tv": {"preferredAudioLanguages": "jpn"}}`)
 	assert.JSONEq(t, `{"preferredAudioLanguages": "jpn"}`, sharedJSON(t, got))
+}
+
+// The TV app's and the web's default values, as they seed a profile (review of #396, H1).
+const (
+	tvDefaultSubtitles  = "es-419, spa, es, spanish, eng, en, english"
+	tvDefaultAudio      = "jpn, jp, ja, japanese"
+	webDefaultSubtitles = "es-419,spa,es,spanish,eng,en,english"
+	webDefaultAudio     = "jpn,jp,jap,japanese"
+)
+
+// Both apps seed a profile with their whole snapshot, defaults included. When the TV's and the
+// web's copies disagree, a copy equal to a default (a value nobody chose) doesn't beat a real
+// choice on the other device; "the TV first" only decides between two real choices.
+func TestSharedPlayerPrefsDefaultsDontBeatRealChoices(t *testing.T) {
+	got := parsedPrefs(t, `{"tv": {"preferredSubtitleLanguages": "`+tvDefaultSubtitles+`", "preferredAudioLanguages": "`+tvDefaultAudio+`", "skipFillerEpisodes": false, "timeZone": "", "speed": 1},
+		"web": {"videoCore": {"preferredSubtitleLanguage": "fra", "preferredAudioLanguage": "spa"}, "mediaCore": {"skipFillerEpisodes": true}, "timeZone": "Europe/Madrid"}}`).Resolved()
+	assert.JSONEq(t, `{"preferredSubtitleLanguages": "fra", "preferredAudioLanguages": "spa", "skipFillerEpisodes": true, "timeZone": "Europe/Madrid"}`, sharedJSON(t, got), "the web's real choices win over the TV's defaults")
+
+	got = parsedPrefs(t, `{"tv": {"preferredSubtitleLanguages": "eng", "preferredAudioLanguages": "spa", "skipFillerEpisodes": true, "timeZone": "America/Adak"},
+		"web": {"videoCore": {"preferredSubtitleLanguage": "`+webDefaultSubtitles+`", "preferredAudioLanguage": "`+webDefaultAudio+`"}, "mediaCore": {"skipFillerEpisodes": false}, "timeZone": ""}}`).Resolved()
+	assert.JSONEq(t, `{"preferredSubtitleLanguages": "eng", "preferredAudioLanguages": "spa", "skipFillerEpisodes": true, "timeZone": "America/Adak"}`, sharedJSON(t, got), "the TV's real choices win over the web's defaults")
+
+	got = parsedPrefs(t, `{"tv": {"preferredSubtitleLanguages": "eng"}, "web": {"videoCore": {"preferredSubtitleLanguage": "fra"}}}`).Resolved()
+	assert.Equal(t, "eng", *got.Shared.PreferredSubtitleLanguages, "two real choices: the TV's")
+
+	// The previous defaults (English only) count as defaults too.
+	got = parsedPrefs(t, `{"tv": {"preferredSubtitleLanguages": "eng, en, english"}, "web": {"videoCore": {"preferredSubtitleLanguage": "spa"}}}`).Resolved()
+	assert.Equal(t, "spa", *got.Shared.PreferredSubtitleLanguages)
+}
+
+// The reverse: a profile only the web used (its defaults seeded) must not hand those defaults to
+// a TV joining it, overriding the TV's real choices. The TV section isn't created for it, so an
+// older TV app sends its own values as its first copy; in that first copy its defaults don't
+// replace real shared values, and its real choices replace shared defaults.
+func TestSharedPlayerPrefsWebDefaultsDontOverrideTheTV(t *testing.T) {
+	cur := parsedPrefs(t, `{"web": {"videoCore": {"preferredSubtitleLanguage": "`+webDefaultSubtitles+`", "preferredAudioLanguage": "`+webDefaultAudio+`"}, "mediaCore": {"skipFillerEpisodes": false}}}`)
+	assert.Nil(t, cur.Resolved().TV, "no TV section is made up for a TV app to adopt")
+
+	got := applyPatch(t, cur, `{"tv": {"preferredSubtitleLanguages": "`+tvDefaultSubtitles+`", "preferredAudioLanguages": "fra", "skipFillerEpisodes": true, "timeZone": "", "speed": 1.5}}`)
+	assert.Equal(t, "fra", *got.Shared.PreferredAudioLanguages, "the TV's real choice replaces the web's default")
+	assert.True(t, *got.Shared.SkipFillerEpisodes)
+	assert.Equal(t, webDefaultSubtitles, *got.Shared.PreferredSubtitleLanguages)
+	require.NotNil(t, got.TV)
+	assert.Equal(t, "fra", *got.TV.PreferredAudioLanguages)
+
+	// A real choice made on the web stays when a TV's first copy brings its defaults.
+	cur = parsedPrefs(t, `{"shared": {"skipFillerEpisodes": true, "timeZone": "Europe/Madrid", "preferredAudioLanguages": "spa"}}`)
+	got = applyPatch(t, cur, `{"tv": {"skipFillerEpisodes": false, "timeZone": "", "preferredAudioLanguages": "`+tvDefaultAudio+`", "speed": 1}}`)
+	assert.JSONEq(t, `{"skipFillerEpisodes": true, "timeZone": "Europe/Madrid", "preferredAudioLanguages": "spa"}`, sharedJSON(t, got))
+	assert.True(t, *got.TV.SkipFillerEpisodes, "the TV section now carries the shared values")
+
+	// After its first copy, the TV's changes count, back to a default included.
+	got = applyPatch(t, got, `{"tv": {"skipFillerEpisodes": false}}`)
+	assert.False(t, *got.Shared.SkipFillerEpisodes)
+}
+
+// An old web tab compares its whole objects with the saved web copy; that copy is stale once the
+// TV changed the shared value, so a second old tab must not put an even older value back (M2).
+func TestSharedPlayerPrefsOldWebTabCantRevertTheTV(t *testing.T) {
+	cur := parsedPrefs(t, `{"shared": {"preferredSubtitleLanguages": "eng"}, "tv": {"preferredSubtitleLanguages": "eng"},
+		"web": {"videoCore": {"preferredSubtitleLanguage": "fra", "subtitleDelay": 0}}}`)
+	got := applyPatch(t, cur, `{"web": {"videoCore": {"preferredSubtitleLanguage": "spa", "subtitleDelay": 1}}}`)
+	assert.Equal(t, "eng", *got.Shared.PreferredSubtitleLanguages)
+	assert.Equal(t, "eng", *got.TV.PreferredSubtitleLanguages)
+	assert.JSONEq(t, `{"preferredSubtitleLanguage": "spa", "subtitleDelay": 1}`, string(got.Web.VideoCore), "its own settings are still saved")
+}
+
+// A web copy that isn't a valid shared value is skipped, not a reason to refuse the web patch (L1).
+func TestSharedPlayerPrefsInvalidWebCopySkipped(t *testing.T) {
+	cur := parsedPrefs(t, `{"web": {"videoCore": {"preferredSubtitleLanguage": "spa"}}}`)
+	long := strings.Repeat("a", maxPrefString+1)
+	got := applyPatch(t, cur, `{"web": {"videoCore": {"preferredSubtitleLanguage": "`+long+`", "subtitleDelay": 1}}}`)
+	assert.Equal(t, "spa", *got.Shared.PreferredSubtitleLanguages)
 }

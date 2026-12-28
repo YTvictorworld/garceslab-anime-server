@@ -61,8 +61,8 @@ type WebPlayerPrefs struct {
 }
 
 // PlayerPrefs is profile_settings.value.player.
-// Shared: the settings the TV and the web share (#393, player_shared.go); the TV section always
-// carries a copy of them for the TV apps that read only `tv`.
+// Shared: the settings the TV and the web share (#393, player_shared.go); once the profile has a
+// TV section, it carries a copy of them for the TV apps that read only `tv`.
 type PlayerPrefs struct {
 	Shared    *SharedPlayerPrefs `json:"shared,omitempty"`
 	TV        *TVPlayerPrefs     `json:"tv,omitempty"`
@@ -224,6 +224,8 @@ func (patch PlayerPrefsPatch) Apply(cur *PlayerPrefs) (*PlayerPrefs, error) {
 			if err := strictUnmarshal(withoutRetiredTVKeys(raw), &in); err != nil {
 				return nil, fmt.Errorf("%w: player.tv: %v", ErrInvalidSetting, err)
 			}
+			tvBefore := tvShared(next.TV)
+			shared.tvFirstCopy = tvBefore.isEmpty()
 			if next.TV == nil {
 				next.TV = &TVPlayerPrefs{}
 			}
@@ -238,7 +240,7 @@ func (patch PlayerPrefsPatch) Apply(cur *PlayerPrefs) (*PlayerPrefs, error) {
 			if err := strictUnmarshal(raw, &in); err != nil {
 				return nil, fmt.Errorf("%w: player.web: %v", ErrInvalidSetting, err)
 			}
-			shared.web = webSharedChanges(&in, webShared(next.Web))
+			shared.web = webSharedChanges(&in, webShared(next.Web), before)
 			if next.Web == nil {
 				next.Web = &WebPlayerPrefs{}
 			}

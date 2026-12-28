@@ -79,10 +79,10 @@ export const vc_initialSettings: VideoCoreSettings = {
 }
 
 // Wrapped atom for backward compatibility
-// Garceslab Anime (#390): with a profile in this tab, other tabs' changes are not followed.
+// Garceslab Anime (#390): with a profile in this tab, only tabs on the same profile are followed.
 export const vc_settingsRaw = atomWithStorage<Partial<VideoCoreSettings>>("sea-video-core-settings",
     vc_initialSettings,
-    playerSettingsStorage<Partial<VideoCoreSettings>>(),
+    playerSettingsStorage<Partial<VideoCoreSettings>>(v => v && typeof v === "object" && !Array.isArray(v) ? v as Partial<VideoCoreSettings> : null),
     { getOnInit: true })
 
 export const vc_settings = atom(

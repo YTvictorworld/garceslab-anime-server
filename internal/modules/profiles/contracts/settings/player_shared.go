@@ -7,17 +7,23 @@ package settings
 // Compatibility with the clients written before the shared section (docs/features/profiles.md,
 // "Shared player preferences"):
 //
-//   - Reading: a field missing from `shared` is taken from the device sections, the TV's copy
-//     first, then the web's (the stored data has no per-device time, and the TV's copy is the one
-//     the server's auto-select and subtitle translation already used). The TV section always
-//     carries a copy of the shared values, so a TV app that reads only `tv` sees them.
-//   - Writing: `shared` wins. A TV app that still writes the field in `tv` changes the shared
-//     value when the value differs from the shared one (the TV sends only what changed). The web
-//     section's copies (`videoCore.preferredSubtitleLanguage`, `videoCore.preferredAudioLanguage`,
-//     `mediaCore.skipFillerEpisodes`) arrive inside whole objects, so they count only when the
-//     saved web copy has that field and the value differs from it (a browser tab opened before
-//     the update that changes something else resends its old value unchanged); `web.timeZone` is
-//     sent only when it changes, like the TV's fields.
+//   - Reading: a field missing from `shared` is taken from the device sections. Both apps seeded
+//     a profile with their whole snapshot, defaults included, so when the TV's and the web's
+//     copies disagree a copy equal to a default (player_shared_defaults.go) doesn't beat a real
+//     choice on the other device; between two real choices the TV's wins (the stored data has
+//     no per-device time, and it is the copy the auto-select and the translation already used).
+//   - The TV section carries a copy of the shared values once the profile has one (a TV app
+//     synced it), so a TV app that reads only `tv` sees them. None is made up for a profile
+//     without one: a TV app then sends its own values as its first copy, where its defaults
+//     don't replace real shared values and its real choices replace shared defaults.
+//   - Writing: `shared` wins. After its first copy, a TV app that still writes the field in `tv`
+//     changes the shared value when the value differs from it (the TV sends only what changed).
+//   - The web section's copies (`videoCore.preferredSubtitleLanguage`,
+//     `videoCore.preferredAudioLanguage`, `mediaCore.skipFillerEpisodes`) arrive inside whole
+//     objects from browser tabs opened before the update, so they count only when the saved web
+//     copy has that field, still equals the shared value (nothing changed it elsewhere since)
+//     and the patch's value differs from it; invalid values are skipped. `web.timeZone` is sent
+//     only when the viewer picks a zone, like the TV's fields.
 
 import (
 	"encoding/json"
@@ -64,23 +70,6 @@ func (s *SharedPlayerPrefs) validate() error {
 	return nil
 }
 
-// fillMissing sets the fields of s that are nil from src, valid values only (a device copy that
-// would not pass validation is skipped rather than lock the profile out).
-func (s *SharedPlayerPrefs) fillMissing(src SharedPlayerPrefs) {
-	if s.PreferredSubtitleLanguages == nil && checkString("", src.PreferredSubtitleLanguages) == nil {
-		s.PreferredSubtitleLanguages = src.PreferredSubtitleLanguages
-	}
-	if s.PreferredAudioLanguages == nil && checkString("", src.PreferredAudioLanguages) == nil {
-		s.PreferredAudioLanguages = src.PreferredAudioLanguages
-	}
-	if s.SkipFillerEpisodes == nil {
-		s.SkipFillerEpisodes = src.SkipFillerEpisodes
-	}
-	if s.TimeZone == nil && checkTimeZone("", src.TimeZone) == nil {
-		s.TimeZone = src.TimeZone
-	}
-}
-
 func tvShared(t *TVPlayerPrefs) SharedPlayerPrefs {
 	if t == nil {
 		return SharedPlayerPrefs{}
@@ -107,22 +96,26 @@ func webShared(w *WebPlayerPrefs) SharedPlayerPrefs {
 	}
 }
 
-// webSharedChanges is what a web patch changes in the shared values: the videoCore/mediaCore
-// copies only when the saved copy (saved) has the field and the patch's value differs from it,
-// web.timeZone whenever it is sent.
-func webSharedChanges(in *WebPlayerPrefs, saved SharedPlayerPrefs) SharedPlayerPrefs {
+// webSharedChanges is what a web patch changes in the shared values: a videoCore/mediaCore copy
+// only when the saved web copy (saved) has the field, still equals the shared value (before) and
+// the patch's value differs from it and is valid; web.timeZone whenever it is sent.
+func webSharedChanges(in *WebPlayerPrefs, saved, before SharedPlayerPrefs) SharedPlayerPrefs {
 	var out SharedPlayerPrefs
+	counts := func(v, saved, before *string) bool {
+		return v != nil && saved != nil && before != nil && *saved == *before && *v != *saved && checkString("", v) == nil
+	}
 	if len(in.VideoCore) > 0 {
 		vc := rawObject(in.VideoCore)
-		if v := stringIn(vc, webSubtitleLanguagesKey); v != nil && saved.PreferredSubtitleLanguages != nil && *v != *saved.PreferredSubtitleLanguages {
+		if v := stringIn(vc, webSubtitleLanguagesKey); counts(v, saved.PreferredSubtitleLanguages, before.PreferredSubtitleLanguages) {
 			out.PreferredSubtitleLanguages = v
 		}
-		if v := stringIn(vc, webAudioLanguagesKey); v != nil && saved.PreferredAudioLanguages != nil && *v != *saved.PreferredAudioLanguages {
+		if v := stringIn(vc, webAudioLanguagesKey); counts(v, saved.PreferredAudioLanguages, before.PreferredAudioLanguages) {
 			out.PreferredAudioLanguages = v
 		}
 	}
 	if len(in.MediaCore) > 0 {
-		if v := boolIn(rawObject(in.MediaCore), webSkipFillerKey); v != nil && saved.SkipFillerEpisodes != nil && *v != *saved.SkipFillerEpisodes {
+		v, sv, bv := boolIn(rawObject(in.MediaCore), webSkipFillerKey), saved.SkipFillerEpisodes, before.SkipFillerEpisodes
+		if v != nil && sv != nil && bv != nil && *sv == *bv && *v != *sv {
 			out.SkipFillerEpisodes = v
 		}
 	}
@@ -139,19 +132,61 @@ func (p *PlayerPrefs) Resolved() *PlayerPrefs {
 	return next
 }
 
-// resolveShared completes p.Shared from the device sections (TV first) and copies it into p.TV.
+// resolveShared completes p.Shared from the device sections and copies it into p.TV.
 func (p *PlayerPrefs) resolveShared() {
 	var sh SharedPlayerPrefs
 	if p.Shared != nil {
 		sh = *p.Shared
 	}
-	sh.fillMissing(tvShared(p.TV))
-	sh.fillMissing(webShared(p.Web))
+	tv, web := validShared(tvShared(p.TV)), validShared(webShared(p.Web))
+	if sh.PreferredSubtitleLanguages == nil {
+		sh.PreferredSubtitleLanguages = resolveCopy(tv.PreferredSubtitleLanguages, web.PreferredSubtitleLanguages, isDefaultSubtitleLanguages)
+	}
+	if sh.PreferredAudioLanguages == nil {
+		sh.PreferredAudioLanguages = resolveCopy(tv.PreferredAudioLanguages, web.PreferredAudioLanguages, isDefaultAudioLanguages)
+	}
+	if sh.SkipFillerEpisodes == nil {
+		sh.SkipFillerEpisodes = resolveCopy(tv.SkipFillerEpisodes, web.SkipFillerEpisodes, isDefaultSkipFiller)
+	}
+	if sh.TimeZone == nil {
+		sh.TimeZone = resolveCopy(tv.TimeZone, web.TimeZone, isDefaultTimeZone)
+	}
 	p.setShared(sh)
 }
 
-// setShared stores sh (nil when empty) and copies its values into the TV section, so a TV app
-// that reads only `tv` sees the shared values.
+// resolveCopy chooses between the TV's and the web's copy of one setting: the one there is; when
+// they disagree, a real choice over a default, else the TV's.
+func resolveCopy[T comparable](tv, web *T, isDefault func(T) bool) *T {
+	switch {
+	case tv == nil:
+		return web
+	case web == nil || *tv == *web:
+		return tv
+	case isDefault(*tv) && !isDefault(*web):
+		return web
+	default:
+		return tv
+	}
+}
+
+// validShared drops the values that would not pass validation (a device copy that can't be a
+// shared value is skipped rather than lock the profile out).
+func validShared(s SharedPlayerPrefs) SharedPlayerPrefs {
+	if checkString("", s.PreferredSubtitleLanguages) != nil {
+		s.PreferredSubtitleLanguages = nil
+	}
+	if checkString("", s.PreferredAudioLanguages) != nil {
+		s.PreferredAudioLanguages = nil
+	}
+	if checkTimeZone("", s.TimeZone) != nil {
+		s.TimeZone = nil
+	}
+	return s
+}
+
+// setShared stores sh (nil when empty) and copies its values into the TV section when there is
+// one, so a TV app that reads only `tv` sees the shared values. A profile without a TV section
+// gets none: a TV app joining it sends its own values as its first copy (sharedPatch.apply).
 func (p *PlayerPrefs) setShared(sh SharedPlayerPrefs) {
 	if sh.isEmpty() {
 		p.Shared = nil
@@ -159,7 +194,7 @@ func (p *PlayerPrefs) setShared(sh SharedPlayerPrefs) {
 	}
 	p.Shared = &sh
 	if p.TV == nil {
-		p.TV = &TVPlayerPrefs{}
+		return
 	}
 	if sh.PreferredSubtitleLanguages != nil {
 		p.TV.PreferredSubtitleLanguages = sh.PreferredSubtitleLanguages
@@ -180,12 +215,16 @@ type sharedPatch struct {
 	clear    bool // "shared": null
 	explicit SharedPlayerPrefs
 	tv       SharedPlayerPrefs
-	web      SharedPlayerPrefs
+	// tvFirstCopy: the profile's TV section had no shared values before this patch, so the TV
+	// app is sending its whole snapshot (defaults included) as its first copy.
+	tvFirstCopy bool
+	web         SharedPlayerPrefs
 }
 
 // apply updates p's shared values. before is the resolved shared section before the patch.
-// Precedence: `shared` > the TV's copy > the web's copy; a device copy counts only when it differs
-// from before (it was changed on that device).
+// Precedence: `shared` > the TV's copy > the web's copy. A TV value counts when it differs from
+// before; in the TV's first copy, only when before is missing, or a default the TV's value is a
+// real choice over. The web's values are already filtered (webSharedChanges).
 func (sp *sharedPatch) apply(p *PlayerPrefs, before SharedPlayerPrefs) {
 	if sp.clear {
 		// The four settings go back to each device's default: no copy is left to read them from.
@@ -193,33 +232,24 @@ func (sp *sharedPatch) apply(p *PlayerPrefs, before SharedPlayerPrefs) {
 		p.clearDeviceCopies()
 	}
 	sh := before
-	sh.PreferredSubtitleLanguages = pickString(before.PreferredSubtitleLanguages, sp.explicit.PreferredSubtitleLanguages, sp.tv.PreferredSubtitleLanguages, sp.web.PreferredSubtitleLanguages)
-	sh.PreferredAudioLanguages = pickString(before.PreferredAudioLanguages, sp.explicit.PreferredAudioLanguages, sp.tv.PreferredAudioLanguages, sp.web.PreferredAudioLanguages)
-	sh.SkipFillerEpisodes = pickBool(before.SkipFillerEpisodes, sp.explicit.SkipFillerEpisodes, sp.tv.SkipFillerEpisodes, sp.web.SkipFillerEpisodes)
-	sh.TimeZone = pickString(before.TimeZone, sp.explicit.TimeZone, sp.tv.TimeZone, sp.web.TimeZone)
+	sh.PreferredSubtitleLanguages = pick(before.PreferredSubtitleLanguages, sp.explicit.PreferredSubtitleLanguages, sp.tv.PreferredSubtitleLanguages, sp.web.PreferredSubtitleLanguages, sp.tvFirstCopy, isDefaultSubtitleLanguages)
+	sh.PreferredAudioLanguages = pick(before.PreferredAudioLanguages, sp.explicit.PreferredAudioLanguages, sp.tv.PreferredAudioLanguages, sp.web.PreferredAudioLanguages, sp.tvFirstCopy, isDefaultAudioLanguages)
+	sh.SkipFillerEpisodes = pick(before.SkipFillerEpisodes, sp.explicit.SkipFillerEpisodes, sp.tv.SkipFillerEpisodes, sp.web.SkipFillerEpisodes, sp.tvFirstCopy, isDefaultSkipFiller)
+	sh.TimeZone = pick(before.TimeZone, sp.explicit.TimeZone, sp.tv.TimeZone, sp.web.TimeZone, sp.tvFirstCopy, isDefaultTimeZone)
 	p.setShared(sh)
 }
 
-func pickString(before, explicit *string, devices ...*string) *string {
+func pick[T comparable](before, explicit, tv, web *T, tvFirstCopy bool, isDefault func(T) bool) *T {
 	if explicit != nil {
 		return explicit
 	}
-	for _, v := range devices {
-		if v != nil && (before == nil || *v != *before) {
-			return v
+	if tv != nil && (before == nil || *tv != *before) {
+		if !tvFirstCopy || before == nil || (isDefault(*before) && !isDefault(*tv)) {
+			return tv
 		}
 	}
-	return before
-}
-
-func pickBool(before, explicit *bool, devices ...*bool) *bool {
-	if explicit != nil {
-		return explicit
-	}
-	for _, v := range devices {
-		if v != nil && (before == nil || *v != *before) {
-			return v
-		}
+	if web != nil && (before == nil || *web != *before) {
+		return web
 	}
 	return before
 }

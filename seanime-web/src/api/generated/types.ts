@@ -4738,8 +4738,8 @@ export type ViewerTracking = {
  * - Package: modules/profiles/contracts/settings
  * @description
  *  PlayerPrefs is profile_settings.value.player.
- *  Shared: the settings the TV and the web share (#393, player_shared.go); the TV section always
- *  carries a copy of them for the TV apps that read only `tv`.
+ *  Shared: the settings the TV and the web share (#393, player_shared.go); once the profile has a
+ *  TV section, it carries a copy of them for the TV apps that read only `tv`.
  */
 export type PlayerPrefs = {
     shared?: SharedPlayerPrefs

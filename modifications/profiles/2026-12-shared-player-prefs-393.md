@@ -9,9 +9,10 @@ Files: `internal/modules/profiles/contracts/settings/`, `internal/modules/profil
   profile's player preferences had one section per device (`tv`, `web`). Four settings are now
   kept once per profile in a `shared` section and apply on both: the subtitle and audio
   languages, "Skip filler and recaps" and the time zone (TV field names). A profile saved before
-  gets them from the device sections (the TV's copy first); the `tv` section always carries a
-  copy for TV apps that read only `tv`; values older TV apps and old web tabs still write in
-  their own section change the shared value when they really changed. The subtitle-aware
+  gets them from the device sections (a real choice over an app's default,
+  `player_shared_defaults.go`, then the TV's copy); the `tv` section carries a copy for TV apps
+  that read only `tv`; values older TV apps and old web tabs still write in their own section
+  change the shared value when they really changed. The subtitle-aware
   auto-select (`internal/core/profiles.go`) and the subtitle translation
   (`internal/host/subtranslate.go`) read the shared languages. Tests in
   `player_shared_test.go`, `infrastructure/settings/player_test.go`,
@@ -19,11 +20,13 @@ Files: `internal/modules/profiles/contracts/settings/`, `internal/modules/profil
   `internal/core/profiles_track_preference_test.go`.
 - **Web** (`seanime-web/src/app/(main)/_features/profiles/profile-player-prefs-sync.tsx`,
   `profile-shared-prefs.ts`): with profiles on, the web player reads and writes those four in
-  `shared` and leaves them out of its `web` section; without profiles nothing changes. Tests in
+  `shared` and leaves them out of its `web` section, and never takes them from the browser's
+  storage (it may be another profile's); without profiles nothing changes. Tests in
   `profile-shared-prefs.test.ts`.
 - **One profile per tab** (`seanime-web/src/lib/storage/other-tabs.ts`): Seanime's player
-  settings in localStorage follow other tabs' changes; with a profile in the tab they no longer
-  do, so a tab on another profile can't change and save this profile's settings (#390). Tests in
+  settings in localStorage follow other tabs' changes; with a profile in the tab they follow
+  only the tabs on the same profile (announced on a BroadcastChannel), so a tab on another
+  profile can't change and save this profile's settings (#390). Tests in
   `other-tabs.test.ts`.
 
 See [docs/features/profiles.md](../../docs/features/profiles.md#shared-player-preferences).

@@ -1,52 +1,129 @@
 import { createJSONStorage } from "jotai/utils"
 
 /**
- * Garceslab Anime (#390): whether the player settings kept in localStorage follow the changes
- * made in other tabs of this browser.
+ * Garceslab Anime (#390): which other tabs' changes the player settings kept in localStorage
+ * follow.
  *
  * Profiles are chosen per tab, but localStorage is one for the whole browser. With profiles on,
  * a change in a tab on profile A would reach a tab on profile B through the `storage` event, and
  * B's tab would then save it into B's profile (and, for the settings shared with the TV, #393,
- * onto B's TV). So while a profile's preferences are synced in this tab (ProfilePlayerPrefsSync),
- * other tabs' changes are not followed: each tab keeps its own profile's values, loaded from the
- * profile. Without profiles nothing changes: the browser's tabs stay in step, as in Seanime.
+ * onto B's TV). So while a profile's preferences are synced in this tab (ProfilePlayerPrefsSync):
+ *
+ * - the `storage` events (which don't say which profile wrote) are ignored;
+ * - each write is also announced on a BroadcastChannel with the tab's profile, and only tabs on
+ *   the **same** profile take it. Tabs on one profile stay in step, which matters because the web
+ *   section is saved as whole objects: a tab that missed another's change would save its old
+ *   copy over it.
+ *
+ * Without profiles nothing changes: every tab follows the `storage` events, as in Seanime.
  * (jotai also reads localStorage again when an atom is mounted; ProfilePlayerPrefsSync uses both
  * player settings atoms for as long as it runs, so they stay mounted and that read happens only
  * on entering the profile, before the profile's own values are loaded over it.)
  *
- * Pure (a module flag and storage wrappers), unit-tested in other-tabs.test.ts.
+ * Unit-tested in other-tabs.test.ts.
  */
 
-let profileTabs = 0
+const CHANNEL_NAME = "garceslab-player-settings"
+
+type Message = { key: string, profileId: number, value: unknown }
+
+type Hold = { profileId: number }
+const holds: Hold[] = []
+
+/** The profile whose preferences are synced in this tab (the latest held), or null. */
+export function currentProfileTab(): number | null {
+    return holds.length > 0 ? holds[holds.length - 1].profileId : null
+}
 
 /** A profile's preferences are synced in this tab; call the returned function when that stops. */
-export function holdProfileTab(): () => void {
-    profileTabs++
-    let released = false
+export function holdProfileTab(profileId: number): () => void {
+    const hold = { profileId }
+    holds.push(hold)
     return () => {
-        if (released) return
-        released = true
-        profileTabs--
+        const i = holds.indexOf(hold)
+        if (i >= 0) holds.splice(i, 1)
     }
 }
 
-/** Whether changes made in other tabs are followed (false while a profile is synced here). */
+/** Whether other tabs' `storage` events are followed (only without a profile in this tab). */
 export function followsOtherTabs(): boolean {
-    return profileTabs === 0
+    return currentProfileTab() === null
+}
+
+type Channel = Pick<BroadcastChannel, "postMessage" | "addEventListener" | "removeEventListener">
+
+let channel: Channel | null | undefined
+
+function sharedChannel(): Channel | null {
+    if (channel === undefined) {
+        try {
+            channel = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(CHANNEL_NAME)
+        }
+        catch {
+            channel = null
+        }
+    }
+    return channel
+}
+
+/** Tests: use this channel (null: none) instead of the browser's. */
+export function setPlayerSettingsChannelForTests(next: Channel | null | undefined) {
+    channel = next
 }
 
 type Subscribe<V> = (key: string, callback: (value: V) => void, initialValue: V) => (() => void) | undefined
 
-/** A storage subscription that ignores other tabs' changes while followsOtherTabs() is false. */
-export function unlessProfileTab<V>(subscribe: Subscribe<V>): Subscribe<V> {
-    return (key, callback, initialValue) => subscribe(key, value => {
-        if (followsOtherTabs()) callback(value)
-    }, initialValue)
+type SyncedStorage<V> = {
+    setItem: (key: string, value: V) => unknown
+    subscribe?: Subscribe<V>
 }
 
-/** jotai's JSON localStorage, following other tabs only without a profile (see above). */
-export function playerSettingsStorage<V>() {
-    const storage = createJSONStorage<V>(() => localStorage)
-    if (storage.subscribe) storage.subscribe = unlessProfileTab(storage.subscribe)
-    return storage
+/**
+ * The storage with the rules above: `storage` events followed only without a profile in this tab,
+ * writes announced to the tabs on the same profile. `normalize` turns a received value into the
+ * atom's (null: ignore it).
+ */
+export function withProfileTabs<V, S extends SyncedStorage<V>>(storage: S, normalize: (value: unknown) => V | null = v => v as V): S {
+    const setItem = storage.setItem.bind(storage)
+    const subscribe = storage.subscribe?.bind(storage)
+    return {
+        ...storage,
+        setItem: (key: string, value: V) => {
+            const ret = setItem(key, value)
+            const profileId = currentProfileTab()
+            if (profileId !== null) {
+                try {
+                    sharedChannel()?.postMessage({ key, profileId, value } satisfies Message)
+                }
+                catch {
+                    // A value that can't be cloned: the other tabs load it with the profile.
+                }
+            }
+            return ret
+        },
+        subscribe: (key: string, callback: (value: V) => void, initialValue: V) => {
+            const unsubscribeStorage = subscribe?.(key, value => {
+                if (followsOtherTabs()) callback(value)
+            }, initialValue)
+            const ch = sharedChannel()
+            const onMessage = (e: MessageEvent) => {
+                const msg = e.data as Partial<Message> | null
+                if (!msg || msg.key !== key) return
+                const profileId = currentProfileTab()
+                if (profileId === null || msg.profileId !== profileId) return
+                const value = normalize(msg.value)
+                if (value !== null) callback(value)
+            }
+            ch?.addEventListener("message", onMessage as EventListener)
+            return () => {
+                unsubscribeStorage?.()
+                ch?.removeEventListener("message", onMessage as EventListener)
+            }
+        },
+    }
+}
+
+/** jotai's JSON localStorage with the rules above. */
+export function playerSettingsStorage<V>(normalize?: (value: unknown) => V | null) {
+    return withProfileTabs<V, ReturnType<typeof createJSONStorage<V>>>(createJSONStorage<V>(() => localStorage), normalize)
 }

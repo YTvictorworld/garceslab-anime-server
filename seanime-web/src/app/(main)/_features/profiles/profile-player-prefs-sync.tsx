@@ -28,8 +28,9 @@ const SAVE_DELAY_MS = 1500
  * Garceslab Anime (#393): the subtitle and audio languages, "Skip filler and
  * recaps" and the time zone are shared with the profile's TV: they are read
  * from and saved to the profile's `shared` section, and left out of what is
- * saved in the web section (profile-shared-prefs.ts). A profile that doesn't
- * have one of them yet takes this browser's value as its first copy.
+ * saved in the web section (profile-shared-prefs.ts). One the profile doesn't
+ * have yet shows the player's default (never this browser's stored value,
+ * which may be another profile's) and is saved when the viewer changes it.
  *
  * Garceslab Anime: the Time zone setting (airing times, the Schedule) lives in
  * this tab's memory only (profile-time-zone.ts): entering a profile resets it
@@ -37,9 +38,9 @@ const SAVE_DELAY_MS = 1500
  * previous profile's zone), the profile's zone applies when it arrives, and a
  * zone the viewer picked while it was loading is kept and saved.
  *
- * Garceslab Anime (#390): while this runs, the player settings don't follow
- * other tabs' changes (lib/storage/other-tabs.ts), so a tab on another profile
- * can't change, and save, this profile's settings.
+ * Garceslab Anime (#390): while this runs, the player settings follow only the
+ * tabs on the same profile (lib/storage/other-tabs.ts), so a tab on another
+ * profile can't change, and save, this profile's settings.
  */
 export function ProfilePlayerPrefsSync({ profileId }: { profileId: number }) {
     const password = useAtomValue(serverAuthTokenAtom)
@@ -55,7 +56,7 @@ export function ProfilePlayerPrefsSync({ profileId }: { profileId: number }) {
         timeZoneLoad.current = enterProfileTimeZone(store)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [profileId])
-    React.useLayoutEffect(() => holdProfileTab(), [])
+    React.useLayoutEffect(() => holdProfileTab(profileId), [profileId])
 
     // The last values known to be on the server, null until loaded: the web section's objects
     // (JSON, without the shared fields) and the shared settings.
