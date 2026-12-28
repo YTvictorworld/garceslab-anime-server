@@ -68,14 +68,14 @@ func TestPlayerPrefsSharedBetweenTVAndWeb(t *testing.T) {
 
 	// Saved before the shared section (the raw value, as an old server stored it).
 	code, res := env.call("PATCH", "/api/v1/profiles/me/settings", "tv", tvTok, map[string]any{"player": map[string]any{
-		"tv":  map[string]any{"preferredSubtitleLanguages": "eng", "speed": 1.5},
+		"tv":  map[string]any{"preferredSubtitleLanguages": "deu", "speed": 1.5},
 		"web": map[string]any{"videoCore": map[string]any{"preferredSubtitleLanguage": "spa", "preferredAudioLanguage": "jpn"}, "mediaCore": map[string]any{"skipFillerEpisodes": true}, "timeZone": "Europe/Madrid"},
 	}})
 	require.Equal(t, 200, code, res)
 	code, res = env.call("GET", "/api/v1/profiles/me/player-prefs", "web", webTok, nil)
 	require.Equal(t, 200, code, res)
 	got := dataMap(t, res)
-	assert.Equal(t, map[string]any{"preferredSubtitleLanguages": "eng", "preferredAudioLanguages": "jpn", "skipFillerEpisodes": true, "timeZone": "Europe/Madrid"}, got["shared"], "the TV's copy first, then the web's")
+	assert.Equal(t, map[string]any{"preferredSubtitleLanguages": "deu", "preferredAudioLanguages": "jpn", "skipFillerEpisodes": true, "timeZone": "Europe/Madrid"}, got["shared"], "the TV's copy first, then the web's")
 	tv := got["tv"].(map[string]any)
 	assert.Equal(t, "jpn", tv["preferredAudioLanguages"], "the TV section carries the shared values")
 	assert.Equal(t, 1.5, tv["speed"])

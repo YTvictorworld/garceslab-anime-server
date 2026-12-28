@@ -103,52 +103,47 @@ and `preferredAudioLanguage`, the media core's `skipFillerEpisodes` and the Time
   the viewer changes it.
 
 **Profiles saved before the shared section.** Nobody loses settings: when a field is missing from
-`shared`, the server takes it from the device sections (`tv.*`, and the web's
+`shared`, the server takes it once from the device sections (`tv.*`, and the web's
 `web.videoCore.preferredSubtitleLanguage`, `web.videoCore.preferredAudioLanguage`,
 `web.mediaCore.skipFillerEpisodes`, `web.timeZone`). Both apps seeded a profile with their whole
-snapshot, defaults included, so when the two copies disagree:
+snapshot, defaults included, so when the two copies disagree the values are ranked: a real choice
+over a **current default** over a **previous default**, against every device's lists (old data
+doesn't say which device wrote a value last). Compared ignoring case and spaces:
 
-- the values are ranked: a real choice over an app's **current default** over a **previous
-  default**, each value against **its own device's** defaults (the TV's hand-typed `eng` is a
-  real choice even though `eng` was once a web default). Compared ignoring case and spaces:
+| Setting | Current defaults | Previous defaults |
+|---|---|---|
+| Subtitle languages | `es-419,spa,es,spanish,eng,en,english` (TV and web) | TV: `eng,en,english`. Web: `en,eng,english` (2025-12-05 until Spanish first), `en,eng` (2025-10-19 to 2025-12-05), `eng` (2025-08-07 to 2025-10-19) |
+| Audio languages | `jpn,jp,ja,japanese` (TV), `jpn,jp,jap,japanese` (web) | Web: `jpn,jp,jap` (2025-10-19 to 2025-12), `jpn` (until 2025-10-19) |
+| Skip filler | off | |
+| Time zone | `""` (Automatic) | |
 
-  | Setting | Device | Current default | Previous defaults |
-  |---|---|---|---|
-  | Subtitle languages | TV | `es-419,spa,es,spanish,eng,en,english` | `eng,en,english` |
-  | Subtitle languages | web | `es-419,spa,es,spanish,eng,en,english` | `en,eng,english` (2025-12-05 until Spanish first), `en,eng` (2025-10-19 to 2025-12-05), `eng` (2025-08-07 to 2025-10-19) |
-  | Audio languages | TV | `jpn,jp,ja,japanese` | |
-  | Audio languages | web | `jpn,jp,jap,japanese` | `jpn,jp,jap` (2025-10-19 to 2025-12), `jpn` (until 2025-10-19) |
-  | Skip filler | both | off | |
-  | Time zone | both | `""` (Automatic) | |
+Between two values of the same rank, the TV's wins: the stored data has no time per device, and
+the TV's copy is the one the auto-select and the translation used until now. (A value typed by
+hand that equals one of these lists, such as `eng`, counts as that default.) Reading never
+writes; the next save stores the values worked out this way.
 
-  The server remembers which device each shared value came from, so a later comparison uses that
-  device's list; a value the current web wrote in `shared` is a default only when it equals a
-  current default;
-
-- between two values of the same rank, the TV's wins: the stored data has no time per device to
-  tell which one changed last, and the TV's copy is the one the auto-select and the translation
-  used until now.
-
-Reading never writes; the next save stores the values worked out this way.
-
-**TV apps written before the shared section** read and write only `tv`, so during the move:
+**TV apps written before the shared section** read and write only `tv`. The TV app and the web
+that ship with this change write `shared` themselves, so these rules only cover the move:
 
 - the stored `tv` section keeps only what the TV sent. When the preferences are read (`GET`,
   and the answer to a `PATCH`), a profile that has a `tv` section gets the four shared values
-  copied into it, so such an app shows the values set on the web;
-- a profile without a `tv` section doesn't get one made up: a TV app joining it sends its own
-  values as its **first copy** (it does when the `tv` section has none of its settings), in two
-  requests: the time zone alone, in either order. The server notes that the TV is seeding and
-  which shared fields are still to come; those are first copies, for two minutes. A first copy
-  replaces the shared value only when it ranks higher (above), so the TV's defaults don't
-  replace a web choice and its real choices replace shared defaults. Until it enters the profile
-  again, that TV keeps showing its own values. This note is internal: it is never sent to clients
-  (not in the player preferences, the profile settings or the export);
+  copied into it, so such an app shows the values set on the web. A profile without one doesn't
+  get one made up;
+- a shared field the stored `tv` section has **no value of its own for** is the TV's **first
+  copy** of it: its whole snapshot, sent when the section has none of its settings, split over
+  two requests (the time zone alone, in either order). A first copy only **fills** a shared value
+  the profile doesn't have; it never replaces one. So the TV's defaults never override a web
+  choice, in either order of the two requests;
 - any other value it writes in `tv` changes the shared value when it differs from it (the TV
-  sends only what changed; the same value changes nothing; a change back to a default counts).
-  That includes a field a `tv` section saved by an older TV app doesn't have (TV 1.0 had no time
-  zone): such a TV never sends its whole snapshot again, so its change is a real one;
+  sends only what changed; the same value changes nothing; a change back to a default counts);
 - in one request, `shared` wins over `tv`, and `tv` over `web`.
+
+The trade-off of keeping this simple: a not-yet-updated TV's own real choice isn't uploaded the
+first time it enters a profile that already has a value for it (the TV shows the profile's value
+the next time it enters it). The same goes for the first time zone change of a TV whose section
+was saved by TV 1.0, which had no time zone: the server can't tell it from the second half of a
+split first copy, so it only fills a missing zone, and the TV's next change counts. Nothing
+stored is ever lost.
 
 **Web pages opened before the update** (a tab not reloaded yet) save `web.videoCore` and
 `web.mediaCore` as whole objects, with their old copy of the languages and "skip filler" inside.

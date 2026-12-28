@@ -4,32 +4,28 @@ package settings
 // once per profile and apply on every device: the subtitle languages, the audio languages,
 // "Skip filler and recaps" and the time zone. Everything else stays per device (tv, web).
 //
-// Compatibility with the clients written before the shared section (docs/features/profiles.md,
-// "Shared player preferences"):
+// Compatibility with the data and the clients from before the shared section
+// (docs/features/profiles.md, "Shared player preferences"). The TV app and the web that ship with
+// it write `shared` themselves; these rules only cover the move:
 //
-//   - Reading: a field missing from `shared` is taken from the device sections. Both apps seeded
-//     a profile with their whole snapshot, defaults included, so when the TV's and the web's
-//     copies disagree a copy equal to a default (player_shared_defaults.go) doesn't beat a real
-//     choice on the other device; between two real choices the TV's wins (the stored data has
-//     no per-device time, and it is the copy the auto-select and the translation already used).
-//   - The TV section stores only what the TV app sent. When the preferences are read
-//     (Resolved), a profile that has a TV section gets the shared values copied into it, so a
-//     TV app that reads only `tv` sees them. None is made up for a profile without one.
-//   - Writing: `shared` wins. A TV app's first copy of a field (the profile's TV section has no
-//     value of its own for it yet; the app sends its whole snapshot, defaults included, split
-//     over two requests) replaces the shared value only when it ranks higher (a real choice over
-//     a default, the current default over a previous one). After that, a value the TV writes
-//     changes the shared value when it differs from it (the TV sends only what changed).
-//   - The web section's copies (`videoCore.preferredSubtitleLanguage`,
-//     `videoCore.preferredAudioLanguage`, `mediaCore.skipFillerEpisodes`) arrive inside whole
-//     objects from browser tabs opened before the update, so they count only when the saved web
-//     copy has that field, still equals the shared value (nothing changed it elsewhere since)
-//     and the patch's value differs from it; invalid values are skipped. `web.timeZone` is sent
-//     only when the viewer picks a zone, like the TV's fields.
+//   - Old data: a field missing from `shared` is taken once from the device sections. Both apps
+//     seeded a profile with their whole snapshot, defaults included, so the copies are ranked: a
+//     real choice over a current default over a previous default (player_shared_defaults.go,
+//     every device's lists); same rank, the TV's copy.
+//   - `shared` sent by a client always wins.
+//   - The TV section stores only what the TV app sent; when read (Resolved) a profile that has
+//     one gets the shared values copied into it, for TV apps that read only `tv`.
+//   - Older TV apps write only `tv`. A shared field the stored TV section has no value of its own
+//     for is the TV's first copy of it (its whole snapshot, sent when the section has none of its
+//     settings, split over two requests: the time zone alone, in either order): it only fills a
+//     missing shared value, never replaces one. Any other value counts when it differs from the
+//     shared one (the TV sends only what changed).
+//   - Older web tabs send `videoCore`/`mediaCore` as whole objects: their copy counts only when
+//     the saved web copy has that field, still equals the shared value and the tab's value
+//     differs; invalid values are skipped. `web.timeZone` is sent only on a pick, so it counts.
 
 import (
 	"encoding/json"
-	"slices"
 )
 
 // SharedPlayerPrefs are the player preferences of a profile that apply on the TV and the web.
@@ -135,7 +131,6 @@ func (p *PlayerPrefs) Resolved() *PlayerPrefs {
 	next := p.clonePrefs()
 	next.resolveShared()
 	next.copySharedToTV()
-	next.internal = playerPrefsInternal{}
 	if next.Shared == nil {
 		next.Shared = &SharedPlayerPrefs{}
 	}
@@ -150,47 +145,34 @@ func (p *PlayerPrefs) resolveShared() {
 		sh = *p.Shared
 	}
 	tv, web := validShared(tvShared(p.TV)), validShared(webShared(p.Web))
-	var from string
 	if sh.PreferredSubtitleLanguages == nil {
-		sh.PreferredSubtitleLanguages, from = resolveCopy(tv.PreferredSubtitleLanguages, web.PreferredSubtitleLanguages, rankSubtitleLanguages(originTV), rankSubtitleLanguages(originWeb))
-		p.noteOrigin(fieldSubtitleLanguages, from)
+		sh.PreferredSubtitleLanguages = resolveCopy(tv.PreferredSubtitleLanguages, web.PreferredSubtitleLanguages, rankSubtitleLanguages)
 	}
 	if sh.PreferredAudioLanguages == nil {
-		sh.PreferredAudioLanguages, from = resolveCopy(tv.PreferredAudioLanguages, web.PreferredAudioLanguages, rankAudioLanguages(originTV), rankAudioLanguages(originWeb))
-		p.noteOrigin(fieldAudioLanguages, from)
+		sh.PreferredAudioLanguages = resolveCopy(tv.PreferredAudioLanguages, web.PreferredAudioLanguages, rankAudioLanguages)
 	}
 	if sh.SkipFillerEpisodes == nil {
-		sh.SkipFillerEpisodes, from = resolveCopy(tv.SkipFillerEpisodes, web.SkipFillerEpisodes, rankSkipFiller, rankSkipFiller)
-		p.noteOrigin(fieldSkipFiller, from)
+		sh.SkipFillerEpisodes = resolveCopy(tv.SkipFillerEpisodes, web.SkipFillerEpisodes, rankSkipFiller)
 	}
 	if sh.TimeZone == nil {
-		sh.TimeZone, from = resolveCopy(tv.TimeZone, web.TimeZone, rankTimeZone, rankTimeZone)
-		p.noteOrigin(fieldTimeZone, from)
+		sh.TimeZone = resolveCopy(tv.TimeZone, web.TimeZone, rankTimeZone)
 	}
 	p.setShared(sh)
 }
 
-func (p *PlayerPrefs) noteOrigin(field, from string) {
-	if from != "" {
-		p.internal.setOrigin(field, from)
-	}
-}
-
-// resolveCopy chooses between the TV's and the web's copy of one setting, each ranked against
-// its own device's defaults: the one there is; when they disagree, the higher ranked (a real
-// choice over the current default over a previous default), else the TV's. It also says which.
-func resolveCopy[T comparable](tv, web *T, rankTV, rankWeb func(T) int) (*T, string) {
+// resolveCopy chooses between the TV's and the web's copy of one setting: the one there is; when
+// they disagree, the higher ranked (a real choice over a current default over a previous
+// default), else the TV's.
+func resolveCopy[T comparable](tv, web *T, rank func(T) int) *T {
 	switch {
-	case tv == nil && web == nil:
-		return nil, ""
 	case tv == nil:
-		return web, originWeb
+		return web
 	case web == nil || *tv == *web:
-		return tv, originTV
-	case rankWeb(*web) > rankTV(*tv):
-		return web, originWeb
+		return tv
+	case rank(*web) > rank(*tv):
+		return web
 	default:
-		return tv, originTV
+		return tv
 	}
 }
 
@@ -246,90 +228,42 @@ type sharedPatch struct {
 	clear    bool // "shared": null
 	explicit SharedPlayerPrefs
 	tv       SharedPlayerPrefs
-	// tvSeeding: the TV app is sending its first copy; its pending fields are first copies.
-	tvSeeding *tvSeeding
-	web       SharedPlayerPrefs
+	// tvSaved: the values the stored TV section had before this patch (what the TV sent
+	// before). A field it has none for is the TV app's first copy of it.
+	tvSaved SharedPlayerPrefs
+	web     SharedPlayerPrefs
 }
 
 // apply updates p's shared values. before is the resolved shared section before the patch.
-// Precedence: `shared` > the TV's copy > the web's copy. A TV value counts when it differs from
-// before; as part of the TV's first copy, only when before is missing or ranks lower (each
-// ranked against the defaults of the device it came from). The web's values are already
-// filtered (webSharedChanges).
+// Precedence: `shared` > the TV's copy > the web's copy. A TV value is a first copy when the
+// stored TV section has none for that field: it only fills a missing shared value. Otherwise it
+// counts when it differs from before. The web's values are already filtered (webSharedChanges).
 func (sp *sharedPatch) apply(p *PlayerPrefs, before SharedPlayerPrefs) {
 	if sp.clear {
 		// The four settings go back to each device's default: no copy is left to read them from.
 		before = SharedPlayerPrefs{}
 		p.clearDeviceCopies()
-		p.internal = playerPrefsInternal{}
 	}
-	origin := func(field string) string { return p.internal.Origins[field] }
 	sh := before
-	var from string
-	sh.PreferredSubtitleLanguages, from = pick(before.PreferredSubtitleLanguages, sp.explicit.PreferredSubtitleLanguages, sp.tv.PreferredSubtitleLanguages, sp.web.PreferredSubtitleLanguages,
-		sp.tvSeeding.pending(fieldSubtitleLanguages), rankSubtitleLanguages(originTV), rankSubtitleLanguages(origin(fieldSubtitleLanguages)))
-	p.noteOrigin(fieldSubtitleLanguages, from)
-	sh.PreferredAudioLanguages, from = pick(before.PreferredAudioLanguages, sp.explicit.PreferredAudioLanguages, sp.tv.PreferredAudioLanguages, sp.web.PreferredAudioLanguages,
-		sp.tvSeeding.pending(fieldAudioLanguages), rankAudioLanguages(originTV), rankAudioLanguages(origin(fieldAudioLanguages)))
-	p.noteOrigin(fieldAudioLanguages, from)
-	sh.SkipFillerEpisodes, from = pick(before.SkipFillerEpisodes, sp.explicit.SkipFillerEpisodes, sp.tv.SkipFillerEpisodes, sp.web.SkipFillerEpisodes,
-		sp.tvSeeding.pending(fieldSkipFiller), rankSkipFiller, rankSkipFiller)
-	p.noteOrigin(fieldSkipFiller, from)
-	sh.TimeZone, from = pick(before.TimeZone, sp.explicit.TimeZone, sp.tv.TimeZone, sp.web.TimeZone,
-		sp.tvSeeding.pending(fieldTimeZone), rankTimeZone, rankTimeZone)
-	p.noteOrigin(fieldTimeZone, from)
+	sh.PreferredSubtitleLanguages = pick(before.PreferredSubtitleLanguages, sp.explicit.PreferredSubtitleLanguages, sp.tv.PreferredSubtitleLanguages, sp.web.PreferredSubtitleLanguages, sp.tvSaved.PreferredSubtitleLanguages == nil)
+	sh.PreferredAudioLanguages = pick(before.PreferredAudioLanguages, sp.explicit.PreferredAudioLanguages, sp.tv.PreferredAudioLanguages, sp.web.PreferredAudioLanguages, sp.tvSaved.PreferredAudioLanguages == nil)
+	sh.SkipFillerEpisodes = pick(before.SkipFillerEpisodes, sp.explicit.SkipFillerEpisodes, sp.tv.SkipFillerEpisodes, sp.web.SkipFillerEpisodes, sp.tvSaved.SkipFillerEpisodes == nil)
+	sh.TimeZone = pick(before.TimeZone, sp.explicit.TimeZone, sp.tv.TimeZone, sp.web.TimeZone, sp.tvSaved.TimeZone == nil)
 	p.setShared(sh)
 }
 
-// pick is one shared value after a patch, and where it came from ("" = unchanged).
-func pick[T comparable](before, explicit, tv, web *T, tvFirstCopy bool, rankTV, rankBefore func(T) int) (*T, string) {
+// pick is one shared value after a patch.
+func pick[T comparable](before, explicit, tv, web *T, tvFirstCopy bool) *T {
 	if explicit != nil {
-		return explicit, originShared
+		return explicit
 	}
-	if tv != nil && (before == nil || *tv != *before) {
-		if !tvFirstCopy || before == nil || rankTV(*tv) > rankBefore(*before) {
-			return tv, originTV
-		}
+	if tv != nil && (before == nil || (!tvFirstCopy && *tv != *before)) {
+		return tv
 	}
 	if web != nil && (before == nil || *web != *before) {
-		return web, originWeb
+		return web
 	}
-	return before, ""
-}
-
-// sentFields are the fields s has a value for.
-func sentFields(s SharedPlayerPrefs) []string {
-	var out []string
-	if s.PreferredSubtitleLanguages != nil {
-		out = append(out, fieldSubtitleLanguages)
-	}
-	if s.PreferredAudioLanguages != nil {
-		out = append(out, fieldAudioLanguages)
-	}
-	if s.SkipFillerEpisodes != nil {
-		out = append(out, fieldSkipFiller)
-	}
-	if s.TimeZone != nil {
-		out = append(out, fieldTimeZone)
-	}
-	return out
-}
-
-// without is the seeding with the received fields no longer pending (nil when none is left).
-func (s *tvSeeding) without(received []string) *tvSeeding {
-	if s == nil {
-		return nil
-	}
-	next := &tvSeeding{Since: s.Since}
-	for _, f := range s.Pending {
-		if !slices.Contains(received, f) {
-			next.Pending = append(next.Pending, f)
-		}
-	}
-	if len(next.Pending) == 0 {
-		return nil
-	}
-	return next
+	return before
 }
 
 // clearDeviceCopies removes the shared values from the device sections.

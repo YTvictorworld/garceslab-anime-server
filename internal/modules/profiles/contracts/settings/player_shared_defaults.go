@@ -1,11 +1,11 @@
 package settings
 
-// Garceslab Anime (#393, reviews of #396): the values the TV app and the web player use when
-// nobody chose one, per device. Both apps seeded a profile with their whole snapshot, defaults
-// included, so a copy equal to one of its own device's defaults is not a choice anybody made.
-// player_shared.go ranks the values: a real choice (2) over the current default (1) over a
-// previous default (0). A value is ranked against the defaults of the device it came from: the
-// TV's hand-typed "eng" is a real choice even though "eng" was once a web default.
+// Garceslab Anime (#393): the values the TV app and the web player used when nobody chose one.
+// Both apps seeded a profile with their whole snapshot, defaults included, so when old data is
+// moved to the shared section (player_shared.go) a copy equal to a default is not a choice
+// anybody made. The values are ranked: a real choice (2) over a current default (1) over a
+// previous default (0), against every device's lists (old data doesn't say which device a value
+// came from last).
 
 import "strings"
 
@@ -51,22 +51,12 @@ func webAudioDefaults() defaultLists {
 	}
 }
 
-// listsFor are the defaults a value from origin is ranked against: its device's; a value a new
-// client wrote ("shared") is a default only when it is a current default of either device; a value
-// of unknown origin (saved before origins were kept) against every list.
-func listsFor(origin string, tv, web defaultLists) defaultLists {
-	switch origin {
-	case originTV:
-		return tv
-	case originWeb:
-		return web
-	case originShared:
-		return defaultLists{current: append(append([]string{}, tv.current...), web.current...)}
-	default:
-		return defaultLists{
-			current:  append(append([]string{}, tv.current...), web.current...),
-			previous: append(append([]string{}, tv.previous...), web.previous...),
-		}
+// allLists are every device's defaults: old data doesn't say which device a value came from
+// last, so a value equal to any device's default counts as that default.
+func allLists(tv, web defaultLists) defaultLists {
+	return defaultLists{
+		current:  append(append([]string{}, tv.current...), web.current...),
+		previous: append(append([]string{}, tv.previous...), web.previous...),
 	}
 }
 
@@ -103,12 +93,12 @@ func (d defaultLists) rank(v string) int {
 	}
 }
 
-func rankSubtitleLanguages(origin string) func(string) int {
-	return listsFor(origin, tvSubtitleDefaults(), webSubtitleDefaults()).rank
+func rankSubtitleLanguages(v string) int {
+	return allLists(tvSubtitleDefaults(), webSubtitleDefaults()).rank(v)
 }
 
-func rankAudioLanguages(origin string) func(string) int {
-	return listsFor(origin, tvAudioDefaults(), webAudioDefaults()).rank
+func rankAudioLanguages(v string) int {
+	return allLists(tvAudioDefaults(), webAudioDefaults()).rank(v)
 }
 
 func rankSkipFiller(v bool) int {

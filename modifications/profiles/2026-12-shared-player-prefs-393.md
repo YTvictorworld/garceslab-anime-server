@@ -9,9 +9,10 @@ Files: `internal/modules/profiles/contracts/settings/`, `internal/modules/profil
   profile's player preferences had one section per device (`tv`, `web`). Four settings are now
   kept once per profile in a `shared` section and apply on both: the subtitle and audio
   languages, "Skip filler and recaps" and the time zone (TV field names). A profile saved before
-  gets them from the device sections (a real choice over an app's current default over a previous
+  gets them once from the device sections (a real choice over a current default over a previous
   one, `player_shared_defaults.go`, then the TV's copy); when read, the `tv` section carries a
-  copy for TV apps that read only `tv`, and a TV's first copy of each field is told apart; values older TV apps and old web tabs still write in their own section
+  copy for TV apps that read only `tv`; an older TV's first copy of a field only fills a missing
+  shared value; values older TV apps and old web tabs still write in their own section
   change the shared value when they really changed. The subtitle-aware
   auto-select (`internal/core/profiles.go`) and the subtitle translation
   (`internal/host/subtranslate.go`) read the shared languages. Tests in

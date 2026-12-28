@@ -80291,17 +80291,6 @@
         "required": false,
         "public": true,
         "comments": []
-      },
-      {
-        "name": "internal",
-        "jsonName": "",
-        "goType": "playerPrefsInternal",
-        "typescriptType": "playerPrefsInternal",
-        "usedTypescriptType": "playerPrefsInternal",
-        "usedStructName": "modules/profiles/contracts/settings.playerPrefsInternal",
-        "required": true,
-        "public": false,
-        "comments": []
       }
     ],
     "comments": [
