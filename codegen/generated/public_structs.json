@@ -66015,6 +66015,51 @@
     "comments": []
   },
   {
+    "filepath": "../internal/modules/playback/application/debridstream/stream_events.go",
+    "filename": "stream_events.go",
+    "name": "NativePlayerSubtitleTranslationPayload",
+    "formattedName": "DebridClient_NativePlayerSubtitleTranslationPayload",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SubtitleTranslation",
+        "jsonName": "subtitleTranslation",
+        "goType": "any",
+        "typescriptType": "DebridClient_any",
+        "usedTypescriptType": "DebridClient_any",
+        "usedStructName": "modules/playback/application/debridstream.any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " NativePlayerSubtitleTranslationPayload is the native-player-subtitle-translation event: the",
+      " translation state of the file the browser's player (the built-in player) plays, which never sees",
+      " the external player link payload. Only the client that started the stream receives it; it names",
+      " the episode, so a late answer for an earlier episode is ignored. Never the link nor the debrid",
+      " service: the state is subtranslate.JobStatus."
+    ]
+  },
+  {
     "filepath": "../internal/modules/playback/application/manualtracking/manualtracking.go",
     "filename": "manualtracking.go",
     "name": "Ports",

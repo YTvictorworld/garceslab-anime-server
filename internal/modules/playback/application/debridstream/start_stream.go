@@ -711,6 +711,13 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				failedLate()
 				return
 			}
+			// Garceslab Anime: the browser's player learns the file's subtitle translation (it
+			// never gets the external player link payload), in the background.
+			s.repository.sendNativeSubtitleTranslation(subtranslate.FileRequest{
+				ProfileID: profileID, ClientID: opts.ClientId, Provider: fileEvent.Provider,
+				InfoHash: fileEvent.InfoHash, FileID: fileId, FilePath: filepath,
+				MediaID: opts.MediaId, Episode: opts.EpisodeNumber, Position: -1,
+			})
 		}
 
 		go func() {

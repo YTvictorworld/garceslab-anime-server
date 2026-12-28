@@ -42,6 +42,9 @@ type tunables struct {
 	// subtitleStatus bounds the wait for the translation state of the external player link
 	// (subtitleStatusTimeout).
 	subtitleStatus time.Duration
+	// nativeSubtitleStatus bounds the wait for the translation state sent to the browser's player
+	// (nativeSubtitleStatusTimeout).
+	nativeSubtitleStatus time.Duration
 }
 
 const defaultDownloadAttempts = 3
@@ -108,4 +111,11 @@ func (t tunables) subtitleStatusTimeout() time.Duration {
 		return t.subtitleStatus
 	}
 	return subtitleStatusTimeout
+}
+
+func (t tunables) nativeSubtitleStatusTimeout() time.Duration {
+	if t.nativeSubtitleStatus > 0 {
+		return t.nativeSubtitleStatus
+	}
+	return nativeSubtitleStatusTimeout
 }
