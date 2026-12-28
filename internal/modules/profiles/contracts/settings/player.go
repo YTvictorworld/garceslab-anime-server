@@ -61,10 +61,14 @@ type WebPlayerPrefs struct {
 }
 
 // PlayerPrefs is profile_settings.value.player.
+// Shared: the settings the TV and the web share (#393, player_shared.go). The stored TV section
+// keeps what the TV sent; read through Resolved, it carries a copy of the shared values for the
+// TV apps that read only `tv`.
 type PlayerPrefs struct {
-	TV        *TVPlayerPrefs  `json:"tv,omitempty"`
-	Web       *WebPlayerPrefs `json:"web,omitempty"`
-	UpdatedAt int64           `json:"updatedAt,omitempty"`
+	Shared    *SharedPlayerPrefs `json:"shared,omitempty"`
+	TV        *TVPlayerPrefs     `json:"tv,omitempty"`
+	Web       *WebPlayerPrefs    `json:"web,omitempty"`
+	UpdatedAt int64              `json:"updatedAt,omitempty"`
 }
 
 const maxPrefString = 200
@@ -138,6 +142,9 @@ func (p *PlayerPrefs) Validate() error {
 	if p == nil {
 		return nil
 	}
+	if err := p.Shared.validate(); err != nil {
+		return err
+	}
 	if t := p.TV; t != nil {
 		for _, err := range []error{
 			checkString("tv.preferredAudioLanguages", t.PreferredAudioLanguages),
@@ -183,16 +190,33 @@ func ParsePlayerPrefs(raw json.RawMessage) (*PlayerPrefs, error) {
 }
 
 // PlayerPrefsPatch is a partial update: a section that is sent replaces the
-// fields it contains (TV: the non-null fields; web: videoCore/mediaCore as a
-// whole, timeZone when sent), `"tv": null` / `"web": null` clears that section.
+// fields it contains (shared and TV: the non-null fields; web: videoCore/mediaCore
+// as a whole, timeZone when sent), `"tv": null` / `"web": null` clears that
+// section, `"shared": null` clears the shared settings everywhere. The shared
+// settings sent in a device section follow the rules in player_shared.go.
 type PlayerPrefsPatch map[string]json.RawMessage
 
-// Apply returns cur with the patch applied.
+// Apply returns cur with the patch applied and its shared section resolved, in the stored form:
+// the TV section holds what the TV sent (Resolved adds the shared values to it for reading).
 func (patch PlayerPrefsPatch) Apply(cur *PlayerPrefs) (*PlayerPrefs, error) {
 	next := cur.clonePrefs()
+	next.resolveShared()
+	var before SharedPlayerPrefs
+	if next.Shared != nil {
+		before = *next.Shared
+	}
+	var shared sharedPatch
 	for key, raw := range patch {
 		isNull := string(bytes.TrimSpace(raw)) == "null"
 		switch key {
+		case "shared":
+			if isNull {
+				shared.clear = true
+				continue
+			}
+			if err := strictUnmarshal(raw, &shared.explicit); err != nil {
+				return nil, fmt.Errorf("%w: player.shared: %v", ErrInvalidSetting, err)
+			}
 		case "tv":
 			if isNull {
 				next.TV = nil
@@ -202,10 +226,15 @@ func (patch PlayerPrefsPatch) Apply(cur *PlayerPrefs) (*PlayerPrefs, error) {
 			if err := strictUnmarshal(withoutRetiredTVKeys(raw), &in); err != nil {
 				return nil, fmt.Errorf("%w: player.tv: %v", ErrInvalidSetting, err)
 			}
+			// Whether this is an older TV app's first copy (player_shared.go), from what the
+			// stored section had before this request.
+			shared.tvFirstCopy = !tvHasSettingsBesidesTimeZone(next.TV)
+			shared.tvFirstZone = next.TV == nil || next.TV.TimeZone == nil
 			if next.TV == nil {
 				next.TV = &TVPlayerPrefs{}
 			}
 			mergeTV(next.TV, &in)
+			shared.tv = tvShared(&in)
 		case "web":
 			if isNull {
 				next.Web = nil
@@ -215,6 +244,7 @@ func (patch PlayerPrefsPatch) Apply(cur *PlayerPrefs) (*PlayerPrefs, error) {
 			if err := strictUnmarshal(raw, &in); err != nil {
 				return nil, fmt.Errorf("%w: player.web: %v", ErrInvalidSetting, err)
 			}
+			shared.web = webSharedChanges(&in, webShared(next.Web), before)
 			if next.Web == nil {
 				next.Web = &WebPlayerPrefs{}
 			}
@@ -231,6 +261,7 @@ func (patch PlayerPrefsPatch) Apply(cur *PlayerPrefs) (*PlayerPrefs, error) {
 			return nil, fmt.Errorf("%w: unknown player section %q", ErrInvalidSetting, key)
 		}
 	}
+	shared.apply(next, before)
 	if err := next.Validate(); err != nil {
 		return nil, err
 	}

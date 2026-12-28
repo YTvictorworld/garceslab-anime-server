@@ -88,7 +88,7 @@ func (h *Handler) respondMyProfileSettings(c echo.Context, p *profiles.Profile) 
 	}
 	enabled, action := st.MarkWatching()
 	return httpx.Data(c, &ProfileSettingsResponse{
-		Profile:             st,
+		Profile:             st.ForClients(),
 		Effective:           h.settings.Effective(global, st),
 		MarkWatchingOnStart: enabled,
 		CompletedAction:     action,
@@ -131,6 +131,9 @@ func (h *Handler) HandlePatchMyProfileSettings(c echo.Context) error {
 		case "library", "anilist", "markWatchingOnStart", "completedAction", "player":
 		default:
 			return httpx.StatusError(c, http.StatusBadRequest, fmt.Errorf("%w: unknown field %q", settings.ErrInvalidSetting, k))
+		}
+		if k == "player" {
+			v = settings.WithoutPlayerBookkeeping(v)
 		}
 		if string(v) == "null" {
 			delete(merged, k)

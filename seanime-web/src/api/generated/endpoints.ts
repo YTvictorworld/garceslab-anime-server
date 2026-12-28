@@ -2317,8 +2317,8 @@ export const API_ENDPOINTS = {
     PROFILES_PLAYER: {
         /**
          *  @description
-         *  Route returns the current profile's player preferences (one section per client: tv, web).
-         *  Empty sections mean the profile has not saved any yet: the client keeps its local values.
+         *  Route returns the current profile's player preferences: shared (the settings the TV and the web share) and one section per client (tv, web).
+         *  Empty sections mean the profile has not saved any yet: the client keeps its local values. "shared" holds the subtitle and audio languages, skip filler and recaps, and the time zone; a profile saved before it gets them from the device sections (a real choice over an app's default, then the TV's copy). When the profile has a tv section, it is returned with a copy of the shared values for older TV apps. A profile without shared values answers "shared": {}.
          */
         GetMyPlayerPrefs: {
             key: "PROFILES-PLAYER-get-my-player-prefs",
@@ -2328,7 +2328,7 @@ export const API_ENDPOINTS = {
         /**
          *  @description
          *  Route updates the current profile's player preferences.
-         *  Only the sections and fields sent change. "tv": the fields sent replace the saved ones. "web": videoCore and mediaCore are replaced as a whole. A section set to null is cleared.
+         *  Only the sections and fields sent change. "shared" and "tv": the fields sent replace the saved ones. "web": videoCore and mediaCore are replaced as a whole. A section set to null is cleared ("shared": null clears the shared settings everywhere). "shared" wins over the copies of its fields in "tv" and "web", which still change the shared value for older clients when they differ from it.
          */
         PatchMyPlayerPrefs: {
             key: "PROFILES-PLAYER-patch-my-player-prefs",

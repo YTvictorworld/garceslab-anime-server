@@ -23,6 +23,7 @@ import (
 	playback "seanime/internal/modules/playback/contracts"
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/profiles/contracts/sessions"
+	"seanime/internal/modules/profiles/contracts/settings"
 	"seanime/internal/player"
 	"seanime/internal/profiles/metadata"
 	"seanime/internal/releases/localfile"
@@ -199,27 +200,17 @@ func NewProfilesRuntime(parts *ProfilesParts, client anilist.AnilistClient,
 		}
 		return p, true
 	}
-	// Subtitle-aware debrid auto-select: the TV player languages of the profile that asked.
+	// Subtitle-aware debrid auto-select: the player languages of the profile that asked.
 	rt.trackPreference = func(ctx context.Context) (string, string, string, bool) {
 		pid := profiles.IDFromContext(ctx)
 		if pid <= 0 {
 			return "", "", "", false
 		}
 		prefs, err := rt.Settings.PlayerPrefs(ctx, pid)
-		if err != nil || prefs == nil || prefs.TV == nil {
+		if err != nil {
 			return "", "", "", false
 		}
-		deref := func(v *string) string {
-			if v == nil {
-				return ""
-			}
-			return *v
-		}
-		tv := prefs.TV
-		if tv.PreferredSubtitleLanguages == nil && tv.PreferredAudioLanguages == nil {
-			return "", "", "", false
-		}
-		return deref(tv.PreferredSubtitleLanguages), deref(tv.PreferredAudioLanguages), deref(tv.IgnoredSubtitleLabels), true
+		return trackPreferenceOf(prefs)
 	}
 	// Torrent auto-selection during a stream start uses the lane owner's profile.
 	db_bridge.ProfileAutoSelectHook = func() (*anime.AutoSelectProfile, bool) {
@@ -596,4 +587,28 @@ func (a *App) ServerAccountAnimeCollection(ctx context.Context) (*anilist.AnimeC
 		}
 	}
 	return nil, "", lists.ErrNothingToImport
+}
+
+// trackPreferenceOf is a profile's language preference for the subtitle-aware auto-select: the
+// subtitle and audio languages shared by the TV and the web (#393) and the TV's ignored subtitle
+// labels; ok is false when the profile has no languages of its own.
+func trackPreferenceOf(prefs *settings.PlayerPrefs) (subs, audio, ignored string, ok bool) {
+	if prefs == nil {
+		return "", "", "", false
+	}
+	prefs = prefs.Resolved()
+	sh := prefs.Shared
+	if sh == nil || (sh.PreferredSubtitleLanguages == nil && sh.PreferredAudioLanguages == nil) {
+		return "", "", "", false
+	}
+	deref := func(v *string) string {
+		if v == nil {
+			return ""
+		}
+		return *v
+	}
+	if prefs.TV != nil {
+		ignored = deref(prefs.TV.IgnoredSubtitleLabels)
+	}
+	return deref(sh.PreferredSubtitleLanguages), deref(sh.PreferredAudioLanguages), ignored, true
 }

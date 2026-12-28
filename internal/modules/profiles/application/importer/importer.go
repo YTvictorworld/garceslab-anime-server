@@ -78,7 +78,7 @@ func BuildExport(ctx context.Context, store SettingsReader, p lists.ProfileList,
 	if err != nil {
 		return nil, err
 	}
-	out.Settings = st
+	out.Settings = st.ForClients()
 	out.Theme = store.RawTheme(ctx, pid)
 	out.Autoselect = store.RawAutoSelect(ctx, pid)
 

@@ -17,9 +17,9 @@ import (
 // read (default 4; 0 turns the subtitle-aware step off).
 const ProbeTopEnvVar = "SEANIME_AUTOSELECT_PROBE_TOP"
 
-// SetTrackPreference sets the profiles-hook that returns the TV player's language settings of
-// the profile in ctx: preferred subtitle and audio languages and the subtitle labels to ignore
-// (comma-separated, as the TV stores them); ok is false when the profile has none of its own.
+// SetTrackPreference sets the profiles-hook that returns the player language settings of the
+// profile in ctx: preferred subtitle and audio languages (shared by the TV and the web, #393) and
+// the TV's subtitle labels to ignore (comma-separated, as the TV stores them); ok is false when the profile has none of its own.
 // It was the package variable TrackPreferenceCtxHook until the playback module (S-15 (b)).
 func (r *Repository) SetTrackPreference(f TrackPreferenceFunc) {
 	if f == nil {
@@ -45,7 +45,7 @@ func probeTopN() int {
 	return n
 }
 
-// trackPreference is the requesting profile's preference: its TV player
+// trackPreference is the requesting profile's preference: its player language
 // settings, else the auto-select profile's preferred languages (as subtitle
 // languages, Japanese left out).
 func (r *Repository) trackPreference(ctx context.Context, profile *anime.AutoSelectProfile) releases.TrackPreference {

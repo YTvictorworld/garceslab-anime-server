@@ -4951,8 +4951,12 @@ export type ViewerTracking = {
  * - Package: modules/profiles/contracts/settings
  * @description
  *  PlayerPrefs is profile_settings.value.player.
+ *  Shared: the settings the TV and the web share (#393, player_shared.go). The stored TV section
+ *  keeps what the TV sent; read through Resolved, it carries a copy of the shared values for the
+ *  TV apps that read only `tv`.
  */
 export type PlayerPrefs = {
+    shared?: SharedPlayerPrefs
     tv?: TVPlayerPrefs
     web?: WebPlayerPrefs
     updatedAt?: number
@@ -4998,6 +5002,25 @@ export type ProfileSettings = {
     markWatchingOnStart?: boolean
     completedAction?: string
     player?: Record<string, any>
+}
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/settings/player_shared.go
+ * - Filename: player_shared.go
+ * - Package: modules/profiles/contracts/settings
+ * @description
+ *  SharedPlayerPrefs are the player preferences of a profile that apply on the TV and the web.
+ *  Every field is optional: nil = not saved yet (the device's own value or default). The names and
+ *  formats are the TV's: PreferredSubtitleLanguages and PreferredAudioLanguages are comma-separated
+ *  language lists in order of preference ("es-419,spa,es,eng"); SkipFillerEpisodes makes "next
+ *  episode" jump over filler and recap episodes; TimeZone is an IANA name ("America/Santo_Domingo")
+ *  or "" for automatic, the device's own zone.
+ */
+export type SharedPlayerPrefs = {
+    preferredSubtitleLanguages?: string
+    preferredAudioLanguages?: string
+    skipFillerEpisodes?: boolean
+    timeZone?: string
 }
 
 /**

@@ -1,6 +1,7 @@
 package host
 
 import (
+	"encoding/json"
 	"net/http"
 	"testing"
 
@@ -53,6 +54,60 @@ func TestPlayerPrefsEndpointsArePerProfile(t *testing.T) {
 	code, res = env.call("GET", "/api/v1/profiles/me/player-prefs", "tv", tokA, nil)
 	require.Equal(t, 200, code, res)
 	assert.Equal(t, false, dataMap(t, res)["tv"].(map[string]any)["autoNextEpisode"])
+}
+
+// #393: the subtitle and audio languages, "skip filler" and the time zone are shared by the TV
+// and the web, through the endpoints: a profile saved before keeps its values, a TV app that only
+// knows its own section reads and changes them, the web reads and writes `shared`.
+func TestPlayerPrefsSharedBetweenTVAndWeb(t *testing.T) {
+	env, _ := newM2Env(t)
+	ana, tvTok := env.session("Ana", "tv")
+	webSess, err := env.svc.Select(t.Context(), ana.ID, "", "web", "web")
+	require.NoError(t, err)
+	webTok := webSess.ProfileToken
+
+	// Saved before the shared section (the raw value, as an old server stored it).
+	code, res := env.call("PATCH", "/api/v1/profiles/me/settings", "tv", tvTok, map[string]any{"player": map[string]any{
+		"tv":  map[string]any{"preferredSubtitleLanguages": "deu", "speed": 1.5},
+		"web": map[string]any{"videoCore": map[string]any{"preferredSubtitleLanguage": "spa", "preferredAudioLanguage": "jpn"}, "mediaCore": map[string]any{"skipFillerEpisodes": true}, "timeZone": "Europe/Madrid"},
+	}})
+	require.Equal(t, 200, code, res)
+	code, res = env.call("GET", "/api/v1/profiles/me/player-prefs", "web", webTok, nil)
+	require.Equal(t, 200, code, res)
+	got := dataMap(t, res)
+	assert.Equal(t, map[string]any{"preferredSubtitleLanguages": "deu", "preferredAudioLanguages": "jpn", "skipFillerEpisodes": true, "timeZone": "Europe/Madrid"}, got["shared"], "the TV's copy first, then the web's")
+	tv := got["tv"].(map[string]any)
+	assert.Equal(t, "jpn", tv["preferredAudioLanguages"], "the TV section carries the shared values")
+	assert.Equal(t, 1.5, tv["speed"])
+
+	// An old TV app changes the subtitle languages in its own section: the web sees it in shared.
+	code, res = env.call("PATCH", "/api/v1/profiles/me/player-prefs", "tv", tvTok, map[string]any{"tv": map[string]any{"preferredSubtitleLanguages": "es-419,spa"}})
+	require.Equal(t, 200, code, res)
+	code, res = env.call("GET", "/api/v1/profiles/me/player-prefs", "web", webTok, nil)
+	require.Equal(t, 200, code, res)
+	assert.Equal(t, "es-419,spa", dataMap(t, res)["shared"].(map[string]any)["preferredSubtitleLanguages"])
+
+	// The web writes shared: the TV section (all an old TV app reads) follows.
+	code, res = env.call("PATCH", "/api/v1/profiles/me/player-prefs", "web", webTok, map[string]any{"shared": map[string]any{"skipFillerEpisodes": false, "timeZone": ""}})
+	require.Equal(t, 200, code, res)
+	code, res = env.call("GET", "/api/v1/profiles/me/player-prefs", "tv", tvTok, nil)
+	require.Equal(t, 200, code, res)
+	tv = dataMap(t, res)["tv"].(map[string]any)
+	assert.Equal(t, false, tv["skipFillerEpisodes"])
+	assert.Equal(t, "", tv["timeZone"])
+	assert.Equal(t, "es-419,spa", tv["preferredSubtitleLanguages"])
+
+	code, res = env.call("PATCH", "/api/v1/profiles/me/player-prefs", "web", webTok, map[string]any{"shared": map[string]any{"subtitleFontSize": 40}})
+	assert.Equal(t, http.StatusBadRequest, code, res, "only the four shared settings are accepted in shared")
+
+	// The server's bookkeeping for the shared section never reaches a client.
+	for _, path := range []string{"/api/v1/profiles/me/player-prefs", "/api/v1/profiles/me/settings"} {
+		code, res = env.call("GET", path, "tv", tvTok, nil)
+		require.Equal(t, 200, code, res)
+		data, err := json.Marshal(res)
+		require.NoError(t, err)
+		assert.NotContains(t, string(data), "garceslabInternal", path)
+	}
 }
 
 // Phase 4: exports and imports are in the profile audit log, with the actor.

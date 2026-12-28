@@ -68,9 +68,9 @@ type playerPrefsReader interface {
 	PlayerPrefs(ctx context.Context, profileID int64) (*settings.PlayerPrefs, error)
 }
 
-// subtranslatePrefs reads a profile's TV player preferences: automatic translation on/off (the
-// only translation choice of a profile), the subtitle languages and labels, the auto skip of the
-// opening.
+// subtranslatePrefs reads a profile's player preferences: automatic translation on/off (the
+// only translation choice of a profile), the subtitle languages (shared by the TV and the web) and
+// the TV's ignored labels, the auto skip of the opening.
 type subtranslatePrefs struct{ store playerPrefsReader }
 
 func (p subtranslatePrefs) Prefs(ctx context.Context, profileID int64) (subtranslate.PrefsValues, error) {
@@ -79,17 +79,20 @@ func (p subtranslatePrefs) Prefs(ctx context.Context, profileID int64) (subtrans
 		return subtranslate.PrefsValues{}, err
 	}
 	var v subtranslate.PrefsValues
-	if prefs == nil || prefs.TV == nil {
+	if prefs == nil {
 		return v, nil
 	}
-	tv := prefs.TV
-	v.AutoTranslate = tv.AutoTranslateSubtitles
-	v.AutoSkipOpening = tv.AutoSkipOpEd
-	if tv.IgnoredSubtitleLabels != nil {
-		v.IgnoredLabels = *tv.IgnoredSubtitleLabels
+	// The subtitle languages are shared by the TV and the web (#393).
+	prefs = prefs.Resolved()
+	if sh := prefs.Shared; sh != nil && sh.PreferredSubtitleLanguages != nil {
+		v.SubtitleLanguages = *sh.PreferredSubtitleLanguages
 	}
-	if tv.PreferredSubtitleLanguages != nil {
-		v.SubtitleLanguages = *tv.PreferredSubtitleLanguages
+	if tv := prefs.TV; tv != nil {
+		v.AutoTranslate = tv.AutoTranslateSubtitles
+		v.AutoSkipOpening = tv.AutoSkipOpEd
+		if tv.IgnoredSubtitleLabels != nil {
+			v.IgnoredLabels = *tv.IgnoredSubtitleLabels
+		}
 	}
 	return v, nil
 }

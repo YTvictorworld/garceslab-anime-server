@@ -224,9 +224,10 @@ func TestPlayerPrefsTimeZone(t *testing.T) {
 	assert.Contains(t, string(data), `"timeZone":""`)
 }
 
-// The web app's time zone choice (Garceslab Anime) follows the profile in the web section, apart
-// from the TV's: sending it keeps the web player's settings, sending those keeps it, a name that
-// can't be a zone is refused, and "" (automatic, the browser's zone) is stored.
+// The web app's time zone choice (Garceslab Anime) follows the profile in the web section:
+// sending it keeps the web player's settings, sending those keeps it, a name that can't be a zone
+// is refused, and "" (automatic, the browser's zone) is stored. Since #393 the time zone is shared
+// with the TV: an older web page that still sends web.timeZone changes the TV's too.
 func TestPlayerPrefsWebTimeZone(t *testing.T) {
 	s, ana, bruno := newPlayerTestStore(t)
 	ctx := context.Background()
@@ -238,7 +239,8 @@ func TestPlayerPrefsWebTimeZone(t *testing.T) {
 	require.NotNil(t, got.Web.TimeZone)
 	assert.Equal(t, "America/Santo_Domingo", *got.Web.TimeZone)
 	assert.JSONEq(t, `{"a": 1}`, string(got.Web.VideoCore), "the web player's settings are kept")
-	assert.Equal(t, "America/Adak", *got.TV.TimeZone, "the TV's choice is its own")
+	assert.Equal(t, "America/Santo_Domingo", *got.TV.TimeZone, "the time zone is shared with the TV (#393)")
+	assert.Equal(t, "America/Santo_Domingo", *got.Shared.TimeZone)
 
 	got, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"web": {"mediaCore": {"volume": 0.5}}}`))
 	require.NoError(t, err)
@@ -303,4 +305,34 @@ func TestPlayerPrefsTranslation(t *testing.T) {
 		_, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, bad))
 		assert.ErrorIs(t, err, ErrInvalidSetting, bad)
 	}
+}
+
+// A profile saved before the shared section (#393) reads its shared settings from the device
+// sections; reading doesn't write, and the next patch stores them.
+func TestPlayerPrefsSharedFromOldData(t *testing.T) {
+	s, ana, _ := newPlayerTestStore(t)
+	ctx := context.Background()
+	old := json.RawMessage(`{"tv": {"preferredSubtitleLanguages": "eng", "speed": 1.5}, "web": {"videoCore": {"preferredAudioLanguage": "jpn"}, "mediaCore": {"skipFillerEpisodes": true}, "timeZone": "Europe/Madrid"}}`)
+	require.NoError(t, s.Save(ctx, ana, &ProfileSettings{Player: old}))
+
+	got, err := s.PlayerPrefs(ctx, ana)
+	require.NoError(t, err)
+	require.NotNil(t, got.Shared)
+	assert.Equal(t, "eng", *got.Shared.PreferredSubtitleLanguages)
+	assert.Equal(t, "jpn", *got.Shared.PreferredAudioLanguages)
+	assert.True(t, *got.Shared.SkipFillerEpisodes)
+	assert.Equal(t, "Europe/Madrid", *got.Shared.TimeZone)
+	assert.Equal(t, "jpn", *got.TV.PreferredAudioLanguages, "the TV section carries the shared values")
+	st, err := s.Get(ctx, ana)
+	require.NoError(t, err)
+	assert.JSONEq(t, string(old), string(st.Player), "reading doesn't write")
+
+	_, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"tv": {"speed": 2}}`))
+	require.NoError(t, err)
+	st, err = s.Get(ctx, ana)
+	require.NoError(t, err)
+	stored, err := contractsettings.ParsePlayerPrefs(st.Player)
+	require.NoError(t, err)
+	require.NotNil(t, stored.Shared, "the next patch stores the shared values")
+	assert.Equal(t, "Europe/Madrid", *stored.Shared.TimeZone)
 }

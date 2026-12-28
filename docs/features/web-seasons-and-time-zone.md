@@ -46,11 +46,13 @@ its time), the Discover page's airing schedule, the anime page's "Episode N in 3
   Automatic if they can't be read); a zone picked while they load is kept and saved. A server
   without profiles keeps the choice in the browser's localStorage instead, read when the app
   starts.
-- The choice follows the **profile**: it is saved in the profile's web player preferences
-  (`web.timeZone` of `PATCH /api/v1/profiles/me/player-prefs`, an IANA name such as
-  `America/Santo_Domingo`, or `""` for Automatic), so another browser signed into the same
-  profile uses it too. A profile without a choice starts on Automatic. The TV keeps its own
-  choice (`tv.timeZone`).
+- The choice follows the **profile**, on the TV too: it is one of the player settings the TV
+  and the web share (`shared.timeZone` of `PATCH /api/v1/profiles/me/player-prefs`, an IANA
+  name such as `America/Santo_Domingo`, or `""` for Automatic; see
+  [Shared player preferences](profiles.md#shared-player-preferences)), so another browser or
+  the TV signed into the same profile uses it too. A profile without a choice starts on
+  Automatic. (Before #393 it was `web.timeZone`, apart from the TV's `tv.timeZone`; a profile
+  saved then keeps its zone, the TV's first.)
 - The server checks only that the value looks like a zone name; a zone the browser doesn't know
   is ignored (times use the browser's zone, and Settings says so).
 
@@ -58,7 +60,7 @@ Code: `seanime-web/src/lib/time-zone/time-zone.ts` (tests in `time-zone.test.ts`
 setting in `seanime-web/src/lib/time-zone/profile-time-zone.ts` (tests in
 `profile-time-zone.test.ts`), `use-app-time-zone.ts` and
 `seanime-web/src/app/(main)/_features/profiles/profile-player-prefs-sync.tsx`; the server side
-in `internal/modules/profiles/contracts/settings/player.go`.
+in `internal/modules/profiles/contracts/settings/player.go` and `player_shared.go`.
 
 ## Upcoming episodes
 

@@ -1,3 +1,4 @@
+import { withProfileTabs } from "@/lib/storage/other-tabs"
 import { atomWithStorage } from "jotai/utils"
 
 export interface MediaCorePreferences {
@@ -34,7 +35,8 @@ export const mediaCoreDefaultPreferences: MediaCorePreferences = {
     skipFillerEpisodes: false,
 }
 
-const PREFERENCES_KEY = "sea-media-core-preferences"
+export const MEDIA_CORE_PREFERENCES_KEY = "sea-media-core-preferences"
+const PREFERENCES_KEY = MEDIA_CORE_PREFERENCES_KEY
 
 function parsePreferences(value: unknown): MediaCorePreferences | null {
     if (!value || typeof value !== "object") return null
@@ -127,12 +129,13 @@ const customStorage = {
         }
         window.addEventListener("storage", handleStorage)
         return () => window.removeEventListener("storage", handleStorage)
-    }
+    },
 }
 
 export const mediaCorePreferencesAtom = atomWithStorage<MediaCorePreferences>(
     PREFERENCES_KEY,
     mediaCoreDefaultPreferences,
-    customStorage,
+    // Garceslab Anime (#390): with a profile in this tab, only tabs on the same profile are followed.
+    withProfileTabs<MediaCorePreferences, typeof customStorage>(customStorage, parsePreferences),
     { getOnInit: true }
 )
