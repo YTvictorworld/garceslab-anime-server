@@ -36,7 +36,7 @@ func (s *Store) PatchPlayerPrefs(ctx context.Context, profileID int64, patch Pla
 		// Unreadable old data: start again rather than lock the profile out.
 		cur = &PlayerPrefs{}
 	}
-	next, err := patch.Apply(cur)
+	next, err := patch.ApplyAt(cur, s.now())
 	if err != nil {
 		return nil, err
 	}

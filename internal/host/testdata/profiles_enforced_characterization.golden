@@ -1808,7 +1808,9 @@ GET /api/v1/settings -> OK
 
 GET /api/v1/profiles/me/player-prefs -> OK
 {
-  "data": {}
+  "data": {
+    "shared": {}
+  }
 }
 
 PATCH /api/v1/profiles/me/player-prefs -> OK
@@ -1890,7 +1892,9 @@ GET /api/v1/profiles/me/player-prefs -> OK
 
 GET /api/v1/profiles/me/player-prefs -> OK
 {
-  "data": {}
+  "data": {
+    "shared": {}
+  }
 }
 
 GET /api/v1/theme -> OK

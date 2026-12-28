@@ -1,10 +1,11 @@
 package settings
 
 // Garceslab Anime (#393, reviews of #396): the values the TV app and the web player use when
-// nobody chose one. Both apps seeded a profile with their whole snapshot, defaults included, so a
-// copy equal to one of these is not a choice anybody made. player_shared.go ranks the values: a
-// real choice (2) over the current default (1) over a previous default (0), which every profile
-// was seeded with before the current one.
+// nobody chose one, per device. Both apps seeded a profile with their whole snapshot, defaults
+// included, so a copy equal to one of its own device's defaults is not a choice anybody made.
+// player_shared.go ranks the values: a real choice (2) over the current default (1) over a
+// previous default (0). A value is ranked against the defaults of the device it came from: the
+// TV's hand-typed "eng" is a real choice even though "eng" was once a web default.
 
 import "strings"
 
@@ -14,27 +15,59 @@ const (
 	rankRealChoice      = 2
 )
 
-func currentSubtitleLanguageDefaults() []string {
-	return []string{"es-419,spa,es,spanish,eng,en,english"} // TV and web, Spanish first
-}
+type defaultLists struct{ current, previous []string }
 
-func previousSubtitleLanguageDefaults() []string {
-	return []string{
-		"eng,en,english", // TV
-		"en,eng,english", // web (Seanime's)
-		"eng",            // web, upstream until 2025-08
+// Subtitle languages.
+func tvSubtitleDefaults() defaultLists {
+	return defaultLists{
+		current:  []string{"es-419,spa,es,spanish,eng,en,english"},
+		previous: []string{"eng,en,english"}, // before the Spanish-first default
 	}
 }
 
-func currentAudioLanguageDefaults() []string {
-	return []string{
-		"jpn,jp,ja,japanese",  // TV
-		"jpn,jp,jap,japanese", // web
+func webSubtitleDefaults() defaultLists {
+	return defaultLists{
+		current: []string{"es-419,spa,es,spanish,eng,en,english"},
+		previous: []string{
+			"en,eng,english", // 2025-12-05 until the Spanish-first default
+			"en,eng",         // 2025-10-19 to 2025-12-05
+			"eng",            // 2025-08-07 to 2025-10-19
+		},
 	}
 }
 
-func previousAudioLanguageDefaults() []string {
-	return []string{"jpn"} // web, upstream until 2025-12
+// Audio languages.
+func tvAudioDefaults() defaultLists {
+	return defaultLists{current: []string{"jpn,jp,ja,japanese"}}
+}
+
+func webAudioDefaults() defaultLists {
+	return defaultLists{
+		current: []string{"jpn,jp,jap,japanese"},
+		previous: []string{
+			"jpn,jp,jap", // 2025-10-19 to 2025-12
+			"jpn",        // until 2025-10-19
+		},
+	}
+}
+
+// listsFor are the defaults a value from origin is ranked against: its device's; a value a new
+// client wrote ("shared") is a default only when it is a current default of either device; a value
+// of unknown origin (saved before origins were kept) against every list.
+func listsFor(origin string, tv, web defaultLists) defaultLists {
+	switch origin {
+	case originTV:
+		return tv
+	case originWeb:
+		return web
+	case originShared:
+		return defaultLists{current: append(append([]string{}, tv.current...), web.current...)}
+	default:
+		return defaultLists{
+			current:  append(append([]string{}, tv.current...), web.current...),
+			previous: append(append([]string{}, tv.previous...), web.previous...),
+		}
+	}
 }
 
 // normalisedLanguageList compares lists the way the apps do: ignoring case and spaces.
@@ -59,23 +92,23 @@ func isOneOfLists(v string, lists []string) bool {
 	return false
 }
 
-func rankLanguages(v string, current, previous []string) int {
+func (d defaultLists) rank(v string) int {
 	switch {
-	case isOneOfLists(v, current):
+	case isOneOfLists(v, d.current):
 		return rankCurrentDefault
-	case isOneOfLists(v, previous):
+	case isOneOfLists(v, d.previous):
 		return rankPreviousDefault
 	default:
 		return rankRealChoice
 	}
 }
 
-func rankSubtitleLanguages(v string) int {
-	return rankLanguages(v, currentSubtitleLanguageDefaults(), previousSubtitleLanguageDefaults())
+func rankSubtitleLanguages(origin string) func(string) int {
+	return listsFor(origin, tvSubtitleDefaults(), webSubtitleDefaults()).rank
 }
 
-func rankAudioLanguages(v string) int {
-	return rankLanguages(v, currentAudioLanguageDefaults(), previousAudioLanguageDefaults())
+func rankAudioLanguages(origin string) func(string) int {
+	return listsFor(origin, tvAudioDefaults(), webAudioDefaults()).rank
 }
 
 func rankSkipFiller(v bool) int {

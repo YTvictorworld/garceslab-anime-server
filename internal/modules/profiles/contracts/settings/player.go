@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"time"
 )
 
 // TVPlayerPrefs are the TV app's player preferences that follow the profile.
@@ -69,6 +70,10 @@ type PlayerPrefs struct {
 	TV        *TVPlayerPrefs     `json:"tv,omitempty"`
 	Web       *WebPlayerPrefs    `json:"web,omitempty"`
 	UpdatedAt int64              `json:"updatedAt,omitempty"`
+
+	// internal is the shared section's bookkeeping (player_shared_internal.go): stored, never
+	// sent to clients.
+	internal playerPrefsInternal `json:"-"`
 }
 
 const maxPrefString = 200
@@ -199,6 +204,11 @@ type PlayerPrefsPatch map[string]json.RawMessage
 // Apply returns cur with the patch applied and its shared section resolved, in the stored form:
 // the TV section holds what the TV sent (Resolved adds the shared values to it for reading).
 func (patch PlayerPrefsPatch) Apply(cur *PlayerPrefs) (*PlayerPrefs, error) {
+	return patch.ApplyAt(cur, time.Now())
+}
+
+// ApplyAt is Apply at a given time (a TV's first copy is told apart for a short while).
+func (patch PlayerPrefsPatch) ApplyAt(cur *PlayerPrefs, now time.Time) (*PlayerPrefs, error) {
 	next := cur.clonePrefs()
 	next.resolveShared()
 	var before SharedPlayerPrefs
@@ -220,18 +230,26 @@ func (patch PlayerPrefsPatch) Apply(cur *PlayerPrefs) (*PlayerPrefs, error) {
 		case "tv":
 			if isNull {
 				next.TV = nil
+				next.internal.TVSeeding = nil
 				continue
 			}
 			var in TVPlayerPrefs
 			if err := strictUnmarshal(withoutRetiredTVKeys(raw), &in); err != nil {
 				return nil, fmt.Errorf("%w: player.tv: %v", ErrInvalidSetting, err)
 			}
-			shared.tvSaved = tvShared(next.TV)
+			// The TV app sends its whole snapshot (its first copy) when the TV section has none
+			// of its settings; the shared fields of that snapshot not received yet are pending.
+			seeding := next.internal.activeSeeding(now)
+			if !tvHasSyncedSettings(next.TV) {
+				seeding = &tvSeeding{Pending: sharedFields(), Since: now.Unix()}
+			}
+			shared.tvSeeding = seeding
 			if next.TV == nil {
 				next.TV = &TVPlayerPrefs{}
 			}
 			mergeTV(next.TV, &in)
 			shared.tv = tvShared(&in)
+			next.internal.TVSeeding = seeding.without(sentFields(shared.tv))
 		case "web":
 			if isNull {
 				next.Web = nil

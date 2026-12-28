@@ -63,7 +63,8 @@ size and style, volume, speed, quality...) stays per device.
 
 They are the `shared` section of `GET/PATCH /api/v1/profiles/me/player-prefs`. Every field is
 optional (missing = not saved yet: the device keeps its own value or default). A profile with
-none of them has no `shared` key at all (never `"shared": {}`):
+none of them answers `"shared": {}`; the key is always there, so a client can tell the server
+has the section:
 
 ```json
 {
@@ -108,14 +109,21 @@ and `preferredAudioLanguage`, the media core's `skipFillerEpisodes` and the Time
 snapshot, defaults included, so when the two copies disagree:
 
 - the values are ranked: a real choice over an app's **current default** over a **previous
-  default**. Compared ignoring case and spaces:
+  default**, each value against **its own device's** defaults (the TV's hand-typed `eng` is a
+  real choice even though `eng` was once a web default). Compared ignoring case and spaces:
 
-  | Setting | Current defaults | Previous defaults |
-  |---|---|---|
-  | Subtitle languages | `es-419,spa,es,spanish,eng,en,english` (TV and web) | `eng,en,english` (TV), `en,eng,english` (web), `eng` (web, until 2025-08) |
-  | Audio languages | `jpn,jp,ja,japanese` (TV), `jpn,jp,jap,japanese` (web) | `jpn` (web, until 2025-12) |
-  | Skip filler | off | |
-  | Time zone | `""` (Automatic) | |
+  | Setting | Device | Current default | Previous defaults |
+  |---|---|---|---|
+  | Subtitle languages | TV | `es-419,spa,es,spanish,eng,en,english` | `eng,en,english` |
+  | Subtitle languages | web | `es-419,spa,es,spanish,eng,en,english` | `en,eng,english` (2025-12-05 until Spanish first), `en,eng` (2025-10-19 to 2025-12-05), `eng` (2025-08-07 to 2025-10-19) |
+  | Audio languages | TV | `jpn,jp,ja,japanese` | |
+  | Audio languages | web | `jpn,jp,jap,japanese` | `jpn,jp,jap` (2025-10-19 to 2025-12), `jpn` (until 2025-10-19) |
+  | Skip filler | both | off | |
+  | Time zone | both | `""` (Automatic) | |
+
+  The server remembers which device each shared value came from, so a later comparison uses that
+  device's list; a value the current web wrote in `shared` is a default only when it equals a
+  current default;
 
 - between two values of the same rank, the TV's wins: the stored data has no time per device to
   tell which one changed last, and the TV's copy is the one the auto-select and the translation
@@ -129,14 +137,17 @@ Reading never writes; the next save stores the values worked out this way.
   and the answer to a `PATCH`), a profile that has a `tv` section gets the four shared values
   copied into it, so such an app shows the values set on the web;
 - a profile without a `tv` section doesn't get one made up: a TV app joining it sends its own
-  values as its **first copy**, field by field (the TV app sends its snapshot in two requests,
-  the time zone alone, in either order). A field the stored `tv` section has no value of its own
-  for is a first copy: it replaces the shared value only when it ranks higher (above), so its
-  defaults don't replace a web choice and its real choices replace shared defaults. Until it
-  enters the profile again, that TV keeps showing its own values;
-- after its first copy of a field, a value it writes in `tv` changes the shared value when it
-  differs from it (the TV sends only what changed; the same value changes nothing; a change back
-  to a default counts);
+  values as its **first copy** (it does when the `tv` section has none of its settings), in two
+  requests: the time zone alone, in either order. The server notes that the TV is seeding and
+  which shared fields are still to come; those are first copies, for two minutes. A first copy
+  replaces the shared value only when it ranks higher (above), so the TV's defaults don't
+  replace a web choice and its real choices replace shared defaults. Until it enters the profile
+  again, that TV keeps showing its own values. This note is internal: it is never sent to clients
+  (not in the player preferences, the profile settings or the export);
+- any other value it writes in `tv` changes the shared value when it differs from it (the TV
+  sends only what changed; the same value changes nothing; a change back to a default counts).
+  That includes a field a `tv` section saved by an older TV app doesn't have (TV 1.0 had no time
+  zone): such a TV never sends its whole snapshot again, so its change is a real one;
 - in one request, `shared` wins over `tv`, and `tv` over `web`.
 
 **Web pages opened before the update** (a tab not reloaded yet) save `web.videoCore` and

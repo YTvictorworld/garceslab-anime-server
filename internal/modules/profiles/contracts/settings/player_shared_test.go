@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -39,7 +40,7 @@ func TestSharedPlayerPrefsResolvedFromDeviceSections(t *testing.T) {
 	cases := []struct {
 		name, stored, want string
 	}{
-		{"nothing saved", `{}`, `null`},
+		{"nothing saved", `{}`, `{}`},
 		{"tv only", `{"tv": {"preferredSubtitleLanguages": "spa", "preferredAudioLanguages": "jpn", "skipFillerEpisodes": true, "timeZone": "America/Adak", "speed": 2}}`,
 			`{"preferredSubtitleLanguages": "spa", "preferredAudioLanguages": "jpn", "skipFillerEpisodes": true, "timeZone": "America/Adak"}`},
 		{"web only", `{"web": {"videoCore": {"preferredSubtitleLanguage": "es-419,spa", "preferredAudioLanguage": "jpn", "subtitleDelay": 1}, "mediaCore": {"skipFillerEpisodes": true, "volume": 0.3}, "timeZone": ""}}`,
@@ -56,7 +57,7 @@ func TestSharedPlayerPrefsResolvedFromDeviceSections(t *testing.T) {
 			got := parsedPrefs(t, tc.stored).Resolved()
 			assert.JSONEq(t, tc.want, sharedJSON(t, got))
 			require.NoError(t, got.Validate())
-			if got.Shared == nil || parsedPrefs(t, tc.stored).TV == nil {
+			if got.Shared.isEmpty() || parsedPrefs(t, tc.stored).TV == nil {
 				// No TV section is made up for a profile without one.
 				assert.Nil(t, got.TV)
 				return
@@ -73,7 +74,7 @@ func TestSharedPlayerPrefsResolvedFromDeviceSections(t *testing.T) {
 	// A web copy too long to be a valid shared value is skipped.
 	long := strings.Repeat("a", maxPrefString+1)
 	got := parsedPrefs(t, `{"web": {"videoCore": {"preferredSubtitleLanguage": "`+long+`"}}}`).Resolved()
-	assert.Nil(t, got.Shared)
+	assert.True(t, got.Shared.isEmpty())
 
 	// Resolving doesn't touch the stored value it was given.
 	stored := parsedPrefs(t, `{"tv": {"preferredSubtitleLanguages": "spa"}}`)
@@ -204,7 +205,7 @@ func TestSharedPlayerPrefsCleared(t *testing.T) {
 		"web": {"videoCore": {"preferredSubtitleLanguage": "spa", "subtitleDelay": 1}, "mediaCore": {"skipFillerEpisodes": true, "volume": 1}, "timeZone": "Europe/Madrid"}}`)
 	got := applyPatch(t, cur, `{"shared": null}`)
 	assert.Nil(t, got.Shared)
-	assert.Nil(t, got.Resolved().Shared)
+	assert.True(t, got.Resolved().Shared.isEmpty())
 	assert.Nil(t, got.TV.PreferredSubtitleLanguages)
 	assert.Nil(t, got.TV.TimeZone)
 	assert.Equal(t, 2.0, *got.TV.Speed)
@@ -333,10 +334,85 @@ func TestSharedPlayerPrefsDefaultsRanked(t *testing.T) {
 	got = parsedPrefs(t, `{"tv": {"preferredSubtitleLanguages": "`+tvDefaultSubtitles+`"}, "web": {"videoCore": {"preferredSubtitleLanguage": "eng"}}}`).Resolved()
 	assert.Equal(t, tvDefaultSubtitles, *got.Shared.PreferredSubtitleLanguages, "the web's old upstream default (eng) is a default")
 
-	got = parsedPrefs(t, `{"tv": {"preferredAudioLanguages": "jpn"}, "web": {"videoCore": {"preferredAudioLanguage": "spa"}}}`).Resolved()
-	assert.Equal(t, "spa", *got.Shared.PreferredAudioLanguages, "jpn alone was the web's audio default")
+	got = parsedPrefs(t, `{"tv": {"preferredAudioLanguages": "`+tvDefaultAudio+`"}, "web": {"videoCore": {"preferredAudioLanguage": "jpn"}}}`).Resolved()
+	assert.Equal(t, tvDefaultAudio, *got.Shared.PreferredAudioLanguages, "jpn alone was the web's audio default")
 
 	// In a TV's first copy, its current default replaces a shared value that is a previous default.
 	got = applyPatch(t, parsedPrefs(t, `{"shared": {"preferredSubtitleLanguages": "en,eng,english"}}`), `{"tv": {"preferredSubtitleLanguages": "`+tvDefaultSubtitles+`"}}`)
 	assert.Equal(t, tvDefaultSubtitles, *got.Shared.PreferredSubtitleLanguages)
+}
+
+// A TV section saved before a field existed (TV 1.0 had no time zone) is not a first copy of it:
+// newer TV apps see a TV section and never send their whole snapshot again, so their next change
+// of that field is a real change, back to a default included (third review, M-1).
+func TestSharedPlayerPrefsTVSectionWithoutAFieldIsNotSeeding(t *testing.T) {
+	v10 := `{"shared": {"timeZone": "Europe/Madrid"}, "tv": {"preferredSubtitleLanguages": "spa", "speed": 1}}`
+	got := applyPatch(t, parsedPrefs(t, v10), `{"tv": {"timeZone": "America/Adak"}}`)
+	assert.Equal(t, "America/Adak", *got.Shared.TimeZone)
+	got = applyPatch(t, parsedPrefs(t, v10), `{"tv": {"timeZone": ""}}`)
+	assert.Equal(t, "", *got.Shared.TimeZone, "back to Automatic counts")
+}
+
+// The first copy is the TV seeding now: only the fields still pending from that seeding are
+// first copies, and only for a short while. When half of it never arrives, the TV's later changes
+// of those fields count as real changes (third review, M-1).
+func TestSharedPlayerPrefsHalfDoneFirstCopy(t *testing.T) {
+	start := time.Unix(1_800_000_000, 0)
+	stored := parsedPrefs(t, `{"shared": {"preferredSubtitleLanguages": "fra", "timeZone": "Europe/Madrid"}}`)
+	apply := func(cur *PlayerPrefs, js string, at time.Time) *PlayerPrefs {
+		t.Helper()
+		var patch PlayerPrefsPatch
+		require.NoError(t, json.Unmarshal([]byte(js), &patch))
+		next, err := patch.ApplyAt(cur, at)
+		require.NoError(t, err)
+		return next
+	}
+
+	// The time zone request arrives, the rest never does.
+	got := apply(stored, `{"tv": {"timeZone": ""}}`, start)
+	assert.Equal(t, "Europe/Madrid", *got.Shared.TimeZone)
+
+	// Right after, the rest of the snapshot is still a first copy.
+	soon := apply(got, `{"tv": {"preferredSubtitleLanguages": "`+tvDefaultSubtitles+`"}}`, start.Add(5*time.Second))
+	assert.Equal(t, "fra", *soon.Shared.PreferredSubtitleLanguages)
+
+	// Much later, it is a change made on the TV.
+	later := apply(got, `{"tv": {"preferredSubtitleLanguages": "`+tvDefaultSubtitles+`"}}`, start.Add(10*time.Minute))
+	assert.Equal(t, tvDefaultSubtitles, *later.Shared.PreferredSubtitleLanguages)
+
+	// The marker is never shown to clients.
+	data, err := json.Marshal(soon.Resolved())
+	require.NoError(t, err)
+	assert.NotContains(t, string(data), "eeding")
+}
+
+// Default lists are per device: a value is a default only on the device that uses it, so a TV's
+// hand-typed "eng" is a real choice, and so is a web user's "eng" saved by the new web (third
+// review, L-1).
+func TestSharedPlayerPrefsDefaultsPerDevice(t *testing.T) {
+	got := parsedPrefs(t, `{"tv": {"preferredSubtitleLanguages": "eng"}, "web": {"videoCore": {"preferredSubtitleLanguage": "spa"}}}`).Resolved()
+	assert.Equal(t, "eng", *got.Shared.PreferredSubtitleLanguages, "eng isn't a TV default: two real choices, the TV's")
+
+	got = parsedPrefs(t, `{"tv": {"preferredSubtitleLanguages": "deu"}, "web": {"videoCore": {"preferredSubtitleLanguage": "en,eng"}, "mediaCore": {}}}`).Resolved()
+	assert.Equal(t, "deu", *got.Shared.PreferredSubtitleLanguages)
+	got = parsedPrefs(t, `{"tv": {"preferredAudioLanguages": "`+tvDefaultAudio+`"}, "web": {"videoCore": {"preferredAudioLanguage": "jpn,jp,jap"}}}`).Resolved()
+	assert.Equal(t, tvDefaultAudio, *got.Shared.PreferredAudioLanguages, "jpn,jp,jap was a web default")
+
+	// "eng" chosen on the new web stays when a TV's first copy brings its default.
+	cur := applyPatch(t, &PlayerPrefs{}, `{"shared": {"preferredSubtitleLanguages": "eng"}}`)
+	got = applyPatch(t, cur, `{"tv": {"preferredSubtitleLanguages": "`+tvDefaultSubtitles+`", "speed": 1}}`)
+	assert.Equal(t, "eng", *got.Shared.PreferredSubtitleLanguages)
+
+	// A value that came from the web's previous default is still a default against the TV's.
+	cur = applyPatch(t, parsedPrefs(t, `{"web": {"videoCore": {"preferredSubtitleLanguage": "en,eng,english"}}}`), `{"web": {"mediaCore": {"volume": 1}}}`)
+	got = applyPatch(t, cur, `{"tv": {"preferredSubtitleLanguages": "`+tvDefaultSubtitles+`"}}`)
+	assert.Equal(t, tvDefaultSubtitles, *got.Shared.PreferredSubtitleLanguages)
+}
+
+// A profile without shared values answers "shared": {} so clients can tell the server has them
+// (third review, L-3).
+func TestSharedPlayerPrefsEmptyIsAnObject(t *testing.T) {
+	data, err := json.Marshal((&PlayerPrefs{}).Resolved())
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"shared": {}}`, string(data))
 }
