@@ -10,7 +10,7 @@ import (
 func TestANewerStreamOfTheDeviceCancelsTheOlderReadyWork(t *testing.T) {
 	parent, stop := context.WithCancel(context.Background())
 	defer stop()
-	w := newReadyWork(parent)
+	w := newReadyTracker(parent)
 
 	ep3, done3 := w.begin("web")
 	ep4, done4 := w.begin("web")
@@ -54,5 +54,29 @@ func TestANewerStreamOfTheDeviceCancelsTheOlderReadyWork(t *testing.T) {
 	stop()
 	if a.Err() == nil {
 		t.Fatal("the module's stop doesn't end the work")
+	}
+}
+
+// The device leaving the player cancels its running work too (the stream-stopped event, handled
+// before StopWatching in the same loop).
+func TestLeavingThePlayerCancelsTheReadyWork(t *testing.T) {
+	w := newReadyTracker(context.Background())
+	ctx, done := w.begin("web")
+	other, doneOther := w.begin("tv")
+	defer doneOther()
+	w.cancel("web")
+	if ctx.Err() == nil {
+		t.Fatal("the work of a device that left the player goes on")
+	}
+	if other.Err() != nil {
+		t.Fatal("another device's work was cancelled")
+	}
+	done() // ending late is harmless
+	w.cancel("web")
+	w.cancel("")
+	next, doneNext := w.begin("web")
+	defer doneNext()
+	if next.Err() != nil {
+		t.Fatal("a new stream after leaving starts cancelled")
 	}
 }

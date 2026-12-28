@@ -229,6 +229,10 @@ func (s *Service) joinJob(ctx context.Context, j Job, req subtranslate.FileReque
 	now := s.d.Clock.Now()
 	pos := s.startPosition(ctx, req, j)
 	r := JobRequest{JobID: j.ID, ProfileID: req.ProfileID, ClientID: req.ClientID, Reason: reason, Position: pos, Watching: watching, UpdatedAt: now}
+	if watching && ctx.Err() != nil {
+		// Checked again right before the writes: startPosition may have taken a while.
+		return subtranslate.JobStatus{State: stateOf(j.Status), JobID: j.ID, Kind: j.Kind}
+	}
 	if watching && req.ClientID != "" {
 		// One file at a time per device: its requests of other jobs stop watching (also after a
 		// restart), and this one watches.

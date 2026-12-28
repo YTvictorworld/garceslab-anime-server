@@ -163,7 +163,7 @@ func (m *Module) Start(ctx context.Context) error {
 	// The "stream ready" work of each device: a newer stream of the same device cancels the
 	// older one's, so a slow answer for the previous file can't make the device watch it again
 	// (and leave the file it watches now).
-	ready := newReadyWork(runCtx)
+	readyWork := newReadyTracker(runCtx)
 	go func() {
 		defer close(m.done)
 		defer workers.Wait()
@@ -174,7 +174,7 @@ func (m *Module) Start(ctx context.Context) error {
 			case ev := <-readyCh.C():
 				// The playback start asks StreamStatus itself (the payload of the link); this
 				// covers the players that don't: the job starts all the same.
-				parent, done := ready.begin(ev.ClientID)
+				parent, done := readyWork.begin(ev.ClientID)
 				slowFrom(parent, 2*time.Minute, func(ctx context.Context) {
 					defer done()
 					m.service.StreamStatus(ctx, fileRequest(ev))
@@ -187,6 +187,9 @@ func (m *Module) Start(ctx context.Context) error {
 					})
 				}
 			case ev := <-stopped.C():
+				// The device left the player: a header read still running for its stream must
+				// not make it watch that file again afterwards.
+				readyWork.cancel(ev.ClientID)
 				m.service.StopWatching(ev.ClientID)
 			case ev := <-next.C():
 				slow(5*time.Minute, func(ctx context.Context) { m.onNextEpisode(ctx, ev) })
@@ -299,8 +302,8 @@ func envSettings(getenv func(string) string) func(application.StoredSettings) (a
 	}
 }
 
-// readyWork is the running "stream ready" work per device (its cancel).
-type readyWork struct {
+// readyTracker is the running "stream ready" work per device (its cancel).
+type readyTracker struct {
 	parent  context.Context
 	mu      sync.Mutex
 	running map[string]*readyToken
@@ -308,13 +311,13 @@ type readyWork struct {
 
 type readyToken struct{ cancel context.CancelFunc }
 
-func newReadyWork(parent context.Context) *readyWork {
-	return &readyWork{parent: parent, running: map[string]*readyToken{}}
+func newReadyTracker(parent context.Context) *readyTracker {
+	return &readyTracker{parent: parent, running: map[string]*readyToken{}}
 }
 
 // begin cancels the device's earlier work and returns the context of the new one and its end.
 // A request without a device is never cancelled by another.
-func (w *readyWork) begin(clientID string) (context.Context, func()) {
+func (w *readyTracker) begin(clientID string) (context.Context, func()) {
 	ctx, cancel := context.WithCancel(w.parent)
 	if clientID == "" {
 		return ctx, cancel
@@ -333,5 +336,19 @@ func (w *readyWork) begin(clientID string) (context.Context, func()) {
 		}
 		w.mu.Unlock()
 		cancel()
+	}
+}
+
+// cancel ends the device's running work (it left the player).
+func (w *readyTracker) cancel(clientID string) {
+	if clientID == "" {
+		return
+	}
+	w.mu.Lock()
+	tok := w.running[clientID]
+	delete(w.running, clientID)
+	w.mu.Unlock()
+	if tok != nil {
+		tok.cancel()
 	}
 }

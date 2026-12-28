@@ -65,12 +65,11 @@ func (r *Repository) sendNativeSubtitleTranslation(stop <-chan struct{}, req sub
 		return
 	}
 	bg := r.background()
-	if bg.ctx.Err() != nil {
-		return
+	if !bg.add() {
+		return // closed
 	}
 	limit := r.tune.nativeSubtitleStatusTimeout()
 	ctx, cancel := context.WithTimeout(bg.ctx, limit)
-	bg.wg.Add(1)
 	go func() {
 		defer bg.wg.Done()
 		defer cancel()
@@ -102,6 +101,20 @@ type backgroundWork struct {
 	ctx    context.Context
 	cancel context.CancelFunc
 	wg     sync.WaitGroup
+	// mu orders add against close: no work is added once Close started waiting.
+	mu     sync.Mutex
+	closed bool
+}
+
+// add counts a new piece of work, or reports false once closed.
+func (b *backgroundWork) add() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.closed {
+		return false
+	}
+	b.wg.Add(1)
+	return true
 }
 
 // background returns the repository's background work (made on first use: tests build the
@@ -117,6 +130,9 @@ func (r *Repository) background() *backgroundWork {
 // Close stops the repository's background work and waits for it (at most until ctx ends).
 func (r *Repository) Close(ctx context.Context) {
 	bg := r.background()
+	bg.mu.Lock()
+	bg.closed = true
+	bg.mu.Unlock()
 	bg.cancel()
 	done := make(chan struct{})
 	go func() {

@@ -196,3 +196,31 @@ func TestClosingTheRepositoryCancelsTheTranslationState(t *testing.T) {
 	time.Sleep(50 * time.Millisecond)
 	assert.Empty(t, nativeTranslationEvents(ws))
 }
+
+// Close racing with new work: nothing is added once Close started, and Close never misses work
+// that was added (go test -race catches a WaitGroup Add racing with Wait).
+func TestBackgroundWorkAddAndCloseDontRace(t *testing.T) {
+	for i := 0; i < 50; i++ {
+		repo := &Repository{}
+		bg := repo.background()
+		var wg sync.WaitGroup
+		for j := 0; j < 8; j++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				if bg.add() {
+					go func() {
+						<-bg.ctx.Done()
+						bg.wg.Done()
+					}()
+				}
+			}()
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		repo.Close(ctx)
+		require.NoError(t, ctx.Err(), "Close didn't see the work end")
+		cancel()
+		wg.Wait()
+		require.False(t, bg.add(), "work added after Close")
+	}
+}
