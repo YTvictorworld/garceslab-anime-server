@@ -13,7 +13,7 @@ import { cn } from "@/components/ui/core/styling"
 import { Spinner } from "@/components/ui/loading-spinner"
 import { WSEvents } from "@/lib/server/ws-events"
 import { scrubSensitiveText } from "@/lib/server/server-error-messages"
-import { showEpisodeNotFoundForCurrentStart } from "@/app/(main)/_features/stream-start/episode-not-found"
+import { episodeNotFoundCard } from "@/app/(main)/_features/stream-start/episode-not-found"
 import { autoSelectStepLabel, STREAM_START_STEP_LABELS, streamStartStepLabel, torrentStreamLoadingStepLabel } from "@/app/(main)/_features/stream-start/stream-start-steps"
 import { atom } from "jotai"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
@@ -249,9 +249,11 @@ export function PlaybackPlayPill({ isNativePlayerComponent, show }: {
                 if (data.status === "failed") {
                     setDebridState(null)
                     setAutoSelectState(null)
-                    // Garceslab Anime: "no release of this episode" opens the episode not found
-                    // card; other failures keep their text, without a service name or link.
-                    if (!showEpisodeNotFoundForCurrentStart(data.message)) toast.error(scrubSensitiveText(data.message) || "The episode couldn't start.")
+                    // Garceslab Anime: this event goes to every client, so it never opens the episode
+                    // not found card (this tab's own start request does); it only keeps the toast
+                    // away while that card is coming or shown. Other failures keep their text,
+                    // without a service name or link.
+                    if (!episodeNotFoundCard.reportBroadcastFailure(data.message)) toast.error(scrubSensitiveText(data.message) || "The episode couldn't start.")
                     setShowMediaPlayerLoading(false)
                     return
                 }
@@ -291,9 +293,11 @@ export function PlaybackPlayPill({ isNativePlayerComponent, show }: {
                 if (data.status === "failed") {
                     setDebridState(null)
                     setAutoSelectState(null)
-                    // Garceslab Anime: "no release of this episode" opens the episode not found
-                    // card; other failures keep their text, without a service name or link.
-                    if (!showEpisodeNotFoundForCurrentStart(data.message)) toast.error(scrubSensitiveText(data.message) || "The episode couldn't start.")
+                    // Garceslab Anime: this event goes to every client, so it never opens the episode
+                    // not found card (this tab's own start request does); it only keeps the toast
+                    // away while that card is coming or shown. Other failures keep their text,
+                    // without a service name or link.
+                    if (!episodeNotFoundCard.reportBroadcastFailure(data.message)) toast.error(scrubSensitiveText(data.message) || "The episode couldn't start.")
                     setShowMediaPlayerLoading(false)
                     return
                 }

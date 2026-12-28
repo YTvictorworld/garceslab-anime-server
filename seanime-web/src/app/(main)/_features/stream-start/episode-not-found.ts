@@ -38,58 +38,97 @@ export type EpisodeNotFoundState = { open: boolean; id: number }
 
 /**
  * The card's state, shared by everything that starts a stream and the one card mounted in the
- * main layout. A start says how to run it again (prepareRetry) before it asks the server; when it
- * fails as "not found" the card opens with that. Only the start that sent its request may open
- * the card, so a late failure of an earlier start opens nothing.
+ * main layout.
+ *
+ * Who may OPEN it (only reports meant for this tab):
+ * - the start request's own HTTP error (reportStartRequestError, with the request React Query
+ *   passes back, so a prepared next episode, which isn't registered, never opens it);
+ * - the browser player's "abort-open", which the server sends only to the starting client
+ *   (reportAbortOpen);
+ * - the release search for the episode coming back empty (showSearchEmpty).
+ * The "debrid-stream-state" failure event goes to every client (it carries no client id), so it
+ * may only keep the error toast away while this tab's start is in flight or its card is shown
+ * (reportBroadcastFailure); it never opens the card.
+ *
+ * A start is armed from its request until its answer (endStart, on success and on error), so a
+ * start that failed another way (lanes full, network error, cancelled) can't be revived later.
  */
 export function createEpisodeNotFoundCard() {
     let state: EpisodeNotFoundState = { open: false, id: 0 }
     let nextRetry: (() => void) | null = null
-    /** The start that sent its request and may open the card, or null. */
+    /** The start in flight that may open the card, or null. */
     let armedStart: number | null = null
     let lastStartId = 0
-    /** The start the card last opened for: its second failure report (HTTP and event) opens nothing. */
+    /** The start the card last opened for: its other failure reports open nothing and show no toast. */
     let shownStart: number | null = null
+    /** Each start request (the variables object React Query passes back to onError) and its start. */
+    const requests = new WeakMap<object, number>()
     let retry: (() => void) | null = null
     const listeners = new Set<() => void>()
     const emit = () => listeners.forEach(listener => listener())
 
+    function open(retryFn: (() => void) | null) {
+        retry = retryFn
+        state = { open: true, id: state.id + 1 }
+        emit()
+    }
+
+    /** Opens the card for an armed start (once); true when the failure is, or was, shown by it. */
+    function show(startId: number | null): boolean {
+        if (startId === null) return false
+        if (startId === shownStart) return true
+        if (startId !== armedStart) return false
+        if (state.open) return true
+        shownStart = startId
+        armedStart = null
+        const fn = nextRetry
+        nextRetry = null
+        open(fn)
+        return true
+    }
+
     return {
         /**
-         * A new start: forgets the earlier one and remembers how to run this one again. Returns the
-         * start's id, for show().
+         * A new start of this tab: forgets the earlier one and remembers how to run this one again.
+         * `request` is the variables object sent with it, to find the start from its HTTP error.
          */
-        beginStart(retryFn: (() => void) | null): number {
+        beginStart(retryFn: (() => void) | null, request?: object): number {
             lastStartId += 1
             nextRetry = retryFn
             armedStart = lastStartId
+            if (request) requests.set(request, lastStartId)
             return lastStartId
         },
-        /** The id of the newest start (for a failure event that doesn't say which start it is). */
-        currentStart: (): number | null => (lastStartId > 0 ? lastStartId : null),
-        /**
-         * The start went through (or was stopped): a later failure isn't this start's. With an id,
-         * only when that start is still the armed one (a newer start keeps its card).
-         */
-        forgetStart(startId?: number | null) {
-            if (startId !== undefined && startId !== armedStart) return
+        /** The start's answer came (success or error): it can't open the card any more. */
+        endStart(startId: number | null) {
+            if (startId === null || startId !== armedStart) return
             nextRetry = null
             armedStart = null
         },
+        /** The start request's HTTP error (client-scoped): opens the card for its start. */
+        reportStartRequestError(error: unknown, request: unknown): boolean {
+            if (!isEpisodeNotFoundError(error)) return false
+            const startId = typeof request === "object" && request !== null ? requests.get(request) ?? null : null
+            return show(startId)
+        },
+        /** The browser player's abort-open (sent only to the starting client): opens the card for the start in flight. */
+        reportAbortOpen(reason: unknown): boolean {
+            if (!isEpisodeNotFoundError(reason)) return false
+            if (armedStart !== null) return show(armedStart)
+            return lastStartId > 0 && shownStart === lastStartId
+        },
         /**
-         * Opens the card (once: the HTTP answer and the stream event of one failure both call it),
-         * only for the start that is armed. True when the failure is (or was) shown by the card.
+         * The debrid-stream-state failure event (sent to every client): true (no toast) only when
+         * this tab's newest start is in flight or its card is shown. Never opens the card.
          */
-        show(startId: number | null): boolean {
-            if (startId === null) return false
-            if (startId === shownStart) return true
-            if (startId !== armedStart) return false
-            if (state.open) return true
-            shownStart = startId
-            armedStart = null
-            retry = nextRetry
-            state = { open: true, id: state.id + 1 }
-            emit()
+        reportBroadcastFailure(message: unknown): boolean {
+            if (!isEpisodeNotFoundError(message) || lastStartId === 0) return false
+            return armedStart === lastStartId || shownStart === lastStartId
+        },
+        /** The release search for the episode came back empty: the card, with "Try again" searching again. */
+        showSearchEmpty(retryFn: (() => void) | null): boolean {
+            if (state.open) return false
+            open(retryFn)
             return true
         },
         canRetry: () => state.open && retry !== null,
@@ -100,7 +139,7 @@ export function createEpisodeNotFoundCard() {
             retry = null
             emit()
         },
-        /** "Try again": closes the card and runs the same start again. */
+        /** "Try again": closes the card and runs the same start (or search) again. */
         tryAgain() {
             const fn = retry
             if (!state.open) return
@@ -125,23 +164,30 @@ export type EpisodeNotFoundCard = ReturnType<typeof createEpisodeNotFoundCard>
 export const episodeNotFoundCard: EpisodeNotFoundCard = createEpisodeNotFoundCard()
 
 /**
- * For a failed start: when it means "no release of this episode" and it is the armed start, opens
- * the card and answers true (the caller shows no error toast); else false, and the caller keeps
- * its own message.
+ * Whether the release search for the episode came back empty for good: answered (not loading,
+ * not failed, not retrying) with no release, in a streaming release list, for the episode itself.
+ * A query typed by the viewer can be misspelt and a resolution filter can hide releases, so those
+ * keep the list's own "no results" text (the TV app's isEpisodeSearchEmpty).
  */
-export function showEpisodeNotFound(
-    error: unknown,
-    startId: number | null,
-    card: EpisodeNotFoundCard = episodeNotFoundCard,
-): boolean {
-    if (!isEpisodeNotFoundError(error)) return false
-    return card.show(startId)
+export function isEpisodeSearchEmpty(search: {
+    streaming: boolean
+    answered: boolean
+    fetching: boolean
+    failed: boolean
+    count: number
+    typedQuery: string
+    resolution: string
+}): boolean {
+    return search.streaming && search.answered && !search.fetching && !search.failed && search.count === 0
+        && search.typedQuery.trim() === "" && search.resolution.trim() === ""
 }
 
 /**
- * The same for a failure that doesn't say which start it is (the start request's HTTP error, the
- * stream state event): it is the newest start this tab sent, when one is armed.
+ * The start hooks' `quietError` (useServerMutation, api/hooks): the start request's HTTP error
+ * opens the card for the start registered with these variables, and then no error toast shows.
+ * React Query passes the same variables object to onError, so a request that wasn't registered (a
+ * prepared next episode) never opens it.
  */
-export function showEpisodeNotFoundForCurrentStart(error: unknown, card: EpisodeNotFoundCard = episodeNotFoundCard): boolean {
-    return showEpisodeNotFound(error, card.currentStart(), card)
+export function quietStartRequestError(card: EpisodeNotFoundCard = episodeNotFoundCard) {
+    return (error: unknown, variables: unknown): boolean => card.reportStartRequestError(error, variables)
 }

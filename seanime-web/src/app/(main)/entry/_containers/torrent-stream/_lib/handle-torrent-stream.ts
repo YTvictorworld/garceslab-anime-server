@@ -92,8 +92,6 @@ export function useHandleStartTorrentStream() {
         const forcePlaybackMethod = getForcePlaybackMethod()
         resetForcePlaybackMethod()
         logger("TORRENT STREAM SELECTION").info("Starting torrent stream", params, getPlaybackType(forcePlaybackMethod))
-        // Garceslab Anime: "Try again" on the episode not found card runs this start again.
-        const startId = params.preload ? null : episodeNotFoundCard.beginStart(() => handleStreamSelection(params))
         const variables: Parameters<typeof mutate>[0] = {
             mediaId: params.mediaId,
             episodeNumber: params.episodeNumber,
@@ -107,12 +105,16 @@ export function useHandleStartTorrentStream() {
             preload: params.preload,
         }
         rememberOpenExternally(variables)
+        // Garceslab Anime: the episode not found card may open for this start until its answer
+        // ("Try again" runs it again). A prepared next episode isn't registered: it never opens it.
+        const startId = params.preload ? null : episodeNotFoundCard.beginStart(() => handleStreamSelection(params), variables)
         mutate(variables, {
             onSuccess: () => {
                 // setLoadingState(null)
-                if (startId !== null) episodeNotFoundCard.forgetStart(startId)
+                episodeNotFoundCard.endStart(startId)
             },
             onError: () => {
+                episodeNotFoundCard.endStart(startId)
                 setLoadingState(null)
                 setIsLoaded(false)
             },
@@ -123,8 +125,6 @@ export function useHandleStartTorrentStream() {
         const forcePlaybackMethod = getForcePlaybackMethod()
         resetForcePlaybackMethod()
         logger("TORRENT STREAM SELECTION").info("Starting torrent stream (auto select)", params, getPlaybackType(forcePlaybackMethod))
-        // Garceslab Anime: "Try again" on the episode not found card runs this start again.
-        const startId = params.preload ? null : episodeNotFoundCard.beginStart(() => handleAutoSelectStream(params))
         const variables: Parameters<typeof mutate>[0] = {
             mediaId: params.mediaId,
             episodeNumber: params.episodeNumber,
@@ -136,11 +136,14 @@ export function useHandleStartTorrentStream() {
             preload: params.preload,
         }
         rememberOpenExternally(variables)
+        // Garceslab Anime: as above.
+        const startId = params.preload ? null : episodeNotFoundCard.beginStart(() => handleAutoSelectStream(params), variables)
         mutate(variables, {
             onSuccess: () => {
-                if (startId !== null) episodeNotFoundCard.forgetStart(startId)
+                episodeNotFoundCard.endStart(startId)
             },
             onError: () => {
+                episodeNotFoundCard.endStart(startId)
                 setLoadingState(null)
                 setIsLoaded(false)
                 React.startTransition(() => {

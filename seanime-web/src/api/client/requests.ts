@@ -219,7 +219,7 @@ type ServerMutationProps<R, V = void> = UseMutationOptions<R | undefined, SeaErr
      * Garceslab Anime: true when the error is already shown another way (the episode not found
      * card), so no error toast is shown for it.
      */
-    quietError?: (error: SeaError) => boolean
+    quietError?: (error: SeaError, variables: V) => boolean
 }
 
 /**
@@ -238,7 +238,7 @@ export function useServerMutation<R = void, V = void>(
     const password = useAtomValue(serverAuthTokenAtom)
 
     return useMutation<R | undefined, SeaError, V>({
-        onError: error => {
+        onError: (error, variables) => {
             checkAuthError(error)
             if (isAuthFailureResponse(error.response?.status, error.response?.data)) {
                 return
@@ -247,7 +247,7 @@ export function useServerMutation<R = void, V = void>(
                 return
             }
             console.log("Mutation error", error)
-            if (quietError?.(error)) {
+            if (quietError?.(error, variables)) {
                 return
             }
             const errorMsg = _handleSeaError(error.response?.data)

@@ -3,8 +3,7 @@ import {
     createEpisodeNotFoundCard,
     EPISODE_NOT_FOUND_TEXT,
     isEpisodeNotFoundError,
-    showEpisodeNotFound,
-    showEpisodeNotFoundForCurrentStart,
+    isEpisodeSearchEmpty,
 } from "./episode-not-found"
 
 function axiosError(data: unknown) {
@@ -28,17 +27,18 @@ describe("isEpisodeNotFoundError", () => {
 })
 
 describe("the episode not found card", () => {
-    it("opens once for the start that failed, and Try again runs the same start", () => {
+    const notFound = "debridstream: Failed to start stream: no torrents found, please select manually"
+
+    it("the start request's HTTP error opens it once for that start, and Try again runs the same start", () => {
         const card = createEpisodeNotFoundCard()
         const retry = vi.fn()
-        const id = card.beginStart(retry)
-        const error = "Failed to select best torrent, no torrents found"
+        const request = { mediaId: 1 }
+        card.beginStart(retry, request)
 
-        expect(showEpisodeNotFound(error, id, card)).toBe(true)
+        expect(card.reportStartRequestError(axiosError({ error: notFound }), request)).toBe(true)
         expect(card.state().open).toBe(true)
         expect(card.canRetry()).toBe(true)
-        // The HTTP answer of the same failure: no second card, and no toast either.
-        expect(showEpisodeNotFound(error, id, card)).toBe(true)
+        expect(card.reportStartRequestError(axiosError({ error: notFound }), request)).toBe(true)
         expect(card.state().id).toBe(1)
 
         card.tryAgain()
@@ -48,30 +48,71 @@ describe("the episode not found card", () => {
 
     it("OK closes it, and the same failure's late report doesn't open it again", () => {
         const card = createEpisodeNotFoundCard()
-        const id = card.beginStart(() => {})
-        card.show(id)
+        const request = {}
+        card.beginStart(() => {}, request)
+        card.reportStartRequestError(notFound, request)
         card.close()
-        expect(card.state().open).toBe(false)
-        expect(card.show(id)).toBe(true)
-        expect(card.state().open).toBe(false)
-    })
-
-    it("an earlier start's late failure, or one after the start went through, opens nothing", () => {
-        const card = createEpisodeNotFoundCard()
-        const first = card.beginStart(() => {})
-        const second = card.beginStart(() => {})
-        expect(card.show(first)).toBe(false)
-        card.forgetStart()
-        expect(card.show(second)).toBe(false)
-        expect(card.show(null)).toBe(false)
+        expect(card.reportStartRequestError(notFound, request)).toBe(true)
+        expect(card.reportAbortOpen(notFound)).toBe(true)
         expect(card.state().open).toBe(false)
     })
 
-    it("a failure that isn't 'not found' never opens it", () => {
+    it("an unregistered request (a prepared next episode) or an earlier start never opens it", () => {
         const card = createEpisodeNotFoundCard()
-        const id = card.beginStart(() => {})
-        expect(showEpisodeNotFound("Failed to add torrent, timeout", id, card)).toBe(false)
+        const first = {}
+        card.beginStart(() => {}, first)
+        card.beginStart(() => {}, {})
+        expect(card.reportStartRequestError(notFound, {})).toBe(false)
+        expect(card.reportStartRequestError(notFound, undefined)).toBe(false)
+        expect(card.reportStartRequestError(notFound, first)).toBe(false)
         expect(card.state().open).toBe(false)
+    })
+
+    it("a start that got its answer (success or another failure) can't open it later", () => {
+        const card = createEpisodeNotFoundCard()
+        const request = {}
+        const id = card.beginStart(() => {}, request)
+        card.endStart(id)
+        expect(card.reportStartRequestError(notFound, request)).toBe(false)
+        expect(card.reportAbortOpen(notFound)).toBe(false)
+        expect(card.reportBroadcastFailure(notFound)).toBe(false)
+        expect(card.state().open).toBe(false)
+    })
+
+    it("endStart of an earlier start leaves the newer one armed", () => {
+        const card = createEpisodeNotFoundCard()
+        const first = card.beginStart(() => {}, {})
+        const second = {}
+        card.beginStart(() => {}, second)
+        card.endStart(first)
+        expect(card.reportStartRequestError(notFound, second)).toBe(true)
+    })
+
+    it("the broadcast failure event never opens it, and keeps the toast away only for this tab's start", () => {
+        const card = createEpisodeNotFoundCard()
+        expect(card.reportBroadcastFailure("Failed to select best torrent, no torrents found")).toBe(false) // nothing started here
+        card.beginStart(() => {}, {})
+        expect(card.reportBroadcastFailure("Failed to select best torrent, no torrents found")).toBe(true) // its request will open the card
+        expect(card.state().open).toBe(false)
+        expect(card.reportBroadcastFailure("Failed to add torrent, timeout")).toBe(false)
+    })
+
+    it("abort-open (sent only to the starting client) opens it for the start in flight", () => {
+        const card = createEpisodeNotFoundCard()
+        expect(card.reportAbortOpen(notFound)).toBe(false)
+        card.beginStart(() => {}, {})
+        expect(card.reportAbortOpen("Failed to add torrent, timeout")).toBe(false)
+        expect(card.reportAbortOpen(notFound)).toBe(true)
+        expect(card.state().open).toBe(true)
+    })
+
+    it("an empty release search opens it with its own Try again, once while it shows", () => {
+        const card = createEpisodeNotFoundCard()
+        const search = vi.fn()
+        expect(card.showSearchEmpty(search)).toBe(true)
+        expect(card.showSearchEmpty(() => {})).toBe(false)
+        card.tryAgain()
+        expect(search).toHaveBeenCalledTimes(1)
     })
 
     it("its texts never name a debrid service", () => {
@@ -79,28 +120,16 @@ describe("the episode not found card", () => {
     })
 })
 
-describe("showEpisodeNotFoundForCurrentStart", () => {
-    it("opens the card for the newest start, and its second report (HTTP after the event) shows no toast", () => {
-        const card = createEpisodeNotFoundCard()
-        expect(showEpisodeNotFoundForCurrentStart("no torrents found", card)).toBe(false) // nothing started here
-        card.beginStart(() => {})
-        expect(showEpisodeNotFoundForCurrentStart("Failed to select best torrent, no torrents found", card)).toBe(true)
-        card.close()
-        expect(showEpisodeNotFoundForCurrentStart(axiosError({ error: "no torrents found, please select manually" }), card)).toBe(true)
-        expect(card.state().open).toBe(false)
-    })
-})
-
-describe("forgetStart", () => {
-    it("forgets only the start it names: a newer start keeps its card", () => {
-        const card = createEpisodeNotFoundCard()
-        const first = card.beginStart(() => {})
-        const second = card.beginStart(() => {})
-        card.forgetStart(first) // the first start's late success
-        expect(card.show(second)).toBe(true)
-
-        const third = card.beginStart(() => {})
-        card.forgetStart(third) // it went through: a later "not found" (a preload) isn't its
-        expect(showEpisodeNotFoundForCurrentStart("no torrents found", card)).toBe(false)
+describe("isEpisodeSearchEmpty", () => {
+    const base = { streaming: true, answered: true, fetching: false, failed: false, count: 0, typedQuery: "", resolution: "" }
+    it("is true only for an answered, empty search for the episode itself", () => {
+        expect(isEpisodeSearchEmpty(base)).toBe(true)
+        expect(isEpisodeSearchEmpty({ ...base, count: 1 })).toBe(false)
+        expect(isEpisodeSearchEmpty({ ...base, fetching: true })).toBe(false)
+        expect(isEpisodeSearchEmpty({ ...base, failed: true })).toBe(false)
+        expect(isEpisodeSearchEmpty({ ...base, answered: false })).toBe(false)
+        expect(isEpisodeSearchEmpty({ ...base, typedQuery: "frieren" })).toBe(false)
+        expect(isEpisodeSearchEmpty({ ...base, resolution: "1080" })).toBe(false)
+        expect(isEpisodeSearchEmpty({ ...base, streaming: false })).toBe(false)
     })
 })

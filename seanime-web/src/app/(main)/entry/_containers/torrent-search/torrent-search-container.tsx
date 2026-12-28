@@ -13,6 +13,7 @@ import { useTorrentSearchSelectedStreamEpisode } from "@/app/(main)/entry/_conta
 import { TorrentDownloadFileSelection } from "@/app/(main)/entry/_containers/torrent-search/torrent-download-file-selection"
 import { TorrentDownloadModal } from "@/app/(main)/entry/_containers/torrent-search/torrent-download-modal"
 import { __torrentSearch_selectionAtom, TorrentSelectionType } from "@/app/(main)/entry/_containers/torrent-search/torrent-search-drawer"
+import { episodeNotFoundCard, isEpisodeSearchEmpty } from "@/app/(main)/_features/stream-start/episode-not-found"
 import { useHandleStartTorrentStream } from "@/app/(main)/entry/_containers/torrent-stream/_lib/handle-torrent-stream"
 import {
     __torrentSearch_fileSelectionTorrentAtom,
@@ -176,6 +177,26 @@ export function TorrentSearchContainer({ type, entry }: { type: TorrentSelection
      */
 
     const { torrentSearchStreamEpisode } = useTorrentSearchSelectedStreamEpisode()
+
+    // Garceslab Anime: like the TV app, a release search for the episode to stream that comes back
+    // empty opens the "Sorry, we couldn't find this episode" card ("Try again" searches again).
+    // Not for a typed query, a resolution filter, a batch search or a search for another episode.
+    const searchEmpty = isEpisodeSearchEmpty({
+        streaming: type !== "download",
+        answered: !!data && !isLoading && searchType === Torrent_SearchType.SMART && !smartSearchBatch && !hasOneWarning
+            && !!torrentSearchStreamEpisode && smartSearchEpisode === torrentSearchStreamEpisode.episodeNumber,
+        fetching: isFetching,
+        failed: isError,
+        count: (data?.torrents?.length ?? 0) + (data?.previews?.length ?? 0),
+        typedQuery: globalFilter ?? "",
+        resolution: smartSearchResolution ?? "",
+    })
+    const searchEmptyShownFor = React.useRef<unknown>(null)
+    React.useEffect(() => {
+        if (!searchEmpty || searchEmptyShownFor.current === data) return
+        searchEmptyShownFor.current = data
+        episodeNotFoundCard.showSearchEmpty(() => void refetch())
+    }, [searchEmpty, data])
 
     const providerOptions = React.useMemo(() => [
         ...(providerExtensions?.map(ext => ({

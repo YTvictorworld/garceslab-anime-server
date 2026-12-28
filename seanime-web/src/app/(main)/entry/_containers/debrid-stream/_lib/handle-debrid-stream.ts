@@ -79,8 +79,6 @@ export function useHandleStartDebridStream() {
         const forcePlaybackMethod = getForcePlaybackMethod()
         resetForcePlaybackMethod()
         logger("DEBRID STREAM SELECTION").info("Starting debrid stream", params, getPlaybackType(forcePlaybackMethod))
-        // Garceslab Anime: "Try again" on the episode not found card runs this start again.
-        const startId = episodeNotFoundCard.beginStart(() => handleStreamSelection(params))
         const variables: Parameters<typeof mutate>[0] = {
             mediaId: params.mediaId,
             episodeNumber: params.episodeNumber,
@@ -93,11 +91,15 @@ export function useHandleStartDebridStream() {
             batchEpisodeFiles: params.batchEpisodeFiles,
         }
         rememberOpenExternally(variables)
+        // Garceslab Anime: the episode not found card may open for this start until its answer
+        // ("Try again" runs it again); its HTTP error finds it through `variables`.
+        const startId = episodeNotFoundCard.beginStart(() => handleStreamSelection(params), variables)
         mutate(variables, {
             onSuccess: () => {
-                episodeNotFoundCard.forgetStart(startId)
+                episodeNotFoundCard.endStart(startId)
             },
             onError: () => {
+                episodeNotFoundCard.endStart(startId)
                 setState(null)
             },
         })
@@ -107,8 +109,6 @@ export function useHandleStartDebridStream() {
         const forcePlaybackMethod = getForcePlaybackMethod()
         resetForcePlaybackMethod()
         logger("DEBRID STREAM SELECTION").info("Starting debrid stream (auto select)", params, getPlaybackType(forcePlaybackMethod))
-        // Garceslab Anime: "Try again" on the episode not found card runs this start again.
-        const startId = episodeNotFoundCard.beginStart(() => handleAutoSelectStream(params))
         const variables: Parameters<typeof mutate>[0] = {
             mediaId: params.mediaId,
             episodeNumber: params.episodeNumber,
@@ -120,11 +120,14 @@ export function useHandleStartDebridStream() {
             autoSelect: true,
         }
         rememberOpenExternally(variables)
+        // Garceslab Anime: as above.
+        const startId = episodeNotFoundCard.beginStart(() => handleAutoSelectStream(params), variables)
         mutate(variables, {
             onSuccess: () => {
-                episodeNotFoundCard.forgetStart(startId)
+                episodeNotFoundCard.endStart(startId)
             },
             onError: () => {
+                episodeNotFoundCard.endStart(startId)
                 setState(null)
                 React.startTransition(() => {
                     setCurrentSessionAutoSelect(false)

@@ -7,7 +7,7 @@ import {
     TorrentstreamStartStream_Variables,
 } from "@/api/generated/endpoint.types"
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
-import { showEpisodeNotFoundForCurrentStart } from "@/app/(main)/_features/stream-start/episode-not-found"
+import { quietStartRequestError } from "@/app/(main)/_features/stream-start/episode-not-found"
 import { Models_TorrentstreamSettings, Nullish, Torrentstream_BatchHistoryResponse, Torrentstream_FilePreview } from "@/api/generated/types"
 import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -39,8 +39,9 @@ export function useTorrentstreamStartStream() {
         endpoint: API_ENDPOINTS.TORRENTSTREAM.TorrentstreamStartStream.endpoint,
         method: API_ENDPOINTS.TORRENTSTREAM.TorrentstreamStartStream.methods[0],
         mutationKey: [API_ENDPOINTS.TORRENTSTREAM.TorrentstreamStartStream.key],
-        // Garceslab Anime: "no release of this episode" opens the episode not found card instead.
-        quietError: showEpisodeNotFoundForCurrentStart,
+        // Garceslab Anime: "no release of this episode" opens the episode not found card instead
+        // (only for a start this tab registered: never a prepared next episode).
+        quietError: quietStartRequestError(),
         onSuccess: async () => {
         },
     })

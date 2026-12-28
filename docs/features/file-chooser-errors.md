@@ -86,7 +86,9 @@ The TV app and the web interface both act on these codes (the TV in
 shows the server's text under a short title ("This release isn't ready yet", "No video files",
 "Couldn't list the files"), with "Play anyway" (the debrid start without a file) and
 "Auto-select" when `canStartWithoutFile` is true, and Retry only when `retryable` isn't false.
-The web no longer shows an error toast for these routes: the chooser says it.
+The web no longer shows an error toast for these routes: the chooser says it, worded like the
+web's toasts (a profile or viewing slot code such as `PROFILE_REQUIRED` or `LANES_FULL` in plain
+words, never a raw code).
 
 ## The web's stream start messages
 
@@ -100,10 +102,18 @@ starts (`seanime-web/src/app/(main)/_features/stream-start/`):
   3..."). A text that isn't a known step (the language wait) is shown as the server wrote it,
   without a debrid service's name, a link or a token.
 - **Episode not found** (`episode-not-found.ts`, `episode-not-found-card.tsx`): when a start
-  fails because no release of the episode exists (auto-select's "no torrents found"), a card
-  says "Sorry, we couldn't find this episode" with OK and Try again (the same start again),
-  instead of an error toast with the server's text. Only the newest start of the tab may open
-  it, and the HTTP answer and the stream event of one failure open it once.
+  fails because no release of the episode exists (auto-select's "no torrents found"), or the
+  release search for the episode to stream comes back empty (no typed query, no resolution
+  filter), a card says "Sorry, we couldn't find this episode" with OK and Try again (the same
+  start, or the same search, again), instead of an error toast with the server's text. Only
+  reports meant for this tab open it: the start request's own HTTP error (a prepared next
+  episode isn't registered and never opens it) and the browser player's `abort-open`, which the
+  server sends only to the starting client. The `debrid-stream-state` failure event goes to
+  every client (it has no client id), so it never opens the card; it only keeps the error toast
+  away while this tab's start is in flight or its card shows. A start can open the card only
+  until its answer (success or error), so a start that failed another way (viewing slots full,
+  network error) can't be revived by another viewer's failure. The tests run the real React
+  Query callback order (`start-request-sequence.test.ts`).
 
 ## Where it is
 
@@ -116,7 +126,8 @@ starts (`seanime-web/src/app/(main)/_features/stream-start/`):
   `internal/modules/playback/webapi/torrentstream.go`; `FilePreviewsError` implements `httpx.Coded`;
   the fields of an error answer: `internal/shared/httpx/coded_error.go`, `response.go`.
 - The web: `seanime-web/src/app/(main)/_features/stream-start/` (tests next to each file:
-  `file-chooser-state.test.ts`, `stream-start-steps.test.ts`, `episode-not-found.test.ts`),
+  `file-chooser-state.test.ts`, `stream-start-steps.test.ts`, `episode-not-found.test.ts`,
+  `start-request-sequence.test.ts`),
   used by the file choosers in `seanime-web/src/app/(main)/entry/_containers/` and the stream
   pill (`torrent-stream/playback-play-pill.tsx`).
 - Tests: `previews_error_test.go` in both packages,
