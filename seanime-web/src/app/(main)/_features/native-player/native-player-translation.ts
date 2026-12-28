@@ -42,6 +42,17 @@ export interface TranslatedTrackTarget {
     addEventTrack(track: MKVParser_TrackInfo, options?: { select?: boolean }): Promise<void>
     upsertSubtitleEvents(trackNumber: number, events: MKVParser_SubtitleEvent[]): Promise<void>
     setTrackLabel(trackNumber: number, label: string): void
+    /** The person picked a track themselves (menu, keyboard, remote command). */
+    hasUserSelection(): boolean
+}
+
+/**
+ * Whether a failed request will fail the same way again: a 4xx answer (the job was deleted, the
+ * profile can't see it…), except a timeout or a rate limit.
+ */
+export function isPermanentRequestError(err: unknown): boolean {
+    const status = (err as { response?: { status?: unknown } } | null)?.response?.status
+    return typeof status === "number" && status >= 400 && status < 500 && status !== 408 && status !== 429
 }
 
 export type TranslatedTrackDeps = {
@@ -79,6 +90,8 @@ export class TranslatedTrackSession {
     private retryTimer: unknown = null
     private refreshTimer: unknown = null
     private disposed = false
+    // The job is gone for this player (a permanent error): no more requests.
+    private stopped = false
 
     // The automatic switch: done (switched, or not to happen), and the last check.
     private autoPickDone = false
@@ -166,6 +179,15 @@ export class TranslatedTrackSession {
         this.lastAutoPickCheck = -Infinity
     }
 
+    /** The job can't be read any more (deleted): the lines so far stay, nothing more is asked. */
+    private stop() {
+        this.stopped = true
+        if (this.retryTimer !== null) this.deps.clearTimer(this.retryTimer)
+        if (this.refreshTimer !== null) this.deps.clearTimer(this.refreshTimer)
+        this.retryTimer = null
+        this.refreshTimer = null
+    }
+
     dispose() {
         this.disposed = true
         this.target = null
@@ -182,7 +204,7 @@ export class TranslatedTrackSession {
 
     /** Asks for the lines newer than the last seq; one request at a time, another after it if asked meanwhile. */
     requestLines() {
-        if (this.disposed) return
+        if (this.disposed || this.stopped) return
         if (this.fetching) {
             this.fetchAgain = true
             return
@@ -204,6 +226,10 @@ export class TranslatedTrackSession {
             .catch(err => {
                 if (this.disposed) return
                 this.deps.log?.("Could not load the translated lines", err)
+                if (isPermanentRequestError(err)) {
+                    this.stop()
+                    return
+                }
                 this.retryTimer = this.deps.setTimer(() => {
                     this.retryTimer = null
                     this.requestLines()
@@ -212,7 +238,7 @@ export class TranslatedTrackSession {
             })
             .finally(() => {
                 this.fetching = false
-                if (this.fetchAgain && !this.disposed && this.retryTimer === null) this.requestLines()
+                if (this.fetchAgain && !this.disposed && !this.stopped && this.retryTimer === null) this.requestLines()
             })
     }
 
@@ -243,14 +269,15 @@ export class TranslatedTrackSession {
             this.deps.clearTimer(this.refreshTimer)
             this.refreshTimer = null
         }
-        if (this.disposed || !isTranslationRunning(this.status.state)) return
+        if (this.disposed || this.stopped || !isTranslationRunning(this.status.state)) return
         this.refreshTimer = this.deps.setTimer(() => {
             this.refreshTimer = null
             this.deps.fetchStatus(this.jobId)
                 .then(st => this.onStatus(st))
                 .catch(err => {
                     this.deps.log?.("Could not check the translation", err)
-                    this.scheduleRefresh()
+                    if (isPermanentRequestError(err)) this.stop()
+                    else this.scheduleRefresh()
                 })
         }, STATUS_REFRESH_MS)
     }
@@ -262,6 +289,10 @@ export class TranslatedTrackSession {
     private async maybeAutoPick(positionSec: number) {
         const target = this.target
         if (!target || this.autoPickDone) return
+        if (target.hasUserSelection()) {
+            this.autoPickDone = true // a track picked by hand, even the player's own default
+            return
+        }
         const prefs = this.deps.preferences()
         const fileTracks = target.getTracks().filter(t => t.number !== TRANSLATED_TRACK_NUMBER)
         if (!translatedTrackIsPreferred(prefs.preferredSubtitleLanguage, prefs.preferredSubtitleBlacklist, fileTracks, this.track.title)) {

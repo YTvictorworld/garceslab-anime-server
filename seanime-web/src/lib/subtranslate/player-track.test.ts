@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
     hasTranslatedLinesNear,
     isAnnouncementForEpisode,
+    resolveAnnouncement,
     linesToSubtitleEvents,
     shouldShowTranslatedTrack,
     srtTextToASS,
@@ -126,5 +127,38 @@ describe("whether the translated track is the profile's choice", () => {
         expect(translatedTrackIsPreferred("en,eng,english", "", [english], title)).toBe(false)
         expect(translatedTrackIsPreferred("none", "", [english], title)).toBe(false)
         expect(translatedTrackIsPreferred("eng,spa", "", [english], title)).toBe(false)
+    })
+})
+
+describe("which playback the server's state belongs to", () => {
+    const ep = { episodeNumber: 3, progressNumber: 3 }
+    const payload = (jobId: string) => ({ mediaId: 7, episodeNumber: 3, subtitleTranslation: status({ jobId }) as any })
+
+    it("taken by the first playback of its episode, also when it came before the watch event", () => {
+        const fresh = { payload: payload("x"), playbackId: null }
+        // Before the playback (open-and-await, repeated while the stream loads): kept.
+        expect(resolveAnnouncement(fresh, "", 7, null)).toEqual({ next: fresh, status: null })
+        const r = resolveAnnouncement(fresh, "pb-x", 7, ep)
+        expect(r.status?.jobId).toBe("x")
+        expect(r.next).toEqual({ payload: fresh.payload, playbackId: "pb-x" })
+        // The same playback keeps using it.
+        expect(resolveAnnouncement(r.next, "pb-x", 7, ep).status?.jobId).toBe("x")
+    })
+
+    it("another release of the same episode never gets the previous release's job", () => {
+        const bound = { payload: payload("x"), playbackId: "pb-x" }
+        // Release Y loads: the player shows nothing in between, the state is kept until Y shows.
+        expect(resolveAnnouncement(bound, "", 7, null).next).toBe(bound)
+        // Y shows before its own state came: X's is dropped, no track.
+        expect(resolveAnnouncement(bound, "pb-y", 7, ep)).toEqual({ next: null, status: null })
+        // Y's own state then applies to Y.
+        const y = resolveAnnouncement({ payload: payload("y"), playbackId: null }, "pb-y", 7, ep)
+        expect(y.status?.jobId).toBe("y")
+    })
+
+    it("a state for another episode doesn't apply, and waits for its own playback", () => {
+        const other = { payload: { ...payload("z"), episodeNumber: 4 }, playbackId: null }
+        expect(resolveAnnouncement(other, "pb-3", 7, ep)).toEqual({ next: other, status: null })
+        expect(resolveAnnouncement(null, "pb-3", 7, ep)).toEqual({ next: null, status: null })
     })
 })

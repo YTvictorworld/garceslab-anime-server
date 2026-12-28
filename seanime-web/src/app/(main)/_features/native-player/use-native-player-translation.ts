@@ -10,8 +10,9 @@ import { vc_settings } from "@/app/(main)/_features/video-core/video-core.atoms"
 import { logger } from "@/lib/helpers/debug"
 import { WSEvents } from "@/lib/server/ws-events"
 import {
-    isAnnouncementForEpisode,
+    BoundAnnouncement,
     NativePlayerSubtitleTranslationPayload,
+    resolveAnnouncement,
     SubTranslateChunkEvent,
 } from "@/lib/subtranslate/player-track"
 import { useAtomValue } from "jotai"
@@ -45,7 +46,7 @@ export function useNativePlayerTranslation({ playbackInfo, subtitleManager, vide
     settingsRef.current = settings
 
     // The server's latest state for the stream being started or played, and the session made from it.
-    const [announcement, setAnnouncement] = React.useState<NativePlayerSubtitleTranslationPayload | null>(null)
+    const [announcement, setAnnouncement] = React.useState<BoundAnnouncement | null>(null)
     const [active, setActive] = React.useState<{ session: TranslatedTrackSession, playbackId: string } | null>(null)
     // The same, for the websocket handlers and the clean-ups.
     const sessionRef = React.useRef<{ session: TranslatedTrackSession, playbackId: string } | null>(null)
@@ -95,7 +96,7 @@ export function useNativePlayerTranslation({ playbackInfo, subtitleManager, vide
         type: WSEvents.NATIVE_PLAYER_SUBTITLE_TRANSLATION,
         onMessage: payload => {
             log.info("Translation state received", { state: payload?.subtitleTranslation?.state, jobId: payload?.subtitleTranslation?.jobId })
-            setAnnouncement(payload ?? null)
+            setAnnouncement(payload ? { payload, playbackId: null } : null)
         },
     })
 
@@ -115,14 +116,16 @@ export function useNativePlayerTranslation({ playbackInfo, subtitleManager, vide
     const episodeNumber = playbackInfo?.episode?.episodeNumber
     const progressNumber = playbackInfo?.episode?.progressNumber
     React.useEffect(() => {
-        const matches = !!playbackId && isAnnouncementForEpisode(announcement, mediaId, { episodeNumber, progressNumber })
-        const status = matches ? announcement?.subtitleTranslation : null
+        const { next, status } = resolveAnnouncement(announcement, playbackId, mediaId, { episodeNumber, progressNumber })
+        if (next !== announcement) setAnnouncement(next) // taken by this playback, or dropped for another
         const current = sessionRef.current
         // Another playback, or a newer state of this one that names another job (or none): the
         // old track goes. "open-and-await" isn't the moment: the server sends it again while the
         // stream loads, after this state may already have come.
-        if (current && (current.playbackId !== playbackId || (matches && current.session.jobId !== status?.jobId))) disposeSession()
-        if (!matches || sessionRef.current) return
+        if (current && (current.playbackId !== playbackId || (status && current.session.jobId !== status.jobId) || (!next && playbackId))) {
+            disposeSession()
+        }
+        if (!status || sessionRef.current) return
         const session = TranslatedTrackSession.from(status, deps)
         if (!session) return
         log.info("Adding the translated subtitle track", { jobId: session.jobId })

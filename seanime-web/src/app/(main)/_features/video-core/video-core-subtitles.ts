@@ -6,6 +6,7 @@ import { VideoCore_VideoPlaybackInfo, VideoCore_VideoSubtitleTrack, VideoCoreSet
 import { logger } from "@/lib/helpers/debug"
 import { detectTrackLanguage } from "@/lib/helpers/language"
 import { assEventFields, pickDefaultSubtitleTrack } from "@/app/(main)/_features/video-core/video-core-subtitle-pick"
+import { RenderedEvents, upsertAction } from "@/app/(main)/_features/video-core/video-core-rendered-events"
 import { getAssetUrl } from "@/lib/server/assets"
 import JASSUB from "jassub"
 import type { ASSEvent } from "jassub/dist/worker/util"
@@ -133,6 +134,13 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
     private eventTranslationQueue = new Map<string, CachedEvent>()
     // Remember the translated file tracks to avoid re-fetching them
     private translatedFileTracks = new Map<number, { translating: boolean }>()
+    // Garceslab Anime: where each event of the track on screen sits in the renderer (events are
+    // appended in order after a setTrack), so a replaced event is updated in place instead of
+    // redrawing the whole track; null when unknown (then a replacement redraws, once per frame).
+    private rendered: RenderedEvents | null = null
+    private reloadScheduled = false
+    // Garceslab Anime: the person picked a subtitle track (menu, keyboard, remote command).
+    private userSelected = false
 
     constructor({
         videoElement,
@@ -292,7 +300,7 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
     setNoTrack() {
         this.currentTrackNumber = NO_TRACK_NUMBER
         this._disableNativeTextTracks()
-        this.libassRenderer?.renderer?.setTrack(this.defaultSubtitleHeader)
+        this._setRendererTrack(this.defaultSubtitleHeader)
         this.libassRenderer?.resize?.()
         this.pgsRenderer?.clear()
         this._onSelectedTrackChanged?.(NO_TRACK_NUMBER)
@@ -372,7 +380,7 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
         if (isPGS(eventTrack.info.codecID)) {
             // Clear PGS renderer and libass
             this.pgsRenderer?.clear()
-            this.libassRenderer?.renderer?.setTrack(this.defaultSubtitleHeader)
+            this._setRendererTrack(this.defaultSubtitleHeader)
 
             // Add all cached PGS events from the event map
             const pgsTrack = this.pgsEventTracks[track.number]
@@ -390,7 +398,7 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
             this.pgsRenderer?.clear()
 
             // Set the track
-            this.libassRenderer?.renderer?.setTrack(codecPrivate)
+            this._setRendererTrack(codecPrivate)
             // Apply customization to Default styles
             await this._applySubtitleCustomization()
 
@@ -581,6 +589,7 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
                 if (this.shouldTranslate) {
                     if (cachedEntry.translatedAssEvent) {
                         // already translated, use it
+                        this.rendered = null // out of order: places no longer known
                         this.libassRenderer.renderer.createEvent(cachedEntry.translatedAssEvent)
                     } else {
                         // fetch the translation, it will be rendered once returned
@@ -588,7 +597,7 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
                     }
                 } else {
                     // not translating, use the original event
-                    this.libassRenderer.renderer.createEvent(cachedEntry.assEvent)
+                    this._renderEvent(cachedEntry.assEvent, this.__eventMapKey(cachedEntry.event))
                 }
             }
         }
@@ -617,8 +626,42 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
         cached.isTranslating = false
         // If the track is still the active one, inject the new event immediately
         if (this.currentTrackNumber === cached.event.trackNumber && this.libassRenderer) {
+            this.rendered = null // out of order: places no longer known
             this.libassRenderer.renderer.createEvent(cached.translatedAssEvent)
         }
+    }
+
+    /** Garceslab Anime: the person picked a track themselves (not the player's automatic choice). */
+    noteUserSelection() {
+        this.userSelected = true
+    }
+
+    hasUserSelection(): boolean {
+        return this.userSelected
+    }
+
+    private _setRendererTrack(content: string) {
+        this.rendered = null
+        this.libassRenderer?.renderer?.setTrack(content)
+    }
+
+    // Draws an event of the track on screen and remembers where it went (key: its map key).
+    private _renderEvent(assEvent: ASSEvent, key: string | null) {
+        if (!this.libassRenderer) return
+        this.libassRenderer.renderer.createEvent(assEvent)
+        if (this.rendered && this.rendered.track === this.currentTrackNumber) this.rendered.appended(key)
+    }
+
+    // Redraws the track on screen once, at the next frame, however many replacements asked.
+    private _scheduleReload() {
+        if (this.reloadScheduled) return
+        this.reloadScheduled = true
+        const run = () => {
+            this.reloadScheduled = false
+            void this._reloadCurrentTrack()
+        }
+        if (typeof requestAnimationFrame !== "undefined") requestAnimationFrame(run)
+        else setTimeout(run, 0)
     }
 
     /**
@@ -629,29 +672,35 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
     async upsertSubtitleEvents(trackNumber: number, events: MKVParser_SubtitleEvent[]) {
         const trackEventMap = this.eventTracks[trackNumber]?.events
         if (!trackEventMap) return
-        let replaced = false
-        const added: CachedEvent[] = []
+        const onScreen = trackNumber === this.currentTrackNumber && !!this.libassRenderer
+        // Seanime's own translation draws events out of order: their places aren't known.
+        const rendered = this.shouldTranslate ? null : this.rendered
+        let redraw = false
         for (const event of events) {
             const key = this.__eventMapKey(event)
-            const had = trackEventMap.has(key)
+            const existed = trackEventMap.has(key)
             const cachedEntry: CachedEvent = { event, assEvent: this._createAssEvent(event, trackEventMap.size) }
             trackEventMap.set(key, cachedEntry)
-            if (had) replaced = true
-            else added.push(cachedEntry)
-        }
-        if (trackNumber !== this.currentTrackNumber || !this.libassRenderer) return
-        if (replaced) {
-            await this._reloadCurrentTrack()
-            return
-        }
-        for (const cachedEntry of added) {
-            if (this.shouldTranslate) {
-                if (cachedEntry.translatedAssEvent) this.libassRenderer.renderer.createEvent(cachedEntry.translatedAssEvent)
-                else this._fetchEventTranslationIfNeeded(cachedEntry)
-            } else {
-                this.libassRenderer.renderer.createEvent(cachedEntry.assEvent)
+            switch (upsertAction({ onScreen, existed, rendered, track: trackNumber, key })) {
+                case "store":
+                    break
+                case "replace-in-place":
+                    this.libassRenderer!.renderer.setEvent(cachedEntry.assEvent, rendered!.indexOf(key)!)
+                    break
+                case "redraw":
+                    redraw = true
+                    break
+                case "append":
+                    if (this.shouldTranslate) {
+                        if (cachedEntry.translatedAssEvent) this._renderEvent(cachedEntry.translatedAssEvent, null)
+                        else this._fetchEventTranslationIfNeeded(cachedEntry)
+                    } else {
+                        this._renderEvent(cachedEntry.assEvent, key)
+                    }
+                    break
             }
         }
+        if (redraw) this._scheduleReload()
     }
 
     /** Garceslab Anime: a track's name in the subtitle list changed (the translation's percentage). */
@@ -995,7 +1044,7 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
         // using the new settings logic
         if (this.libassRenderer) {
             await this.libassRenderer.ready
-            this.libassRenderer?.renderer?.setTrack(this.eventTracks[track]?.info.codecPrivate?.slice(0, -1) || this.defaultSubtitleHeader)
+            this._setRendererTrack(this.eventTracks[track]?.info.codecPrivate?.slice(0, -1) || this.defaultSubtitleHeader)
             await this._applySubtitleCustomization()
         }
 
@@ -1020,7 +1069,10 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
 
         subtitleLog.info(`Populating ${trackEventMap.size} events for track ${trackNumber}`)
 
-        for (const cached of trackEventMap.values()) {
+        // Right after the track was set: the renderer has none of its events yet. Translated
+        // events (Seanime's translation) arrive out of order, so their places aren't tracked.
+        this.rendered = this.shouldTranslate ? null : new RenderedEvents(trackNumber)
+        for (const [key, cached] of trackEventMap.entries()) {
             if (this.shouldTranslate) {
                 if (cached.translatedAssEvent) {
                     // already translated, use it
@@ -1031,7 +1083,7 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
                 }
             } else {
                 // normal flow, just render the event
-                this.libassRenderer?.renderer?.createEvent(cached.assEvent)
+                this._renderEvent(cached.assEvent, key)
             }
         }
 
@@ -1162,7 +1214,7 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
         // If content is already loaded, use it
         if (!!fileTrack.content) {
             subtitleLog.info("Using cached converted content for track", trackNumber)
-            this.libassRenderer?.renderer?.setTrack(fileTrack.content)
+            this._setRendererTrack(fileTrack.content)
             await this._applySubtitleCustomization()
             await this.libassRenderer?.resize?.()
             this.pgsRenderer?.resize()
@@ -1176,7 +1228,7 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
                 // fetch subtitle file content
                 const content = fileTrack.info.src ? await fetch(fileTrack.info.src).then(res => res.text()) : (fileTrack.info.content || "")
                 this.fileTracks[trackNumber].content = content // cache it
-                this.libassRenderer?.renderer?.setTrack(content) // load it
+                this._setRendererTrack(content) // load it
                 await this._applySubtitleCustomization()
                 await this.libassRenderer?.resize?.()
                 this.pgsRenderer?.resize()
@@ -1198,7 +1250,7 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
                 // Cache the converted content
                 this.fileTracks[trackNumber].content = assContent
                 subtitleLog.info("Loading converted ASS content")
-                this.libassRenderer?.renderer?.setTrack(assContent) // load it
+                this._setRendererTrack(assContent) // load it
                 await this._applySubtitleCustomization()
                 await this.libassRenderer?.resize?.()
                 this.pgsRenderer?.resize()

@@ -161,6 +161,8 @@ export function VideoCoreSubtitleMenu({ inline, onPreferenceChange }: {
                         }),
                     ]}
                     onValueChange={(value: number) => {
+                        // Garceslab Anime: a hand pick; the translated track never overrides it.
+                        subtitleManager?.noteUserSelection()
                         if (value === -1) {
                             activeManager?.setNoTrack()
                             setSelectedTrack(null)

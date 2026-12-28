@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { MKVParser_SubtitleEvent, MKVParser_TrackInfo, SubTranslate_JobStatus, SubTranslate_Lines } from "@/api/generated/types"
-import { STATUS_REFRESH_MS, TranslatedTrackDeps, TranslatedTrackSession, TranslatedTrackTarget } from "./native-player-translation"
+import { isPermanentRequestError, STATUS_REFRESH_MS, TranslatedTrackDeps, TranslatedTrackSession, TranslatedTrackTarget } from "./native-player-translation"
 
 const TITLE = "Español latino (traducción automática)"
 const TRACK = { number: 90001, title: TITLE, lang: "es-419", codec: "S_TEXT/ASS", header: "[Script Info]\n\n[V4+ Styles]\nStyle: Default,Arial,20\n" }
@@ -21,6 +21,7 @@ class FakeManager implements TranslatedTrackTarget {
     upserts = 0
     added: MKVParser_TrackInfo[] = []
     selectCalls: number[] = []
+    userPicked = false
 
     constructor(tracks: FakeManager["tracks"], selected: number | null) {
         this.tracks = tracks
@@ -45,6 +46,7 @@ class FakeManager implements TranslatedTrackTarget {
     setTrackLabel(n: number, label: string) {
         this.tracks = this.tracks.map(t => t.number === n ? { ...t, label } : t)
     }
+    hasUserSelection() { return this.userPicked }
     label() { return this.tracks.find(t => t.number === 90001)?.label }
 }
 
@@ -175,6 +177,35 @@ describe("the translated track in the web player", () => {
         expect(f.timers.size).toBe(0)
     })
 
+    it("stops asking when the job is gone (404), keeps the lines it has", async () => {
+        const f = fakeDeps()
+        const m = new FakeManager([], null)
+        const s = TranslatedTrackSession.from(status(), f.deps)!
+        await s.attach(m)
+        await flush()
+        await answer(f, { seq: 2, lines: [line(1, 10)] })
+        s.onChunk({ jobId: "j1", seq: 3 })
+        f.pending.shift()!.reject({ response: { status: 404 } })
+        await flush()
+        await flush()
+        expect(f.timers.size).toBe(0) // no retry, no status check
+        s.onChunk({ jobId: "j1", seq: 4 })
+        s.onStatus(status({ seq: 5 }))
+        expect(f.pending).toHaveLength(0)
+        expect(m.events.size).toBe(1)
+        s.dispose()
+    })
+
+    it("only 4xx answers other than a timeout or a rate limit are permanent", () => {
+        expect(isPermanentRequestError({ response: { status: 404 } })).toBe(true)
+        expect(isPermanentRequestError({ response: { status: 403 } })).toBe(true)
+        expect(isPermanentRequestError({ response: { status: 429 } })).toBe(false)
+        expect(isPermanentRequestError({ response: { status: 408 } })).toBe(false)
+        expect(isPermanentRequestError({ response: { status: 502 } })).toBe(false)
+        expect(isPermanentRequestError(new Error("network"))).toBe(false)
+        expect(isPermanentRequestError(null)).toBe(false)
+    })
+
     it("checks the status slowly while the job runs (a missed event), not once done", async () => {
         const f = fakeDeps()
         const s = TranslatedTrackSession.from(status({ seq: 0 }), f.deps)!
@@ -295,6 +326,16 @@ describe("switching to the translated track by itself", () => {
         await answer(f, { seq: 2, lines: [line(1, 100)] })
         await tick(s, 100)
         expect(m.selectCalls).toEqual([])
+        s.dispose()
+    })
+
+    it("never overrides a hand pick of the player's own default track (English chosen on purpose)", async () => {
+        const { f, m, s } = await playing()
+        m.userPicked = true // the person picked English in the menu; it was already the player's choice
+        await answer(f, { seq: 2, lines: [line(1, 100)] })
+        await tick(s, 100)
+        expect(m.selectCalls).toEqual([])
+        expect(m.selected).toBe(3)
         s.dispose()
     })
 

@@ -178,3 +178,30 @@ export function translatedTrackIsPreferred(
     const translated: PickableTrack = { number: TRANSLATED_TRACK_NUMBER, language: "spa", label: translatedLabel, forced: false, default: false }
     return pickDefaultSubtitleTrack(preferredSubtitleLanguage, preferredSubtitleBlacklist, [...others, translated]) === TRANSLATED_TRACK_NUMBER
 }
+
+/** The server's latest state, and the playback that took it (null: none yet). */
+export type BoundAnnouncement = {
+    payload: NativePlayerSubtitleTranslationPayload
+    playbackId: string | null
+}
+
+/**
+ * Which translation state applies to the playback shown, and what to keep. A state is taken by
+ * the first playback of its episode that shows up (it may come before that playback's "watch",
+ * or while the server repeats "open-and-await"); once another playback is shown (another
+ * release of the same episode, the same one started again), the old state is dropped, so its
+ * job is never put on a file it doesn't belong to. The new playback's own state replaces it.
+ */
+export function resolveAnnouncement(
+    current: BoundAnnouncement | null,
+    playbackId: string,
+    mediaId: number | null | undefined,
+    episode: { episodeNumber?: number | null, progressNumber?: number | null } | null | undefined,
+): { next: BoundAnnouncement | null, status: SubTranslate_JobStatus | null } {
+    if (!current) return { next: null, status: null }
+    if (!playbackId) return { next: current, status: null } // between playbacks: kept for the next one
+    if (current.playbackId && current.playbackId !== playbackId) return { next: null, status: null }
+    if (!isAnnouncementForEpisode(current.payload, mediaId, episode)) return { next: current, status: null }
+    const next = current.playbackId === playbackId ? current : { ...current, playbackId }
+    return { next, status: current.payload.subtitleTranslation ?? null }
+}
