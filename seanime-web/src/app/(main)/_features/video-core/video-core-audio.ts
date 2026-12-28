@@ -214,7 +214,7 @@ export class VideoCoreAudioManager extends EventTarget {
         if (!this.hlsSetAudioTrack || !this.isHlsStream()) return
         // Garceslab Anime: the preferred language, else the default, else the first; a track the
         // viewer picked in a playback session (AUTOSELECT=YES) wins over the preference.
-        const track = pickHlsAudioTrack(this.hlsAudioTracks, this.settings.preferredAudioLanguage)
+        const track = pickHlsAudioTrack(this.hlsAudioTracks, this.settings.preferredAudioLanguage, this.playbackInfo?.streamUrl)
         if (track) {
             audioLog.info("Selecting HLS audio track", track)
             this.hlsSetAudioTrack(track.id)

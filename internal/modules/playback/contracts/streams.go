@@ -152,6 +152,10 @@ const (
 	StreamStatusReady       StreamStatus = "ready"
 	StreamStatusFailed      StreamStatus = "failed"
 	StreamStatusStarted     StreamStatus = "started"
+	// StreamStatusStopped (Garceslab Anime, #376 review): the start was stopped because its device
+	// ended its own viewing session (it left the player) before the link came. Not an error: a
+	// client drops its loading state without a message.
+	StreamStatusStopped StreamStatus = "stopped"
 )
 
 const (

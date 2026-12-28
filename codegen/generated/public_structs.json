@@ -70847,7 +70847,8 @@
         "\"downloading\"",
         "\"ready\"",
         "\"failed\"",
-        "\"started\""
+        "\"started\"",
+        "\"stopped\""
       ]
     },
     "comments": []
@@ -94421,6 +94422,17 @@
         "typescriptType": "Record\u003cstring, SubTranslate_liveJob\u003e",
         "usedTypescriptType": "SubTranslate_liveJob",
         "usedStructName": "modules/subtranslate/application.liveJob",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "ended",
+        "jsonName": "ended",
+        "goType": "map[string]domain.JobStatus",
+        "typescriptType": "Record\u003cstring, SubTranslate_JobStatus\u003e",
+        "usedTypescriptType": "SubTranslate_JobStatus",
+        "usedStructName": "modules/subtranslate/domain.JobStatus",
         "required": false,
         "public": false,
         "comments": []

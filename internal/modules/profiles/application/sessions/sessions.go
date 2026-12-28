@@ -207,6 +207,9 @@ func (r *Registry) Acquire(req AcquireRequest) (ViewerSession, error) {
 		switch {
 		case id == req.ClientID:
 			replaced = s.ID
+			if s.Tracking == nil {
+				replaced = s.ReplacedID // it never played: carry the playback it replaced
+			}
 			released = append(released, ended{s.ViewerSession, ReasonNewSession})
 			delete(r.byClient, id)
 		case req.ProfileID > 0 && s.ProfileID == req.ProfileID:

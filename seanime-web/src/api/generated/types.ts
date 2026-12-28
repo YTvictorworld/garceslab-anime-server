@@ -3844,7 +3844,7 @@ export type DebridClient_StreamState = {
  * - Filename: streams.go
  * - Package: modules/playback/contracts
  */
-export type DebridClient_StreamStatus = "downloading" | "ready" | "failed" | "started"
+export type DebridClient_StreamStatus = "downloading" | "ready" | "failed" | "started" | "stopped"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Modules/Playback/Contracts/Matroska

@@ -1,7 +1,7 @@
 # A start whose viewing session ended says so, and a late replaced start keeps the newer start's options (#263)
 
 Date: 2026-12
-Files: `internal/modules/playback/contracts/viewer_session.go`, `internal/modules/playback/application/viewersessions/viewersessions.go`, `internal/modules/playback/application/debridstream/slots.go`, `internal/modules/playback/application/debridstream/start_stream.go`, `docs/features/phase2-direct-play.md`, `internal/modules/playback/application/manualtracking/manualtracking.go`, `internal/modules/playback/application/debridstream/cancel_stream.go`, `internal/modules/playback/application/debridstream/browser_start.go`, `internal/modules/playback/contracts/streams.go`
+Files: `internal/modules/playback/contracts/viewer_session.go`, `internal/modules/playback/application/viewersessions/viewersessions.go`, `internal/modules/playback/application/debridstream/slots.go`, `internal/modules/playback/application/debridstream/start_stream.go`, `docs/features/phase2-direct-play.md`, `internal/modules/playback/application/manualtracking/manualtracking.go`, `internal/modules/playback/application/debridstream/cancel_stream.go`, `internal/modules/playback/application/debridstream/browser_start.go`, `internal/modules/playback/contracts/streams.go`, `internal/modules/profiles/application/sessions/sessions.go`, `seanime-web/src/app/(main)/entry/_containers/debrid-stream/debrid-stream-overlay.tsx`
 
 ## 2026-12 (session ended while a start waited, previous options, #263)
 
@@ -45,3 +45,9 @@ Files: `internal/modules/playback/contracts/viewer_session.go`, `internal/module
   itself closes its browser player quietly (no failed state, no "Start it again" toast); the
   built-in player is left alone (its abort would end the relayed stream). Test
   `TestAStartStoppedByItsSessionClosesItsPlayerQuietly`.
+- **Review of b19a6708f**: `ReplacedID` carries the tracked session through restarts that never
+  played (A tracked → B → C: a late cancel of A leaves C alone; test
+  `TestALateTrackingCancelAfterTwoRestartsDoesNotStopTheNewest`). A start stopped by its own
+  device's "stopped" sends that device `debrid-stream-state` `status: "stopped"` (new, not an
+  error; the web's overlay drops its loading state), also for the TV's link start, which had no
+  word before (test `TestALinkStartStoppedByItsSessionGetsTheStoppedState`).

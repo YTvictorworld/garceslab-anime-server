@@ -113,3 +113,36 @@ func TestAfterTheTrackedSessionEndedLeavingWhileLoadingFreesTheSlot(t *testing.T
 	_, ok := viewers.Get("tv-ana")
 	require.False(t, ok, "the loading start's slot is freed")
 }
+
+// #376 review: the start was restarted twice before the late cancel of the tracked playback
+// arrived (A tracked → B → C). The cancel still belongs to A and leaves C alone.
+func TestALateTrackingCancelAfterTwoRestartsDoesNotStopTheNewest(t *testing.T) {
+	env, ws, provider := newViewersEnv(t)
+	viewers := env.app.ViewerSessions()
+	_, tok := env.session("Ana", "tv-ana")
+
+	startDirectAndWait(t, env, ws, provider, "tv-ana", tok, 1)
+	code, _ := env.call(http.MethodPost, "/api/v1/playback-manager/manual-tracking/start", "tv-ana", tok,
+		map[string]any{"mediaId": 1, "episodeNumber": 1, "clientId": "tv-ana"})
+	require.Equal(t, http.StatusOK, code)
+
+	start := func(hash string) {
+		code, res := env.call(http.MethodPost, "/api/v1/debrid/stream/start", "tv-ana", tok, map[string]any{
+			"mediaId": 1, "episodeNumber": 1, "aniDBEpisode": "1", "fileId": "1",
+			"playbackType": "externalPlayerLink", "clientId": "tv-ana",
+			"torrent": map[string]any{"name": "torrent-" + hash, "infoHash": hash, "magnetLink": "magnet:?xt=urn:btih:" + hash},
+		})
+		require.Equal(t, http.StatusOK, code, res)
+	}
+	start("hash1d")
+	start("hash1e")
+	newest, ok := viewers.Get("tv-ana")
+	require.True(t, ok)
+
+	code, _ = env.call(http.MethodPost, "/api/v1/playback-manager/manual-tracking/cancel", "tv-ana", tok,
+		map[string]any{"mediaId": 1, "episodeNumber": 1})
+	require.Equal(t, http.StatusOK, code)
+	after, ok := viewers.Get("tv-ana")
+	require.True(t, ok, "the newest start's session goes on")
+	require.Equal(t, newest.ID, after.ID)
+}

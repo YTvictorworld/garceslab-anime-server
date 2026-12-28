@@ -136,8 +136,10 @@ type ViewerSession struct {
 	Tracking    *ViewerTracking `json:"tracking,omitempty"`
 	// Disconnected is set while the client's websocket is closed (grace running).
 	Disconnected bool `json:"disconnected"`
-	// ReplacedID (server only) is the session of the same client this one replaced when it
-	// started ("": none; the client had no session, or it had ended for another reason).
+	// ReplacedID (server only) is the tracked (playing) session of the same client this one
+	// replaced when it started, also through sessions in between that never played (a start
+	// restarted twice still names the playback before them). "": none (the client had no
+	// session, or it ended for another reason).
 	ReplacedID string `json:"-"`
 }
 

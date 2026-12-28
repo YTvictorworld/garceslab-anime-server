@@ -689,6 +689,7 @@ func (s *Service) extractDone(lj *liveJob, err error) {
 	if fail != "" {
 		lj.job.Status, lj.job.Error, lj.job.FinishedAt = domain.JobFailed, fail, now
 		delete(s.live, lj.job.ID)
+		s.ended[lj.job.ID] = domain.JobFailed
 	}
 	job := lj.job
 	total, done := lj.job.LinesTotal, lj.job.LinesDone
@@ -715,6 +716,7 @@ func (s *Service) finishJob(lj *liveJob) {
 		return
 	}
 	delete(s.live, lj.job.ID)
+	s.ended[lj.job.ID] = domain.JobDone
 	lines := make([]domain.Line, 0, len(lj.lines))
 	for _, l := range lj.lines {
 		if p, ok := lj.done[l.ReadOrder]; ok {
@@ -775,7 +777,8 @@ func (s *Service) resume(ctx context.Context) error {
 		lj := s.loadLiveJob(ctx, j)
 		lj.job.Status = domain.JobQueued
 		s.mu.Lock()
-		if _, ok := s.live[j.ID]; !ok {
+		_, isLive := s.live[j.ID]
+		if _, ended := s.ended[j.ID]; !isLive && !ended {
 			s.live[j.ID] = lj
 		}
 		s.mu.Unlock()

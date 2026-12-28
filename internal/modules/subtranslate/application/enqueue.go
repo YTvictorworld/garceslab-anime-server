@@ -208,29 +208,17 @@ func (s *Service) Enqueue(ctx context.Context, in EnqueueInput) (subtranslate.Jo
 	// the job may not be live yet; loaded without the header, its extraction read it again (CI:
 	// two reads for one file). Whichever request comes first puts it.
 	if created || (stored.Status.Active() && stored.Kind == KindTranslate && stored.LinesDone == 0) {
+		// The row CreateJob read may be stale (the job cancelled, failed or finished since): a job
+		// marked ended is never made live again from it (#376 review).
 		s.mu.Lock()
-		if _, ok := s.live[stored.ID]; !ok {
-			base := stored
-			if !created {
-				// The row read by CreateJob may be stale: read it again under the lock, so a job
-				// cancelled or failed meanwhile isn't brought back (#376 review).
-				fresh, err := s.d.Store.GetJob(ctx, stored.ID)
-				if err != nil {
-					s.mu.Unlock()
-					return subtranslate.JobStatus{}, err
-				}
-				if !fresh.Status.Active() || fresh.LinesDone != 0 {
-					s.mu.Unlock()
-					return s.joinJob(ctx, fresh, in.FileRequest, in.Reason, in.Reason == domain.ReasonPlaying), nil
-				}
-				base = fresh
-			}
-			lj := newLiveJob(base, now)
+		_, ended := s.ended[stored.ID]
+		if _, ok := s.live[stored.ID]; !ok && !ended {
+			lj := newLiveJob(stored, now)
 			lj.codec, lj.header, lj.chapters, lj.duration = src.Codec, ft.Headers[src.Number], ft.Chapters, ft.Duration
 			lj.headers, lj.candidates, lj.headerLoaded = ft.Headers, d.Candidates[1:], true
 			s.live[stored.ID] = lj
 		}
-		s.mu.Unlock()
+		s.mu.Unlock() // an ended job is shown with its final state by joinJob
 	}
 	if created {
 		s.d.Log.Info().Str("job", stored.ID).Int("media", in.MediaID).Int("episode", in.Episode).Str("source", srcLang).
@@ -265,12 +253,18 @@ func (s *Service) joinJob(ctx context.Context, j Job, req subtranslate.FileReque
 	st, _, _ := s.current()
 	s.mu.Lock()
 	_, ok := s.live[j.ID]
+	if final, ended := s.ended[j.ID]; !ok && ended && j.Status.Active() {
+		// Ended (cancelled, failed, done) but the row read is older than that: its final state
+		// may still be on its way to the database. Shown as that, never made live again.
+		j.Status = final
+	}
 	s.mu.Unlock()
 	if !ok && j.Status.Active() && j.Kind == KindTranslate {
 		// Active in the database but not live (it shouldn't happen): load what it has done.
 		loaded := s.loadLiveJob(ctx, j)
 		s.mu.Lock()
-		if _, ok := s.live[j.ID]; !ok {
+		_, isLive := s.live[j.ID]
+		if _, ended := s.ended[j.ID]; !isLive && !ended {
 			s.live[j.ID] = loaded
 		}
 		s.mu.Unlock()
@@ -444,6 +438,7 @@ func (s *Service) Cancel(ctx context.Context, jobID string) error {
 		delete(s.live, jobID)
 		lj.job.Status, lj.job.FinishedAt, lj.job.UpdatedAt = domain.JobCancelled, now, now
 	}
+	s.ended[jobID] = domain.JobCancelled // before "cancelled" reaches the database (see Service.ended)
 	s.mu.Unlock()
 	if ok {
 		s.persist(lj)
@@ -494,6 +489,7 @@ func (s *Service) Retry(ctx context.Context, jobID, preset string, profileID int
 	}
 	lj.reasons[domain.ReasonManual] = true
 	s.mu.Lock()
+	delete(s.ended, j.ID) // started again
 	s.live[j.ID] = lj
 	s.mu.Unlock()
 	s.poke()

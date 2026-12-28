@@ -84,3 +84,9 @@ Files: `internal/modules/playback/application/debridstream/`, `internal/modules/
   `TestAStaleRowDoesntBringACancelledJobBack`). The model isn't warmed while the thermal guard
   holds new chunks, nor for a start refused with "too many live jobs" (tests
   `TestNoWarmWhileTheThermalGuardHolds`, `warm_test.go`).
+- **Review of b19a6708f (race)**: a job that leaves live in a final state (cancelled, failed,
+  done) is marked under the service's lock before that state reaches the database
+  (`Service.ended`); a request working from an older row never makes it live again and shows its
+  final state (Retry clears the mark). This replaces the database read under the lock. Test
+  `TestARequestDuringACancelDoesntBringTheJobBack` (holds the cancel between taking the job out
+  of live and writing "cancelled").

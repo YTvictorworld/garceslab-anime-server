@@ -251,3 +251,78 @@ func TestAStaleRowDoesntBringACancelledJobBack(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, subtranslate.StateCancelled, st.State, "the cancelled job stays cancelled")
 }
+
+// heldCancelStore holds the write of a job's "cancelled" (after Cancel took it out of live) until
+// released, and can answer CreateJob with an old copy of the row.
+type heldCancelStore struct {
+	application.Store
+	mu      sync.Mutex
+	stale   *application.Job
+	held    chan struct{}
+	release chan struct{}
+	once    sync.Once
+}
+
+func (c *heldCancelStore) CreateJob(ctx context.Context, j application.Job) (application.Job, bool, error) {
+	c.mu.Lock()
+	stale := c.stale
+	c.mu.Unlock()
+	if stale != nil {
+		return *stale, false, nil
+	}
+	return c.Store.CreateJob(ctx, j)
+}
+
+func (c *heldCancelStore) UpdateJob(ctx context.Context, j application.Job) error {
+	if j.Status == domain.JobCancelled {
+		c.once.Do(func() {
+			close(c.held)
+			<-c.release
+		})
+	}
+	return c.Store.UpdateJob(ctx, j)
+}
+
+// #376 review (race): Cancel took the job out of live and only then wrote "cancelled". A request
+// working from an older row, in that gap, found the database still active and made the job live
+// again; its worker then overwrote "cancelled". Cancel now marks the job ended under the lock.
+func TestARequestDuringACancelDoesntBringTheJobBack(t *testing.T) {
+	store := &heldCancelStore{held: make(chan struct{}), release: make(chan struct{})}
+	h := newHarnessWith(t, func(h *harness) {
+		store.Store = h.store
+		h.storePort = store
+	})
+	f := file(157)
+	h.ext.add(f, english(), 200)
+	h.llm.Gate = make(chan struct{}) // the job stays live (no chunk finishes)
+	var releaseOnce, gateOnce sync.Once
+	t.Cleanup(func() {
+		releaseOnce.Do(func() { close(store.release) })
+		gateOnce.Do(func() { close(h.llm.Gate) })
+	})
+	first := h.svc.StreamStatus(context.Background(), req(f, 1, "web"))
+	require.NotEmpty(t, first.JobID)
+	row, err := h.store.GetJob(context.Background(), first.JobID)
+	require.NoError(t, err)
+
+	cancelled := make(chan error, 1)
+	go func() { cancelled <- h.svc.Cancel(context.Background(), first.JobID) }()
+	select {
+	case <-store.held: // out of live, "cancelled" not written yet
+	case <-time.After(5 * time.Second):
+		t.Fatal("the cancel never reached its write")
+	}
+	store.mu.Lock()
+	store.stale = &row
+	store.mu.Unlock()
+	again := h.svc.StreamStatus(context.Background(), req(f, 1, "tv"))
+	require.Equal(t, first.JobID, again.JobID)
+	require.Equal(t, subtranslate.StateCancelled, again.State, "shown as cancelled, not queued again")
+	releaseOnce.Do(func() { close(store.release) })
+	require.NoError(t, <-cancelled)
+	gateOnce.Do(func() { close(h.llm.Gate) })
+	time.Sleep(100 * time.Millisecond)
+	st, err := h.svc.JobStatusFor(context.Background(), first.JobID, "")
+	require.NoError(t, err)
+	require.Equal(t, subtranslate.StateCancelled, st.State, "the cancelled job stays cancelled")
+}

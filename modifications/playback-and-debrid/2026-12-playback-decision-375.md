@@ -373,3 +373,5 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
     (`playtoken/signer.go`, `docs/features/browser-playback.md`).
   - The profiles middleware decides "public" from the matched route only, not the decoded URL
     path (`profiles/webapi/middleware.go`). Test `TestPublicRoutesFollowTheMatchedRoute`.
+  - The web's "only AUTOSELECT-marked renditions" rule applies only to our own playback
+    session playlists (`/api/v1/playback/hls/`), not to another server's (an online stream's).

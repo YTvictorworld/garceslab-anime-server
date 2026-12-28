@@ -13,6 +13,7 @@ import (
 	"github.com/rs/zerolog"
 
 	subtranslate "seanime/internal/modules/subtranslate/contracts"
+	"seanime/internal/modules/subtranslate/domain"
 	"seanime/internal/modules/subtranslate/domain/lang"
 	"seanime/internal/modules/subtranslate/domain/markers"
 )
@@ -60,6 +61,10 @@ type Service struct {
 	checked      time.Time
 	models       []string
 	live         map[string]*liveJob
+	// ended are the jobs that left live in a final state (cancelled, failed, done), marked under
+	// s.mu before that state reaches the database: a request working from an older row can't make
+	// such a job live again in between (#376 review). Retry clears the mark.
+	ended map[string]domain.JobStatus
 	// cleanASSJobs are finished ASS jobs whose source lines were checked clean (stale_ass.go).
 	cleanASSJobs map[string]bool
 	running      int
@@ -92,7 +97,7 @@ func New(d Deps) *Service {
 	if d.Clock == nil {
 		d.Clock = realClock{}
 	}
-	return &Service{d: d, langs: lang.Default(), live: map[string]*liveJob{}, wake: make(chan struct{}, 1), settings: DefaultSettings()}
+	return &Service{d: d, langs: lang.Default(), live: map[string]*liveJob{}, ended: map[string]domain.JobStatus{}, wake: make(chan struct{}, 1), settings: DefaultSettings()}
 }
 
 type realClock struct{}

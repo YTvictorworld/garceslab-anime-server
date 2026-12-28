@@ -49,12 +49,44 @@ func failedStates(ws *recordingWS) []recordedEvent {
 	return out
 }
 
+func stoppedStates(ws *recordingWS) []recordedEvent {
+	var out []recordedEvent
+	for _, e := range ws.all() {
+		if st, ok := e.payload.(StreamState); ok && e.kind == events.DebridStreamState && st.Status == StreamStatusStopped {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
 func TestAStartStoppedByItsSessionClosesItsPlayerQuietly(t *testing.T) {
 	s, player := startBrowserWaiting(t)
 	require.True(t, s.repo.CancelDirectStreamOf("laptop", "vs-1", &CancelStreamOptions{NotifyStartStopped: true}))
 	require.Empty(t, failedStates(s.ws), "no error: the device left on purpose")
 	calls := strings.Join(player.all(), "\n")
 	require.Contains(t, calls, "AbortOpening client=laptop err=<nil>", "its player closes, without a reason")
+	stopped := stoppedStates(s.ws)
+	require.Len(t, stopped, 1)
+	require.Equal(t, "laptop", stopped[0].client)
+}
+
+// #376 final review (LOW): the TV's link start (no player on the server) gets the "stopped"
+// state too, so it stops waiting; no error, and no player call.
+func TestALinkStartStoppedByItsSessionGetsTheStoppedState(t *testing.T) {
+	provider := newScriptedProvider()
+	repo, ws, _ := newSessionTestRepo(t, provider)
+	player := &fakePlayer{}
+	repo.directStreamManager = player
+	ctx := playback.WithViewerSession(profileCtx(5), "vs-tv", func() error { return nil })
+	require.NoError(t, repo.StartStream(ctx, &StartStreamOptions{MediaId: 1, EpisodeNumber: 3, AniDBEpisode: "3",
+		Torrent: charTorrent("aaa"), FileId: "7", ClientId: "tv-a", PlaybackType: PlaybackTypeExternalPlayer}))
+	waitFor(t, "the link request", func() bool { return provider.isWaiting("item-aaa") })
+	require.True(t, repo.CancelDirectStreamOf("tv-a", "vs-tv", &CancelStreamOptions{NotifyStartStopped: true}))
+	stopped := stoppedStates(ws)
+	require.Len(t, stopped, 1)
+	require.Equal(t, "tv-a", stopped[0].client, "only that device")
+	require.Empty(t, failedStates(ws))
+	close(provider.gate("item-aaa"))
 }
 
 func TestAStartStoppedWithoutAskingSaysNothingNew(t *testing.T) {
@@ -71,4 +103,5 @@ func TestAPlayingStreamStoppedBySessionIsNotToldAsAStart(t *testing.T) {
 	waitFor(t, "the link", func() bool { return s.repo.streamManager.streamURL("laptop") != "" })
 	require.True(t, s.repo.CancelDirectStreamOf("laptop", "vs-1", &CancelStreamOptions{NotifyStartStopped: true}))
 	require.NotContains(t, strings.Join(player.all(), "\n"), "AbortOpening client=laptop err=<nil>")
+	require.Empty(t, stoppedStates(s.ws))
 }
