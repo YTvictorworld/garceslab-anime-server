@@ -1,4 +1,5 @@
 import { Player_PlaybackInfo } from "@/api/generated/types"
+import { useEpisodeTag } from "@/api/hooks/episode_tags.hooks"
 import { MediaCoreTopPlaybackInfoView } from "@/app/(main)/_features/media-core/media-core-playback-info"
 import { startVideoCoreMiniPlayerTransition } from "@/app/(main)/_features/video-core/video-core"
 import { useRouter } from "@/lib/navigation.ts"
@@ -24,6 +25,8 @@ export function MpvCoreTopPlaybackInfo(props: {
         : ""
 
     const animeId = playbackInfo?.media?.id || playbackInfo?.episode?.baseAnime?.id
+    // Garceslab Anime: the episode's CANON / FILLER / RECAP / MIX pill, as on the episode cards.
+    const episodeTag = useEpisodeTag(playbackInfo?.episode?.type === "main" ? animeId : null, playbackInfo?.episode?.episodeNumber)
     const onAnimeTitleClick = animeId ? async () => {
         router.push(`/entry?id=${animeId}`)
         await toggleFullscreen(false)
@@ -37,6 +40,7 @@ export function MpvCoreTopPlaybackInfo(props: {
             animeTitle={playbackInfo?.media?.title?.userPreferred || playbackInfo?.episode?.baseAnime?.title?.userPreferred}
             episodeDisplayTitle={displayTitle}
             episodeTitle={episodeTitle}
+            episodeTag={episodeTag}
             onAnimeTitleClick={onAnimeTitleClick}
             isMiniPlayer={isMiniPlayer}
             paused={paused}

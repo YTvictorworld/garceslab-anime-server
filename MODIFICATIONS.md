@@ -209,6 +209,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · The TV can read each episode's own resume position (#360)](modifications/profiles/2026-12-per-episode-resume-positions-360.md)
 - [2026-12 · A plugin can stop an episode progress update with an error from its hook (#192)](modifications/profiles/2026-12-progress-hook-errors-192.md)
 - [2026-12 · A start whose viewing session ended says so, and a late replaced start keeps the newer start's options (#263)](modifications/profiles/2026-12-start-session-ended-message-263.md)
+- [2026-12 · Web seasons row, per-profile time zone, Upcoming like the TV, tag in the player, refresh on reconnect (#388)](modifications/profiles/2026-12-web-seasons-time-zone-388.md)
 - [2026-11 · Plugin list writes act for the profile of the playback (#26)](modifications/profiles/2026-11-plugin-list-writes-26.md)
 - [2026-11 · Profiles phase 2: up to three people watching at once](modifications/profiles/2026-11-profiles-phase-2.md)
 - [2026-11 · Profiles phase 3: favourites, entry editor, custom lists, private AniList import](modifications/profiles/2026-11-profiles-phase-3.md)
