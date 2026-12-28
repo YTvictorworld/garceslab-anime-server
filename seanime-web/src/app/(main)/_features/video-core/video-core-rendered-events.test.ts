@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { RenderedEvents, upsertAction } from "./video-core-rendered-events"
+import { eventsToPopulate, RenderedEvents, upsertAction } from "./video-core-rendered-events"
 
 describe("updating the subtitle track on screen in place", () => {
     it("remembers where each appended event went", () => {
@@ -32,5 +32,46 @@ describe("updating the subtitle track on screen in place", () => {
         expect(upsertAction({ onScreen: true, existed: true, rendered: null, track: 90001, key: "x" })).toBe("redraw")
         const r = new RenderedEvents(90001)
         expect(upsertAction({ onScreen: true, existed: true, rendered: r, track: 90001, key: "x" })).toBe("redraw")
+    })
+})
+
+// The manager's sequence (video-core-subtitles.ts): selectTrack/_reloadCurrentTrack set the track
+// (new RenderedEvents), await the style customization, then populate every stored event except
+// the ones drawn meanwhile. A fake renderer (an array) checks that a later in-place update hits
+// the right line.
+describe("a line that arrives while the track is being set up", () => {
+    function setUp(stored: string[], arriving: string[]) {
+        const renderer: string[] = []
+        const map = new Map<string, string>(stored.map(k => [k, `orig ${k}`]))
+        // 1. setTrack: places tracked from here.
+        const r = new RenderedEvents(90001)
+        // 2. During the awaited customization, new lines arrive (upsert: append and record).
+        for (const k of arriving) {
+            map.set(k, `orig ${k}`)
+            expect(upsertAction({ onScreen: true, existed: false, rendered: r, track: 90001, key: k })).toBe("append")
+            renderer.push(map.get(k)!)
+            r.appended(k)
+        }
+        // 3. Populate: everything stored, except what was drawn meanwhile.
+        for (const [k, text] of eventsToPopulate(r, map.entries())) {
+            renderer.push(text)
+            r.appended(k)
+        }
+        return { renderer, r }
+    }
+
+    it("is drawn once, and later in-place updates hit the right lines", () => {
+        const { renderer, r } = setUp(["a", "b"], ["c"])
+        expect(renderer).toHaveLength(3) // not 4: "c" isn't drawn twice
+        expect(r.size).toBe(renderer.length)
+        for (const k of ["a", "b", "c"]) {
+            expect(upsertAction({ onScreen: true, existed: true, rendered: r, track: 90001, key: k })).toBe("replace-in-place")
+            renderer[r.indexOf(k)!] = `es ${k}`
+        }
+        expect([...renderer].sort()).toEqual(["es a", "es b", "es c"])
+    })
+
+    it("without places (Seanime's translation on) everything is populated", () => {
+        expect(eventsToPopulate(null, [["a", 1], ["b", 2]])).toEqual([["a", 1], ["b", 2]])
     })
 })

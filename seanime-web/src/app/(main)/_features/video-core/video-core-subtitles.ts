@@ -6,7 +6,7 @@ import { VideoCore_VideoPlaybackInfo, VideoCore_VideoSubtitleTrack, VideoCoreSet
 import { logger } from "@/lib/helpers/debug"
 import { detectTrackLanguage } from "@/lib/helpers/language"
 import { assEventFields, pickDefaultSubtitleTrack } from "@/app/(main)/_features/video-core/video-core-subtitle-pick"
-import { RenderedEvents, upsertAction } from "@/app/(main)/_features/video-core/video-core-rendered-events"
+import { eventsToPopulate, RenderedEvents, upsertAction } from "@/app/(main)/_features/video-core/video-core-rendered-events"
 import { getAssetUrl } from "@/lib/server/assets"
 import JASSUB from "jassub"
 import type { ASSEvent } from "jassub/dist/worker/util"
@@ -398,7 +398,7 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
             this.pgsRenderer?.clear()
 
             // Set the track
-            this._setRendererTrack(codecPrivate)
+            this._setRendererTrack(codecPrivate, trackNumber)
             // Apply customization to Default styles
             await this._applySubtitleCustomization()
 
@@ -640,8 +640,11 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
         return this.userSelected
     }
 
-    private _setRendererTrack(content: string) {
-        this.rendered = null
+    // eventTrack: the event track whose header this is. Its places are tracked from here (not from
+    // the populate after the awaited customization), so an event drawn in between is counted and
+    // the populate doesn't draw it again.
+    private _setRendererTrack(content: string, eventTrack?: number) {
+        this.rendered = eventTrack !== undefined && !this.shouldTranslate ? new RenderedEvents(eventTrack) : null
         this.libassRenderer?.renderer?.setTrack(content)
     }
 
@@ -1044,7 +1047,8 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
         // using the new settings logic
         if (this.libassRenderer) {
             await this.libassRenderer.ready
-            this._setRendererTrack(this.eventTracks[track]?.info.codecPrivate?.slice(0, -1) || this.defaultSubtitleHeader)
+            this._setRendererTrack(this.eventTracks[track]?.info.codecPrivate?.slice(0, -1) || this.defaultSubtitleHeader,
+                this.eventTracks[track] ? track : undefined)
             await this._applySubtitleCustomization()
         }
 
@@ -1069,10 +1073,11 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
 
         subtitleLog.info(`Populating ${trackEventMap.size} events for track ${trackNumber}`)
 
-        // Right after the track was set: the renderer has none of its events yet. Translated
+        // The track was set just before (with an awaited customization in between). Translated
         // events (Seanime's translation) arrive out of order, so their places aren't tracked.
-        this.rendered = this.shouldTranslate ? null : new RenderedEvents(trackNumber)
-        for (const [key, cached] of trackEventMap.entries()) {
+        if (this.shouldTranslate) this.rendered = null
+        else if (this.rendered?.track !== trackNumber) this.rendered = new RenderedEvents(trackNumber)
+        for (const [key, cached] of eventsToPopulate(this.rendered, trackEventMap.entries())) {
             if (this.shouldTranslate) {
                 if (cached.translatedAssEvent) {
                     // already translated, use it

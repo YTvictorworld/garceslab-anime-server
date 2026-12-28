@@ -37,3 +37,17 @@ export function upsertAction(opts: { onScreen: boolean, existed: boolean, render
     if (opts.rendered && opts.rendered.track === opts.track && opts.rendered.indexOf(opts.key) !== undefined) return "replace-in-place"
     return "redraw"
 }
+
+/**
+ * The stored events a populate still draws after a setTrack: every one except those drawn since
+ * (a line that arrived during the awaited style customization), so none is drawn twice and the
+ * recorded places stay right.
+ */
+export function eventsToPopulate<T>(rendered: RenderedEvents | null, entries: Iterable<[string, T]>): [string, T][] {
+    const out: [string, T][] = []
+    for (const entry of entries) {
+        if (rendered && rendered.indexOf(entry[0]) !== undefined) continue
+        out.push(entry)
+    }
+    return out
+}
