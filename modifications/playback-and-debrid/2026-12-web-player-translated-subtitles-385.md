@@ -62,8 +62,13 @@ Files: `internal/modules/playback/application/debridstream/`, `internal/modules/
   glossary) and sent after it; each send now checks under the service's lock that the device
   still watches the job. Test `TestAnEventPreparedBeforeTheDeviceSwitchedDoesNotReachIt`; the
   older test no longer sleeps.
-- **The shared header read test waits for every asker** (`application/enqueue.go`: a test hook
-  called once an asker shares the read) instead of sleeping 50 ms.
+- **The shared header read test waits for every asker** (`application/enqueue.go`: test hooks
+  called once an asker shares the read and by each shared read) instead of sleeping 50 ms.
+- **A job joined before its creator finished reads its header once** (`application/enqueue.go`):
+  two requests at the same moment shared the header read, but the one that didn't create the job
+  could make it live first without the header, and its extraction read the header again (CI: two
+  reads). It now makes it live with the header it read. Test
+  `TestAJobJoinedBeforeItsCreatorFinishesHasTheHeader`.
 - **The web's start guard can't stay busy** (`handle-debrid-stream.ts`, `single-flight.ts`
   `untilSettled`): it waits for the start request's own promise (`mutateAsync`), not its
   callbacks, which React Query skips when another call of the same hook ("open externally")

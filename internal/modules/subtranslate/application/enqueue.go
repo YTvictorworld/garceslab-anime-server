@@ -203,15 +203,21 @@ func (s *Service) Enqueue(ctx context.Context, in EnqueueInput) (subtranslate.Jo
 	if err != nil {
 		return subtranslate.JobStatus{}, err
 	}
-	if created {
+	// The live job, with the header just read. Also for a request at the same moment that found
+	// the job created by another (created false): it read the same header (the shared read), and
+	// the job may not be live yet; loaded without the header, its extraction read it again (CI:
+	// two reads for one file). Whichever request comes first puts it.
+	if created || (stored.Status.Active() && stored.Kind == KindTranslate && stored.LinesDone == 0) {
 		lj := newLiveJob(stored, now)
 		lj.codec, lj.header, lj.chapters, lj.duration = src.Codec, ft.Headers[src.Number], ft.Chapters, ft.Duration
 		lj.headers, lj.candidates, lj.headerLoaded = ft.Headers, d.Candidates[1:], true
 		s.mu.Lock()
-		if _, ok := s.live[stored.ID]; !ok { // a request at the same moment may have joined first
+		if _, ok := s.live[stored.ID]; !ok {
 			s.live[stored.ID] = lj
 		}
 		s.mu.Unlock()
+	}
+	if created {
 		s.d.Log.Info().Str("job", stored.ID).Int("media", in.MediaID).Int("episode", in.Episode).Str("source", srcLang).
 			Str("codec", src.Codec).Str("preset", j.Preset).Str("reason", string(in.Reason)).Msg("subtranslate: translation queued")
 	}
@@ -601,6 +607,9 @@ const tracksReadLimit = 2 * time.Minute
 // bounded by tracksReadLimit and the service's stop; each asker stops waiting with its own context.
 func (s *Service) fileTracks(ctx context.Context, file domain.FileRef) (FileTracks, error) {
 	ch := s.tracksFlight.DoChan(file.Key(), func() (any, error) {
+		if s.tracksRead != nil {
+			s.tracksRead()
+		}
 		readCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), tracksReadLimit)
 		defer cancel()
 		s.mu.Lock()

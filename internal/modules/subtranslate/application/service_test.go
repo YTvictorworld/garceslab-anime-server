@@ -192,8 +192,10 @@ type harness struct {
 	svc   *application.Service
 	store *sqlite.Store
 	files *files.Files
-	// filesPort replaces files as the service's Files when set (before start).
+	// filesPort replaces files as the service's Files when set (before start); storePort does
+	// the same for the store.
 	filesPort application.Files
+	storePort application.Store
 	llm       *llm.Fake
 	ext       *fakeExtractor
 	ev        *recorder
@@ -232,7 +234,11 @@ func (h *harness) start() {
 	if h.filesPort != nil {
 		fp = h.filesPort
 	}
-	h.svc = application.New(application.Deps{Store: h.store, Files: fp, Extractor: h.ext, NewLLM: func(string, string) application.LLM { return h.llm },
+	var sp application.Store = h.store
+	if h.storePort != nil {
+		sp = h.storePort
+	}
+	h.svc = application.New(application.Deps{Store: sp, Files: fp, Extractor: h.ext, NewLLM: func(string, string) application.LLM { return h.llm },
 		Prefs: h.prefs, Events: h.ev, Clock: h.clock, Log: zerolog.Nop()})
 	require.NoError(h.t, h.svc.Start(context.Background()))
 	h.t.Cleanup(h.stop)

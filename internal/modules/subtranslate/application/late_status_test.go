@@ -3,6 +3,7 @@ package application_test
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -116,7 +117,8 @@ func TestTheTracksOfAFileAreReadOnceForRequestsAtTheSameMoment(t *testing.T) {
 	h.ext.tracksBlock = block
 	h.ext.mu.Unlock()
 	joined := make(chan struct{}, 3)
-	application.SetTracksJoined(h.svc, func() { joined <- struct{}{} })
+	var sharedReads atomic.Int32
+	application.SetTracksHooks(h.svc, func() { joined <- struct{}{} }, func() { sharedReads.Add(1) })
 	var wg sync.WaitGroup
 	ids := make([]string, 3)
 	for i := range ids {
@@ -136,7 +138,73 @@ func TestTheTracksOfAFileAreReadOnceForRequestsAtTheSameMoment(t *testing.T) {
 	}
 	close(block)
 	wg.Wait()
-	require.Equal(t, 1, h.tracksReads())
+	// One shared read for the three requests. (The job then reads the header again for its own
+	// extraction, at its own time: counting every read of the fake, as before, failed in CI when
+	// that read came before the count.)
+	require.EqualValues(t, 1, sharedReads.Load())
 	require.Equal(t, ids[0], ids[1])
 	require.Equal(t, ids[0], ids[2])
+	// The job's extraction doesn't read the header again: the request that created it gives it the
+	// header it read, also when another request joined first (CI: 2 reads, the joiner had loaded
+	// the job without the header).
+	h.waitDone(ids[0])
+	require.Equal(t, 1, h.tracksReads())
+}
+
+// creatorHeldStore holds the request that creates a job (CreateJob answering created) until
+// released, so another request at the same moment joins the job first.
+type creatorHeldStore struct {
+	application.Store
+	release chan struct{}
+}
+
+func (c *creatorHeldStore) CreateJob(ctx context.Context, j application.Job) (application.Job, bool, error) {
+	stored, created, err := c.Store.CreateJob(ctx, j)
+	if created {
+		<-c.release
+	}
+	return stored, created, err
+}
+
+// The CI failure above, made certain: the request that didn't create the job joins it first. It
+// read the same header (the shared read), so the job it makes live has it and its extraction
+// doesn't read it again.
+func TestAJobJoinedBeforeItsCreatorFinishesHasTheHeader(t *testing.T) {
+	held := &creatorHeldStore{release: make(chan struct{})}
+	h := newHarnessWith(t, func(h *harness) {
+		held.Store = h.store
+		h.storePort = held
+	})
+	f := file(155)
+	h.ext.add(f, english(), 20)
+	block := make(chan struct{})
+	h.ext.mu.Lock()
+	h.ext.tracksBlock = block
+	h.ext.mu.Unlock()
+	joined := make(chan struct{}, 2)
+	application.SetTracksHooks(h.svc, func() { joined <- struct{}{} }, nil)
+	answers := make(chan string, 2)
+	for i := 0; i < 2; i++ {
+		go func() { answers <- h.svc.StreamStatus(context.Background(), req(f, 1, "web")).JobID }()
+	}
+	for i := 0; i < 2; i++ {
+		select {
+		case <-joined:
+		case <-time.After(5 * time.Second):
+			t.Fatal("not every request reached the shared read")
+		}
+	}
+	close(block)
+	var first string
+	select {
+	case first = <-answers: // the joiner (the creator is held)
+	case <-time.After(5 * time.Second):
+		t.Fatal("the request that joins never answered")
+	}
+	close(held.release)
+	second := <-answers
+	require.NotEmpty(t, first)
+	require.Equal(t, first, second)
+	h.waitDone(first)
+	require.Equal(t, 1, h.tracksReads(), "the header was read once")
 }

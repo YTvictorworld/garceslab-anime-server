@@ -1,5 +1,5 @@
 package application
 
-// SetTracksJoined sets the hook each asker calls once it shares a read of a file's tracks
-// (before the service is used).
-func SetTracksJoined(s *Service, f func()) { s.tracksJoined = f }
+// SetTracksHooks sets the hooks each asker calls once it shares a read of a file's tracks, and
+// each shared read calls (before the service is used).
+func SetTracksHooks(s *Service, joined, read func()) { s.tracksJoined, s.tracksRead = joined, read }
