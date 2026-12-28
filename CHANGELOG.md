@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## Garceslab Anime v1.3.0
+
+Server 1.3.0 works with TV app 1.2.0, which keeps playing as before. TV app 1.3.0 (the Spanish track, converted streams and shared settings on the TV) follows after its test on a real TV.
+
+### New
+
+- ⚡️ Automatic Spanish subtitles: When a release only has subtitles in another language, your server translates them into Latin American Spanish and the track "Español latino (traducción automática)" fills in while you watch #368 #385
+- ⚡️ Browser: Watch any stream in the browser, at a lower quality (1080p, 720p, 480p or Auto) for slow connections, or converted on the server when the device can't play it as it is; image subtitles become text #373 #376
+- ⚡️ Web: Each episode resumes where you left it, episodes are marked watched at the credits, an eye marks them watched or unwatched, filler and recaps can be skipped, and an Up next card shows before the end #387
+- ⚡️ Web: Every season in order with your progress, a time zone for airing times, filler tags in the player and upcoming episodes like on the TV #389
+- ⚡️ Web: Says why a release isn't ready, shows simple loading steps, and a "Sorry, we couldn't find this episode" card #384
+- ⚡️ Profiles: Subtitle and audio languages, Skip filler and recaps and the time zone are the same on the TV and the web #396
+
+### Fixes
+
+- 🦺 Subtitles: Some releases show their subtitles again, starting on the full dialogue #379
+- 🦺 Translation: Each device gets only its own episode's translation, one file is translated once, and lines made from garbled subtitles are made again #383 #381
+- 🦺 Web: Player settings changed in one tab are no longer saved into the profile open in another tab #390
+
 ## Garceslab Anime v1.2.0
 
 Server 1.2.0 goes with TV app 1.2.0: update both.

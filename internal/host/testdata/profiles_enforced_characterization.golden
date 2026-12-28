@@ -16,7 +16,7 @@ GET /api/v1/status -> OK
       "builtinTorrentClient": false,
       "dummyDebrid": false
     },
-    "garceslabVersion": "1.2.0",
+    "garceslabVersion": "1.3.0",
     "isDesktopSidecar": false,
     "isOffline": false,
     "mediastreamSettings": null,
@@ -336,7 +336,7 @@ GET /api/v1/status -> OK
       "builtinTorrentClient": false,
       "dummyDebrid": false
     },
-    "garceslabVersion": "1.2.0",
+    "garceslabVersion": "1.3.0",
     "isDesktopSidecar": false,
     "isOffline": false,
     "mediastreamSettings": null,
@@ -1173,7 +1173,7 @@ PATCH /api/v1/settings/path -> OK
       "builtinTorrentClient": false,
       "dummyDebrid": false
     },
-    "garceslabVersion": "1.2.0",
+    "garceslabVersion": "1.3.0",
     "isDesktopSidecar": false,
     "isOffline": false,
     "mediastreamSettings": null,
@@ -2380,7 +2380,7 @@ GET /api/v1/status -> OK
       "builtinTorrentClient": false,
       "dummyDebrid": false
     },
-    "garceslabVersion": "1.2.0",
+    "garceslabVersion": "1.3.0",
     "isDesktopSidecar": false,
     "isOffline": false,
     "mediastreamSettings": null,
