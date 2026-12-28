@@ -113,6 +113,9 @@ If `sha256sum -c` reports anything but `OK`, delete the files and download them 
 
 ### The container
 
+The whole stack in one file, with the server, this container and the temperature sidecar, is in
+[deploy/compose.example.yaml](../../deploy/compose.example.yaml) (the `translation` profile;
+[how to use it](../getting-started/self-hosting-webos.md#optional-automatic-spanish-subtitles)).
 Example compose service (pin the image tag or digest):
 
 ```yaml

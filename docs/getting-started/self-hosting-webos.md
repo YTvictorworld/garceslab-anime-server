@@ -1,5 +1,5 @@
 # Self-hosting Garceslab Anime with an LG webOS TV
-<!-- summary: Docker Compose, server password, installing the TV app, first run, profiles, PINs, optional AniList import, troubleshooting -->
+<!-- summary: The example compose file and the services it starts (server, optional translation model and GPU thermometer), server password, installing the TV app, first run, profiles, PINs, optional AniList import, troubleshooting -->
 
 This guide sets up the Garceslab Anime server with Docker Compose, installs the TV app on an LG
 TV with **webOS 23** (other webOS versions from 6.0 should work but are not tested), and walks
@@ -29,79 +29,97 @@ through the first run: profiles, PINs and the optional AniList import.
 
 ## 1. Install the server with Docker Compose
 
-Prebuilt images will be published on GHCR with the first release. Until then, build the image
-from this repository.
+The repository has a ready-to-copy example, [deploy/compose.example.yaml](../../deploy/compose.example.yaml),
+with the same setup as the owner's server. Every part is explained in comments inside the file.
+Copy it into a folder of your own as `compose.yaml` and change `v1.3.0` to the release you want
+(the [releases page](https://github.com/YTvictorworld/garceslab-anime-server/releases) lists them):
 
 ```sh
-git clone https://github.com/YTvictorworld/garceslab-anime-server.git
-cd garceslab-anime-server
+mkdir garceslab-anime && cd garceslab-anime
+curl -fLo compose.yaml https://raw.githubusercontent.com/YTvictorworld/garceslab-anime-server/main/deploy/compose.example.yaml
 ```
 
-Create a `compose.yaml` next to the `Dockerfile`:
+### The services it starts
 
-```yaml
-services:
-  garceslab-anime:
-    build: .
-    # After the first release you can use the published image instead of `build: .`:
-    # image: ghcr.io/ytvictorworld/garceslab-anime-server:latest
-    container_name: garceslab-anime
-    restart: unless-stopped
-    ports:
-      - "43211:43211"
-    environment:
-      SEANIME_SERVER_HOST: "0.0.0.0"
-      SEANIME_SERVER_PORT: "43211"
-      # Ask every client to choose a profile before it can read or change user data.
-      SEANIME_PROFILES_ENFORCE: "true"
-    volumes:
-      - garceslab_anime_data:/home/seanime
-      # Optional: your own anime files, read-only.
-      # - /path/to/your/anime:/anime:ro
-    read_only: true
-    tmpfs:
-      # Streams are buffered here: give it room.
-      - /tmp:size=8g,mode=1777
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
+| Service | What it does | Needed? |
+|---|---|---|
+| `garceslab-anime` | The server and the web interface, on port 43211 | Always |
+| `llm` | The language model server (llama-swap with llama.cpp) that translates subtitles into Spanish when a file has none; loads the model only when there is something to translate and unloads it after 5 idle minutes | Optional (automatic translation, NVIDIA card) |
+| `llm-temp` | Writes the graphics card's temperature every 5 seconds, so translation pauses when the machine runs hot | Optional (goes with `llm`) |
 
-volumes:
-  garceslab_anime_data:
-```
+The two optional services belong to the `translation` profile, so a plain `docker compose up -d`
+starts only the server. `docker compose --profile translation up -d` starts the whole stack; to
+make that the default, put the line `COMPOSE_PROFILES=translation` in a file named `.env` next to
+`compose.yaml`.
+
+### What each part of the file does
+
+- **Getting the server.** The file uses the prebuilt image from GHCR,
+  `ghcr.io/ytvictorworld/garceslab-anime-server:<version>`. If you prefer to build it yourself,
+  comment out `image:` and uncomment the `build:` block: Docker builds the same release tag
+  straight from this repository, with no clone.
+- **Settings.** `SEANIME_SERVER_HOST` and `SEANIME_SERVER_PORT` make the server listen on port
+  43211 inside the container, and `SEANIME_PROFILES_ENFORCE` makes every client choose a profile
+  first. All variables are in [Configuration](configuration.md).
+- **Data.** Settings, `profiles.db` and caches live in the `garceslab_anime_data` volume, under
+  `/home/seanime/.config/Seanime`. Back up that volume to keep your profiles and lists. Your own
+  anime folder can be added read-only (the commented `/anime` line).
+- **Hardening.** The container's filesystem is read-only (`read_only: true`), it has no Linux
+  capabilities (`cap_drop: ALL`) and can't gain privileges (`no-new-privileges`); it runs as an
+  unprivileged user. The only writable places are the data volume and `/tmp`.
+- **`/tmp` (8 GB in memory).** Streams are buffered there (about 1.2 GB per episode being
+  watched), and so are converted video segments (at most 4 GB for all). 8 GB covers three
+  viewers; it takes RAM only as it fills.
 
 Start it:
 
 ```sh
-docker compose up -d --build
+docker compose up -d
 docker compose logs -f garceslab-anime   # Ctrl+C to stop following the logs
 ```
 
-The container runs as an unprivileged user and keeps everything (settings, `profiles.db`,
-caches) in the `garceslab_anime_data` volume, under `/home/seanime/.config/Seanime`. Back up
-that volume to keep your profiles and lists.
-
-To update later: `git pull && docker compose up -d --build` (or `docker compose pull && docker
-compose up -d` once you use the published image). The server never updates itself.
+To update later: change the version in `compose.yaml`, then `docker compose pull && docker
+compose up -d` (or `docker compose up -d --build` if you build it). The server never updates
+itself.
 
 ### Optional: an NVIDIA graphics card
 
-The image's video converter can use an NVIDIA graphics card (NVIDIA driver 520.56.06 or newer
-on the host, and the NVIDIA Container Toolkit with CDI). Without one the server works the same.
-To give it the card, add to the service in `compose.yaml`:
+The image's video converter can use an NVIDIA graphics card. It gives browsers lower qualities
+(1080p, 720p, 480p, Auto) for watching away from home; without a card the server works the same,
+only without those qualities. The host needs the NVIDIA driver 520.56.06 or newer and the
+**NVIDIA Container Toolkit** with CDI: on NixOS `hardware.nvidia-container-toolkit.enable = true;`,
+on other distributions `sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml`.
 
-```yaml
-    devices:
-      - nvidia.com/gpu=all
-    environment:
-      NVIDIA_DRIVER_CAPABILITIES: "compute,video,utility"
-```
+In `compose.yaml`, uncomment the server's `devices:` block (`nvidia.com/gpu=all`) and the
+`NVIDIA_DRIVER_CAPABILITIES: "compute,video,utility"` line. `video` gives the container the
+card's encoder and decoder (the conversion), `compute` gives it CUDA (resizing on the card; the
+translation model uses CUDA too, in its own container), and `utility` gives it `nvidia-smi` for
+the card's memory, usage and temperature readings. How to check it, the limit of simultaneous
+conversions and the heat limits are in [Video conversion and subtitle recognition](video-conversion.md).
 
-(merge the `environment` line with the existing ones). The card gives browsers lower qualities
-(1080p, 720p, 480p, Auto) for watching away from home; how to check it, the limit of
-simultaneous conversions and the heat limits are in
-[Video conversion and subtitle recognition](video-conversion.md).
+### Optional: automatic Spanish subtitles
+
+A language model on your own server translates subtitles into Spanish when a file has none;
+nothing is sent to an outside service. It needs an NVIDIA card (4 GB is enough). The steps are
+in the comments above the `llm` service; in short:
+
+1. Make the model file `Qwen3-4B-Instruct-2507-IQ4_XS.gguf` once, as described in
+   [Getting the model](../features/subtitle-translation.md#getting-the-model-once-by-hand).
+2. Copy [deploy/llm/llama-swap.yaml](../../deploy/llm/llama-swap.yaml) into an `llm/` folder
+   next to `compose.yaml`. It tells llama-swap which model to load and to unload it after 5 idle
+   minutes (`ttl: 300`). On a laptop card, also build `llm/libblocksync.so` and uncomment its
+   line ([why](../features/subtitle-translation.md#heat-the-cuda-busy-wait-required-on-laptop-gpus)).
+3. `docker compose --profile translation create`, then copy the model into the `llm_models`
+   volume and make the `llm_status` volume writable for the temperature sidecar (the two
+   commands are in the file).
+4. Uncomment `SEANIME_SUBTRANSLATE_ENABLED`, `SEANIME_SUBTRANSLATE_URL` and the server's
+   `llm_status` line, then `docker compose --profile translation up -d`.
+5. In the web interface, **Settings → Translation → Test connection**.
+
+The `llm-temp` sidecar runs without root, without capabilities and with a read-only filesystem;
+it only writes the temperature into the `llm_status` volume, which the server reads read-only.
+Its healthcheck says healthy while that reading is less than 30 seconds old. Everything about
+the feature (settings, limits, privacy) is in [Automatic Spanish subtitles](../features/subtitle-translation.md).
 
 ### Set a server password
 

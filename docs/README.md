@@ -20,7 +20,7 @@ Setting up the server and the TV app.
 | Page | What it covers |
 |---|---|
 | [Configuration](getting-started/configuration.md) | Every environment variable Garceslab Anime adds, with defaults |
-| [Self-hosting Garceslab Anime with an LG webOS TV](getting-started/self-hosting-webos.md) | Docker Compose, server password, installing the TV app, first run, profiles, PINs, optional AniList import, troubleshooting |
+| [Self-hosting Garceslab Anime with an LG webOS TV](getting-started/self-hosting-webos.md) | The example compose file and the services it starts (server, optional translation model and GPU thermometer), server password, installing the TV app, first run, profiles, PINs, optional AniList import, troubleshooting |
 | [Video conversion, lower qualities and subtitle recognition: the owner's guide](getting-started/video-conversion.md) | Setting up the server for browser playback away from home: the NVIDIA card in compose.yaml, the Video conversion settings (limit and heat), what runs on the CPU and the GPU and when it stops for heat, disk use, OCR of image subtitles with Tesseract, the log lines and messages, and how to check each part |
 
 <!-- END GENERATED INDEX: getting-started -->
