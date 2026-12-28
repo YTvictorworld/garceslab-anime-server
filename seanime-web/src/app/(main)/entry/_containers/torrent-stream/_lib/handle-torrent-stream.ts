@@ -21,6 +21,7 @@ import {
 } from "@/app/(main)/entry/_containers/torrent-stream/torrent-stream-page"
 import { ForcePlaybackMethod, useForcePlaybackMethod } from "@/app/(main)/entry/_lib/handle-play-media"
 import { chooseStreamPlaybackType, streamsUseBuiltInPlayer } from "@/app/(main)/entry/_lib/stream-playback-type"
+import { episodeNotFoundCard } from "@/app/(main)/_features/stream-start/episode-not-found"
 import { nativePlayer_openExternallyAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
 import { clientIdAtom } from "@/app/websocket-provider"
 import { logger } from "@/lib/helpers/debug"
@@ -104,11 +105,16 @@ export function useHandleStartTorrentStream() {
             preload: params.preload,
         }
         rememberOpenExternally(variables)
+        // Garceslab Anime: the episode not found card may open for this start until its answer
+        // ("Try again" runs it again). A prepared next episode isn't registered: it never opens it.
+        const startId = params.preload ? null : episodeNotFoundCard.beginStart(() => handleStreamSelection(params), variables)
         mutate(variables, {
             onSuccess: () => {
                 // setLoadingState(null)
+                episodeNotFoundCard.endStart(startId)
             },
             onError: () => {
+                episodeNotFoundCard.endStart(startId)
                 setLoadingState(null)
                 setIsLoaded(false)
             },
@@ -130,8 +136,14 @@ export function useHandleStartTorrentStream() {
             preload: params.preload,
         }
         rememberOpenExternally(variables)
+        // Garceslab Anime: as above.
+        const startId = params.preload ? null : episodeNotFoundCard.beginStart(() => handleAutoSelectStream(params), variables)
         mutate(variables, {
+            onSuccess: () => {
+                episodeNotFoundCard.endStart(startId)
+            },
             onError: () => {
+                episodeNotFoundCard.endStart(startId)
                 setLoadingState(null)
                 setIsLoaded(false)
                 React.startTransition(() => {

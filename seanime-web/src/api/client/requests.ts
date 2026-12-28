@@ -215,6 +215,16 @@ function getHeaderValue(headers: unknown, name: string): string {
 type ServerMutationProps<R, V = void> = UseMutationOptions<R | undefined, SeaError, V, unknown> & {
     endpoint: string
     method: "POST" | "GET" | "PATCH" | "DELETE" | "PUT"
+    /**
+     * Garceslab Anime: true when the error is already shown another way (the episode not found
+     * card), so no error toast is shown for it.
+     */
+    quietError?: (error: SeaError, variables: V) => boolean
+    /**
+     * Garceslab Anime: called when the request settled, from the hook's own onSettled, which React
+     * Query runs even when the per-call callbacks are skipped (unmounted, or not the latest call).
+     */
+    settled?: (variables: V) => void
 }
 
 /**
@@ -226,13 +236,16 @@ export function useServerMutation<R = void, V = void>(
     {
         endpoint,
         method,
+        quietError,
+        settled,
+        onSettled,
         ...options
     }: ServerMutationProps<R, V>) {
 
     const password = useAtomValue(serverAuthTokenAtom)
 
     return useMutation<R | undefined, SeaError, V>({
-        onError: error => {
+        onError: (error, variables) => {
             checkAuthError(error)
             if (isAuthFailureResponse(error.response?.status, error.response?.data)) {
                 return
@@ -241,6 +254,9 @@ export function useServerMutation<R = void, V = void>(
                 return
             }
             console.log("Mutation error", error)
+            if (quietError?.(error, variables)) {
+                return
+            }
             const errorMsg = _handleSeaError(error.response?.data)
             if (errorMsg.includes("feature disabled")) {
                 toast.warning("This feature is disabled")
@@ -257,6 +273,10 @@ export function useServerMutation<R = void, V = void>(
             })
         },
         ...options,
+        onSettled: (...args) => {
+            settled?.(args[2])
+            return onSettled?.(...args)
+        },
     })
 }
 

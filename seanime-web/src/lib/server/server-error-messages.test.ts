@@ -56,6 +56,9 @@ describe("scrubbing coded errors", () => {
         expect(scrubSensitiveText("Real-Debrid failed for {{SERVER_URL}}/api/v1/directstream/stream?id=1&token=x"))
             .toBe("the streaming service failed for [link]")
         expect(scrubSensitiveText(null)).toBe("")
+        for (const name of ["TorBox", "Premiumize.me", "Offcloud", "Debrid-Link", "AllDebrid"]) {
+            expect(scrubSensitiveText(`${name} is slow`), name).toBe("the streaming service is slow")
+        }
     })
 })
 
