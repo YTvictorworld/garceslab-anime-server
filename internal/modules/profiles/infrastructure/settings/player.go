@@ -6,13 +6,20 @@ import (
 	settings "seanime/internal/modules/profiles/contracts/settings"
 )
 
-// PlayerPrefs returns the profile's player preferences (empty if none).
+// PlayerPrefs returns the profile's player preferences (empty if none), with the shared section
+// resolved: the settings the TV and the web share, taken from the device sections when the profile
+// saved them before the shared section existed (#393). Reading never writes; the next patch stores
+// the resolved values.
 func (s *Store) PlayerPrefs(ctx context.Context, profileID int64) (*PlayerPrefs, error) {
 	st, err := s.Get(ctx, profileID)
 	if err != nil {
 		return nil, err
 	}
-	return settings.ParsePlayerPrefs(st.Player)
+	prefs, err := settings.ParsePlayerPrefs(st.Player)
+	if err != nil {
+		return nil, err
+	}
+	return prefs.Resolved(), nil
 }
 
 // PatchPlayerPrefs applies a partial update to the profile's player
@@ -42,5 +49,6 @@ func (s *Store) PatchPlayerPrefs(ctx context.Context, profileID int64, patch Pla
 	if err := s.Save(ctx, profileID, st); err != nil {
 		return nil, err
 	}
-	return next, nil
+	// The answer is what a read returns (the TV section with the shared values copied in).
+	return next.Resolved(), nil
 }

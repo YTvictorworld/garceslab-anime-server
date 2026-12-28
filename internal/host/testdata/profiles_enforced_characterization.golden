@@ -1817,12 +1817,17 @@ GET /api/v1/settings -> OK
 
 GET /api/v1/profiles/me/player-prefs -> OK
 {
-  "data": {}
+  "data": {
+    "shared": {}
+  }
 }
 
 PATCH /api/v1/profiles/me/player-prefs -> OK
 {
   "data": {
+    "shared": {
+      "preferredSubtitleLanguages": "spa,eng"
+    },
     "tv": {
       "preferredSubtitleLanguages": "spa,eng",
       "speed": 1.25,
@@ -1840,6 +1845,9 @@ PATCH /api/v1/profiles/me/player-prefs -> OK
 PATCH /api/v1/profiles/me/player-prefs -> OK
 {
   "data": {
+    "shared": {
+      "preferredSubtitleLanguages": "spa,eng"
+    },
     "tv": {
       "autoPlay": false,
       "preferredSubtitleLanguages": "spa,eng",
@@ -1873,6 +1881,9 @@ PATCH /api/v1/profiles/me/player-prefs -> Bad Request
 GET /api/v1/profiles/me/player-prefs -> OK
 {
   "data": {
+    "shared": {
+      "preferredSubtitleLanguages": "spa,eng"
+    },
     "tv": {
       "autoPlay": false,
       "preferredSubtitleLanguages": "spa,eng",
@@ -1890,7 +1901,9 @@ GET /api/v1/profiles/me/player-prefs -> OK
 
 GET /api/v1/profiles/me/player-prefs -> OK
 {
-  "data": {}
+  "data": {
+    "shared": {}
+  }
 }
 
 GET /api/v1/theme -> OK
@@ -2242,6 +2255,9 @@ GET /api/v1/profiles/1/export -> OK
       },
       "markWatchingOnStart": false,
       "player": {
+        "shared": {
+          "preferredSubtitleLanguages": "spa,eng"
+        },
         "tv": {
           "autoPlay": false,
           "preferredSubtitleLanguages": "spa,eng",
