@@ -1280,6 +1280,7 @@ export function VideoCoreKeybindingController(props: {
         // TODO: make it work when both types are combined
         let found = false
         if (subtitleManager) {
+            subtitleManager.noteUserSelection() // Garceslab Anime: a hand pick
             // Cycle to next track or disable if we're at the end
             const nextTrackNumber = subtitleManager.getNextTrackNumber(subtitleManager.getSelectedTrackNumberOrNull())
 

@@ -80,6 +80,9 @@ func (s *Service) StreamStatus(ctx context.Context, req subtranslate.FileRequest
 		}
 	case errors.Is(err, ErrNoSource):
 		base.State = subtranslate.StateNoSource
+	case err != nil && ctx.Err() != nil:
+		// The stream ended or was replaced while this was decided: nobody waits for the answer.
+		base.State = subtranslate.StateUnknown
 	case err != nil:
 		base.State, base.Error = subtranslate.StateUnknown, "could not prepare the translation"
 		s.d.Log.Warn().Err(logging.RedactError(err)).Msg("subtranslate: could not prepare a translation")
@@ -163,7 +166,7 @@ func (s *Service) Enqueue(ctx context.Context, in EnqueueInput) (subtranslate.Jo
 			}
 		}
 	}
-	ft, err := s.d.Extractor.Tracks(ctx, file)
+	ft, err := s.fileTracks(ctx, file)
 	if err != nil {
 		return subtranslate.JobStatus{State: subtranslate.StateUnknown}, fmt.Errorf("reading the file's tracks: %w", err)
 	}
@@ -218,9 +221,18 @@ func (s *Service) Enqueue(ctx context.Context, in EnqueueInput) (subtranslate.Jo
 // joinJob records who waits for a job and where its device starts (W0 at the real start: the
 // resume position, else after the opening when the profile skips it, A3.1).
 func (s *Service) joinJob(ctx context.Context, j Job, req subtranslate.FileRequest, reason domain.Reason, watching bool) subtranslate.JobStatus {
+	if watching && ctx.Err() != nil {
+		// The device's stream ended or was replaced while this was being decided: it doesn't
+		// watch this file any more, and must not leave the file it watches now.
+		return subtranslate.JobStatus{State: stateOf(j.Status), JobID: j.ID, Kind: j.Kind}
+	}
 	now := s.d.Clock.Now()
 	pos := s.startPosition(ctx, req, j)
 	r := JobRequest{JobID: j.ID, ProfileID: req.ProfileID, ClientID: req.ClientID, Reason: reason, Position: pos, Watching: watching, UpdatedAt: now}
+	if watching && ctx.Err() != nil {
+		// Checked again right before the writes: startPosition may have taken a while.
+		return subtranslate.JobStatus{State: stateOf(j.Status), JobID: j.ID, Kind: j.Kind}
+	}
 	if watching && req.ClientID != "" {
 		// One file at a time per device: its requests of other jobs stop watching (also after a
 		// restart), and this one watches.
@@ -244,6 +256,12 @@ func (s *Service) joinJob(ctx context.Context, j Job, req subtranslate.FileReque
 	}
 	s.mu.Lock()
 	lj, ok := s.live[j.ID]
+	if ok && watching && ctx.Err() != nil {
+		// Replaced meanwhile (checked again under the lock: the newer stream's own join comes
+		// after the cancel, so it is the one that stays).
+		s.mu.Unlock()
+		return subtranslate.JobStatus{State: stateOf(j.Status), JobID: j.ID, Kind: j.Kind}
+	}
 	if ok {
 		lj.reasons[reason] = true
 		v := lj.viewers[req.ClientID]
@@ -573,4 +591,34 @@ func (s *Service) ApplyRetention(ctx context.Context) (int, error) {
 		}
 	}
 	return len(ids), nil
+}
+
+// tracksReadLimit bounds one shared read of a file's tracks (the header, over Range requests).
+const tracksReadLimit = 2 * time.Minute
+
+// fileTracks reads a file's tracks once for every request that asks at the same moment (keyed by
+// the file). The read itself doesn't stop when one asker gives up (another may still wait): it is
+// bounded by tracksReadLimit and the service's stop; each asker stops waiting with its own context.
+func (s *Service) fileTracks(ctx context.Context, file domain.FileRef) (FileTracks, error) {
+	ch := s.tracksFlight.DoChan(file.Key(), func() (any, error) {
+		readCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), tracksReadLimit)
+		defer cancel()
+		s.mu.Lock()
+		run := s.runCtx
+		s.mu.Unlock()
+		if run != nil {
+			stop := context.AfterFunc(run, cancel)
+			defer stop()
+		}
+		return s.d.Extractor.Tracks(readCtx, file)
+	})
+	select {
+	case <-ctx.Done():
+		return FileTracks{}, ctx.Err()
+	case r := <-ch:
+		if r.Err != nil {
+			return FileTracks{}, r.Err
+		}
+		return r.Val.(FileTracks), nil
+	}
 }
