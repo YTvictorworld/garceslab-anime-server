@@ -265,6 +265,11 @@ func (h *Handler) HandlePlaybackHLS(c echo.Context) error {
 	if !ok {
 		return nil
 	}
+	// A native HLS player (the TV's) names no client: the session's token then stands for its
+	// own viewer (Serve). A request that names one must be that viewer.
+	if h.ports.PresentedClientID != nil {
+		clientID = h.ports.PresentedClientID(c)
+	}
 	answer, err := svc.Serve(c.Request().Context(), playbacksession.HLSRequest{
 		SessionID: c.Param("id"),
 		ClientID:  clientID,

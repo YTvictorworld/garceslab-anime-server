@@ -470,11 +470,30 @@ func (s *Service) Has(clientID, sessionID string) bool {
 // Authorized reports whether a request for path carries a token of a live session of clientID:
 // the server's password check lets such a request through (a player's segment request carries no
 // API header), and the route then checks it again.
+//
+// clientID "" (the request named no client: a native HLS player sends no header or cookie) stands
+// for the session's own viewer: the token is still checked against it, so it opens only this
+// session's paths, for its viewer, until it expires. A request that names a client must be that
+// viewer.
 func (s *Service) Authorized(sessionID, clientID, token, path string) bool {
+	clientID = s.viewerOr(sessionID, clientID)
 	if s.opts.Tokens.Verify(token, sessionID, clientID, HLSPrefix+sessionID+"/", path) != nil {
 		return false
 	}
 	return s.Has(clientID, sessionID)
+}
+
+// viewerOr is clientID, or the session's own viewer when clientID is "" ("" if no such session).
+func (s *Service) viewerOr(sessionID, clientID string) string {
+	if clientID != "" {
+		return clientID
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if sess := s.sessions[sessionID]; sess != nil {
+		return sess.clientID
+	}
+	return ""
 }
 
 // HLSRequest is a request for a session's playlist or segment.
@@ -497,6 +516,7 @@ type HLSAnswer struct {
 // client that opened it. Nothing from the path reaches the filesystem: qualities and audio
 // tracks are checked against the session's own lists, segment names against segment-N.ts.
 func (s *Service) Serve(ctx context.Context, r HLSRequest) (HLSAnswer, error) {
+	r.ClientID = s.viewerOr(r.SessionID, r.ClientID) // see Authorized
 	prefix := HLSPrefix + r.SessionID + "/"
 	if err := s.opts.Tokens.Verify(r.Token, r.SessionID, r.ClientID, prefix, r.Path); err != nil {
 		return HLSAnswer{}, sessionEnded()

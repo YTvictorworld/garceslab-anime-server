@@ -56,6 +56,9 @@ func (m *Module) Stop(context.Context) error { return nil }
 // RequestClientID returns the client id the client identity middleware resolved ("" if none).
 func RequestClientID(c echo.Context) string { return webapi.RequestClientID(c) }
 
+// RequestPresentedClientID is the client id the request named itself ("" when it named none).
+func RequestPresentedClientID(c echo.Context) string { return webapi.RequestPresentedClientID(c) }
+
 // RequestClientPlatform returns the client platform the client identity middleware set.
 func RequestClientPlatform(c echo.Context) string { return webapi.RequestClientPlatform(c) }
 

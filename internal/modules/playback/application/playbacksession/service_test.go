@@ -1044,3 +1044,38 @@ func TestChooseAfterADirectPlayStall(t *testing.T) {
 	require.Equal(t, domain.Quality720p, c.Decision.Video.StartTier)
 	require.Equal(t, 1, b.holding())
 }
+
+// #376 review (the TV's native HLS player): a player that sends no header or cookie names no
+// client. Its playlist and segment requests are opened by the session's token alone, checked
+// against the session's own viewer: the right token works, a wrong, expired or other session's
+// token doesn't, and a request that names a client must still be the session's viewer.
+func TestANativePlayerWithoutClientIsOpenedByTheToken(t *testing.T) {
+	h := newHarness(t, h264(domain.AudioStream{Codec: domain.AudioEAC3, Channels: 6, Default: true}))
+	c, err := choose(t, h, "", domain.NetworkLAN, true)
+	require.NoError(t, err)
+	id := c.Session.SessionID
+	tok := tokenOf(t, c.Session.PlayURL)
+	path := func(rest string) string { return HLSPrefix + id + "/" + rest }
+	serve := func(client, token, rest string) error {
+		_, err := h.svc.Serve(context.Background(), HLSRequest{SessionID: id, ClientID: client, Token: token, Path: path(rest), Rest: rest})
+		return err
+	}
+
+	require.True(t, h.svc.Authorized(id, "", tok, path("master.m3u8")))
+	require.NoError(t, serve("", tok, "master.m3u8"))
+	require.NoError(t, serve("", tok, "original/segment-12.ts"))
+
+	other := h.tokens.Sign("another-session", "laptop", HLSPrefix+"another-session/", time.Hour)
+	otherViewer := h.tokens.Sign(id, "tv", HLSPrefix+id+"/", time.Hour)
+	for name, token := range map[string]string{"wrong": "v1.AAAAAAAAAAA.AAAA", "another session's": other,
+		"another viewer's": otherViewer, "none": ""} {
+		require.False(t, h.svc.Authorized(id, "", token, path("master.m3u8")), name)
+		require.Error(t, serve("", token, "master.m3u8"), name)
+	}
+	require.False(t, h.svc.Authorized(id, "tv", tok, path("master.m3u8")), "a request naming another client")
+	require.Error(t, serve("tv", tok, "master.m3u8"))
+	require.False(t, h.svc.Authorized("no-such-session", "", tok, HLSPrefix+"no-such-session/master.m3u8"))
+
+	h.advance(13 * time.Hour)
+	require.False(t, h.svc.Authorized(id, "", tok, path("master.m3u8")), "expired")
+}

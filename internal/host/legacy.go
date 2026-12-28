@@ -380,6 +380,7 @@ func playbackPorts(app *core.App, guards *security.Guards, thermometer *thermal.
 		RefreshCollection: func(ctx context.Context) { _, _ = app.RefreshAnimeCollectionCtx(ctx) },
 		OnPlaying:         app.OnDirectSessionPlaying,
 		ClientID:          security.RequestClientID,
+		PresentedClientID: security.RequestPresentedClientID,
 		ClientPlatform:    security.RequestClientPlatform,
 		Network:           security.RequestNetwork,
 		Thermometer:       thermometer,

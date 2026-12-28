@@ -43,6 +43,10 @@ func publicPrefixes() []string {
 		"/api/v1/mediastream/direct",
 		"/api/v1/mediastream/file",
 		"/api/v1/torrentstream/stream/",
+		// Garceslab Anime (#100): a playback session's playlists and segments, opened by the
+		// session's own token (bound to its viewer and these paths); a native HLS player sends no
+		// header or cookie, so no profile either.
+		"/api/v1/playback/hls/",
 	}
 }
 

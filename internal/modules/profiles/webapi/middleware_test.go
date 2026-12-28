@@ -124,6 +124,9 @@ func TestMiddleware(t *testing.T) {
 func TestIsPublicRoute(t *testing.T) {
 	assert.True(t, IsPublicRoute("GET", "/api/v1/status"))
 	assert.True(t, IsPublicRoute("POST", "/api/v1/profiles"))
+	// #376 review: a native HLS player sends no profile header; the session's token opens it.
+	assert.True(t, IsPublicRoute("GET", "/api/v1/playback/hls/s1/master.m3u8"))
+	assert.False(t, IsPublicRoute("GET", "/api/v1/playback/sessions/s1"), "the session API needs the profile")
 	assert.False(t, IsPublicRoute("PATCH", "/api/v1/profiles/:id"))
 	assert.False(t, IsPublicRoute("DELETE", "/api/v1/profiles/:id"))
 	assert.False(t, IsPublicRoute("PUT", "/api/v1/profiles/:id/pin"))

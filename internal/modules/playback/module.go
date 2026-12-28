@@ -135,7 +135,7 @@ type Module struct {
 	playback *playbackSessions
 	// ocr recognises image subtitle tracks (#100 §5; nil without seanime.db).
 	ocr *playbackOCR
-	// clientID reads the request's client id (SetPorts).
+	// clientID reads the client id a playback session link's request named (SetPorts).
 	clientID func(c echo.Context) string
 }
 
@@ -162,6 +162,10 @@ type Ports struct {
 	// ClientID and ClientPlatform read what the client identity middleware resolved.
 	ClientID       func(c echo.Context) string
 	ClientPlatform func(c echo.Context) string
+	// PresentedClientID is the client id the request named itself ("" when it named none: a
+	// native video player sends no header or cookie). The playback session links use it; nil:
+	// ClientID.
+	PresentedClientID func(c echo.Context) string
 	// The legacy access checks of the direct stream routes (S-15 (d)): may the request consume
 	// media (MediaConsumptionGuard answers 403, MediaConsumptionDenied only returns the error),
 	// and may it use this filesystem path in strict mode.
@@ -203,6 +207,7 @@ func (m *Module) SetPorts(ports Ports) {
 	})
 	m.handler = webapi.NewHandler(tracking, m.sessions, webapi.Ports{
 		ClientID:                  ports.ClientID,
+		PresentedClientID:         ports.PresentedClientID,
 		ClientPlatform:            ports.ClientPlatform,
 		DirectStreams:             func() player.DirectStreams { return m.directStreams },
 		VideoCore:                 func() player.VideoCore { return m.videoCore },
@@ -213,6 +218,9 @@ func (m *Module) SetPorts(ports Ports) {
 		Network:                   ports.Network,
 	})
 	m.clientID = ports.ClientID
+	if ports.PresentedClientID != nil {
+		m.clientID = ports.PresentedClientID
+	}
 	if m.playback != nil {
 		m.handler.SetPlaybackSessions(m.playback.svc)
 		ps := m.playback

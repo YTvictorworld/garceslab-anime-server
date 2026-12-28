@@ -323,6 +323,18 @@ The stream's address the browser gets is the server's own (with the server's sig
 password is set); the debrid link stays on the server, as for the desktop app
 (`directstream/token_leak_test.go`).
 
+A playback session's playlists and segments (`/api/v1/playback/hls/{id}/…?token=…`) are opened
+by the session's own token, which is bound to the session, the device that opened it and these
+paths, and lasts the session's life (at most 12 h). Every child playlist and segment address in
+the playlists carries the same token. A player that sends no header and no cookie (the TV's
+native HLS player, or a video element in an app loaded from `file://`) needs nothing else: the
+token is checked against the session's own device. A request that names its device (the
+`X-Seanime-Client-Id` header or the client cookie) must be that device. A wrong, expired or other
+session's token gets `401` from the password check (with a server password) or the "playback
+ended" answer (`404`). These routes need no profile, and their CORS answer allows any origin
+without credentials (the TV's app has the `null` origin); the other routes keep the trusted
+origins.
+
 ## Tests
 
 - Web (vitest), the quality menu (#100 PR 2): `client-profile.test.ts` (the profile from fake

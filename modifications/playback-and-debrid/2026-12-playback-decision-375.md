@@ -345,3 +345,12 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
 - **The OCR state tests don't depend on the disk's speed** (`playback_ocr_test.go`): their
   database has no fsync (synchronous OFF) and a wait is a 30 s limit for a hang;
   `TestOCRStartIsForgottenWhenItsTrackFails` once took more than its 5 s in a full parallel run.
+- **Native HLS players without headers or cookies** (`playbacksession/service.go` `viewerOr`,
+  `playback_sessions.go`, `webapi/playback_sessions.go`, `security/webapi/middleware.go` and
+  `guards.go` `RequestPresentedClientID`, `profiles/webapi/public_routes.go`, `host/legacy.go`):
+  the TV's native HLS player names no client, so the middleware gave it a new id and the token
+  check failed (401). A request that names no client is now checked against the session's own
+  viewer (the token is bound to it, the session and the paths); one that names a client must
+  still be that viewer. The HLS paths need no profile and answer CORS for any origin without
+  credentials. Tests `TestANativePlayerWithoutClientIsOpenedByTheToken`,
+  `security/webapi/playback_links_test.go`, `TestIsPublicRoute`.

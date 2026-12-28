@@ -83928,6 +83928,15 @@
         "comments": []
       },
       {
+        "name": "PresentedClientID",
+        "jsonName": "PresentedClientID",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "MediaConsumptionGuard",
         "jsonName": "MediaConsumptionGuard",
         "goType": "",
@@ -84084,6 +84093,15 @@
       {
         "name": "ClientID",
         "jsonName": "ClientID",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PresentedClientID",
+        "jsonName": "PresentedClientID",
         "goType": "",
         "typescriptType": "any",
         "required": true,

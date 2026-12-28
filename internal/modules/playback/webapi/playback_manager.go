@@ -27,6 +27,9 @@ import (
 type Ports struct {
 	// ClientID is the client id the client identity middleware resolved ("" if none).
 	ClientID func(c echo.Context) string
+	// PresentedClientID is the client id the request named itself ("" if it named none: a native
+	// video player's playlist or segment request). nil: ClientID.
+	PresentedClientID func(c echo.Context) string
 	// ClientPlatform is the client platform the middleware set ("" if none).
 	ClientPlatform func(c echo.Context) string
 

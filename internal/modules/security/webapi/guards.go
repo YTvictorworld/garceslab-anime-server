@@ -176,6 +176,18 @@ func RequestClientID(c echo.Context) string {
 	return strings.TrimSpace(id)
 }
 
+// clientIdPresentedKey marks whether the request named its client id (header or cookie).
+const clientIdPresentedKey = "garceslab-client-id-presented"
+
+// RequestPresentedClientID is the client id the request itself named (its header or cookie), or
+// "" when the middleware made a new one for it (a native video player sends neither).
+func RequestPresentedClientID(c echo.Context) string {
+	if presented, _ := c.Get(clientIdPresentedKey).(bool); !presented {
+		return ""
+	}
+	return RequestClientID(c)
+}
+
 // RequestClientPlatform returns the client platform set by the client identity middleware.
 func RequestClientPlatform(c echo.Context) string {
 	p, _ := c.Get(clientPlatformHeader).(string)
