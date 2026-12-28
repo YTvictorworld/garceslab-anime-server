@@ -5,6 +5,7 @@ import { ProfilePlayerPrefsSync } from "@/app/(main)/_features/profiles/profile-
 import { useProfileSwitcher } from "@/app/(main)/_features/profiles/use-profile-switcher"
 import { WhosWatching } from "@/app/(main)/_features/profiles/whos-watching"
 import { clearProfileSession, useProfileSession } from "@/lib/server/profile-session"
+import { LocalTimeZoneCopy } from "@/lib/time-zone/use-app-time-zone"
 import React from "react"
 
 type ProfilesGateProps = {
@@ -43,8 +44,10 @@ export function ProfilesGate({ status, children }: ProfilesGateProps) {
         }
     }, [enabled, sessionToken, sessionProfileId, currentId, fetchStatus, applyStatus])
 
-    // Garceslab Anime: the episode "watched" saves left by an earlier page load are sent from here.
+    // Garceslab Anime: without profiles the Time zone setting is kept in this browser, and the
+    // episode "watched" saves left by an earlier page load are sent from here.
     if (!enabled) return <>
+        <LocalTimeZoneCopy />
         <CompletionSavesSync />
         {children}
     </>
