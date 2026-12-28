@@ -12,6 +12,7 @@ import {
     SaveDummyDebridSettings_Variables,
 } from "@/api/generated/endpoint.types"
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
+import { quietStartRequestError, settleStartRequest } from "@/app/(main)/_features/stream-start/episode-not-found"
 import {
     Debrid_TorrentInfo,
     Debrid_TorrentItem,
@@ -148,6 +149,8 @@ export function useDebridGetTorrentFilePreviews(variables: Partial<DebridGetTorr
         queryKey: [API_ENDPOINTS.DEBRID.DebridGetTorrentFilePreviews.key, variables?.torrent?.infoHash],
         data: variables as DebridGetTorrentFilePreviews_Variables,
         enabled: enabled,
+        // Garceslab Anime (#151): the file chooser shows why the files can't be listed.
+        muteError: true,
         gcTime: 0,
     })
 }
@@ -157,6 +160,10 @@ export function useDebridStartStream() {
         endpoint: API_ENDPOINTS.DEBRID.DebridStartStream.endpoint,
         method: API_ENDPOINTS.DEBRID.DebridStartStream.methods[0],
         mutationKey: [API_ENDPOINTS.DEBRID.DebridStartStream.key],
+        // Garceslab Anime: "no release of this episode" opens the episode not found card instead
+        // (only for a start this tab registered: never a prepared next episode).
+        quietError: quietStartRequestError(),
+        settled: settleStartRequest(),
         onSuccess: async () => {
         },
     })

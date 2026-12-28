@@ -2,6 +2,9 @@ import { Anime_Entry, HibikeTorrent_BatchEpisodeFiles } from "@/api/generated/ty
 import { useDebridGetTorrentFilePreviews } from "@/api/hooks/debrid.hooks"
 import { useAutoPlaySelectedTorrent } from "@/app/(main)/_features/autoplay/autoplay"
 import { useSelectedDebridService } from "@/app/(main)/_hooks/use-server-status"
+import { FileChooserProblemView } from "@/app/(main)/_features/stream-start/file-chooser-problem"
+import { fileChooserProblem } from "@/app/(main)/_features/stream-start/file-chooser-state"
+import { getProfileErrorMessage } from "@/api/client/requests"
 import { useHandleStartDebridStream } from "@/app/(main)/entry/_containers/debrid-stream/_lib/handle-debrid-stream"
 import { useTorrentSearchSelectedStreamEpisode } from "@/app/(main)/entry/_containers/torrent-search/_lib/handle-torrent-selection"
 import { __torrentSearch_selectionAtom } from "@/app/(main)/entry/_containers/torrent-search/torrent-search-drawer"
@@ -40,7 +43,7 @@ export function DebridStreamFileSelectionModal(props: DebridStreamFileSelectionM
 
     const { selectedDebridService } = useSelectedDebridService()
 
-    const { data: previews, isLoading } = useDebridGetTorrentFilePreviews({
+    const { data: previews, isLoading, error: previewsError, refetch: refetchPreviews, isRefetching } = useDebridGetTorrentFilePreviews({
         torrent: selectedTorrent!,
         media: entry.media,
         episodeNumber: torrentSearchStreamEpisode?.episodeNumber,
@@ -48,7 +51,43 @@ export function DebridStreamFileSelectionModal(props: DebridStreamFileSelectionM
 
     const { setAutoPlayTorrent } = useAutoPlaySelectedTorrent()
 
-    const { handleStreamSelection } = useHandleStartDebridStream()
+    const { handleStreamSelection, handleAutoSelectStream } = useHandleStartDebridStream()
+
+    // Garceslab Anime (#151): why there are no files to pick (the server's errorCode), with
+    // "Play anyway" and "Auto-select" when the release isn't ready but can still play.
+    const problem = !selectedTorrent ? null : fileChooserProblem({ isLoading, previews, error: previewsError, profileMessage: getProfileErrorMessage })
+
+    function closeChooser() {
+        setSelectedTorrent(undefined)
+        setSelectedFileIdx("")
+        setter(undefined)
+    }
+
+    /** FILE_LIST_PENDING with canStartWithoutFile: the start without a file; the server picks it later. */
+    function playAnyway() {
+        if (!selectedTorrent || !torrentSearchStreamEpisode || !torrentSearchStreamEpisode.aniDBEpisode) return
+        setAutoPlayTorrent(selectedTorrent, entry, undefined)
+        handleStreamSelection({
+            torrent: selectedTorrent,
+            mediaId: entry.mediaId,
+            aniDBEpisode: torrentSearchStreamEpisode.aniDBEpisode,
+            episodeNumber: torrentSearchStreamEpisode.episodeNumber,
+            chosenFileId: "",
+            batchEpisodeFiles: undefined,
+        })
+        closeChooser()
+    }
+
+    /** The same case: the best release for the episode instead. */
+    function autoSelectInstead() {
+        if (!torrentSearchStreamEpisode || !torrentSearchStreamEpisode.aniDBEpisode) return
+        handleAutoSelectStream({
+            mediaId: entry.mediaId,
+            episodeNumber: torrentSearchStreamEpisode.episodeNumber,
+            aniDBEpisode: torrentSearchStreamEpisode.aniDBEpisode,
+        })
+        closeChooser()
+    }
 
     function onStream(selectedFileId: string) {
         if (selectedFileId == "" || !selectedTorrent || !torrentSearchStreamEpisode || !torrentSearchStreamEpisode.aniDBEpisode) return
@@ -144,7 +183,15 @@ export function DebridStreamFileSelectionModal(props: DebridStreamFileSelectionM
                 <AppLayoutStack className="mt-4 p-3 lg:p-6">
                     {(isLoading || previews?.length === 1) ? <LoadingSpinner
                         title={previews?.length === 1 ? "Launching stream..." : "Fetching torrent info..."}
-                    /> : (
+                    /> : problem ? (
+                        <FileChooserProblemView
+                            problem={problem}
+                            onRetry={() => void refetchPreviews()}
+                            refetching={isRefetching}
+                            onPlayAnyway={playAnyway}
+                            onAutoSelect={autoSelectInstead}
+                        />
+                    ) : (
                         <AppLayoutStack className="mt-4">
 
                             <ScrollArea viewportRef={scrollRef} className="h-[75dvh] overflow-y-auto p-4 border rounded-[--radius-md]">
