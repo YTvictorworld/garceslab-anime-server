@@ -85,6 +85,8 @@ export const enum WSEvents {
     // Garceslab Anime: subtitle translation (sent only to the devices that wait for a job).
     SUBTITLE_TRANSLATION = "subtitle-translation",
     SUBTITLE_TRANSLATION_CHUNK = "subtitle-translation-chunk",
+    // The translation state of the file the browser's player plays (only to that device).
+    NATIVE_PLAYER_SUBTITLE_TRANSLATION = "native-player-subtitle-translation",
 }
 
 export const enum WebviewEvents {

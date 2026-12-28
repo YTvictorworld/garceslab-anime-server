@@ -711,6 +711,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				failedLate()
 				return
 			}
+			s.announceSubtitleTranslation(slot, opts, profileID, fileEvent, fileId, filepath)
 		}
 
 		go func() {

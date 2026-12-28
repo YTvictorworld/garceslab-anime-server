@@ -52,6 +52,10 @@ type fakeExtractor struct {
 	// clock and starts record when each reading started (fake time).
 	clock  *fakeClock
 	starts []time.Time
+	// tracksBlock, when set, holds every read of a file's tracks until it is closed;
+	// tracksReads counts the reads.
+	tracksBlock chan struct{}
+	tracksReads int
 }
 
 func (x *fakeExtractor) add(f domain.FileRef, tracks []domain.Track, lines int) {
@@ -65,6 +69,12 @@ func (x *fakeExtractor) add(f domain.FileRef, tracks []domain.Track, lines int) 
 
 func (x *fakeExtractor) Tracks(_ context.Context, f domain.FileRef) (application.FileTracks, error) {
 	x.mu.Lock()
+	x.tracksReads++
+	if b := x.tracksBlock; b != nil {
+		x.mu.Unlock()
+		<-b
+		x.mu.Lock()
+	}
 	defer x.mu.Unlock()
 	t, ok := x.files[f.Key()]
 	if !ok {

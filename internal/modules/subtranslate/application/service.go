@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"golang.org/x/sync/singleflight"
 	"sync"
 	"time"
 
@@ -72,6 +73,9 @@ type Service struct {
 	thermalWarned bool
 	// glossaryMu serializes the glossary's read-modify-writes (chunks and the web).
 	glossaryMu sync.Mutex
+	// tracksFlight shares one read of a file's tracks between requests for the same file at
+	// the same moment (the playback start and the "stream ready" event both ask).
+	tracksFlight singleflight.Group
 
 	wake   chan struct{}
 	cancel context.CancelFunc
