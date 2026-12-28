@@ -49,7 +49,7 @@ export function ProfilePlayerPrefsSync({ profileId }: { profileId: number }) {
             .then(prefs => {
                 if (cancelled) return
                 const web = prefs?.web
-                const seed: { videoCore?: unknown, mediaCore?: unknown } = {}
+                const seed: { videoCore?: unknown, mediaCore?: unknown, timeZone?: string } = {}
                 let nextVideoCore = latest.current.videoCore
                 let nextMediaCore = latest.current.mediaCore
                 if (web?.videoCore) {
@@ -69,11 +69,12 @@ export function ProfilePlayerPrefsSync({ profileId }: { profileId: number }) {
                 } else {
                     seed.mediaCore = nextMediaCore
                 }
-                // The profile's zone, unless one was picked meanwhile: then `synced` keeps the
-                // server's value so the save below sends the pick.
+                // The profile's zone, unless one was picked meanwhile: that pick is saved with the
+                // seed (the save effect below doesn't run again by itself).
                 const zone = applyLoadedTimeZone(store, timeZoneLoad.current ?? { editsAtStart: store.get(timeZoneEditsAtom) }, web?.timeZone)
-                synced.current = { videoCore: JSON.stringify(nextVideoCore), mediaCore: JSON.stringify(nextMediaCore), timeZone: zone.server }
-                if (seed.videoCore || seed.mediaCore) {
+                if (zone.save !== undefined) seed.timeZone = zone.save
+                synced.current = { videoCore: JSON.stringify(nextVideoCore), mediaCore: JSON.stringify(nextMediaCore), timeZone: zone.value }
+                if (seed.videoCore || seed.mediaCore || seed.timeZone !== undefined) {
                     void patchMyPlayerPrefsRequest({ web: seed as any }, password).catch(() => undefined)
                 }
             })

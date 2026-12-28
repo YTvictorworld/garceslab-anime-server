@@ -46,16 +46,23 @@ export function enterProfileTimeZone(store: Store): ProfileTimeZoneLoad {
 
 /**
  * The profile's preferences arrived. Its saved zone applies, unless the viewer
- * chose one while they were loading: that choice is kept (the caller saves it).
+ * chose one while they were loading: that choice is kept, and `save` is the
+ * value the caller must send to the profile (undefined when nothing to save).
  * `server` is what the profile has saved ("" when nothing).
  */
-export function applyLoadedTimeZone(store: Store, load: ProfileTimeZoneLoad, saved: unknown): { value: string, server: string, keptChoice: boolean } {
+export function applyLoadedTimeZone(store: Store, load: ProfileTimeZoneLoad, saved: unknown): {
+    value: string,
+    server: string,
+    keptChoice: boolean,
+    save: string | undefined
+} {
     const server = typeof saved === "string" ? saved : ""
     if (store.get(timeZoneEditsAtom) !== load.editsAtStart) {
-        return { value: store.get(timeZoneSettingAtom), server, keptChoice: true }
+        const value = store.get(timeZoneSettingAtom)
+        return { value, server, keptChoice: true, save: value !== server || typeof saved !== "string" ? value : undefined }
     }
     store.set(timeZoneSettingAtom, server)
-    return { value: server, server, keptChoice: false }
+    return { value: server, server, keptChoice: false, save: undefined }
 }
 
 /** The localStorage key of the copy kept when the server has no profiles. */

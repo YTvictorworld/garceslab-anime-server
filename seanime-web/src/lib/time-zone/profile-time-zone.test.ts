@@ -35,7 +35,7 @@ describe("the time zone per profile, in one tab", () => {
         const load = enterProfileTimeZone(store)
         expect(store.get(timeZoneSettingAtom)).toBe("")
         // ...and still Automatic once its preferences say nothing.
-        expect(applyLoadedTimeZone(store, load, undefined)).toEqual({ value: "", server: "", keptChoice: false })
+        expect(applyLoadedTimeZone(store, load, undefined)).toEqual({ value: "", server: "", keptChoice: false, save: undefined })
 
         enterAndLoad(store, "America/Santo_Domingo")
         expect(store.get(timeZoneSettingAtom)).toBe("America/Santo_Domingo")
@@ -53,13 +53,32 @@ describe("the time zone per profile, in one tab", () => {
         const load = enterProfileTimeZone(store)
         store.set(chooseTimeZoneAtom, "Europe/Madrid")
         const result = applyLoadedTimeZone(store, load, "Asia/Tokyo")
-        expect(result).toEqual({ value: "Europe/Madrid", server: "Asia/Tokyo", keptChoice: true })
+        expect(result).toEqual({ value: "Europe/Madrid", server: "Asia/Tokyo", keptChoice: true, save: "Europe/Madrid" })
         expect(store.get(timeZoneSettingAtom)).toBe("Europe/Madrid")
 
         // Choosing Automatic during the load counts too.
         const load2 = enterProfileTimeZone(store)
         store.set(chooseTimeZoneAtom, "")
-        expect(applyLoadedTimeZone(store, load2, "Asia/Tokyo")).toMatchObject({ value: "", keptChoice: true })
+        expect(applyLoadedTimeZone(store, load2, "Asia/Tokyo")).toMatchObject({ value: "", keptChoice: true, save: "" })
+    })
+
+    it("a zone picked during a new profile's first load is saved (the profile has nothing yet)", () => {
+        const store = createStore()
+        const load = enterProfileTimeZone(store)
+        store.set(chooseTimeZoneAtom, "Asia/Tokyo")
+        expect(applyLoadedTimeZone(store, load, undefined)).toEqual({ value: "Asia/Tokyo", server: "", keptChoice: true, save: "Asia/Tokyo" })
+        // Even Automatic is written, so the new profile has a value of its own.
+        const load2 = enterProfileTimeZone(store)
+        store.set(chooseTimeZoneAtom, "")
+        expect(applyLoadedTimeZone(store, load2, undefined)).toMatchObject({ save: "" })
+    })
+
+    it("nothing to save when the pick equals the profile's zone or nothing was picked", () => {
+        const store = createStore()
+        const load = enterProfileTimeZone(store)
+        store.set(chooseTimeZoneAtom, "Asia/Tokyo")
+        expect(applyLoadedTimeZone(store, load, "Asia/Tokyo")).toMatchObject({ keptChoice: true, save: undefined })
+        expect(enterAndLoad(store, "Asia/Tokyo").save).toBeUndefined()
     })
 
     it("a non-string saved value is Automatic", () => {
