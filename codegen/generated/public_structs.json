@@ -94463,6 +94463,15 @@
         "comments": []
       },
       {
+        "name": "tracksJoined",
+        "jsonName": "tracksJoined",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "wake",
         "jsonName": "wake",
         "goType": "",
@@ -100240,6 +100249,15 @@
       {
         "name": "streamStatus",
         "jsonName": "streamStatus",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "stopWatching",
+        "jsonName": "stopWatching",
         "goType": "",
         "typescriptType": "any",
         "required": true,

@@ -355,12 +355,14 @@ again. The state is sent only while that stream lasts: when the device starts an
 stops), the request for the old one is cancelled, nothing is sent for it, and the device doesn't
 watch its job again; the module's own work on the "stream ready" event is cancelled the same way
 by the device's next stream or by its leaving the player, and so is its work when an OCR track
-of image subtitles becomes ready. Two requests for the same file at once read its header once. Torrent
+of image subtitles becomes ready (an OCR track of a file the device no longer plays, finishing
+late, is ignored). Two requests for the same file at once read its header once. Torrent
 streams and local files have no translation. The
 websocket events `subtitle-translation` (status, at most every 2 s) and
 `subtitle-translation-chunk` (new lines) go only to the devices watching the job now: a device
 that left the player, or started another file (it watches one file at a time), gets no more of
-them (the job still finishes in the background); a device that missed them asks
+them, not even one prepared just before it switched (each send checks it still watches the job;
+the job still finishes in the background); a device that missed them asks
 `/lines?since=<last seq>`.
 
 ## Limits and what is not there yet

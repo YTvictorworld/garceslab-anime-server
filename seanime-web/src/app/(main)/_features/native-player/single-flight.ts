@@ -30,3 +30,22 @@ export function singleFlight(): SingleFlight {
 export function backoffDelay(attempt: number): number {
     return Math.min(2000 * 2 ** Math.max(0, attempt), 30_000)
 }
+
+/**
+ * Waits for a request to settle through its own promise (React Query's mutateAsync), never
+ * through a call's callbacks: React Query skips a call's own onSuccess/onError/onSettled when
+ * another call of the same hook started meanwhile (the "open externally" action, a restart) or
+ * the component unmounted, which would leave a single flight busy for good. The failure is the
+ * request's handlers' to report (it is not thrown again); onEnd always runs.
+ */
+export async function untilSettled(request: () => Promise<unknown>, onEnd?: () => void): Promise<void> {
+    try {
+        await request()
+    }
+    catch {
+        // reported by the mutation's own handlers
+    }
+    finally {
+        onEnd?.()
+    }
+}

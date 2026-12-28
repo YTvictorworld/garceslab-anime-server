@@ -76,6 +76,8 @@ type Service struct {
 	// tracksFlight shares one read of a file's tracks between requests for the same file at
 	// the same moment (the playback start and the "stream ready" event both ask).
 	tracksFlight singleflight.Group
+	// tracksJoined is called by each asker once it shares a read of a file's tracks (tests).
+	tracksJoined func()
 
 	wake   chan struct{}
 	cancel context.CancelFunc

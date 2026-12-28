@@ -11,7 +11,7 @@ import { ForcePlaybackMethod, useForcePlaybackMethod } from "@/app/(main)/entry/
 import { chooseDebridStreamPlaybackType, streamsUseBuiltInPlayer } from "@/app/(main)/entry/_lib/stream-playback-type"
 import { browserStartOptions } from "@/app/(main)/_features/native-player/client-profile-env"
 import { type ProfileCodec, withoutCodec } from "@/app/(main)/_features/native-player/client-profile"
-import { singleFlight } from "@/app/(main)/_features/native-player/single-flight"
+import { singleFlight, untilSettled } from "@/app/(main)/_features/native-player/single-flight"
 import { restartRequest } from "@/app/(main)/_features/native-player/stream-restart"
 import { episodeNotFoundCard } from "@/app/(main)/_features/stream-start/episode-not-found"
 import { nativePlayer_openExternallyAtom, nativePlayer_restartStreamAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
@@ -41,7 +41,7 @@ type DebridStreamAutoSelectProps = {
 
 export function useHandleStartDebridStream() {
 
-    const { mutate, isPending } = useDebridStartStream()
+    const { mutate, mutateAsync, isPending } = useDebridStartStream()
     const qc = useQueryClient()
 
     const { torrentStreamingPlayback, electronPlaybackMethod } = useCurrentDevicePlaybackSettings()
@@ -116,23 +116,9 @@ export function useHandleStartDebridStream() {
         // Garceslab Anime: registered with the object actually sent (the one with the browser's
         // profile), so its HTTP error and the mutation's own onSettled find this start.
         const startId = retry ? episodeNotFoundCard.beginStart(retry, sent) : null
-        await new Promise<void>(resolve => {
-            mutate(sent, {
-                ...options,
-                onSuccess: (...args) => {
-                    episodeNotFoundCard.endStart(startId)
-                    options?.onSuccess?.(...args)
-                },
-                onError: (...args) => {
-                    episodeNotFoundCard.endStart(startId)
-                    options?.onError?.(...args)
-                },
-                onSettled: (...args) => {
-                    options?.onSettled?.(...args)
-                    resolve()
-                },
-            })
-        })
+        // Waits for the request's own promise: its callbacks are skipped when another call of this
+        // hook starts meanwhile ("open externally"), which would keep the start guard busy.
+        await untilSettled(() => mutateAsync(sent, options), () => episodeNotFoundCard.endStart(startId))
     }
 
     // One start at a time: reading the browser's capabilities takes a moment before the request

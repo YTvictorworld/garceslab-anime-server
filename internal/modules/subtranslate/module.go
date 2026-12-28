@@ -71,6 +71,9 @@ type Module struct {
 	// streamStatus answers a playing file's translation state (nil: the service's StreamStatus;
 	// tests replace it).
 	streamStatus func(context.Context, contracts.FileRequest)
+	// stopWatching forgets the device's watched job (nil: the service's StopWatching; tests
+	// replace it).
+	stopWatching func(clientID string)
 	done         chan struct{}
 }
 
@@ -171,6 +174,10 @@ func (m *Module) listen() error {
 		svc := m.service
 		status = func(ctx context.Context, req contracts.FileRequest) { svc.StreamStatus(ctx, req) }
 	}
+	stopWatching := m.stopWatching
+	if stopWatching == nil {
+		stopWatching = m.service.StopWatching
+	}
 	runCtx, cancel := context.WithCancel(context.Background())
 	m.cancel = cancel
 	m.done = make(chan struct{})
@@ -215,14 +222,21 @@ func (m *Module) listen() error {
 			case ev := <-readyCh.C():
 				// The playback start asks StreamStatus itself (the payload of the link); this
 				// covers the players that don't: the job starts all the same.
+				readyWork.setPlaying(ev)
 				parent, done := readyWork.begin(ev.ClientID)
 				slowFrom(parent, 2*time.Minute, func(ctx context.Context) {
 					defer done()
 					status(ctx, fileRequest(ev))
 				})
 			case ev := <-ocrReady.C():
-				// An image track of a playing file became text: the file has a source now. Bound to
-				// the device's ready work, so a newer stream or leaving the player cancels it too.
+				// An image track of a playing file became text: the file has a source now. OCR runs
+				// for minutes, past the stream that asked for it: a track of a file the device no
+				// longer plays (it moved to another episode, or left the player) is dropped, so it
+				// neither cancels the current stream's work nor makes the device watch the old file.
+				// Otherwise it is bound to the device's ready work, like "stream ready".
+				if !readyWork.isPlaying(ev.Stream) {
+					continue
+				}
 				parent, done := readyWork.begin(ev.Stream.ClientID)
 				slowFrom(parent, 2*time.Minute, func(ctx context.Context) {
 					defer done()
@@ -239,7 +253,7 @@ func (m *Module) listen() error {
 				// The device left the player: a header read still running for its stream must
 				// not make it watch that file again afterwards.
 				readyWork.cancel(ev.ClientID)
-				m.service.StopWatching(ev.ClientID)
+				stopWatching(ev.ClientID)
 			case ev := <-next.C():
 				slow(5*time.Minute, func(ctx context.Context) { m.onNextEpisode(ctx, ev) })
 			case ev := <-progress.C():
@@ -351,17 +365,48 @@ func envSettings(getenv func(string) string) func(application.StoredSettings) (a
 	}
 }
 
-// readyTracker is the running "stream ready" work per device (its cancel).
+// readyTracker is the running "stream ready" work per device (its cancel), and the file each
+// device plays now (from its last "stream ready", until it leaves the player).
 type readyTracker struct {
 	parent  context.Context
 	mu      sync.Mutex
 	running map[string]*readyToken
+	playing map[string]playingFile
+}
+
+// playingFile identifies the file a device plays.
+type playingFile struct{ provider, infoHash, fileID string }
+
+func playingFileOf(ev playback.StreamEvent) playingFile {
+	return playingFile{provider: ev.Provider, infoHash: ev.InfoHash, fileID: ev.FileID}
+}
+
+// setPlaying records the file the device's new stream plays.
+func (w *readyTracker) setPlaying(ev playback.StreamEvent) {
+	if ev.ClientID == "" {
+		return
+	}
+	w.mu.Lock()
+	w.playing[ev.ClientID] = playingFileOf(ev)
+	w.mu.Unlock()
+}
+
+// isPlaying reports whether the device still plays the stream's file (a request without a
+// device always passes: there is no device to point at another file).
+func (w *readyTracker) isPlaying(ev playback.StreamEvent) bool {
+	if ev.ClientID == "" {
+		return true
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	f, ok := w.playing[ev.ClientID]
+	return ok && f == playingFileOf(ev)
 }
 
 type readyToken struct{ cancel context.CancelFunc }
 
 func newReadyTracker(parent context.Context) *readyTracker {
-	return &readyTracker{parent: parent, running: map[string]*readyToken{}}
+	return &readyTracker{parent: parent, running: map[string]*readyToken{}, playing: map[string]playingFile{}}
 }
 
 // begin cancels the device's earlier work and returns the context of the new one and its end.
@@ -388,7 +433,7 @@ func (w *readyTracker) begin(clientID string) (context.Context, func()) {
 	}
 }
 
-// cancel ends the device's running work (it left the player).
+// cancel ends the device's running work and forgets the file it played (it left the player).
 func (w *readyTracker) cancel(clientID string) {
 	if clientID == "" {
 		return
@@ -396,6 +441,7 @@ func (w *readyTracker) cancel(clientID string) {
 	w.mu.Lock()
 	tok := w.running[clientID]
 	delete(w.running, clientID)
+	delete(w.playing, clientID)
 	w.mu.Unlock()
 	if tok != nil {
 		tok.cancel()

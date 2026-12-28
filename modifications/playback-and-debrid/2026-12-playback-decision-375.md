@@ -336,3 +336,12 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   subtitle side channel's allowed media time grows at twice the wall clock (players at up to 2x).
   Tests in `pacing_test.go` (`TestPacedPrefetchStartsTheNextHeadNearTheEndOnly`),
   `playback-quality.test.ts`, `paced_reader_test.go`.
+- **A retry asked as a run ends is not lost** (review after the merge with main;
+  `application/ocrtracks/service.go`): a run stored its result and only then stopped counting as
+  running, so a request in between was told "working" and queued nothing. The result, its
+  `Changed` call and the end of the run are one step under the service's lock now, and `Enqueue`
+  reads the stored record under it. Test `TestARetryAskedAsTheRunEndsIsNotLost`; it was the cause
+  of a rare `TestOCRFailureIsRetried` failure.
+- **The OCR state tests don't depend on the disk's speed** (`playback_ocr_test.go`): their
+  database has no fsync (synchronous OFF) and a wait is a 30 s limit for a hang;
+  `TestOCRStartIsForgottenWhenItsTrackFails` once took more than its 5 s in a full parallel run.

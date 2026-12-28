@@ -612,6 +612,9 @@ func (s *Service) fileTracks(ctx context.Context, file domain.FileRef) (FileTrac
 		}
 		return s.d.Extractor.Tracks(readCtx, file)
 	})
+	if s.tracksJoined != nil {
+		s.tracksJoined()
+	}
 	select {
 	case <-ctx.Done():
 		return FileTracks{}, ctx.Err()

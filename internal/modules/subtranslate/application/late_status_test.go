@@ -115,6 +115,8 @@ func TestTheTracksOfAFileAreReadOnceForRequestsAtTheSameMoment(t *testing.T) {
 	h.ext.mu.Lock()
 	h.ext.tracksBlock = block
 	h.ext.mu.Unlock()
+	joined := make(chan struct{}, 3)
+	application.SetTracksJoined(h.svc, func() { joined <- struct{}{} })
 	var wg sync.WaitGroup
 	ids := make([]string, 3)
 	for i := range ids {
@@ -124,8 +126,14 @@ func TestTheTracksOfAFileAreReadOnceForRequestsAtTheSameMoment(t *testing.T) {
 			ids[i] = h.svc.StreamStatus(context.Background(), req(f, 1, "web")).JobID
 		}(i)
 	}
-	require.Eventually(t, func() bool { return h.tracksReads() >= 1 }, 5*time.Second, time.Millisecond)
-	time.Sleep(50 * time.Millisecond) // the others reach the read too
+	// The read stays blocked until all three askers share it.
+	for range ids {
+		select {
+		case <-joined:
+		case <-time.After(5 * time.Second):
+			t.Fatal("not every request reached the shared read")
+		}
+	}
 	close(block)
 	wg.Wait()
 	require.Equal(t, 1, h.tracksReads())

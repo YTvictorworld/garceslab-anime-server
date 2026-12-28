@@ -129,9 +129,11 @@ type (
 		// OriginalStalled says the original stalled in the browser (direct play or Auto's
 		// copied original, #100): Auto converts, starting under the original's bitrate.
 		OriginalStalled bool
-		// ReuseRelease starts the release and file this client's last browser start of the same
-		// episode played, without auto-select (the browser's "start again": another audio track,
-		// a codec it failed on). Without such a record the start runs as asked.
+		// ReuseRelease starts the release and file this client's last start of the same episode
+		// played (a browser start, the link of a direct play such as the TV's, or the relayed
+		// stream), without auto-select (the "start again": another audio track, a codec it failed
+		// on, the TV handing the release to the server). Without such a record the start runs as
+		// asked.
 		ReuseRelease bool
 	}
 

@@ -458,3 +458,54 @@ func TestOCREmptyTrackIsGivenUpAfterTwoRuns(t *testing.T) {
 	require.ErrorIs(t, err, ErrRetryLater)
 	require.Equal(t, 2, rec.count())
 }
+
+// #376 review (TestOCRFailureIsRetried failed once in a full run): a run stored its failure and
+// only then stopped counting as running, so a retry asked in between (its wait over) was told
+// "working" and queued nothing: the retry was lost. The result and the end of the run are one
+// step now. Here the run is held right after it stored its failure (its Changed call).
+func TestARetryAskedAsTheRunEndsIsNotLost(t *testing.T) {
+	var mu sync.Mutex
+	now := time.Unix(1_800_000_000, 0)
+	clock := func() time.Time { mu.Lock(); defer mu.Unlock(); return now }
+	rec := &fakeRecognizer{n: 1, fail: errors.New("the link expired")}
+	held := make(chan struct{})
+	release := make(chan struct{})
+	var once sync.Once
+	s, store, _ := newTestService(t, rec, func(o *Options) {
+		o.Now = clock
+		o.Changed = func(_ domain.OCRFile, _ int64, st domain.OCRState) {
+			if st == domain.OCRFailed {
+				once.Do(func() {
+					close(held)
+					<-release
+				})
+			}
+		}
+	})
+	job := Job{File: file, Track: 4, Lang: "eng"}
+	_, err := s.Enqueue(job, "")
+	require.NoError(t, err)
+	select {
+	case <-held:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the run never failed")
+	}
+	mu.Lock()
+	now = now.Add(2 * time.Hour) // the retry's wait is over
+	mu.Unlock()
+	asked := make(chan error, 1)
+	go func() {
+		_, err := s.Enqueue(job, "")
+		asked <- err
+	}()
+	// Give a wrong "working" answer the time to come back (the fixed Enqueue waits instead).
+	select {
+	case <-asked:
+		asked <- nil
+	case <-time.After(100 * time.Millisecond):
+	}
+	close(release)
+	require.NoError(t, <-asked)
+	require.Eventually(t, func() bool { return rec.count() == 2 }, 5*time.Second, time.Millisecond, "the retry ran")
+	require.Eventually(t, func() bool { r, _ := store.Get(file, 4); return r.Failures == 2 }, 5*time.Second, time.Millisecond)
+}

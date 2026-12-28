@@ -64,7 +64,7 @@ func TestFixture_OCRFromAStartsLink(t *testing.T) {
 	}))
 	defer debrid.Close()
 
-	handle, err := sqlitex.Open(filepath.Join(dir, "seanime.db"), sqlitex.Options{})
+	handle, err := openOCRTestDB(t, dir)
 	require.NoError(t, err)
 	defer handle.Close()
 	require.NoError(t, handle.Gorm().AutoMigrate(&playbacksqlite.OcrTrack{}))
@@ -135,7 +135,7 @@ func TestOCRTriggerSkipsSettledFiles(t *testing.T) {
 	}))
 	defer debrid.Close()
 	dir := t.TempDir()
-	handle, err := sqlitex.Open(filepath.Join(dir, "seanime.db"), sqlitex.Options{})
+	handle, err := openOCRTestDB(t, dir)
 	require.NoError(t, err)
 	defer handle.Close()
 	require.NoError(t, handle.Gorm().AutoMigrate(&playbacksqlite.OcrTrack{}))
@@ -178,7 +178,7 @@ func (failingRecognizer) Run(context.Context, ocrtracks.Job, func(context.Contex
 // only when it becomes ready.
 func TestOCRStartIsForgottenWhenItsTrackFails(t *testing.T) {
 	dir := t.TempDir()
-	handle, err := sqlitex.Open(filepath.Join(dir, "seanime.db"), sqlitex.Options{})
+	handle, err := openOCRTestDB(t, dir)
 	require.NoError(t, err)
 	defer handle.Close()
 	require.NoError(t, handle.Gorm().AutoMigrate(&playbacksqlite.OcrTrack{}))
@@ -206,7 +206,7 @@ func TestOCRStartIsForgottenWhenItsTrackFails(t *testing.T) {
 	require.NoError(t, err)
 	select {
 	case <-failed:
-	case <-time.After(5 * time.Second):
+	case <-time.After(ocrTestWait):
 		t.Fatal("the track didn't fail")
 	}
 	o.startsMu.Lock()
@@ -225,7 +225,7 @@ func (droppingRecognizer) Run(_ context.Context, _ ocrtracks.Job, _ func(context
 // translation at once. A ready track with no line kept is neither announced nor listed for it.
 func TestOCRTrackWithoutLinesIsNotTranslated(t *testing.T) {
 	dir := t.TempDir()
-	handle, err := sqlitex.Open(filepath.Join(dir, "seanime.db"), sqlitex.Options{})
+	handle, err := openOCRTestDB(t, dir)
 	require.NoError(t, err)
 	defer handle.Close()
 	require.NoError(t, handle.Gorm().AutoMigrate(&playbacksqlite.OcrTrack{}))
@@ -256,7 +256,7 @@ func TestOCRTrackWithoutLinesIsNotTranslated(t *testing.T) {
 	require.NoError(t, err)
 	select {
 	case <-ready:
-	case <-time.After(5 * time.Second):
+	case <-time.After(ocrTestWait):
 		t.Fatal("the track didn't finish")
 	}
 	pubMu.Lock()
@@ -266,4 +266,16 @@ func TestOCRTrackWithoutLinesIsNotTranslated(t *testing.T) {
 	o.startsMu.Lock()
 	require.Empty(t, o.starts)
 	o.startsMu.Unlock()
+}
+
+// ocrTestWait bounds a wait for the OCR worker: a limit for a hang, not a speed. A full parallel
+// run once took more than 5 s here while another package wrote gigabytes to the same disk
+// (#376 review: the SQLite writes wait for fsync).
+const ocrTestWait = 30 * time.Second
+
+// openOCRTestDB opens a test database without fsync (synchronous OFF): these tests check the OCR's
+// states, not durability, so the disk's load doesn't decide their timing.
+func openOCRTestDB(t *testing.T, dir string) (*sqlitex.DB, error) {
+	t.Helper()
+	return sqlitex.Open(filepath.Join(dir, "seanime.db"), sqlitex.Options{Synchronous: "OFF"})
 }

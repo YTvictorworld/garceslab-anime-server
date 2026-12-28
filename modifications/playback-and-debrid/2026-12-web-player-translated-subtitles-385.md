@@ -1,7 +1,7 @@
 # The web player shows the server's Spanish translation as a subtitle track (#385)
 
 Date: 2026-12
-Files: `internal/modules/playback/application/debridstream/`, `internal/modules/playback/module.go`, `internal/modules/subtranslate/`, `internal/events/events.go`, `seanime-web/src/app/(main)/_features/native-player/`, `seanime-web/src/app/(main)/_features/video-core/video-core-subtitles.ts`, `seanime-web/src/lib/subtranslate/`, `seanime-web/src/lib/server/ws-events.ts`, `docs/features/subtitle-translation.md`, `internal/modules/system/webapi/status.go`, `docs/features/browser-playback.md`, `docs/features/image-subtitle-ocr.md`
+Files: `internal/modules/playback/application/debridstream/`, `internal/modules/playback/module.go`, `internal/modules/subtranslate/`, `internal/events/events.go`, `seanime-web/src/app/(main)/_features/native-player/`, `seanime-web/src/app/(main)/_features/video-core/video-core-subtitles.ts`, `seanime-web/src/lib/subtranslate/`, `seanime-web/src/lib/server/ws-events.ts`, `docs/features/subtitle-translation.md`, `internal/modules/system/webapi/status.go`, `docs/features/browser-playback.md`, `docs/features/image-subtitle-ocr.md`, `seanime-web/src/app/(main)/entry/_containers/debrid-stream/_lib/handle-debrid-stream.ts`, `internal/modules/playback/contracts/streams.go`
 
 ## 2026-12 (translated track in the web player, #385)
 
@@ -49,3 +49,22 @@ Files: `internal/modules/playback/application/debridstream/`, `internal/modules/
 - **`/status` says the server converts** (`internal/modules/system/webapi/status.go`):
   `capabilities.serverConversion` (always true in this build, in the restricted status too), so
   clients don't probe a playback route. Test in `status_version_test.go`.
+
+## 2026-12 (review of #376 after the merge)
+
+- **A late OCR track of another file is ignored** (`subtranslate/module.go`): OCR runs for
+  minutes; the module now remembers the file each device plays (its last "stream ready", until
+  it leaves the player) and drops an "OCR track ready" event of any other file, so it can't
+  cancel the current stream's work nor make the device watch the old file again. Test
+  `TestALateOCRTrackOfAnotherFileIsDropped`.
+- **No event of a job a device just left** (`application/worker.go`, `status.go`): the
+  recipients of a chunk or status event were picked before slow work (saving the lines, the
+  glossary) and sent after it; each send now checks under the service's lock that the device
+  still watches the job. Test `TestAnEventPreparedBeforeTheDeviceSwitchedDoesNotReachIt`; the
+  older test no longer sleeps.
+- **The shared header read test waits for every asker** (`application/enqueue.go`: a test hook
+  called once an asker shares the read) instead of sleeping 50 ms.
+- **The web's start guard can't stay busy** (`handle-debrid-stream.ts`, `single-flight.ts`
+  `untilSettled`): it waits for the start request's own promise (`mutateAsync`), not its
+  callbacks, which React Query skips when another call of the same hook ("open externally")
+  starts meanwhile. Tests in `single-flight.test.ts`.

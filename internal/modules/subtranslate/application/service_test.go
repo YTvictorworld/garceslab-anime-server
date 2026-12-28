@@ -192,15 +192,23 @@ type harness struct {
 	svc   *application.Service
 	store *sqlite.Store
 	files *files.Files
-	llm   *llm.Fake
-	ext   *fakeExtractor
-	ev    *recorder
-	clock *fakeClock
-	prefs prefs
-	dir   string
+	// filesPort replaces files as the service's Files when set (before start).
+	filesPort application.Files
+	llm       *llm.Fake
+	ext       *fakeExtractor
+	ev        *recorder
+	clock     *fakeClock
+	prefs     prefs
+	dir       string
 }
 
 func newHarness(t *testing.T) *harness {
+	t.Helper()
+	return newHarnessWith(t, nil)
+}
+
+// newHarnessWith is newHarness with a change to the harness before the service starts.
+func newHarnessWith(t *testing.T, setup func(*harness)) *harness {
 	t.Helper()
 	dir := t.TempDir()
 	store, err := sqlite.Open(context.Background(), dir)
@@ -212,12 +220,19 @@ func newHarness(t *testing.T) *harness {
 	st.Enabled = true
 	st.Slots = 2 // the scheduler's two-slot behaviour (the default is 1, for a 4 GB GPU)
 	require.NoError(t, store.SaveSettings(context.Background(), st))
+	if setup != nil {
+		setup(h)
+	}
 	h.start()
 	return h
 }
 
 func (h *harness) start() {
-	h.svc = application.New(application.Deps{Store: h.store, Files: h.files, Extractor: h.ext, NewLLM: func(string, string) application.LLM { return h.llm },
+	var fp application.Files = h.files
+	if h.filesPort != nil {
+		fp = h.filesPort
+	}
+	h.svc = application.New(application.Deps{Store: h.store, Files: fp, Extractor: h.ext, NewLLM: func(string, string) application.LLM { return h.llm },
 		Prefs: h.prefs, Events: h.ev, Clock: h.clock, Log: zerolog.Nop()})
 	require.NoError(h.t, h.svc.Start(context.Background()))
 	h.t.Cleanup(h.stop)
@@ -543,7 +558,8 @@ func TestEventsReachOnlyTheDevicesWatchingTheJob(t *testing.T) {
 	first := h.svc.StreamStatus(context.Background(), req(f1, 1, "tv1"))
 	second := h.svc.StreamStatus(context.Background(), req(f2, 1, "tv1")) // the device switched release
 	require.NotEqual(t, first.JobID, second.JobID)
-	time.Sleep(200 * time.Millisecond) // an event already on its way when the device switched may still land
+	// Every send checks, under the service's lock, that the device still watches the job, so
+	// nothing of the first job reaches it once the switch returned.
 	mark := len(h.ev.jobEvents())
 	h.waitDone(second.JobID)
 	h.waitDone(first.JobID) // it still finishes in the background
@@ -556,11 +572,59 @@ func TestEventsReachOnlyTheDevicesWatchingTheJob(t *testing.T) {
 	h.ext.add(g, english(), 80)
 	third := h.svc.StreamStatus(context.Background(), req(g, 1, "tv2"))
 	h.svc.StopWatching("tv2")
-	time.Sleep(200 * time.Millisecond)
 	mark = len(h.ev.jobEvents())
 	h.waitDone(third.JobID)
 	for _, e := range h.ev.jobEvents()[mark:] {
 		require.NotEqual(t, "tv2 "+third.JobID, e, "the device left the player")
+	}
+}
+
+// gatedFiles holds the first AppendParts (a job's translated lines being saved, after the worker
+// picked the event's recipients) until released.
+type gatedFiles struct {
+	application.Files
+	once    sync.Once
+	entered chan struct{}
+	release chan struct{}
+}
+
+func (g *gatedFiles) AppendParts(jobID string, parts []application.PartLine) error {
+	first := false
+	g.once.Do(func() { first = true })
+	if first {
+		close(g.entered)
+		<-g.release
+	}
+	return g.Files.AppendParts(jobID, parts)
+}
+
+// #376 review: a chunk whose recipients were picked before the device switched to another
+// release (the worker then saves the lines, slowly) must not reach the device afterwards: it
+// watches the other file now. Failed about 1 in 10 runs of the test above under -race; here the
+// window is held open on purpose.
+func TestAnEventPreparedBeforeTheDeviceSwitchedDoesNotReachIt(t *testing.T) {
+	gate := &gatedFiles{entered: make(chan struct{}), release: make(chan struct{})}
+	h := newHarnessWith(t, func(h *harness) {
+		gate.Files = h.files
+		h.filesPort = gate
+	})
+	f1, f2 := file(133), file(134)
+	h.ext.add(f1, english(), 40)
+	h.ext.add(f2, english(), 40)
+	first := h.svc.StreamStatus(context.Background(), req(f1, 1, "tv1"))
+	select {
+	case <-gate.entered: // the first chunk of the first job: its recipients (tv1) are picked
+	case <-time.After(30 * time.Second):
+		t.Fatal("the first job never saved a chunk")
+	}
+	second := h.svc.StreamStatus(context.Background(), req(f2, 1, "tv1"))
+	require.NotEqual(t, first.JobID, second.JobID)
+	mark := len(h.ev.jobEvents())
+	close(gate.release)
+	h.waitDone(first.JobID)
+	h.waitDone(second.JobID)
+	for _, e := range h.ev.jobEvents()[mark:] {
+		require.NotEqual(t, "tv1 "+first.JobID, e, "an event prepared before the switch reached the device")
 	}
 }
 

@@ -198,16 +198,21 @@ func (s *Service) Enqueue(job Job, owner string) (domain.OCRState, error) {
 	}
 	key := jobKey(job.File, job.Track)
 	failures, lastError := 0, ""
+	// The stored record is read under s.mu: a run stores its result and stops counting as
+	// running in one step under s.mu (run), so a request never sees a finished run as still
+	// running (it then queued nothing and the retry was lost).
+	s.mu.Lock()
 	if rec, ok := s.opts.Store.Get(job.File, job.Track); ok {
 		failures, lastError = rec.Failures, rec.Error
 		if rec.Usable() {
+			s.mu.Unlock()
 			return domain.OCRReady, nil
 		}
 		if !rec.Retryable(s.opts.Now()) {
+			s.mu.Unlock()
 			return domain.OCRFailed, ErrRetryLater
 		}
 	}
-	s.mu.Lock()
 	if s.running[key] {
 		s.mu.Unlock()
 		return domain.OCRWorking, nil
@@ -380,8 +385,8 @@ func (s *Service) loop() {
 // run recognises one track, saving it as it goes.
 func (s *Service) run(ctx context.Context, job Job) {
 	key := jobKey(job.File, job.Track)
-	defer func() {
-		s.mu.Lock()
+	// finishLocked stops counting the job as running. Called with s.mu held.
+	finishLocked := func() {
 		delete(s.running, key)
 		if o, ok := s.owner[key]; ok {
 			delete(s.owner, key)
@@ -389,6 +394,10 @@ func (s *Service) run(ctx context.Context, job Job) {
 				delete(s.busy, o)
 			}
 		}
+	}
+	defer func() {
+		s.mu.Lock()
+		finishLocked() // the server stops, or a panic: nothing is left running (idempotent)
 		s.mu.Unlock()
 	}()
 	start := s.opts.Now()
@@ -428,13 +437,20 @@ func (s *Service) run(ctx context.Context, job Job) {
 			rec.Failures = max(rec.Failures, MaxFailures)
 		}
 		rec.RetryAfter = s.opts.Now().Add(RetryDelay(rec.Failures))
-		save(last, lastStats, domain.OCRFailed)
-		s.changed(job.File, job.Track, domain.OCRFailed)
 	} else {
 		rec.Failures, rec.RetryAfter = 0, time.Time{}
-		save(last, lastStats, domain.OCRReady)
-		s.changed(job.File, job.Track, domain.OCRReady)
 	}
+	final := domain.OCRReady
+	if err != nil {
+		final = domain.OCRFailed
+	}
+	// The result is stored, told and the job stops running in one step under s.mu (Enqueue reads
+	// the record under s.mu too). Options.Changed must not call back into the service.
+	s.mu.Lock()
+	save(last, lastStats, final)
+	s.changed(job.File, job.Track, final)
+	finishLocked()
+	s.mu.Unlock()
 	if s.opts.Logger != nil {
 		s.opts.Logger.OCRDone(job, lastStats, s.opts.Now().Sub(start), err)
 	}

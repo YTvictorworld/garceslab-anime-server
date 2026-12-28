@@ -453,7 +453,7 @@ func (s *Service) finishChunk(ctx context.Context, lj *liveJob, id int64, in Chu
 		_ = s.d.Store.MemoryPut(context.Background(), mediaID, target, model, memory)
 		s.growGlossary(lj, mediaID, props, pairs, in)
 		for _, c := range clients {
-			s.d.Events.SendTo(c, subtranslate.EventChunk, chunkEvent)
+			s.sendToWatcher(lj, c, subtranslate.EventChunk, chunkEvent)
 		}
 	}
 	s.persist(lj)
@@ -529,6 +529,19 @@ func (lj *liveJob) clients() []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// sendToWatcher sends a job's event to a device only if it still watches the job, checked and
+// sent under s.mu: the recipients are picked before slow work (saving the lines, the glossary),
+// and meanwhile the device may have switched to another file or left the player, which happens
+// under s.mu too. The send only queues the message (it never blocks on the network).
+func (s *Service) sendToWatcher(lj *liveJob, clientID, event string, payload any) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if v, ok := lj.viewers[clientID]; !ok || !v.watching {
+		return
+	}
+	s.d.Events.SendTo(clientID, event, payload)
 }
 
 // startExtraction reads the job's source lines in a goroutine. Called with s.mu held.
