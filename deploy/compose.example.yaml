@@ -74,7 +74,7 @@ services:
     # devices:
     #   - nvidia.com/gpu=all
 
-    # Hardening, as on the owner's server: the filesystem is read-only except the data volume and
+    # Hardening, the same as on the owner's server: the filesystem is read-only except the data volume and
     # /tmp, the process can't gain privileges and has no Linux capabilities.
     read_only: true
     tmpfs:
@@ -108,8 +108,12 @@ services:
   #            cmd: llama-server --port ${PORT} -m /models/Qwen3-4B-Instruct-2507-IQ4_XS.gguf -ngl 99 -c 8192 -np 1 --poll 0 -t 2 --jinja --no-webui
   #            ttl: 300       # unload the model after 5 idle minutes, freeing the card
   #      The repository's file adds the settings measured on a 4 GB laptop card.
+  #      Copy it into llm/ BEFORE the first `--profile translation` command: if it is missing,
+  #      Docker creates an empty directory in its place.
   #   3. On a laptop card, build llm/libblocksync.so (see "Heat: the CUDA busy-wait" in that page)
   #      and uncomment its line below; without it the CPU runs much hotter while translating.
+  #      On a desktop card you can skip it: the log then shows a harmless "cannot be preloaded
+  #      ... ignored" warning, or delete the env: / LD_PRELOAD lines from llama-swap.yaml.
   #   4. Make the status volume writable for the sidecar's user, once:
   #        docker run --rm -v <project>_llm_status:/s alpine chown 1000:1000 /s
   # Then in the web interface: Settings -> Translation -> Test connection.
@@ -128,6 +132,8 @@ services:
       # - ./llm/libblocksync.so:/config/libblocksync.so:ro   # laptop cards, see step 3
     security_opt:
       - no-new-privileges:true
+    # `cap_drop: [ALL]` is likely fine here too (the image runs as a non-root user), but it isn't
+    # tested with the card on this service, so it is left out.
     # No `ports:`: only the server reaches it, by name, on this compose project's network.
 
   # The card's temperature for the thermal guard: writes nvidia-smi's reading to the shared status

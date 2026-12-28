@@ -30,13 +30,16 @@ through the first run: profiles, PINs and the optional AniList import.
 ## 1. Install the server with Docker Compose
 
 The repository has a ready-to-copy example, [deploy/compose.example.yaml](../../deploy/compose.example.yaml),
-with the same setup as the owner's server. Every part is explained in comments inside the file.
-Copy it into a folder of your own as `compose.yaml` and change `v1.3.0` to the release you want
-(the [releases page](https://github.com/YTvictorworld/garceslab-anime-server/releases) lists them):
+with the same hardening as the owner's server. Every part is explained in comments inside the file.
+Take the file from the same release tag as the version you run (the
+[releases page](https://github.com/YTvictorworld/garceslab-anime-server/releases) lists them), save
+it in a folder of your own as `compose.yaml`, and set that version in it (`v1.3.0` in the example):
 
 ```sh
+VERSION=v1.3.0   # the release you want
 mkdir garceslab-anime && cd garceslab-anime
-curl -fLo compose.yaml https://raw.githubusercontent.com/YTvictorworld/garceslab-anime-server/main/deploy/compose.example.yaml
+curl -fLo compose.yaml "https://raw.githubusercontent.com/YTvictorworld/garceslab-anime-server/$VERSION/deploy/compose.example.yaml"
+sed -i "s/v1\.3\.0/$VERSION/g" compose.yaml
 ```
 
 ### The services it starts
@@ -105,10 +108,14 @@ in the comments above the `llm` service; in short:
 
 1. Make the model file `Qwen3-4B-Instruct-2507-IQ4_XS.gguf` once, as described in
    [Getting the model](../features/subtitle-translation.md#getting-the-model-once-by-hand).
-2. Copy [deploy/llm/llama-swap.yaml](../../deploy/llm/llama-swap.yaml) into an `llm/` folder
-   next to `compose.yaml`. It tells llama-swap which model to load and to unload it after 5 idle
-   minutes (`ttl: 300`). On a laptop card, also build `llm/libblocksync.so` and uncomment its
-   line ([why](../features/subtitle-translation.md#heat-the-cuda-busy-wait-required-on-laptop-gpus)).
+2. Copy [deploy/llm/llama-swap.yaml](../../deploy/llm/llama-swap.yaml) (from the same tag) into
+   an `llm/` folder next to `compose.yaml` **before** the first `--profile translation` command:
+   if the file is missing, Docker creates an empty directory in its place. It tells llama-swap
+   which model to load and to unload it after 5 idle minutes (`ttl: 300`). On a laptop card, also
+   build `llm/libblocksync.so` and uncomment its line
+   ([why](../features/subtitle-translation.md#heat-the-cuda-busy-wait-required-on-laptop-gpus)).
+   On a desktop card you can skip the shim: then the log shows a harmless "cannot be preloaded
+   ... ignored" warning, or delete the `env:` and `LD_PRELOAD` lines from `llama-swap.yaml`.
 3. `docker compose --profile translation create`, then copy the model into the `llm_models`
    volume and make the `llm_status` volume writable for the temperature sidecar (the two
    commands are in the file).
@@ -130,12 +137,11 @@ network out.
 
 ## 2. Install the TV app
 
-The TV app is a `.ipk` package. Prebuilt packages are *coming with 1.0*; until then, build it
-as described in the TV repository's
-[docs/building-webos.md](https://github.com/YTvictorworld/garceslab-anime-tv/blob/main/docs/building-webos.md).
-Released packages will be published on the
+The TV app is a `.ipk` package, published on the
 [releases page of garceslab-anime-tv](https://github.com/YTvictorworld/garceslab-anime-tv/releases)
-together with a `SHA256SUMS.txt` file. Download both and check the package:
+together with a `SHA256SUMS.txt` file (to build it yourself instead, see the TV repository's
+[docs/building-webos.md](https://github.com/YTvictorworld/garceslab-anime-tv/blob/main/docs/building-webos.md)).
+Download both and check the package:
 
 ```sh
 sha256sum -c SHA256SUMS.txt

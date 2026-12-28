@@ -121,7 +121,7 @@ Example compose service (pin the image tag or digest):
 ```yaml
   llm:
     container_name: garceslab-llm
-    image: ghcr.io/mostlygeek/llama-swap:cuda   # pin a tag or digest
+    image: ghcr.io/mostlygeek/llama-swap:v286-cuda-b13709-non-root   # keep a fixed tag or digest
     restart: unless-stopped
     devices: ["nvidia.com/gpu=all"]             # CDI (NixOS: hardware.nvidia-container-toolkit)
     command: ["--config", "/config/llama-swap.yaml", "--listen", ":8080"]
@@ -227,7 +227,7 @@ services:
       - llm_status:/llm-status:ro
   llm-temp:                                  # the GPU temperature for the thermal guard
     image: ghcr.io/mostlygeek/llama-swap:v286-cuda-b13709-non-root   # any image with a shell; CDI adds nvidia-smi
-    user: "1000:1000"                        # not root (the image's user; see the note below)
+    user: "1000:1000"                        # not root (the same id as the server's user; see the note below)
     restart: unless-stopped
     devices: ["nvidia.com/gpu=all"]
     entrypoint: ["sh", "-c", "while true; do nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits > /status/gpu-temp.tmp && mv /status/gpu-temp.tmp /status/gpu-temp; sleep 5; done"]
@@ -244,7 +244,7 @@ volumes:
 The sidecar runs without root, without capabilities and with a read-only filesystem; it only
 writes into `llm_status`, which the server mounts read-only. A new named volume belongs to root:
 make it writable for the sidecar's user once, `docker run --rm -v <project>_llm_status:/s alpine
-chown 1000:1000 /s` (use the user id the image runs as, `docker run --rm --entrypoint id <image>`).
+chown 1000:1000 /s` (the id set in `user:` above).
 
 Without a GPU, a fake model is available for development: `go run
 ./internal/modules/subtranslate/tools/fakellm` answers with Spanish-looking words, so the whole
