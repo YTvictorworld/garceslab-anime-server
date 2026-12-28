@@ -14,6 +14,8 @@ export interface MediaCorePreferences {
     showStats: boolean
     chapterMarkers: boolean
     timestampMode: "elapsed" | "remaining"
+    /** Garceslab Anime: "next" (the button and auto next) jumps over filler and recap episodes. */
+    skipFillerEpisodes: boolean
 }
 
 export const mediaCoreDefaultPreferences: MediaCorePreferences = {
@@ -29,6 +31,7 @@ export const mediaCoreDefaultPreferences: MediaCorePreferences = {
     showStats: false,
     chapterMarkers: true,
     timestampMode: "elapsed",
+    skipFillerEpisodes: false,
 }
 
 const PREFERENCES_KEY = "sea-media-core-preferences"
@@ -91,6 +94,7 @@ const customStorage = {
             showStats: getLegacyValue("sea-video-core-show-stats-for-nerds", "sea-mpv-core-show-stats", mediaCoreDefaultPreferences.showStats),
             chapterMarkers: getLegacyValue("sea-video-core-chapter-markers", "sea-mpv-core-chapter-markers", mediaCoreDefaultPreferences.chapterMarkers),
             timestampMode: getLegacyValue<"elapsed" | "remaining">("sea-video-core-timestamp-type", "dummy-nonexistent-key", mediaCoreDefaultPreferences.timestampMode),
+            skipFillerEpisodes: mediaCoreDefaultPreferences.skipFillerEpisodes,
         }
 
         try {

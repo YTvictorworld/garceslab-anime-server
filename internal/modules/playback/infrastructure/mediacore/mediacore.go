@@ -596,8 +596,9 @@ func (c *Coordinator) applyBackendEvent(ev player.Event) (finalState *player.Pla
 			paused = c.activePlaybackStatus.Paused
 		}
 		c.activePlaybackStatus = playbackStatusFromEvent(event.BaseEvent, event.CurrentTime, event.Duration, paused)
-		// devnote: snapshot the state, a TerminatedEvent can clear it before the update below runs
-		if c.activePlaybackState != nil {
+		// devnote: snapshot the state, a TerminatedEvent can clear it before the update below runs.
+		// KeepProgress: the user unmarked the episode during this playback, no progress update.
+		if c.activePlaybackState != nil && !event.KeepProgress {
 			completedState = new(*c.activePlaybackState)
 		}
 	case *player.TerminatedEvent:

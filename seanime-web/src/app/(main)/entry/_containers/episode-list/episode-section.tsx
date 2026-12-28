@@ -1,5 +1,10 @@
 import { AL_AnimeDetailsById_Media, Anime_Entry, Anime_Episode } from "@/api/generated/types"
-import { getEpisodeMinutesRemaining, getEpisodePercentageComplete, useGetContinuityWatchHistory } from "@/api/hooks/continuity.hooks"
+import {
+    getEpisodeMinutesRemaining,
+    getEpisodePercentageComplete,
+    useGetContinuityEpisodeProgress,
+    useGetContinuityWatchHistory,
+} from "@/api/hooks/continuity.hooks"
 import { EpisodeCard } from "@/app/(main)/_features/anime/_components/episode-card"
 
 import { useSeaCommandInject } from "@/app/(main)/_features/sea-command/use-inject"
@@ -47,6 +52,8 @@ export function EpisodeSection({ entry, details, bottomSection, hideCarousel, ma
     const { forcePlaybackMethodFn } = useForcePlaybackMethod()
 
     const { data: watchHistory } = useGetContinuityWatchHistory()
+    // Garceslab Anime: each episode's own position (the watch history keeps only the last one opened).
+    const { data: episodePositions } = useGetContinuityEpisodeProgress(entry.mediaId)
 
     const { inject, remove } = useSeaCommandInject()
 
@@ -163,8 +170,8 @@ export function EpisodeSection({ entry, details, bottomSection, hideCarousel, ma
                                             progressNumber={episode.progressNumber}
                                             episodeNumber={episode.episodeNumber}
                                             length={episode.episodeMetadata?.length}
-                                            percentageComplete={getEpisodePercentageComplete(watchHistory, entry.mediaId, episode.episodeNumber)}
-                                            minutesRemaining={getEpisodeMinutesRemaining(watchHistory, entry.mediaId, episode.episodeNumber)}
+                                            percentageComplete={getEpisodePercentageComplete(watchHistory, entry.mediaId, episode.episodeNumber, episodePositions)}
+                                            minutesRemaining={getEpisodeMinutesRemaining(watchHistory, entry.mediaId, episode.episodeNumber, episodePositions)}
                                             fallbackImage={[episode.baseAnime?.bannerImage, episode.baseAnime?.coverImage?.large,
                                                 episode.baseAnime?.coverImage?.extraLarge]}
                                             onClick={() => playMediaFile({
@@ -212,6 +219,8 @@ export function EpisodeSection({ entry, details, bottomSection, hideCarousel, ma
                                 media={media}
                                 isWatched={!!entry.listData?.progress && entry.listData.progress >= mainEpisodes[index].progressNumber}
                                 watchedProgress={entry.listData?.progress}
+                                showWatchedEye
+                                totalEpisodes={entry.media?.episodes}
                                 onPlay={({ path, mediaId }) => playMediaFile({ path, mediaId, episode: mainEpisodes[index] })}
                                 onPlayExternally={!isUsingNativePlayer ? undefined : ({ path, mediaId }) => forcePlaybackMethodFn("playbackmanager",
                                     () => playMediaFile({
@@ -219,8 +228,8 @@ export function EpisodeSection({ entry, details, bottomSection, hideCarousel, ma
                                         mediaId,
                                         episode: mainEpisodes[index],
                                     }))}
-                                percentageComplete={getEpisodePercentageComplete(watchHistory, entry.mediaId, mainEpisodes[index].episodeNumber)}
-                                minutesRemaining={getEpisodeMinutesRemaining(watchHistory, entry.mediaId, mainEpisodes[index].episodeNumber)}
+                                percentageComplete={getEpisodePercentageComplete(watchHistory, entry.mediaId, mainEpisodes[index].episodeNumber, episodePositions)}
+                                minutesRemaining={getEpisodeMinutesRemaining(watchHistory, entry.mediaId, mainEpisodes[index].episodeNumber, episodePositions)}
                             />
                         )}
                     />

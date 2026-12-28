@@ -1,4 +1,5 @@
 import { Anime_Entry, Anime_Episode } from "@/api/generated/types"
+import { useEpisodeTags } from "@/api/hooks/episode_tags.hooks"
 import { useGetAnimeEpisodeCollection } from "@/api/hooks/anime.hooks"
 import { useGetAnimeEntry } from "@/api/hooks/anime_entries.hooks"
 import { EpisodeGridItem } from "@/app/(main)/_features/anime/_components/episode-grid-item"
@@ -7,7 +8,9 @@ import { getBatchSelectionParams } from "@/app/(main)/_features/autoplay/batches
 import { useNakamaWatchParty } from "@/app/(main)/_features/nakama/nakama-manager"
 import { usePlaylistManager } from "@/app/(main)/_features/playlists/_containers/global-playlist-manager"
 import { VideoCoreNextButton, VideoCorePreviousButton } from "@/app/(main)/_features/video-core/video-core-control-bar"
-import { VideoCore_PlaybackType, VideoCoreLifecycleState } from "@/app/(main)/_features/video-core/video-core.atoms"
+import { chooseNextEpisode, NextEpisodeSkip } from "@/app/(main)/_features/episode-watch/next-episode"
+import { useRequestNextEpisode, VideoCoreWatchedEyeButton } from "@/app/(main)/_features/episode-watch/video-core-episode-watch-ui"
+import { vc_skipFillerEpisodesAtom, VideoCore_PlaybackType, VideoCoreLifecycleState } from "@/app/(main)/_features/video-core/video-core.atoms"
 import { useHandleStartDebridStream } from "@/app/(main)/entry/_containers/debrid-stream/_lib/handle-debrid-stream"
 import {
     __debridStream_autoSelectFileAtom,
@@ -41,9 +44,14 @@ export type VideoCorePlaylistState = {
     currentEpisode: Anime_Episode
     animeEntry: Anime_Entry | null
     onPlayEpisode?: VideoCorePlaylistPlayEpisodeFunction
+    /** Garceslab Anime: the filler and recap episodes "next" jumps over (Skip filler and recaps), if any. */
+    nextEpisodeSkip?: NextEpisodeSkip | null
+    /** Garceslab Anime: the next episode hasn't aired yet (no next episode to play then). */
+    nextEpisodeAiring?: { episodeNumber: number, airingAt: number | null } | null
 }
 
-type VideoCorePlaylistPlayEpisodeFunction = (which: "previous" | "next") => void
+/** Garceslab Anime: `episode` is the episode the player chose (with Skip filler and recaps, not always the one after). */
+type VideoCorePlaylistPlayEpisodeFunction = (which: "previous" | "next", episode?: Anime_Episode) => void
 
 const log = logger("VIDEO CORE PLAYLIST")
 
@@ -90,7 +98,9 @@ export function useVideoCorePlaylistSetup(providedState: VideoCoreLifecycleState
 
     const currentEpisode = episodes.find?.(ep => ep.progressNumber === currProgressNumber) ?? null
     const previousEpisode = episodes.find?.(ep => ep.progressNumber === currProgressNumber - 1) ?? null
-    const nextEpisode = episodes.find?.(ep => ep.progressNumber === currProgressNumber + 1) ?? null
+    // Garceslab Anime: "next" skips filler and recaps when asked to, and is never an episode that
+    // hasn't aired yet (docs/features/web-episode-watching.md).
+    const { nextEpisode, nextEpisodeSkip, nextEpisodeAiring } = useNextEpisodeChoice(episodes, currProgressNumber, animeEntry, playbackType, mediaId)
 
     React.useEffect(() => {
         if (!playbackInfo || !playbackInfo.streamUrl || !currentEpisode || !episodes.length || !animeEntry) {
@@ -114,8 +124,44 @@ export function useVideoCorePlaylistSetup(providedState: VideoCoreLifecycleState
             nextEpisode,
             animeEntry,
             onPlayEpisode,
+            nextEpisodeSkip,
+            nextEpisodeAiring,
         })
-    }, [animeEntry, playbackInfo?.id, currentEpisode, previousEpisode, nextEpisode, onPlayEpisode])
+    }, [animeEntry, playbackInfo?.id, currentEpisode, previousEpisode, nextEpisode, onPlayEpisode, nextEpisodeSkip, nextEpisodeAiring])
+}
+
+/**
+ * Garceslab Anime: the episode the player plays next. With "Skip filler and
+ * recaps" on (the player's settings) and the anime's episode tags known, it
+ * jumps over filler and recap episodes; an episode that hasn't aired yet is
+ * never offered (next-episode.ts).
+ */
+function useNextEpisodeChoice(episodes: Anime_Episode[], current: number, animeEntry: Anime_Entry | undefined, playbackType: VideoCore_PlaybackType | undefined, mediaId: number | undefined) {
+    const skipFiller = useAtomValue(vc_skipFillerEpisodesAtom)
+    const tagsByEpisode = useEpisodeTags(mediaId)
+    const media = animeEntry?.media
+    // Asked again when the next episode airs, so it becomes playable while the player is open.
+    const [airingTick, setAiringTick] = React.useState(0)
+    const airingAt = media?.nextAiringEpisode?.airingAt
+    React.useEffect(() => {
+        if (!airingAt) return
+        const ms = airingAt * 1000 - Date.now()
+        if (ms <= 0) return
+        const timer = setTimeout(() => setAiringTick(n => n + 1), Math.min(ms + 1000, 2 ** 31 - 1))
+        return () => clearTimeout(timer)
+    }, [airingAt, airingTick])
+    return React.useMemo(() => chooseNextEpisode({
+        episodes,
+        current,
+        tagsByEpisode,
+        skipFiller,
+        total: media?.episodes,
+        nextAiring: media?.nextAiringEpisode ? { episode: media.nextAiringEpisode.episode, airingAt: media.nextAiringEpisode.airingAt } : null,
+        listedArePlayable: playbackType === "localfile" || playbackType === "nakama",
+        now: Math.floor(Date.now() / 1000),
+        // airingTick: re-evaluated once the next episode's airing time has passed.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }), [episodes, current, tagsByEpisode, skipFiller, media?.episodes, media?.nextAiringEpisode, playbackType, airingTick])
 }
 
 export function useVideoCorePlaylist() {
@@ -218,26 +264,24 @@ export function useVideoCorePlaylist() {
                 }
                 updateTorrentstreamAutoplayInfo(episode)
             } else if (playbackType === "debrid") {
-                let fileIndex: number | undefined = undefined
-                if (autoPlayTorrent?.batchFiles) {
-                    const file = autoPlayTorrent.batchFiles.files?.find(n => n.index === autoPlayTorrent.batchFiles!.current + 1)
-                    if (file) {
-                        fileIndex = file.index
-                    }
-                }
+                // Garceslab Anime: the file of the episode asked for, by its episode number (was the
+                // file after the current one, wrong when "next" skips filler episodes).
+                const { fileIndex, batchEpisodeFiles } = getBatchSelectionParams(
+                    autoPlayTorrent.batchFiles,
+                    episode.episodeNumber,
+                    episode.aniDBEpisode,
+                )
                 handleDebridstreamSelection({
                     mediaId: playlistState.animeEntry.mediaId,
                     episodeNumber: episode.episodeNumber,
                     aniDBEpisode: episode.aniDBEpisode,
                     torrent: autoPlayTorrent.torrent,
                     chosenFileId: fileIndex !== undefined ? String(fileIndex) : "",
-                    batchEpisodeFiles: (autoPlayTorrent?.batchFiles && fileIndex !== undefined) ? {
-                        ...autoPlayTorrent.batchFiles,
-                        current: fileIndex,
-                        currentEpisodeNumber: episode.episodeNumber,
-                        currentAniDBEpisode: episode.aniDBEpisode,
-                    } : undefined,
+                    batchEpisodeFiles: fileIndex !== undefined ? batchEpisodeFiles : undefined,
                 })
+                if (fileIndex !== undefined && batchEpisodeFiles) {
+                    setAutoPlayTorrent(autoPlayTorrent.torrent, playlistState.animeEntry, batchEpisodeFiles)
+                }
             }
         } else {
             setTorrentSearchEpisode(episode.episodeNumber)
@@ -327,16 +371,23 @@ export function useVideoCorePlaylist() {
                 startStream(episode)
                 break
             default:
-                playlistState.onPlayEpisode?.(which as "previous" | "next")
+                playlistState.onPlayEpisode?.(which as "previous" | "next", episode)
                 if (!playlistState.onPlayEpisode) {
                     log.error("No onPlayEpisode function found for playback type", playbackType)
                 }
         }
     }
 
+    // Garceslab Anime: playing the next episode opens the torrent search (torrent or debrid streaming
+    // without auto-select and without a batch to continue): the Up next card waits for a click or the end.
+    const nextEpisodeNeedsTorrentPick = (playbackType === "torrent" || playbackType === "debrid")
+        && !(playbackType === "torrent" ? torrentStream_currentSessionAutoSelect : debridStream_currentSessionAutoSelect)
+        && !(autoPlayTorrent?.torrent?.isBatch && autoPlayTorrent.entry?.mediaId === playlistState?.animeEntry?.mediaId)
+
     return {
         playlistState,
         animeEntry: playlistState?.animeEntry,
+        nextEpisodeNeedsTorrentPick,
         isGlobalPlaylistActive: !!globalCurrentPlaylist,
         hasPreviousEpisode: !!playlistState?.previousEpisode && !isWatchPartyPeer,
         hasNextEpisode: !!playlistState?.nextEpisode && !isWatchPartyPeer,
@@ -376,7 +427,9 @@ function PlaylistEpisodeHoverCard({ episode, children }: { episode?: Anime_Episo
 }
 
 export function VideoCorePlaylistControl() {
-    const { animeEntry, hasNextEpisode, hasPreviousEpisode, playEpisode } = useVideoCorePlaylist()
+    const { animeEntry, hasNextEpisode, hasPreviousEpisode, playEpisode, playlistState } = useVideoCorePlaylist()
+    // Garceslab Anime: "Next" before the end offers "Mark as watched and continue".
+    const requestNextEpisode = useRequestNextEpisode()
 
     // Global playlist
     const { nextPlaylistEpisode, prevPlaylistEpisode, currentPlaylist, playEpisode: playPlaylistEpisode } = usePlaylistManager()
@@ -409,9 +462,10 @@ export function VideoCorePlaylistControl() {
             />}
             {hasNextEpisode && <VideoCoreNextButton
                 onClick={() => {
-                    playEpisode("next")
+                    requestNextEpisode(() => playEpisode("next"), playlistState?.nextEpisode?.displayTitle)
                 }}
             />}
+            <VideoCoreWatchedEyeButton />
             {animeEntry && <TorrentSearchDrawer entry={animeEntry as Anime_Entry} />}
         </>
     )
