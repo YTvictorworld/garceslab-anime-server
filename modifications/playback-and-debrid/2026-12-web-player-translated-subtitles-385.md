@@ -14,7 +14,7 @@ Files: `internal/modules/playback/application/debridstream/`, `internal/modules/
   `native_translation_test.go`.
 - **A replaced stream's late answer doesn't take the device away from its new file**
   (`subtranslate/module.go`, `application/enqueue.go`): the "stream ready" work of a device is
-  cancelled by its next stream, a cancelled request joins no job, and two requests for the same
+  cancelled by its next stream or when it leaves the player, a cancelled request joins no job, and two requests for the same
   file read its header once. Tests in `ready_work_test.go` and `late_status_test.go`.
 - **The subtitle manager takes tracks added later without switching to them, and lines that
   replace earlier ones** (`video-core-subtitles.ts`): `addEventTrack(track, { select: false })`

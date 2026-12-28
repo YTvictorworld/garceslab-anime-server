@@ -352,7 +352,7 @@ checks `/jobs/:id` every 20 s while the job runs, in case an event was missed), 
 again. The state is sent only while that stream lasts: when the device starts another stream (or
 stops), the request for the old one is cancelled, nothing is sent for it, and the device doesn't
 watch its job again; the module's own work on the "stream ready" event is cancelled the same way
-by the device's next stream. Two requests for the same file at once read its header once. Torrent
+by the device's next stream or by its leaving the player. Two requests for the same file at once read its header once. Torrent
 streams and local files have no translation. The
 websocket events `subtitle-translation` (status, at most every 2 s) and
 `subtitle-translation-chunk` (new lines) go only to the devices watching the job now: a device
