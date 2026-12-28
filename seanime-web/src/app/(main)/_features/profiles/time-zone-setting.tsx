@@ -1,6 +1,7 @@
 import { Combobox, ComboboxOption } from "@/components/ui/combobox"
 import { AUTOMATIC_TIME_ZONE, resolveTimeZone, timeZoneGroups, timeZoneSettingLabel } from "@/lib/time-zone/time-zone"
-import { timeZoneSettingAtom, useResolvedTimeZone } from "@/lib/time-zone/use-app-time-zone"
+import { chooseTimeZoneAtom } from "@/lib/time-zone/profile-time-zone"
+import { useResolvedTimeZone } from "@/lib/time-zone/use-app-time-zone"
 import { useSetAtom } from "jotai"
 import React from "react"
 
@@ -13,7 +14,7 @@ const AUTOMATIC_VALUE = "__automatic__"
  * (ProfilePlayerPrefsSync); Automatic is the browser's own zone.
  */
 export function TimeZoneSetting({ label = "Time zone", help = true }: { label?: string, help?: boolean }) {
-    const setSetting = useSetAtom(timeZoneSettingAtom)
+    const setSetting = useSetAtom(chooseTimeZoneAtom)
     const resolved = useResolvedTimeZone()
     const current = resolved.source === "setting" ? resolved.zone! : AUTOMATIC_TIME_ZONE
 

@@ -1,6 +1,6 @@
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
 import { logger } from "@/lib/helpers/debug"
-import { createReconnectTracker } from "@/lib/server/reconnect-resync"
+import { createResyncScheduler } from "@/lib/server/reconnect-resync"
 import { useQueryClient } from "@tanstack/react-query"
 import React from "react"
 
@@ -34,9 +34,6 @@ export const RESYNC_QUERY_KEYS: readonly string[] = [
  */
 export function useResyncOnReconnect(connected: boolean) {
     const queryClient = useQueryClient()
-    const [tracker] = React.useState(() => createReconnectTracker())
-    /** The timer of the re-sync held back by the minimum gap (a trailing throttle). */
-    const trailingTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
 
     const resync = React.useCallback((reason: string) => {
         logger("WebsocketResync").info(reason)
@@ -45,21 +42,13 @@ export function useResyncOnReconnect(connected: boolean) {
             void queryClient.invalidateQueries({ queryKey: [queryKey] }, { cancelRefetch: false })
         }
     }, [queryClient])
+    const resyncRef = React.useRef(resync)
+    resyncRef.current = resync
 
-    React.useEffect(() => () => {
-        if (trailingTimer.current) clearTimeout(trailingTimer.current)
-    }, [])
+    const [scheduler] = React.useState(() => createResyncScheduler({ resync: reason => resyncRef.current(reason) }))
+    React.useEffect(() => () => scheduler.dispose(), [scheduler])
 
     React.useEffect(() => {
-        if (tracker.update(connected)) {
-            resync("Live connection is back; refreshing what may have changed meanwhile")
-            return
-        }
-        const dueAt = tracker.trailingResyncAt()
-        if (dueAt === null || trailingTimer.current) return
-        trailingTimer.current = setTimeout(() => {
-            trailingTimer.current = null
-            if (tracker.takeTrailingResync()) resync("Live connection came back again within the gap; refreshing once more")
-        }, Math.max(0, dueAt - Date.now()))
-    }, [connected, resync, tracker])
+        scheduler.update(connected)
+    }, [connected, scheduler])
 }

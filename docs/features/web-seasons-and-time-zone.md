@@ -7,7 +7,9 @@ The web interface does what the TV app already did in these places (issue #388).
 
 <img src="../images/web-seasons-row.webp" alt="The seasons row on an anime page, with the profile's progress" width="800"/>
 
-An anime page shows **All seasons, in order** above the episodes: the franchise's seasons
+An anime page shows **All seasons, in order** above the episodes (in the library, torrent and
+debrid streaming views, like the TV, which shows it above its tabs; not in online streaming,
+whose player is on the page): the franchise's seasons
 ("Season 1 · 2013", "Season 2 · 2017"...), then its movies, OVAs, specials, other ONAs and other
 series, each group in release order. The open entry is highlighted and scrolled into view; each
 card links to that entry's page and shows the profile's status and progress ("Watching · 50%",
@@ -38,6 +40,12 @@ its time), the Discover page's airing schedule, the anime page's "Episode N in 3
 9:25 PM", and the Upcoming cards.
 
 - **Automatic** (the default) is the browser's own zone; the list shows which one it is.
+- The choice is kept in the tab's memory, per tab (profiles are per tab), never in a storage
+  shared by every tab: a change in a tab on one profile doesn't reach another tab on another
+  profile. Entering a profile shows Automatic until its preferences arrive (and stays on
+  Automatic if they can't be read); a zone picked while they load is kept and saved. A server
+  without profiles keeps the choice in the browser's localStorage instead, read when the app
+  starts.
 - The choice follows the **profile**: it is saved in the profile's web player preferences
   (`web.timeZone` of `PATCH /api/v1/profiles/me/player-prefs`, an IANA name such as
   `America/Santo_Domingo`, or `""` for Automatic), so another browser signed into the same
@@ -47,7 +55,8 @@ its time), the Discover page's airing schedule, the anime page's "Episode N in 3
   is ignored (times use the browser's zone, and Settings says so).
 
 Code: `seanime-web/src/lib/time-zone/time-zone.ts` (tests in `time-zone.test.ts`), the
-setting in `seanime-web/src/lib/time-zone/use-app-time-zone.ts` and
+setting in `seanime-web/src/lib/time-zone/profile-time-zone.ts` (tests in
+`profile-time-zone.test.ts`), `use-app-time-zone.ts` and
 `seanime-web/src/app/(main)/_features/profiles/profile-player-prefs-sync.tsx`; the server side
 in `internal/modules/profiles/contracts/settings/player.go`.
 
@@ -55,7 +64,9 @@ in `internal/modules/profiles/contracts/settings/player.go`.
 
 The **Upcoming episodes** cards (on the Schedule page, and the home's "Upcoming Library
 Episodes" row) work like the TV's: only airing shows on the profile's **Watching** list that
-it is caught up on (its progress is the last aired episode), soonest first. Each card says when
+it is caught up on (its progress is the last aired episode, i.e. one episode behind the one
+that airs next), soonest first. Shows on the other lists (Rewatching, Paused, Planning,
+Completed, Dropped) are not shown, as on the TV. Each card says when
 the next episode airs, with a countdown that updates every minute ("in 5 h 20 min · Tue, Jan
 5, 9:25 PM", in the chosen time zone), and "Out now" once it has aired. Seanime listed every
 show on the lists with a next episode, also ones planned or far behind (those are in "Continue

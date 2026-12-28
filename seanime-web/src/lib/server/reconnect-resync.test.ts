@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
-import { test } from "vitest"
-import { createReconnectTracker, PLANNED_RECONNECT_MAX_MS, RESYNC_MIN_GAP_MS } from "./reconnect-resync"
+import { afterEach, describe, expect, it, test, vi } from "vitest"
+import { createReconnectTracker, createResyncScheduler, PLANNED_RECONNECT_MAX_MS, RESYNC_MIN_GAP_MS } from "./reconnect-resync"
 
 test("a forced disconnect and reconnect asks for a re-sync, the first connection doesn't", () => {
     const tracker = createReconnectTracker()
@@ -85,4 +85,62 @@ test("a held-back re-sync waits while the connection is down, and a later reconn
     assert.equal(tracker.update(true, { now: first + RESYNC_MIN_GAP_MS + 2_000 }), true)
     assert.equal(tracker.trailingResyncAt(), null)
     assert.equal(tracker.takeTrailingResync(first + RESYNC_MIN_GAP_MS + 5_000), false)
+})
+
+describe("the scheduler: a second outage within the gap", () => {
+    afterEach(() => {
+        vi.useRealTimers()
+    })
+
+    it("refreshes at once, then once more at the end of the gap, never twice", () => {
+        vi.useFakeTimers()
+        vi.setSystemTime(1_000_000)
+        const reasons: string[] = []
+        const scheduler = createResyncScheduler({ resync: reason => reasons.push(reason) })
+        scheduler.update(true) // first connection
+        scheduler.update(false)
+        scheduler.update(true) // back: refresh now
+        expect(reasons).toHaveLength(1)
+
+        vi.advanceTimersByTime(3_000)
+        scheduler.update(false)
+        scheduler.update(true) // back again within 15 s: held back
+        scheduler.update(false)
+        scheduler.update(true) // and again: still one refresh due
+        expect(reasons).toHaveLength(1)
+
+        vi.advanceTimersByTime(RESYNC_MIN_GAP_MS - 3_000 - 1)
+        expect(reasons).toHaveLength(1)
+        vi.advanceTimersByTime(2)
+        expect(reasons).toHaveLength(2)
+        expect(reasons[1]).toMatch(/once more/)
+
+        vi.advanceTimersByTime(RESYNC_MIN_GAP_MS * 3)
+        expect(reasons).toHaveLength(2)
+    })
+
+    it("the delayed refresh waits for the connection to be up, and dispose cancels it", () => {
+        vi.useFakeTimers()
+        vi.setSystemTime(1_000_000)
+        const reasons: string[] = []
+        const scheduler = createResyncScheduler({ resync: reason => reasons.push(reason) })
+        scheduler.update(true)
+        scheduler.update(false)
+        scheduler.update(true)
+        scheduler.update(false)
+        scheduler.update(true)
+        scheduler.update(false) // down when the gap ends
+        vi.advanceTimersByTime(RESYNC_MIN_GAP_MS + 1)
+        expect(reasons).toHaveLength(1)
+
+        const other = createResyncScheduler({ resync: reason => reasons.push(reason) })
+        other.update(true)
+        other.update(false)
+        other.update(true)
+        other.update(false)
+        other.update(true)
+        other.dispose()
+        vi.advanceTimersByTime(RESYNC_MIN_GAP_MS + 1)
+        expect(reasons).toHaveLength(2) // only `other`'s immediate refresh
+    })
 })

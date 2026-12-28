@@ -338,8 +338,10 @@ export function AnimeEntryPage() {
                 >
                     <PluginWebviewSlot slot="before-anime-entry-episode-list" />
 
-                    {/* Garceslab Anime: the franchise's seasons, movies and OVAs with the profile's progress. */}
-                    <SeasonsRow media={animeEntry.media} />
+                    {/* Garceslab Anime: the franchise's seasons, movies and OVAs with the profile's progress. Above
+                        the episodes like on the TV (every view there); not in online streaming, whose player is
+                        on the page and would be pushed down. */}
+                    {currentView !== "onlinestream" && <SeasonsRow media={animeEntry.media} />}
 
                     <AnimatePresence mode="wait" initial={false}>
 

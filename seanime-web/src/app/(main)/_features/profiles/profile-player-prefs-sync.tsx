@@ -3,8 +3,8 @@ import { serverAuthTokenAtom } from "@/app/(main)/_atoms/server-status.atoms"
 import { mediaCoreDefaultPreferences, MediaCorePreferences, mediaCorePreferencesAtom } from "@/app/(main)/_features/media-core/media-core-preferences"
 import { vc_settingsRaw, VideoCoreSettings } from "@/app/(main)/_features/video-core/video-core.atoms"
 import { migrateSubtitleDefault } from "@/app/(main)/_features/video-core/video-core-subtitle-default"
-import { timeZoneSettingAtom } from "@/lib/time-zone/use-app-time-zone"
-import { useAtom, useAtomValue } from "jotai"
+import { applyLoadedTimeZone, enterProfileTimeZone, type ProfileTimeZoneLoad, timeZoneEditsAtom, timeZoneSettingAtom } from "@/lib/time-zone/profile-time-zone"
+import { useAtom, useAtomValue, useStore } from "jotai"
 import React from "react"
 
 const SAVE_DELAY_MS = 1500
@@ -17,15 +17,25 @@ const SAVE_DELAY_MS = 1500
  * remount of ProfilesGate, so it starts again on every profile switch.
  *
  * Garceslab Anime: the Time zone setting (airing times, the Schedule) is
- * saved here too, as `web.timeZone`. Unlike the player's settings, a profile
- * that has none starts on Automatic (the browser's zone), not with this
- * browser's last choice, which may be another profile's.
+ * saved here too, as `web.timeZone`. It lives in this tab's memory only
+ * (profile-time-zone.ts): entering a profile resets it to Automatic before the
+ * load (a failed load stays on Automatic, never the previous profile's zone),
+ * the profile's zone applies when it arrives, and a zone the viewer picked while
+ * it was loading is kept and saved.
  */
 export function ProfilePlayerPrefsSync({ profileId }: { profileId: number }) {
     const password = useAtomValue(serverAuthTokenAtom)
     const [videoCore, setVideoCore] = useAtom(vc_settingsRaw)
     const [mediaCore, setMediaCore] = useAtom(mediaCorePreferencesAtom)
-    const [timeZone, setTimeZone] = useAtom(timeZoneSettingAtom)
+    const timeZone = useAtomValue(timeZoneSettingAtom)
+    const store = useStore()
+    const timeZoneLoad = React.useRef<ProfileTimeZoneLoad | null>(null)
+
+    // Before the first paint of the profile: Automatic, not the previous profile's zone.
+    React.useLayoutEffect(() => {
+        timeZoneLoad.current = enterProfileTimeZone(store)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [profileId])
 
     // The last values known to be on the server (JSON), null until loaded.
     const synced = React.useRef<{ videoCore: string, mediaCore: string, timeZone: string } | null>(null)
@@ -59,9 +69,10 @@ export function ProfilePlayerPrefsSync({ profileId }: { profileId: number }) {
                 } else {
                     seed.mediaCore = nextMediaCore
                 }
-                const nextTimeZone = typeof web?.timeZone === "string" ? web.timeZone : ""
-                setTimeZone(nextTimeZone)
-                synced.current = { videoCore: JSON.stringify(nextVideoCore), mediaCore: JSON.stringify(nextMediaCore), timeZone: nextTimeZone }
+                // The profile's zone, unless one was picked meanwhile: then `synced` keeps the
+                // server's value so the save below sends the pick.
+                const zone = applyLoadedTimeZone(store, timeZoneLoad.current ?? { editsAtStart: store.get(timeZoneEditsAtom) }, web?.timeZone)
+                synced.current = { videoCore: JSON.stringify(nextVideoCore), mediaCore: JSON.stringify(nextMediaCore), timeZone: zone.server }
                 if (seed.videoCore || seed.mediaCore) {
                     void patchMyPlayerPrefsRequest({ web: seed as any }, password).catch(() => undefined)
                 }

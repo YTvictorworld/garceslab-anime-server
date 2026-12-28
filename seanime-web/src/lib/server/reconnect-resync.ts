@@ -69,3 +69,48 @@ export function createReconnectTracker(minGapMs = RESYNC_MIN_GAP_MS): ReconnectT
         },
     }
 }
+
+export type ResyncScheduler = {
+    /** Feeds the live connection's state (every change). */
+    update: (connected: boolean) => void
+    /** Cancels a held-back re-sync (the app is closing). */
+    dispose: () => void
+}
+
+/**
+ * Runs the tracker: `resync` right away on a reconnect, and once more at the end of the gap for
+ * a reconnect the gap held back (a trailing throttle with a timer).
+ */
+export function createResyncScheduler({
+    resync,
+    tracker = createReconnectTracker(),
+    now = () => Date.now(),
+    setTimer = (fn, ms) => setTimeout(fn, ms),
+    clearTimer = id => clearTimeout(id as ReturnType<typeof setTimeout>),
+}: {
+    resync: (reason: string) => void
+    tracker?: ReconnectTracker
+    now?: () => number
+    setTimer?: (fn: () => void, ms: number) => unknown
+    clearTimer?: (id: unknown) => void
+}): ResyncScheduler {
+    let timer: unknown = null
+    return {
+        update: connected => {
+            if (tracker.update(connected, { now: now() })) {
+                resync("Live connection is back; refreshing what may have changed meanwhile")
+                return
+            }
+            const dueAt = tracker.trailingResyncAt()
+            if (dueAt === null || timer !== null) return
+            timer = setTimer(() => {
+                timer = null
+                if (tracker.takeTrailingResync(now())) resync("Live connection came back again within the gap; refreshing once more")
+            }, Math.max(0, dueAt - now()))
+        },
+        dispose: () => {
+            if (timer !== null) clearTimer(timer)
+            timer = null
+        },
+    }
+}

@@ -15,6 +15,9 @@ import React from "react"
 import { LuDock, LuEye } from "react-icons/lu"
 
 
+/** Yesterday, today and the next 13 days. */
+const DAYS_SHOWN = 15
+
 export function DiscoverAiringSchedule() {
     const { data, isLoading } = useAnilistListRecentAiringAnime({
         page: 1,
@@ -49,14 +52,15 @@ export function DiscoverAiringSchedule() {
     const { setPreviewModalMediaId } = useMediaPreviewModal()
 
     // Garceslab Anime: days and times in the profile's Time zone setting (the browser's zone on
-    // Automatic), from yesterday to two weeks ahead in that zone.
+    // Automatic): yesterday to 13 days ahead in that zone, the days the request above covers in
+    // full (it asks from 2 days ago to 14 days ahead).
     const timeZone = useAppTimeZone()
 
     const days = React.useMemo(() => {
         const todayKey = dayKey(Date.now(), timeZone)
         const [year, month, date] = todayKey.split("-").map(Number)
         // Calendar days as "yyyy-MM-dd" (UTC arithmetic, so daylight saving doesn't skip one).
-        const keys = Array.from({ length: 16 }, (_, index) => new Date(Date.UTC(year, month - 1, date - 1 + index)).toISOString().slice(0, 10))
+        const keys = Array.from({ length: DAYS_SHOWN }, (_, index) => new Date(Date.UTC(year, month - 1, date - 1 + index)).toISOString().slice(0, 10))
 
         return keys.map(key => {
             const upcomingMedia = media.filter((item) => !!item?.airingAt && dayKey(item.airingAt * 1000, timeZone) === key).map((item) => {

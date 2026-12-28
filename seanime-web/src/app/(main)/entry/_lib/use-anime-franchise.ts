@@ -2,6 +2,7 @@ import { buildSeaQuery } from "@/api/client/requests"
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
 import type { AL_AnimeDetailsById_Media } from "@/api/generated/types"
 import { serverAuthTokenAtom } from "@/app/(main)/_atoms/server-status.atoms"
+import { franchiseFetchGates } from "@/lib/seasons/franchise-fetch-gate"
 import {
     buildFranchise,
     FRANCHISE_LIMITS,
@@ -20,8 +21,6 @@ const DETAILS_KEY = API_ENDPOINTS.ANILIST.GetAnilistAnimeDetails.key
 /** Relations rarely change; a season switch reuses what the last page fetched. */
 const STALE_MS = 6 * 60 * 60 * 1000
 const GC_MS = 30 * 60 * 1000
-/** Entries fetched at once while walking the chain: a short trickle, not a burst. */
-const CONCURRENT_FETCHES = 2
 
 /**
  * The server's generated type -> the row's own: only the relations it uses, with their small
@@ -81,34 +80,31 @@ export function useAnimeFranchise(
     const [plan, setPlan] = React.useState(() => currentId ? planFromCache(queryClient, currentId) : [])
     const activePlan = plan[0] === currentId ? plan : (currentId ? [currentId] : [])
 
-    // Only the first CONCURRENT_FETCHES entries still missing are fetched; each answer re-renders
-    // and lets the next one go. A failed entry counts as done: a dead end, not a retry loop.
-    let pending = 0
-    const queries = activePlan.map(id => {
+    // Two entries at a time; a failed entry counts as done (franchise-fetch-gate.ts).
+    const gates = franchiseFetchGates(activePlan, id => {
         const state = queryClient.getQueryState([RELATIONS_KEY, id])
-        const done = state?.data !== undefined || state?.status === "error"
-        if (!done) pending++
-        return {
-            queryKey: [RELATIONS_KEY, id],
-            queryFn: async ({ signal }: { signal: AbortSignal }): Promise<FranchiseRelations> => {
-                const cached = cachedRelations(queryClient, id)
-                if (cached) return cached
-                const details = await buildSeaQuery<AL_AnimeDetailsById_Media>({
-                    endpoint: API_ENDPOINTS.ANILIST.GetAnilistAnimeDetails.endpoint.replace("{id}", String(id)),
-                    method: "GET",
-                    password,
-                    signal,
-                })
-                return toFranchiseRelations(details) ?? { id, edges: [] }
-            },
-            enabled: enabled && (done || pending <= CONCURRENT_FETCHES),
-            staleTime: STALE_MS,
-            gcTime: GC_MS,
-            retry: 1,
-            refetchOnWindowFocus: false,
-            refetchOnReconnect: false,
-        }
-    })
+        return state ? { hasData: state.data !== undefined, failed: state.status === "error" } : undefined
+    }, { enabled })
+    const queries = gates.map(({ id, enabled: gateEnabled }) => ({
+        queryKey: [RELATIONS_KEY, id],
+        queryFn: async ({ signal }: { signal: AbortSignal }): Promise<FranchiseRelations> => {
+            const cached = cachedRelations(queryClient, id)
+            if (cached) return cached
+            const details = await buildSeaQuery<AL_AnimeDetailsById_Media>({
+                endpoint: API_ENDPOINTS.ANILIST.GetAnilistAnimeDetails.endpoint.replace("{id}", String(id)),
+                method: "GET",
+                password,
+                signal,
+            })
+            return toFranchiseRelations(details) ?? { id, edges: [] }
+        },
+        enabled: gateEnabled,
+        staleTime: STALE_MS,
+        gcTime: GC_MS,
+        retry: 1,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+    }))
     const results = useQueries({ queries })
 
     const relationsById = new Map<number, FranchiseRelations>()
