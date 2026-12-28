@@ -15,6 +15,7 @@ import (
 	"seanime/internal/modules/catalog/contracts/platform"
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/modules/profiles/contracts/sessions"
+	"sync"
 )
 
 // Ports are what the tracking needs from outside the module.
@@ -36,10 +37,20 @@ type Ports struct {
 // Tracking is the per-device manual tracking.
 type Tracking struct {
 	ports Ports
+	// tracked is the session each client last tracked, with its episode, until that tracking is
+	// cancelled or synced: a cancel of it arriving after a newer start replaced the session must
+	// not end the newer one (#376 review).
+	mu      sync.Mutex
+	tracked map[string]trackedSession
+}
+
+type trackedSession struct {
+	id               string
+	mediaID, episode int
 }
 
 // New builds the tracking on its ports.
-func New(ports Ports) *Tracking { return &Tracking{ports: ports} }
+func New(ports Ports) *Tracking { return &Tracking{ports: ports, tracked: map[string]trackedSession{}} }
 
 // HasViewerSessions reports whether viewer sessions are on (profiles enabled).
 func (t *Tracking) HasViewerSessions() bool {
@@ -91,27 +102,43 @@ func (t *Tracking) Start(ctx context.Context, clientID string, mediaID, episode 
 			return true, err
 		}
 	}
-	if _, ok := viewers.StartTracking(clientID, tracking); !ok {
+	snap, ok := viewers.StartTracking(clientID, tracking)
+	if !ok {
 		return true, errors.New("the viewer session ended")
 	}
+	t.mu.Lock()
+	t.tracked[clientID] = trackedSession{id: snap.ID, mediaID: mediaID, episode: episode}
+	t.mu.Unlock()
 	t.ports.OnPlaying(ctx, mediaID, episode)
 	return true, nil
 }
 
 // Cancel ends the client's session; false without viewer sessions. A cancel without an episode
 // only ends a session that is already playing: a session still being prepared belongs to the next
-// episode.
+// episode. A cancel of the episode the client last tracked, when that tracked session was replaced
+// by a newer start (the same episode started again, e.g. the TV handing it to the server's
+// converter), belongs to the replaced session: it leaves the newer start alone (#376 review: it
+// ended that start's session and cancelled the start). Leaving the player while a start loads,
+// without an earlier tracking of that episode, still ends its session.
 func (t *Tracking) Cancel(clientID string, mediaID, episode int) bool {
 	viewers := t.viewers()
 	if viewers == nil {
 		return false
 	}
+	t.mu.Lock()
+	prev, hadTracked := t.tracked[clientID]
+	delete(t.tracked, clientID)
+	t.mu.Unlock()
 	sess, ok := viewers.Get(clientID)
 	if !ok {
 		return true
 	}
 	if mediaID <= 0 && sess.State != sessions.StatePlaying {
 		return true
+	}
+	if hadTracked && prev.id != sess.ID && sess.State != sessions.StatePlaying &&
+		prev.mediaID == mediaID && (episode <= 0 || prev.episode == episode) {
+		return true // the late cancel of the tracking a newer start replaced
 	}
 	viewers.Release(clientID, mediaID, episode, sessions.ReasonStopped)
 	return true
@@ -133,6 +160,9 @@ func (t *Tracking) Sync(ctx context.Context, clientID string) (int, bool, error)
 		return 0, true, err
 	}
 	t.ports.RefreshCollection(ctx)
+	t.mu.Lock()
+	delete(t.tracked, clientID)
+	t.mu.Unlock()
 	viewers.Release(clientID, tr.MediaID, tr.EpisodeNumber, sessions.ReasonStopped)
 	return tr.MediaID, true, nil
 }

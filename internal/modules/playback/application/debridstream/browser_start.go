@@ -100,12 +100,17 @@ func (s *StreamManager) playInBrowser(ctx context.Context, bs browserStartContex
 // abortPlayer closes the start's player with the reason (the native player's, or the browser's
 // without touching the relayed stream).
 func (s *StreamManager) abortPlayer(opts *StartStreamOptions, err error) {
-	switch opts.PlaybackType {
+	s.abortPlayerOf(opts.ClientId, opts.PlaybackType, err)
+}
+
+// abortPlayerOf is abortPlayer for a client and playback type.
+func (s *StreamManager) abortPlayerOf(clientID string, playbackType StreamPlaybackType, err error) {
+	switch playbackType {
 	case PlaybackTypeNativePlayer:
-		s.repository.directStreamManager.AbortOpen(opts.ClientId, err)
+		s.repository.directStreamManager.AbortOpen(clientID, err)
 	case PlaybackTypeBrowser:
 		if player, ok := s.repository.directStreamManager.(BrowserPlayer); ok {
-			player.AbortOpening(opts.ClientId, err)
+			player.AbortOpening(clientID, err)
 		}
 	}
 }

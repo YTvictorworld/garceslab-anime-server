@@ -489,7 +489,10 @@ type StreamCanceller interface {
 func OnSessionEnded(streams func() StreamCanceller, logger *zerolog.Logger) func(sessions.ViewerSession, sessions.Reason) {
 	return func(s sessions.ViewerSession, reason sessions.Reason) {
 		if c := streams(); c != nil {
-			c.CancelDirectStreamOf(s.ClientID, s.ID, &playback.CancelStreamOptions{RemoveTorrent: false})
+			// The other reasons send the device "viewer-session-ended"; a "stopped" sends nothing,
+			// so a start it stops is told to the device by the stream.
+			c.CancelDirectStreamOf(s.ClientID, s.ID, &playback.CancelStreamOptions{RemoveTorrent: false,
+				NotifyStartStopped: reason == sessions.ReasonStopped})
 		}
 		logger.Debug().Str("session", s.ID).Int64("profileId", s.ProfileID).Str("reason", string(reason)).Msg("profiles: Viewer session ended")
 	}

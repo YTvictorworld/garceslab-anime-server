@@ -66504,6 +66504,28 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "mu",
+        "jsonName": "mu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "tracked",
+        "jsonName": "tracked",
+        "goType": "map[string]trackedSession",
+        "typescriptType": "Record\u003cstring, Playback_trackedSession\u003e",
+        "usedTypescriptType": "Playback_trackedSession",
+        "usedStructName": "modules/playback/application/manualtracking.trackedSession",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
@@ -71087,6 +71109,15 @@
       {
         "name": "RemoveTorrent",
         "jsonName": "removeTorrent",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "NotifyStartStopped",
+        "jsonName": "",
         "goType": "bool",
         "typescriptType": "boolean",
         "required": true,

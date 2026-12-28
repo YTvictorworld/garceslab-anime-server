@@ -4,6 +4,7 @@ package debridstream
 // stream, or one client's direct stream, optionally removing the release from the service.
 
 import (
+	"errors"
 	"seanime/internal/events"
 )
 
@@ -59,8 +60,16 @@ func (s *StreamManager) cancelClientStreamIf(clientId string, opts *CancelStream
 	if !ok {
 		return false
 	}
-	s.eventsFor(slot).SendEvent(events.HideIndefiniteLoader, "debridstream")
+	ws := s.eventsFor(slot)
+	ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
+	// Still starting (no link yet): its client hears that it stopped, when asked (#376 review).
+	starting := slot.streamURL() == ""
 	s.stopSlot(slot, opts)
+	if starting && opts != nil && opts.NotifyStartStopped {
+		ws.SendEvent(events.DebridStreamState, StreamState{Status: StreamStatusFailed, TorrentName: "-",
+			Message: startStoppedText, ErrorCode: startStoppedCode})
+		s.abortPlayerOf(slot.clientId, slot.playbackType, errors.New(startStoppedText))
+	}
 	return true
 }
 
@@ -83,3 +92,9 @@ func (s *StreamManager) stopSlot(slot *streamSlot, opts *CancelStreamOptions) {
 		s.repository.logger.Err(err).Msg("debridstream: Failed to remove torrent")
 	}
 }
+
+// The client's text and code for a start stopped because its viewer session ended (#376 review).
+const (
+	startStoppedCode = "STREAM_START_SESSION_ENDED"
+	startStoppedText = "The stream was stopped before it started: this device's viewing session ended. Start it again."
+)

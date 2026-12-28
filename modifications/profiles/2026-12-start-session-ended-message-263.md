@@ -1,7 +1,7 @@
 # A start whose viewing session ended says so, and a late replaced start keeps the newer start's options (#263)
 
 Date: 2026-12
-Files: `internal/modules/playback/contracts/viewer_session.go`, `internal/modules/playback/application/viewersessions/viewersessions.go`, `internal/modules/playback/application/debridstream/slots.go`, `internal/modules/playback/application/debridstream/start_stream.go`, `docs/features/phase2-direct-play.md`
+Files: `internal/modules/playback/contracts/viewer_session.go`, `internal/modules/playback/application/viewersessions/viewersessions.go`, `internal/modules/playback/application/debridstream/slots.go`, `internal/modules/playback/application/debridstream/start_stream.go`, `docs/features/phase2-direct-play.md`, `internal/modules/playback/application/manualtracking/manualtracking.go`, `internal/modules/playback/application/debridstream/cancel_stream.go`, `internal/modules/playback/application/debridstream/browser_start.go`, `internal/modules/playback/contracts/streams.go`
 
 ## 2026-12 (session ended while a start waited, previous options, #263)
 
@@ -22,3 +22,18 @@ Files: `internal/modules/playback/contracts/viewer_session.go`, `internal/module
   `TestSupersededStartKeepsTheNewerStartsPreviousOptions` and
   `TestDirectStartWhoseSessionEndedSaysSo` (`application/debridstream`); the first two fail
   before the fix. See [phase 2 direct play](../../docs/features/phase2-direct-play.md).
+
+## 2026-12 (review of #376: a late tracking cancel)
+
+- **A late manual-tracking cancel no longer stops a newer start** (`manualtracking.go`): the TV
+  started the same episode again (handing it to the server) and cancelled its previous tracking a
+  moment later; the cancel matched the new start's session by episode and stopped that start. The
+  tracking remembers the session each device last tracked; a cancel of that episode when a newer
+  start has replaced that session (not tracking yet) is ignored. Leaving the player while a start
+  loads still frees its slot. Tests in `internal/host/profiles_late_tracking_cancel_test.go`.
+- **A start stopped by its own device's "stopped" is told** (`viewersessions.go`
+  `OnSessionEnded`, `debridstream/cancel_stream.go`, `contracts/streams.go`
+  `CancelStreamOptions.NotifyStartStopped`, server only): the other reasons send
+  `viewer-session-ended`; "stopped" sent nothing, so a start it cancelled before its link came now
+  sends its client a failed stream state with `STREAM_START_SESSION_ENDED` and closes its player.
+  Tests `start_stopped_test.go`, `TestAStoppedSessionAsksItsStartToBeTold`.
