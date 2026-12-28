@@ -49,6 +49,7 @@ What Garceslab Anime adds to Seanime, and how each feature behaves.
 | [Search as you type (title index)](features/title-search.md) | Search as you type with the local title index (anime-offline-database, ODbL) |
 | [Watching any stream in the browser and on the TV: the plan](features/transcoder-implementation.md) | Implementation plan for issue #100, the whole design: device profiles, a direct / remux / audio / full decision ladder, lower qualities (1080p, 720p, 480p, Auto) converted on the GPU for slow connections, an owner-set limit of simultaneous conversions shared with translation, device-aware auto-select ranking, OCR of image subtitles into text; browser direct play (PR 1) is done |
 | [TV app updates (optional)](features/tv-updates.md) | Optional TV app updates confirmed from the web or the TV: the updater URL and token, the server and updater APIs, the playback check, security |
+| [Web: seasons row, time zone and live refresh](features/web-seasons-and-time-zone.md) | The web anime page's seasons row, the per-profile Time zone setting for airing times, Upcoming cards like the TV's, the tag pill in the player and the refresh after a reconnect |
 
 <!-- END GENERATED INDEX: features -->
 

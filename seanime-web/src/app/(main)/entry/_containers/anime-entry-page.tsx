@@ -19,6 +19,7 @@ import { vc_isFullscreen } from "@/app/(main)/_features/video-core/video-core-at
 import { useServerStatus } from "@/app/(main)/_hooks/use-server-status"
 import { MetaSection } from "@/app/(main)/entry/_components/meta-section"
 import { RelationsRecommendationsSection } from "@/app/(main)/entry/_components/relations-recommendations-section"
+import { SeasonsRow } from "@/app/(main)/entry/_components/seasons-row"
 import { DebridStreamPage } from "@/app/(main)/entry/_containers/debrid-stream/debrid-stream-page"
 import { ENTRY_VIEW_SHELL_TRANSITION, ENTRY_VIEW_TRANSITION } from "@/app/(main)/entry/_containers/entry-view-transition"
 import { EpisodeSection } from "@/app/(main)/entry/_containers/episode-list/episode-section"
@@ -336,6 +337,9 @@ export function AnimeEntryPage() {
                     {...ENTRY_VIEW_SHELL_TRANSITION}
                 >
                     <PluginWebviewSlot slot="before-anime-entry-episode-list" />
+
+                    {/* Garceslab Anime: the franchise's seasons, movies and OVAs with the profile's progress. */}
+                    <SeasonsRow media={animeEntry.media} />
 
                     <AnimatePresence mode="wait" initial={false}>
 

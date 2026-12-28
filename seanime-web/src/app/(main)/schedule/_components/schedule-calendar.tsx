@@ -10,7 +10,10 @@ import { Popover } from "@/components/ui/popover"
 import { RadioGroup } from "@/components/ui/radio-group"
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
-import { addMonths, Day, endOfMonth, endOfWeek, format, isSameMonth, isToday, parseISO, startOfMonth, startOfWeek, subMonths } from "date-fns"
+import { TimeZoneSetting } from "@/app/(main)/_features/profiles/time-zone-setting"
+import { dayKey, formatClock } from "@/lib/time-zone/time-zone"
+import { useAppTimeZone } from "@/lib/time-zone/use-app-time-zone"
+import { addMonths, Day, endOfMonth, endOfWeek, format, isSameMonth, parseISO, startOfMonth, startOfWeek, subMonths } from "date-fns"
 import { addDays } from "date-fns/addDays"
 import { useImmerAtom } from "jotai-immer"
 import { useAtom, useAtomValue } from "jotai/react"
@@ -73,13 +76,10 @@ export function ScheduleCalendar(props: ScheduleCalendarProps) {
         setCurrentDate(prevDate => addMonths(prevDate, 1))
     }
 
-    const isSameLocalDay = (dateLeft: Date, dateRight: Date) => {
-        return (
-            dateLeft.getFullYear() === dateRight.getFullYear() &&
-            dateLeft.getMonth() === dateRight.getMonth() &&
-            dateLeft.getDate() === dateRight.getDate()
-        )
-    }
+    // Garceslab Anime: the days and times follow the profile's Time zone setting (the browser's
+    // zone on Automatic). The grid's days are calendar dates; an episode goes on the day it airs
+    // in that zone.
+    const timeZone = useAppTimeZone()
 
     function isStatusIncluded(mediaId: number) {
         if (!isUserSchedule) return true
@@ -104,12 +104,24 @@ export function ScheduleCalendar(props: ScheduleCalendarProps) {
         const daysArray = []
         let day = startOfCalendar
 
+        const itemsByDay = new Map<string, Anime_ScheduleItem[]>()
+        for (const item of schedule ?? []) {
+            const ms = item.dateTime ? Date.parse(item.dateTime) : NaN
+            if (Number.isNaN(ms)) continue
+            const key = dayKey(ms, timeZone)
+            const list = itemsByDay.get(key) ?? []
+            list.push(item)
+            itemsByDay.set(key, list)
+        }
+        const todayKey = dayKey(Date.now(), timeZone)
+
         while (day <= endOfCalendar) {
-            let events = schedule?.filter(item => isSameLocalDay(new Date(item.dateTime!), day) && isStatusIncluded(item.mediaId))?.map(item => {
+            const key = format(day, "yyyy-MM-dd")
+            let events = (itemsByDay.get(key) ?? []).filter(item => isStatusIncluded(item.mediaId)).map(item => {
                 return {
                     id: String(item.mediaId) + "-" + String(item.episodeNumber) + "-" + String(item.dateTime),
                     name: item.title,
-                    time: format(new Date(item.dateTime!), "HH:mm"),
+                    time: formatClock(Date.parse(item.dateTime!), timeZone),
                     datetime: item.dateTime!,
                     href: `/entry?id=${item.mediaId}`,
                     image: item.image,
@@ -123,16 +135,16 @@ export function ScheduleCalendar(props: ScheduleCalendarProps) {
             events = sortBy(events, (e) => e.datetime)
 
             daysArray.push({
-                date: format(day, "yyyy-MM-dd"),
+                date: key,
                 isCurrentMonth: isSameMonth(day, currentDate),
-                isToday: isToday(day),
+                isToday: key === todayKey,
                 isSelected: false,
                 events: events,
             })
             day = addDays(day, 1)
         }
         return daysArray
-    }, [currentDate, weekStartsOn, schedule, calendarParams])
+    }, [currentDate, weekStartsOn, schedule, calendarParams, timeZone])
 
 
     return (
@@ -184,6 +196,8 @@ export function ScheduleCalendar(props: ScheduleCalendarProps) {
                         ]} value={String(weekStartsOn)} onValueChange={v => setWeekStartsOn(Number(v))}
                             data-schedule-calendar-header-settings-popover-week-starts-on
                         />
+                        <Separator />
+                        <TimeZoneSetting help={false} />
                         <Separator />
                         {isUserSchedule && <>
                             <CheckboxGroup

@@ -77,6 +77,7 @@ import { SiBittorrent, SiQbittorrent, SiTransmission } from "react-icons/si"
 import { TbDatabaseExclamation } from "react-icons/tb"
 import { VscDebugAlt } from "react-icons/vsc"
 import { toast } from "sonner"
+import { TimeZoneSetting } from "@/app/(main)/_features/profiles/time-zone-setting"
 import { SettingsCard, SettingsNavCard, SettingsPageHeader } from "./_components/settings-card"
 import { ProfilesSettings } from "@/app/(main)/_features/profiles/profiles-settings"
 import { SubtitleTranslationSettings } from "@/app/(main)/settings/_containers/subtitle-translation-settings"
@@ -1093,6 +1094,11 @@ export default function Page() {
                                 description="Customize the user interface"
                                 icon={LuPalette}
                             />
+
+                            {/* Garceslab Anime: per-profile, saved at once (not part of the theme form below). */}
+                            <SettingsCard>
+                                <TimeZoneSetting />
+                            </SettingsCard>
 
                             <UISettings />
 
