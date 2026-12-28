@@ -190,3 +190,12 @@ export function episodeHasEye(options: { mediaId: number | null | undefined, pro
     if (!options.mediaId || options.mediaId <= 0 || !options.progressNumber || options.progressNumber <= 0) return false
     return !options.type || options.type === "main"
 }
+
+/** How long after the "completed" report the server may still be writing the progress it saved. */
+export const UNMARK_RACE_WINDOW_MS = 15_000
+export const UNMARK_RESEND_DELAY_MS = 3_000
+
+/** Whether an unmark now may land before the server's own save of the completion it just heard. */
+export function unmarkMayBeOvertaken(completedReportedAt: number | null, now: number): boolean {
+    return completedReportedAt !== null && now - completedReportedAt < UNMARK_RACE_WINDOW_MS
+}

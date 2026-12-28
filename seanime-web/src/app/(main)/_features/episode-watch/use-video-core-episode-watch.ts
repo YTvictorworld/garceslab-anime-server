@@ -17,6 +17,8 @@ export type VideoCoreEpisodeWatchActions = {
     cancelCompletion: () => Promise<void>
     /** The unmark failed: queue again the automatic save it dropped. */
     requeueCompletion: () => void
+    /** When the player last told the server the episode completed without keepProgress (ms), or null. */
+    lastCompletedReportAt: () => number | null
 }
 
 /** The playing episode as the eye, the "Mark as watched" prompt and the Up next card see it. */
@@ -36,6 +38,10 @@ export type VideoCoreEpisodeWatchState = {
 }
 
 export const vc_episodeWatch = atom<VideoCoreEpisodeWatchState | null>(null)
+
+/** The Up next card's state for the end of the video (endOfVideoAction): played already, or cancelled for good. */
+export type VideoCoreUpNextRun = { playbackId: string | null, triggered: boolean, dismissedForGood: boolean }
+export const vc_upNextRun = atom<VideoCoreUpNextRun>({ playbackId: null, triggered: false, dismissedForGood: false })
 
 type PlaybackInfoLike = {
     id: string
@@ -57,9 +63,10 @@ type SkipData = {
  * of completion-save.tsx. The user's own choice with the player's eye wins
  * over the automatic save for the rest of the playback.
  *
- * `onTimeUpdate` returns true once per episode when playback reaches that
- * point and the player should report the episode as completed (the event
- * plugins and playlists hear), unless the user unmarked it.
+ * `onTimeUpdate` says whether playback has reached that point (the player
+ * then reports the episode as completed once: the event plugins, playlists and
+ * the server hear) and whether that report must keep the list progress (the
+ * user unmarked the episode). `onCompletedReported` records the report.
  */
 export function useVideoCoreEpisodeWatch(playbackInfo: PlaybackInfoLike, chapterCues: ChapterCue[] | undefined, skipData: SkipData, duration: number) {
     const serverStatus = useServerStatus()
@@ -80,7 +87,7 @@ export function useVideoCoreEpisodeWatch(playbackInfo: PlaybackInfoLike, chapter
     const [choice, setChoiceState] = React.useState<UserWatchedChoice>("none")
 
     const requestedRef = React.useRef(false)
-    const reportedRef = React.useRef(false)
+    const reportedAtRef = React.useRef<number | null>(null)
     const keyRef = React.useRef<string | null>(null)
     const choiceRef = React.useRef<UserWatchedChoice>("none")
     const choiceEpisodeRef = React.useRef<string | null>(null)
@@ -101,6 +108,8 @@ export function useVideoCoreEpisodeWatch(playbackInfo: PlaybackInfoLike, chapter
             malId: l.playbackInfo?.media?.idMal || undefined,
             episodeNumber: l.episodeNumber,
             totalEpisodes: l.playbackInfo?.media?.episodes || 0,
+            // The automatic save never moves the progress back (a rewatch of an earlier episode).
+            auto: !explicit,
         })
         keyRef.current = key
         setCompletionState(getCompletionSaveQueue().isPending(key) ? "pending" : "saved")
@@ -124,18 +133,24 @@ export function useVideoCoreEpisodeWatch(playbackInfo: PlaybackInfoLike, chapter
             if (key) await getCompletionSaveQueue().cancel(key)
         },
         requeueCompletion: () => requestCompletion("unmark failed, saving again", true),
+        lastCompletedReportAt: () => reportedAtRef.current,
     }), [requestCompletion, setChoice, setCompletionState])
 
     // "saved" only once the server confirmed it.
     React.useEffect(() => getCompletionSaveQueue().subscribe((save, outcome) => {
         if (save.key !== keyRef.current) return
+        if (outcome === "cancelled") {
+            keyRef.current = null
+            setCompletionState("idle")
+            return
+        }
         setCompletionState(outcome === "dropped" ? "failed" : "saved")
     }), [setCompletionState])
 
     // A new episode: a new completion. Leaving it sends a save still waiting for its retry right away.
     React.useEffect(() => {
         requestedRef.current = false
-        reportedRef.current = false
+        reportedAtRef.current = null
         keyRef.current = null
         // The same episode again (a new stream of it) keeps the user's choice.
         const episodeKey = `${latest.current.mediaId}|${latest.current.episodeNumber}`
@@ -169,9 +184,9 @@ export function useVideoCoreEpisodeWatch(playbackInfo: PlaybackInfoLike, chapter
 
     React.useEffect(() => () => setState(null), [setState])
 
-    const onTimeUpdate = React.useCallback((currentTime: number, videoDuration: number): boolean => {
+    const onTimeUpdate = React.useCallback((currentTime: number, videoDuration: number): { reached: boolean, keepProgress: boolean } => {
         const l = latest.current
-        if (!l.playbackId) return false
+        if (!l.playbackId) return { reached: false, keepProgress: false }
         if (l.autoUpdateProgress && autoCompletionDue({
             currentTime,
             duration: videoDuration,
@@ -181,11 +196,16 @@ export function useVideoCoreEpisodeWatch(playbackInfo: PlaybackInfoLike, chapter
         })) {
             requestCompletion(completionLogReason(currentTime, videoDuration, l.endingStart))
         }
-        if (reportedRef.current || !hasReachedCompletion(currentTime, videoDuration, l.endingStart)) return false
-        reportedRef.current = true
-        // Unmarked by the user: the server isn't told it completed either, so it doesn't mark it again.
-        return choiceRef.current !== "unmarked"
+        return {
+            reached: hasReachedCompletion(currentTime, videoDuration, l.endingStart),
+            // Unmarked by the user: the server must not mark it again when told it completed.
+            keepProgress: choiceRef.current === "unmarked",
+        }
     }, [requestCompletion])
 
-    return { endingStart, onTimeUpdate }
+    const onCompletedReported = React.useCallback((keepProgress: boolean) => {
+        if (!keepProgress) reportedAtRef.current = Date.now()
+    }, [])
+
+    return { endingStart, onTimeUpdate, onCompletedReported }
 }

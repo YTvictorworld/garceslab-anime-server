@@ -19,7 +19,8 @@ Now:
   before the server kept one per episode) uses the watch history when that is for this episode.
   A watched episode (left at 90 % or more, or marked `completed` and left at or near the start)
   starts from the beginning; a completed episode watched again and left halfway resumes there.
-  The player waits for both answers before it starts, as it already waited for the watch history.
+  The player waits for the watch history before it starts, as before, and for the episode's own
+  positions **at most 1.5 s**; after that the watch history decides alone.
 - **The progress bars** on the anime page's episodes (library, torrent and debrid streaming) and
   on Continue watching (the row asks for all its anime in one request, `?mediaIds=...`) show each
   episode's own position, from 5 % to 90 %, with the minutes left.
@@ -39,8 +40,14 @@ it was a fixed 80 %.
   starts before **70 %** of the runtime, or at the very end, isn't trusted; then 85 % alone applies.
 - **Leaving earlier never marks the episode.** Closing the player, the next episode or another
   page only keep the position. To mark it earlier, use the eye or "Mark as watched and continue".
+- **A rewatch never moves the progress back:** the automatic save is dropped when the list already
+  has the episode (rewatching episode 3 with progress 10 keeps 10). This is checked before every
+  send, retries included. The eye and "Mark as watched and continue" save what you ask for.
 - The player tells the server the episode is completed at the same moment (the event plugins and
-  global playlists hear), except when you unmarked the episode with the eye during this playback.
+  global playlists hear, once per loaded file). When you unmarked the episode with the eye during
+  this playback, the event says so (`keepProgress`) and the server doesn't mark it again; a global
+  playlist still moves on. If you unmark it within 15 s after that event, the unmark is sent again
+  3 s later, in case the server was still saving the completion.
 - With the server setting **Automatically update progress** off, nothing is marked by
   itself, as before; the eye and "Mark as watched and continue" still work.
 
@@ -59,6 +66,12 @@ sent as the profile that is watching, through a small queue kept in the browser 
   the TV), so it can't move the progress back.
 - **One save per episode:** an episode of a profile is one entry with at most one request in
   flight, so leaving, hiding the tab and a timed retry at the same time still send one request.
+- **Several tabs** share the stored queue: each change re-reads it and writes only its own save,
+  so a save another tab already sent or cancelled never comes back, and a tab forgets those when
+  the other tab changes the queue.
+- **Unmarking drops later saves:** marking an episode unwatched with an eye (row or player) first
+  drops the queued saves of that anime's later episodes (in any tab) and waits for one already
+  sent, so the lower progress reaches the server last.
 - **Given up** when the server refuses the request itself (400, 404, 409, 422), after 30 attempts
   in total, or after 7 days.
 
@@ -112,7 +125,9 @@ The player's **Settings → Skip Filler & Recaps** (off by default) makes **Next
 jump over filler and recap episodes, using the anime's episode tags ([Episode
 tags](episode-tags.md)). MIX episodes and episodes the tags don't list are kept. It falls back to
 the plain next episode when the anime ends on filler, or when the episode to land on isn't
-downloaded (library files). The setting is saved with the profile's web player preferences
+downloaded (library files). It applies everywhere the player plays "next": library files, torrent
+and debrid streaming (a batch torrent plays the file of that episode) and online streaming. The
+setting is saved with the profile's web player preferences
 (`web.mediaCore.skipFillerEpisodes`, like Auto Next), so it follows the profile to other browsers.
 
 The Up next card says what it skips: "Skipping filler episodes 64–109".
@@ -129,10 +144,16 @@ tag pill (FILLER, RECAP, MIX...) and a **Next episode** button that fills up ove
 - **Watch credits** hides it until the episode ends; it then comes back once with a **10 s**
   countdown, and **Cancel** stops it for this episode.
 - At zero it plays the next episode, so **auto next keeps working**. Auto Next off: no card. Paused
-  (not at the end) or in picture-in-picture: the countdown waits.
+  (not at the end): the countdown waits.
+- **Picture in picture and the mini player** have no card: the end of the video plays the next
+  episode at once, as before.
+- **Torrent and debrid streaming without auto-select**, where the next episode needs a torrent to be
+  picked: during the credits the card has no countdown (a click opens the torrent search); the
+  countdown only runs once the episode has ended.
 - For a show **still airing** whose next episode hasn't aired yet, there is nothing to play: a note
-  says "Episode 1128 airs Sun, Dec 7, 9:30 AM" (in the browser's time zone), or "Episode 1130
-  hasn't aired yet" when the schedule doesn't say when. The Next button is hidden then.
+  says "Episode 1128 airs Sun, Dec 7, 9:30 AM" (in the browser's time zone; the card takes a time
+  zone for a profile setting), or "Episode 1130 hasn't aired yet" when the schedule doesn't say
+  when. The Next button is hidden then; it comes back by itself once the episode has aired.
 - Global playlists and watch parties keep their own way of moving on.
 
 Code: `up-next.ts`, `up-next-countdown.ts` (the countdown ticks on its own, so the player's

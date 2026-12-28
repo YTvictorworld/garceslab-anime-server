@@ -76847,6 +76847,15 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "KeepProgress",
+        "jsonName": "keepProgress",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [],
@@ -105689,6 +105698,15 @@
         "jsonName": "Duration",
         "goType": "float64",
         "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "KeepProgress",
+        "jsonName": "KeepProgress",
+        "goType": "bool",
+        "typescriptType": "boolean",
         "required": true,
         "public": true,
         "comments": []

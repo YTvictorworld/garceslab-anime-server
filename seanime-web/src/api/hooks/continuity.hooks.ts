@@ -8,7 +8,7 @@ import {
     Continuity_WatchHistoryItemResponse,
     Nullish,
 } from "@/api/generated/types"
-import { type EpisodePositions, getEpisodeResumePosition, getSavedEpisodeMinutesLeft, getSavedEpisodePercent } from "@/app/(main)/_features/episode-watch/resume-position"
+import { type EpisodePositions, episodePositionsWaitMs, getEpisodeResumePosition, getSavedEpisodeMinutesLeft, getSavedEpisodePercent } from "@/app/(main)/_features/episode-watch/resume-position"
 import { useServerStatus } from "@/app/(main)/_hooks/use-server-status"
 import { logger } from "@/lib/helpers/debug"
 import { useQueryClient } from "@tanstack/react-query"
@@ -135,7 +135,20 @@ export function useHandleCurrentMediaContinuity(mediaId: Nullish<number | string
     // Garceslab Anime: each episode's own position (the watch history keeps only the last episode opened).
     const { data: episodePositions, isLoading: episodePositionsLoading } = useGetContinuityEpisodeProgress(mediaId)
 
-    const waitForWatchHistory = (watchHistoryLoading || episodePositionsLoading) && serverStatus?.settings?.library?.enableWatchContinuity
+    // The episode's own positions get a bounded wait (EPISODE_POSITIONS_WAIT_MS), then the watch history decides alone.
+    const [positionsWaitOver, setPositionsWaitOver] = React.useState(false)
+    React.useEffect(() => {
+        setPositionsWaitOver(false)
+    }, [mediaId])
+    React.useEffect(() => {
+        if (!episodePositionsLoading) return
+        const started = Date.now()
+        const timer = setTimeout(() => setPositionsWaitOver(true), episodePositionsWaitMs(true, Date.now() - started))
+        return () => clearTimeout(timer)
+    }, [episodePositionsLoading, mediaId])
+    const waitForPositions = episodePositionsLoading && !positionsWaitOver
+
+    const waitForWatchHistory = (watchHistoryLoading || waitForPositions) && serverStatus?.settings?.library?.enableWatchContinuity
 
     /** Where to resume the episode (0 = from the start): its own position, else the watch history's (resume-position.ts). */
     function getEpisodeContinuitySeekTo(episodeNumber: Nullish<number>, playerCurrentTime: Nullish<number>, playerDuration: Nullish<number>) {

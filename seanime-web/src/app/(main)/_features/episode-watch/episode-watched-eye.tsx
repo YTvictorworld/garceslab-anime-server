@@ -8,6 +8,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import React from "react"
 import { LuEye, LuEyeOff } from "react-icons/lu"
 import { toast } from "sonner"
+import { cancelQueuedSavesAfter } from "./completion-save"
 import { episodeHasEye, watchedEyeToggle } from "./mark-watched"
 
 /**
@@ -27,6 +28,8 @@ export function useSaveEpisodeProgress(mediaId: number | null | undefined) {
             ? { ...current, listData: { ...(current.listData ?? {}), progress } as Anime_Entry["listData"] }
             : current)
         try {
+            // Saves still queued for later episodes go first (dropped, or answered), so this one lands last.
+            await cancelQueuedSavesAfter(id, progress)
             await mutateAsync({ mediaId: id, episodeNumber: progress, totalEpisodes: totalEpisodes || 0 })
             if (note) toast.info(note)
             return true

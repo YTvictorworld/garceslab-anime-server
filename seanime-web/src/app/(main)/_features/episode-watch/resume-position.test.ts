@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
     type EpisodeProgress,
+    episodePositionsWaitMs,
     getEpisodeResumePosition,
     getSavedEpisodeMinutesLeft,
     getSavedEpisodePercent,
@@ -84,5 +85,14 @@ describe("the rules", () => {
     it("knows nothing about an episode never opened", () => {
         expect(getSavedEpisodePosition(null, src, [])).toBeNull()
         expect(getSavedEpisodePercent(undefined, src, undefined)).toBe(0)
+    })
+})
+
+describe("waiting for the episode's own positions", () => {
+    it("waits at most 1.5 s, then the watch history decides alone", () => {
+        expect(episodePositionsWaitMs(false, 0)).toBe(0)
+        expect(episodePositionsWaitMs(true, 0)).toBe(1500)
+        expect(episodePositionsWaitMs(true, 1000)).toBe(500)
+        expect(episodePositionsWaitMs(true, 5000)).toBe(0)
     })
 })

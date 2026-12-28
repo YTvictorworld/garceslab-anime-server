@@ -83,16 +83,21 @@ function fakeServer(script: Reply[] = []) {
 
 const SERVER = "http://server.test:43211"
 
+type SharedState = { online: boolean, profileId: number | null, stored: string | null }
+
 function setup(options: {
     script?: Reply[]
     stored?: string
     online?: boolean
     profileId?: number | null
     alreadyWatched?: (save: PendingCompletionSave) => Promise<boolean>
+    /** Another tab's state: the same storage. */
+    shared?: SharedState
+    clock?: ReturnType<typeof fakeClock>
 } = {}) {
-    const clock = fakeClock()
+    const clock = options.clock ?? fakeClock()
     const server = fakeServer(options.script)
-    const state: { online: boolean, profileId: number | null, stored: string | null } = {
+    const state: SharedState = options.shared ?? {
         online: options.online ?? true,
         profileId: "profileId" in options ? options.profileId ?? null : 1,
         stored: options.stored ?? null,
@@ -245,7 +250,7 @@ describe("marking the episode unwatched", () => {
         await queue.cancel(key)
         await clock.advance(120_000)
         expect(server.calls).toHaveLength(1)
-        expect(outcomes).toEqual([])
+        expect(outcomes).toEqual([[key, "cancelled"]])
         expect(queue.isPending(key)).toBe(false)
     })
 
@@ -263,8 +268,108 @@ describe("marking the episode unwatched", () => {
         server.release()
         await cancel
         expect(cancelled).toBe(true)
-        // The request finished, but the cancelled save reports nothing and isn't retried.
-        expect(outcomes).toEqual([])
+        // The request finished, but the cancelled save reports nothing more and isn't retried.
+        expect(outcomes).toEqual([[key, "cancelled"]])
         expect(queue.isPending(key)).toBe(false)
+    })
+})
+
+describe("the automatic save never moves the progress back", () => {
+    it("is dropped when the list already has the episode (a rewatch of episode 3 with progress 10)", async () => {
+        const listProgress = 10
+        const { server, outcomes, queue } = setup({ alreadyWatched: async save => listProgress >= save.episodeNumber })
+        const key = queue.save({ ...episode(3), auto: true })
+        await settle()
+        expect(server.calls).toHaveLength(0)
+        expect(outcomes).toEqual([[key, "already-watched"]])
+    })
+
+    it("is checked before every retry, not only the first send", async () => {
+        let listProgress = 2
+        const { clock, server, outcomes, queue } = setup({
+            script: [{ status: 503, error: "busy" }],
+            alreadyWatched: async save => listProgress >= save.episodeNumber,
+        })
+        const key = queue.save({ ...episode(3), auto: true })
+        await settle()
+        expect(server.calls).toHaveLength(1)
+        // Watched further on another device meanwhile.
+        listProgress = 10
+        await clock.advance(2_000)
+        expect(server.calls).toHaveLength(1)
+        expect(outcomes).toEqual([[key, "already-watched"]])
+    })
+
+    it("sends an explicit save (Mark as watched and continue) without asking", async () => {
+        const { server, outcomes, queue } = setup({ alreadyWatched: async () => true })
+        const key = queue.save(episode(3))
+        await settle()
+        expect(server.calls).toHaveLength(1)
+        expect(outcomes).toEqual([[key, "saved"]])
+    })
+})
+
+describe("the episode-row eye unmarking", () => {
+    it("drops the queued saves of later episodes and waits for one already sent", async () => {
+        const { server, outcomes, queue } = setup({ script: ["hang", { status: 500, error: "boom" }] })
+        const seven = queue.save(episode(7))
+        const eight = queue.save(episode(8))
+        const three = queue.save(episode(3))
+        await settle()
+        let done = false
+        const cancel = queue.cancelWhere(save => save.mediaId === 21 && save.episodeNumber > 6).then(() => {
+            done = true
+        })
+        await settle()
+        // Episode 7's request is still out: the unmark waits for it.
+        expect(done).toBe(false)
+        server.release()
+        await cancel
+        expect(queue.isPending(seven)).toBe(false)
+        expect(queue.isPending(eight)).toBe(false)
+        expect(outcomes).toContainEqual([seven, "cancelled"])
+        expect(outcomes).toContainEqual([eight, "cancelled"])
+        expect(outcomes.find(([key]) => key === three)?.[1]).toBe("saved")
+    })
+})
+
+describe("two tabs share the stored queue", () => {
+    it("never write back a save the other tab sent", async () => {
+        const clock = fakeClock()
+        const tabA = setup({ clock, online: false })
+        const tabB = setup({ clock, shared: tabA.state })
+        const x = tabA.queue.save(episode(5))
+        // Tab B loads the stored queue (with episode 5) on its first use.
+        expect(tabB.queue.pending().map(e => e.key)).toEqual([x])
+        tabA.state.online = true
+        await tabA.queue.flush("back online")
+        expect(tabA.outcomes).toEqual([[x, "saved"]])
+        // Tab B saves another episode: episode 5 must not come back.
+        tabA.state.online = false
+        const y = tabB.queue.save(episode(6))
+        expect(parseCompletionQueue(tabA.state.stored).map(e => e.key)).toEqual([y])
+    })
+
+    it("forget what the other tab sent or cancelled on sync", async () => {
+        const clock = fakeClock()
+        const tabA = setup({ clock, online: false })
+        const tabB = setup({ clock, shared: tabA.state })
+        const x = tabA.queue.save(episode(5))
+        expect(tabB.queue.isPending(x)).toBe(true)
+        await tabA.queue.cancel(x)
+        tabB.queue.sync()
+        expect(tabB.queue.isPending(x)).toBe(false)
+        tabA.state.online = true
+        await tabB.queue.flush("back online")
+        expect(tabB.server.calls).toHaveLength(0)
+    })
+
+    it("cancel the other tab's stored saves too", async () => {
+        const clock = fakeClock()
+        const tabA = setup({ clock, online: false })
+        const tabB = setup({ clock, shared: tabA.state })
+        tabA.queue.save(episode(8))
+        await tabB.queue.cancelWhere(save => save.episodeNumber > 6)
+        expect(parseCompletionQueue(tabA.state.stored)).toEqual([])
     })
 })

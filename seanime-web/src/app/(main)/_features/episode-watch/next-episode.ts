@@ -175,3 +175,50 @@ export function upNextAiringNote(offer: { episodeNumber: number, airingAt: numbe
     const label = `Episode ${offer.episodeNumber}`
     return offer.airingAt ? `${label} airs ${formatAiringTime(offer.airingAt, timeZone)}` : `${label} hasn't aired yet`
 }
+
+type ChoosableEpisode = { progressNumber: number, episodeNumber: number, type?: string }
+
+/**
+ * The player's next episode from its episode list: the plan of nextEpisodeOffer,
+ * mapped to the list. Tags come by episode number (MyAnimeList), "next" counts
+ * list progress numbers, so each main episode's tag is moved to its progress
+ * number. Falls back to the episode after the current one when the plan's
+ * episode isn't in the list; null with `airing` when the next one hasn't aired.
+ */
+export function chooseNextEpisode<E extends ChoosableEpisode>(options: {
+    episodes: readonly E[]
+    current: number
+    tagsByEpisode: ReadonlyMap<number, EpisodeTags_Kind> | null | undefined
+    skipFiller: boolean
+    total?: number | null
+    nextAiring?: NextAiring | null
+    listedArePlayable: boolean
+    now: number
+}): { nextEpisode: E | null, nextEpisodeSkip: NextEpisodeSkip | null, nextEpisodeAiring: { episodeNumber: number, airingAt: number | null } | null } {
+    const { episodes, current, tagsByEpisode } = options
+    const natural = episodes.find(ep => ep.progressNumber === current + 1) ?? null
+    if (!current) return { nextEpisode: natural, nextEpisodeSkip: null, nextEpisodeAiring: null }
+    const tags = new Map<number, EpisodeTags_Kind>()
+    if (tagsByEpisode) {
+        for (const ep of episodes) {
+            const tag = !ep.type || ep.type === "main" ? tagsByEpisode.get(ep.episodeNumber) : undefined
+            if (tag && ep.progressNumber > 0) tags.set(ep.progressNumber, tag)
+        }
+    }
+    const offer = nextEpisodeOffer({
+        current,
+        listed: episodes.map(ep => ep.progressNumber),
+        total: options.total,
+        nextAiring: options.nextAiring,
+        listedArePlayable: options.listedArePlayable,
+        now: options.now,
+        tags,
+        skipFiller: options.skipFiller,
+    })
+    if (offer?.kind === "airs") return { nextEpisode: null, nextEpisodeSkip: null, nextEpisodeAiring: { episodeNumber: offer.episodeNumber, airingAt: offer.airingAt } }
+    if (offer?.kind === "play") {
+        const planned = episodes.find(ep => ep.progressNumber === offer.plan.episodeNumber)
+        if (planned) return { nextEpisode: planned, nextEpisodeSkip: offer.plan.skip, nextEpisodeAiring: null }
+    }
+    return { nextEpisode: natural, nextEpisodeSkip: null, nextEpisodeAiring: null }
+}

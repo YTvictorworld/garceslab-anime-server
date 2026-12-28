@@ -9,6 +9,7 @@ import {
     type PlaybackMarkState,
     playerEyeProgress,
     trustedEndingStart,
+    unmarkMayBeOvertaken,
     watchedEyeToggle,
 } from "./mark-watched"
 
@@ -121,5 +122,13 @@ describe("the eye", () => {
         expect(episodeHasEye({ mediaId: 21, progressNumber: 3, type: "nc" })).toBe(false)
         expect(episodeHasEye({ mediaId: 0, progressNumber: 3 })).toBe(false)
         expect(episodeHasEye({ mediaId: 21, progressNumber: 0 })).toBe(false)
+    })
+})
+
+describe("an unmark right after the completion", () => {
+    it("is sent again when the server may still be saving the completion it just heard", () => {
+        expect(unmarkMayBeOvertaken(null, 1_000_000)).toBe(false)
+        expect(unmarkMayBeOvertaken(1_000_000, 1_000_000 + 2_000)).toBe(true)
+        expect(unmarkMayBeOvertaken(1_000_000, 1_000_000 + 15_000)).toBe(false)
     })
 })

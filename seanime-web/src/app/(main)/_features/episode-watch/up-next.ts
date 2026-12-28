@@ -67,6 +67,18 @@ export function upNextCountdownSeconds(stage: UpNextStage): number {
 }
 
 /**
+ * The countdown for this stage, or null for a card without one. When playing
+ * the next episode means picking a torrent first (torrent or debrid streaming
+ * without auto-select), the card doesn't count down during the credits (the
+ * torrent search would open over them): a click plays it, and the countdown
+ * only runs once the episode has ended.
+ */
+export function upNextCountdownFor(stage: UpNextStage, needsTorrentPick: boolean): number | null {
+    if (stage === "early" && needsTorrentPick) return null
+    return upNextCountdownSeconds(stage)
+}
+
+/**
  * Whether the card may run at all, whatever the time: auto next on, a next
  * episode that can be played, not paused by the user (an ended video reports
  * paused), no picture in picture, and not already played or cancelled for
@@ -78,15 +90,50 @@ export function upNextAllowed(options: {
     paused: boolean
     ended: boolean
     isPiPActive: boolean
+    /** The mini player: no room for the card (the end of the video plays the next episode at once). */
+    isMiniPlayer?: boolean
     /** The countdown already played the next episode. */
     triggered: boolean
     /** Cancelled at the end: not again for this episode. */
     dismissedForGood: boolean
 }): boolean {
-    const { autoNextEnabled, canAutoAdvance, paused, ended, isPiPActive, triggered, dismissedForGood } = options
-    if (!autoNextEnabled || !canAutoAdvance || isPiPActive) return false
+    const { autoNextEnabled, canAutoAdvance, paused, ended, isPiPActive, isMiniPlayer, triggered, dismissedForGood } = options
+    if (!autoNextEnabled || !canAutoAdvance || isPiPActive || isMiniPlayer) return false
     if (paused && !ended) return false
     return !triggered && !dismissedForGood
+}
+
+export type EndOfVideoAction = "card" | "play-now" | "none"
+
+/**
+ * What the player does when the video ends:
+ * - `card`: the Up next card plays the next episode (its countdown, or the one it already runs);
+ * - `play-now`: the next episode at once, as Seanime did: in picture in picture or the mini
+ *   player (no card), in a global playlist on the web players, and when the player has no next
+ *   episode it knows of (the playlist decides, as before);
+ * - `none`: auto next off, a watch party guest, the native player's global playlist (the server
+ *   moves on), the card already played the next episode, or "Cancel" was chosen at the end.
+ * `card` exactly when the card can run at the end (upNextAllowed with the episode ended).
+ */
+export function endOfVideoAction(options: {
+    autoNextEnabled: boolean
+    isWatchPartyParticipant: boolean
+    isGlobalPlaylistActive: boolean
+    /** The native player (the browser and desktop player), whose global playlist the server runs. */
+    isNativePlayer: boolean
+    /** The player knows the next episode (the playlist has one). */
+    hasNextEpisode: boolean
+    isPiPActive: boolean
+    isMiniPlayer: boolean
+    triggered: boolean
+    dismissedForGood: boolean
+}): EndOfVideoAction {
+    const o = options
+    if (!o.autoNextEnabled || o.isWatchPartyParticipant) return "none"
+    if (o.isGlobalPlaylistActive) return o.isNativePlayer ? "none" : "play-now"
+    if (o.triggered || o.dismissedForGood) return "none"
+    if (!o.hasNextEpisode || o.isPiPActive || o.isMiniPlayer) return "play-now"
+    return "card"
 }
 
 type ChapterCue = { startTime: number, endTime: number, text: string }

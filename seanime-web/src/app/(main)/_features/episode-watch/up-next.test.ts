@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { episodeEndingStart, episodeOpeningEnd, upNextAllowed, upNextCountdownSeconds, upNextStage } from "./up-next"
+import { endOfVideoAction, episodeEndingStart, episodeOpeningEnd, upNextAllowed, upNextCountdownFor, upNextCountdownSeconds, upNextStage } from "./up-next"
 import { createUpNextCountdown } from "./up-next-countdown"
 
 const D = 1420
@@ -121,5 +121,72 @@ describe("the countdown", () => {
         tick()
         expect(played).toBe(0)
         expect(countdown.state()).toBeNull()
+    })
+})
+
+describe("the end of the video and the Up next card", () => {
+    const base = {
+        autoNextEnabled: true,
+        isWatchPartyParticipant: false,
+        isGlobalPlaylistActive: false,
+        isNativePlayer: true,
+        hasNextEpisode: true,
+        isPiPActive: false,
+        isMiniPlayer: false,
+        triggered: false,
+        dismissedForGood: false,
+    }
+
+    it("leaves the end to the card when it can run, and plays at once when it can't", () => {
+        expect(endOfVideoAction(base)).toBe("card")
+        expect(endOfVideoAction({ ...base, isPiPActive: true })).toBe("play-now")
+        expect(endOfVideoAction({ ...base, isMiniPlayer: true })).toBe("play-now")
+        // No next episode known (or no playlist): the playlist decides, as before.
+        expect(endOfVideoAction({ ...base, hasNextEpisode: false })).toBe("play-now")
+    })
+
+    it("does nothing more when auto next is off, for a watch party guest, or once the card acted", () => {
+        expect(endOfVideoAction({ ...base, autoNextEnabled: false })).toBe("none")
+        expect(endOfVideoAction({ ...base, isWatchPartyParticipant: true })).toBe("none")
+        expect(endOfVideoAction({ ...base, triggered: true })).toBe("none")
+        expect(endOfVideoAction({ ...base, dismissedForGood: true })).toBe("none")
+    })
+
+    it("keeps global playlists as they were", () => {
+        expect(endOfVideoAction({ ...base, isGlobalPlaylistActive: true })).toBe("none")
+        expect(endOfVideoAction({ ...base, isGlobalPlaylistActive: true, isNativePlayer: false })).toBe("play-now")
+    })
+
+    it("says card exactly when the card's countdown can run at the end", () => {
+        // Every combination: the end of the video never both waits for a card that can't run, nor plays twice.
+        const flags = ["autoNextEnabled", "isWatchPartyParticipant", "isGlobalPlaylistActive", "hasNextEpisode", "isPiPActive", "isMiniPlayer", "triggered", "dismissedForGood"] as const
+        for (let mask = 0; mask < 1 << flags.length; mask++) {
+            const o = { ...base }
+            flags.forEach((flag, i) => {
+                o[flag] = !!(mask & (1 << i))
+            })
+            const cardRuns = upNextAllowed({
+                autoNextEnabled: o.autoNextEnabled,
+                // The card's own canAutoAdvance (video-core-up-next.tsx).
+                canAutoAdvance: o.hasNextEpisode && !o.isGlobalPlaylistActive && !o.isWatchPartyParticipant,
+                paused: true,
+                ended: true,
+                isPiPActive: o.isPiPActive,
+                isMiniPlayer: o.isMiniPlayer,
+                triggered: o.triggered,
+                dismissedForGood: o.dismissedForGood,
+            }) && upNextStage({ currentTime: D, duration: D, ended: true }) !== null
+            expect(endOfVideoAction(o) === "card", JSON.stringify(o)).toBe(cardRuns)
+        }
+    })
+
+    it("doesn't count down during the credits when the next episode needs a torrent pick", () => {
+        expect(upNextCountdownFor("early", false)).toBe(15)
+        expect(upNextCountdownFor("early", true)).toBeNull()
+        expect(upNextCountdownFor("end", true)).toBe(10)
+    })
+
+    it("has no card in the mini player", () => {
+        expect(upNextAllowed({ autoNextEnabled: true, canAutoAdvance: true, paused: false, ended: false, isPiPActive: false, isMiniPlayer: true, triggered: false, dismissedForGood: false })).toBe(false)
     })
 })

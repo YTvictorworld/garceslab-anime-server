@@ -107,9 +107,23 @@ export function getCompletionSaveQueue(): CompletionSaveQueue {
     return queue
 }
 
-/** Queues the "watched" save of an episode for the current profile; returns its key. */
+/** Queues the "watched" save of an episode for the current profile (`auto`: the automatic one); returns its key. */
 export function saveEpisodeCompletion(request: Omit<CompletionSaveRequest, "serverUrl" | "profileId">): string {
     return getCompletionSaveQueue().save({ ...currentCompletionScope(), ...request })
+}
+
+/**
+ * Drops the queued "watched" saves of an anime's episodes after `progress`
+ * (for the current profile), and waits for a request of theirs already sent:
+ * marking an episode unwatched goes to the server after them, so they can't
+ * mark it watched again.
+ */
+export function cancelQueuedSavesAfter(mediaId: number, progress: number): Promise<void> {
+    const scope = currentCompletionScope()
+    return getCompletionSaveQueue().cancelWhere(save => save.serverUrl === scope.serverUrl
+        && save.profileId === scope.profileId
+        && save.mediaId === mediaId
+        && save.episodeNumber > progress)
 }
 
 export function flushCompletionSaves(reason: string) {
@@ -130,12 +144,17 @@ export function CompletionSavesSync() {
         const q = getCompletionSaveQueue()
         void q.flush("page load")
         const unsubscribe = q.subscribe((save, outcome) => {
-            if (outcome === "dropped") return
+            if (outcome === "dropped" || outcome === "cancelled") return
             void qc.invalidateQueries({ queryKey: [API_ENDPOINTS.ANIME_ENTRIES.GetAnimeEntry.key, String(save.mediaId)] })
             void qc.invalidateQueries({ queryKey: [API_ENDPOINTS.ANILIST.GetAnimeCollection.key] })
             void qc.invalidateQueries({ queryKey: [API_ENDPOINTS.ANIME_COLLECTION.GetLibraryCollection.key] })
         })
         const onOnline = () => void q.flush("back online")
+        // Another tab sent or cancelled a save: forget it here too.
+        const onStorage = (e: StorageEvent) => {
+            if (e.key === STORAGE_KEY || e.key === null) q.sync()
+        }
+        window.addEventListener("storage", onStorage)
         const onHidden = () => {
             if (document.visibilityState === "hidden") void q.flush("tab hidden")
         }
@@ -144,6 +163,7 @@ export function CompletionSavesSync() {
         return () => {
             unsubscribe()
             window.removeEventListener("online", onOnline)
+            window.removeEventListener("storage", onStorage)
             document.removeEventListener("visibilitychange", onHidden)
         }
     }, [qc])

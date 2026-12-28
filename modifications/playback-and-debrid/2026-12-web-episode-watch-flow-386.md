@@ -1,7 +1,7 @@
 # The web player's episode flow follows the TV's rules (#386)
 
 Date: 2026-12
-Files: `seanime-web/src/app/(main)/_features/episode-watch/`, `seanime-web/src/app/(main)/_features/video-core/video-core.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core-playlist.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core-settings-menu.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core.atoms.ts`, `seanime-web/src/app/(main)/_features/media-core/media-core-preferences.ts`, `seanime-web/src/api/hooks/continuity.hooks.ts`, `seanime-web/src/app/(main)/entry/_containers/episode-list/`, `seanime-web/src/app/(main)/entry/_containers/torrent-stream/_components/torrent-stream-episode-section.tsx`, `seanime-web/src/app/(main)/_features/anime-library/_containers/`, `seanime-web/src/app/(main)/_features/profiles/profiles-gate.tsx`, `seanime-web/src/app/(main)/settings/_containers/server-settings.tsx`, `docs/features/web-episode-watching.md`
+Files: `seanime-web/src/app/(main)/_features/episode-watch/`, `internal/player/types.go`, `internal/modules/playback/infrastructure/videocore/`, `internal/modules/playback/infrastructure/mediacore/mediacore.go`, `seanime-web/src/app/(main)/onlinestream/_containers/onlinestream-page.tsx`, `seanime-web/src/app/(main)/mediastream/page.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core-events.ts`, `seanime-web/src/app/(main)/_features/video-core/video-core.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core-playlist.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core-settings-menu.tsx`, `seanime-web/src/app/(main)/_features/video-core/video-core.atoms.ts`, `seanime-web/src/app/(main)/_features/media-core/media-core-preferences.ts`, `seanime-web/src/api/hooks/continuity.hooks.ts`, `seanime-web/src/app/(main)/entry/_containers/episode-list/`, `seanime-web/src/app/(main)/entry/_containers/torrent-stream/_components/torrent-stream-episode-section.tsx`, `seanime-web/src/app/(main)/_features/anime-library/_containers/`, `seanime-web/src/app/(main)/_features/profiles/profiles-gate.tsx`, `seanime-web/src/app/(main)/settings/_containers/server-settings.tsx`, `docs/features/web-episode-watching.md`
 
 ## 2026-12 (episode resume, watched rules, eye, Skip filler, Up next, #386)
 
@@ -19,6 +19,13 @@ Files: `seanime-web/src/app/(main)/_features/episode-watch/`, `seanime-web/src/a
   leaving the episode, tab hidden, back online, next page load as the same profile). Tests in
   `mark-watched.test.ts` and `completion-save-queue.test.ts` (including the unmark that must not
   be overtaken by a save in flight).
+- **A completion that keeps the progress** (`internal/player/types.go`, `videocore/types.go`,
+  `videocore/videocore.go`, `videocore/adapter.go`, `mediacore/mediacore.go`): the player's
+  "video-completed" event can carry `keepProgress` (the user unmarked the episode); the media core
+  then doesn't update the list progress, while playlists still move on. Tests
+  `TestCoordinatorKeepsProgressWhenCompletionAsksTo`, `TestVideoCompletedCarriesKeepProgress`.
+- **The automatic save never moves the progress back** (`completion-save-queue.ts`): checked
+  against the list before every send (Seanime's media core had the same guard).
 - **The watched eye and "Mark as watched and continue"** (`episode-watched-eye.tsx`,
   `video-core-episode-watch-ui.tsx`, `episode-item.tsx`, `torrent-stream-episode-section.tsx`,
   `video-core-playlist.tsx`): new; an eye on episode rows and in the player's controls, and a

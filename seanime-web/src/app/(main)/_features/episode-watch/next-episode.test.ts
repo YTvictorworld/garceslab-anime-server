@@ -1,6 +1,6 @@
 import type { EpisodeTags_Kind } from "@/api/generated/types"
 import { describe, expect, it } from "vitest"
-import { describeEpisodeSkip, lastAiredEpisode, nextEpisodeOffer, planNextEpisode, upNextAiringNote } from "./next-episode"
+import { chooseNextEpisode, describeEpisodeSkip, lastAiredEpisode, nextEpisodeOffer, planNextEpisode, upNextAiringNote } from "./next-episode"
 
 const tags = (entries: Record<number, EpisodeTags_Kind>) => new Map(Object.entries(entries).map(([k, v]) => [Number(k), v]))
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
@@ -70,5 +70,38 @@ describe("the next episode of a show still airing", () => {
 
     it("plays the next downloaded file whatever the schedule says", () => {
         expect(nextEpisodeOffer({ current: 1127, listed: [1127, 1128], listedArePlayable: true, nextAiring, now })?.kind).toBe("play")
+    })
+})
+
+describe("the player's next episode from its episode list", () => {
+    // An anime whose list progress numbers are one behind the episode numbers (an episode 0 / discrepancy).
+    const episodes = [
+        { progressNumber: 1, episodeNumber: 2, type: "main" },
+        { progressNumber: 2, episodeNumber: 3, type: "main" },
+        { progressNumber: 3, episodeNumber: 4, type: "main" },
+        { progressNumber: 4, episodeNumber: 5, type: "main" },
+        { progressNumber: 0, episodeNumber: 1, type: "special" },
+    ]
+    const now = 1_766_000_000
+    const options = { episodes, current: 1, skipFiller: true, listedArePlayable: true, now }
+
+    it("moves the tags from episode numbers to progress numbers", () => {
+        // Episodes 3 and 4 (progress 2 and 3) are filler.
+        const choice = chooseNextEpisode({ ...options, tagsByEpisode: tags({ 3: "filler", 4: "filler" }) })
+        expect(choice.nextEpisode).toBe(episodes[3])
+        expect(choice.nextEpisodeSkip).toEqual({ from: 2, to: 3, kinds: "filler" })
+    })
+
+    it("ignores the tags of specials and plays the next one without skipping when off", () => {
+        expect(chooseNextEpisode({ ...options, tagsByEpisode: tags({ 1: "filler" }) }).nextEpisode).toBe(episodes[1])
+        expect(chooseNextEpisode({ ...options, skipFiller: false, tagsByEpisode: tags({ 3: "filler" }) }).nextEpisode).toBe(episodes[1])
+    })
+
+    it("has no next episode but says when it airs for a show still airing", () => {
+        const choice = chooseNextEpisode({ ...options, current: 4, listedArePlayable: false, tagsByEpisode: null, nextAiring: { episode: 5, airingAt: now + 60 } })
+        expect(choice.nextEpisode).toBeNull()
+        expect(choice.nextEpisodeAiring).toEqual({ episodeNumber: 5, airingAt: now + 60 })
+        // Once it has aired (the player asks again at that time) there is nothing to wait for.
+        expect(chooseNextEpisode({ ...options, current: 4, listedArePlayable: false, tagsByEpisode: null, nextAiring: { episode: 5, airingAt: now + 60 }, now: now + 61 }).nextEpisodeAiring).toBeNull()
     })
 })

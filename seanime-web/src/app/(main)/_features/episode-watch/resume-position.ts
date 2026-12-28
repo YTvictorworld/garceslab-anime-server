@@ -133,3 +133,13 @@ export function getSavedEpisodeMinutesLeft(
 
 /** How long the player waits for an episode's own positions before resuming from the watch history alone. */
 export const EPISODE_POSITIONS_WAIT_MS = 1500
+
+/**
+ * Milliseconds the resume decision still waits for the episode's own
+ * positions: 0 to decide now (they arrived, aren't being asked for, or the
+ * wait is over: the watch history alone decides then).
+ */
+export function episodePositionsWaitMs(loading: boolean, waitedMs: number, maxMs = EPISODE_POSITIONS_WAIT_MS): number {
+    if (!loading) return 0
+    return Math.max(0, maxMs - Math.max(0, waitedMs))
+}

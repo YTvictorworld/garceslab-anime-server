@@ -712,15 +712,17 @@ export function OnlinestreamPage({ animeEntry, animeEntryLoading, hideBackButton
         }
     }
 
-    const goToNextEpisode = useLatestFunction(() => {
+    const goToNextEpisode = useLatestFunction((target?: number) => {
         if (currentEpisodeNumber === null) return
         if (currentPlaylist) {
             playPlaylistEpisode("next", true)
             return
         }
+        // Garceslab Anime: the episode the player chose (Skip filler and recaps), else the one after.
+        const next = target && target > currentEpisodeNumber ? target : currentEpisodeNumber + 1
         // check if the episode exists
-        if (episodes?.find(e => e.number === currentEpisodeNumber + 1)) {
-            setSelectedEpisodeNumber(currentEpisodeNumber + 1)
+        if (episodes?.find(e => e.number === next)) {
+            setSelectedEpisodeNumber(next)
         }
     })
 
@@ -738,11 +740,11 @@ export function OnlinestreamPage({ animeEntry, animeEntryLoading, hideBackButton
         }
     })
 
-    const handlePlayEpisode = useLatestFunction((which: "next" | "previous") => {
+    const handlePlayEpisode = useLatestFunction((which: "next" | "previous", episode?: { episodeNumber: number }) => {
         setUrl(null)
         React.startTransition(() => {
             if (which === "next") {
-                goToNextEpisode()
+                goToNextEpisode(episode?.episodeNumber)
             } else {
                 goToPreviousEpisode()
             }

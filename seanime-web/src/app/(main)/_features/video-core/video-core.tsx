@@ -1,7 +1,9 @@
 import { getServerBaseUrl } from "@/api/client/server-url"
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
+import type { Anime_Episode } from "@/api/generated/types"
 import { useHandleCurrentMediaContinuity } from "@/api/hooks/continuity.hooks"
-import { useVideoCoreEpisodeWatch, vc_episodeWatch } from "@/app/(main)/_features/episode-watch/use-video-core-episode-watch"
+import { endOfVideoAction } from "@/app/(main)/_features/episode-watch/up-next"
+import { useVideoCoreEpisodeWatch, vc_episodeWatch, vc_upNextRun } from "@/app/(main)/_features/episode-watch/use-video-core-episode-watch"
 import { VideoCoreMarkWatchedPrompt, vc_markWatchedPrompt } from "@/app/(main)/_features/episode-watch/video-core-episode-watch-ui"
 import { VideoCoreUpNext } from "@/app/(main)/_features/episode-watch/video-core-up-next"
 import { useDirectstreamConvertSubs } from "@/api/hooks/directstream.hooks"
@@ -271,6 +273,7 @@ export function VideoCoreProvider(props: { id: string, children: React.ReactNode
                 vc_isMobile,
                 vc_swipeSeekTime,
                 vc_episodeWatch,
+                vc_upNextRun,
                 vc_markWatchedPrompt,
             ]}
         >
@@ -633,7 +636,7 @@ export interface VideoCoreProps {
     onVideoSourceChange?: ((source: VideoCore_VideoSource) => void) | undefined
     hlsPreferredQuality?: string
     onHlsQualityChange?: (quality: string) => void
-    onPlayEpisode?: (which: "previous" | "next") => void
+    onPlayEpisode?: (which: "previous" | "next", episode?: Anime_Episode) => void
     inlineClassName?: string
     onHlsMediaDetached?: () => void
     onHlsFatalError?: (error: ErrorData) => void
@@ -1324,28 +1327,40 @@ export function VideoCore(props: VideoCoreProps) {
 
         // Video completed event. Garceslab Anime: at the start of the ending credits or 85 %,
         // whichever comes first (was 80 %); the "watched" save itself is useVideoCoreEpisodeWatch's.
-        if (episodeWatch.onTimeUpdate(v.currentTime, v.duration) && !videoCompletedRef.current) {
+        // Once per loaded source (videoCompletedRef resets with the metadata). Sent even after an unmark
+        // (global playlists move on with it), then with keepProgress so the server doesn't mark it again.
+        const completion = episodeWatch.onTimeUpdate(v.currentTime, v.duration)
+        if (completion.reached && !videoCompletedRef.current) {
             videoCompletedRef.current = true
             onCompleted?.()
-            dispatchVideoCompletedEvent()
+            dispatchVideoCompletedEvent(completion.keepProgress)
+            episodeWatch.onCompletedReported(completion.keepProgress)
         }
     }
 
-    const { playEpisode, isGlobalPlaylistActive } = useVideoCorePlaylist()
+    const { playEpisode, isGlobalPlaylistActive, playlistState } = useVideoCorePlaylist()
+    const isPipActive = useAtomValue(vc_pip)
+    const upNextRun = useAtomValue(vc_upNextRun)
     const handleEnded = (e: React.SyntheticEvent<HTMLVideoElement>) => {
         log.info("Video ended")
         subtitleManager?.pgsRenderer?.stop()
         onEnded?.()
-        if (autoNext && !isWatchPartyParticipant) {
-            if (props.id === "native-player" && isGlobalPlaylistActive) {
-                log.info("Skipping frontend auto next for native global playlist")
-                return
-            }
-            // Garceslab Anime: the Up next card plays the next episode (its countdown runs at the end too).
-            if (!isGlobalPlaylistActive) return
-            // videoRef?.current?.pause()
-            playEpisode("next")
-        }
+        // Garceslab Anime: the Up next card plays the next episode when it can run (its countdown runs
+        // at the end too); otherwise (picture in picture, mini player...) it plays at once, as before.
+        const runOfThisEpisode = upNextRun.playbackId === (state.playbackInfo?.id ?? null)
+        const action = endOfVideoAction({
+            autoNextEnabled: autoNext,
+            isWatchPartyParticipant,
+            isGlobalPlaylistActive,
+            isNativePlayer: props.id === "native-player",
+            hasNextEpisode: !!playlistState?.nextEpisode,
+            isPiPActive: isPipActive,
+            isMiniPlayer,
+            triggered: runOfThisEpisode && upNextRun.triggered,
+            dismissedForGood: runOfThisEpisode && upNextRun.dismissedForGood,
+        })
+        log.info("End of video", action)
+        if (action === "play-now") playEpisode("next")
     }
 
     const [debouncedMenuOpen, setDebouncedMenuOpen] = React.useState(false)

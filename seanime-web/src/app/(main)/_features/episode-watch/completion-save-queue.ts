@@ -7,6 +7,14 @@
  * kept in this browser. One episode of one profile is one entry, and an entry
  * has at most one request in flight, so an episode is saved once.
  *
+ * Several tabs share the stored queue: every change re-reads it and writes
+ * only its own entry (an entry another tab sent or cancelled is never written
+ * back), and `sync` drops what another tab removed.
+ *
+ * An automatic save (playback reached the credits or 85 %) is checked against
+ * the list before every send and dropped when the list already has the
+ * episode, so a rewatch of an earlier episode never moves the progress back.
+ *
  * The same rules as the TV app's queue. Free of React and the browser so it
  * can be unit tested; completion-save.ts wires it to localStorage, the server
  * and the profile session (docs/features/web-episode-watching.md).
@@ -23,6 +31,8 @@ export type CompletionSaveRequest = CompletionSaveScope & {
     malId?: number
     episodeNumber: number
     totalEpisodes: number
+    /** The automatic save (not "Mark as watched and continue"): never sent when the list already has the episode. */
+    auto?: boolean
 }
 
 export type PendingCompletionSave = CompletionSaveRequest & {
@@ -34,7 +44,7 @@ export type PendingCompletionSave = CompletionSaveRequest & {
     lastError?: string
 }
 
-export type CompletionSaveOutcome = "saved" | "already-watched" | "dropped"
+export type CompletionSaveOutcome = "saved" | "already-watched" | "dropped" | "cancelled"
 
 export type CompletionSaveError = { status?: number, message: string }
 
@@ -47,9 +57,10 @@ export type CompletionSaveDeps = {
     /** Online, on the same server and with the same profile selected. */
     canSend: (save: PendingCompletionSave) => boolean
     /**
-     * For a save from an earlier page load: whether the profile's list already
-     * has the episode (watched since, maybe on another device), so the save
-     * would only move the progress back.
+     * Whether the profile's list already has the episode, so the save would
+     * only move the progress back: asked before every send of an automatic
+     * save, and before the first send of a save from an earlier page load
+     * (watched since, maybe on another device).
      */
     alreadyWatched?: (save: PendingCompletionSave) => Promise<boolean>
     now: () => number
@@ -100,6 +111,7 @@ function isEntry(value: unknown): value is PendingCompletionSave {
         && typeof v.totalEpisodes === "number"
         && typeof v.createdAt === "number"
         && typeof v.attempts === "number"
+        && (v.auto === undefined || typeof v.auto === "boolean")
 }
 
 export function parseCompletionQueue(json: string | null | undefined): PendingCompletionSave[] {
@@ -117,6 +129,10 @@ export function parseCompletionQueue(json: string | null | undefined): PendingCo
 export type CompletionSaveQueue = {
     /** Queues the save and sends it now if it can be sent. Returns its key. */
     save: (request: CompletionSaveRequest) => string
+    /** Drops every queued save (stored by any tab) that matches, like `cancel` (the episode-row eye unmarking). */
+    cancelWhere: (match: (save: PendingCompletionSave) => boolean) => Promise<void>
+    /** Another tab changed the stored queue: forgets the saves it sent or cancelled. */
+    sync: () => void
     /** Sends every queued save that can be sent now (leaving the episode, page load, back online). */
     flush: (reason: string) => Promise<void>
     isPending: (key: string) => boolean
@@ -141,26 +157,40 @@ export function createCompletionSaveQueue(deps: CompletionSaveDeps): CompletionS
     const listeners = new Set<(save: PendingCompletionSave, outcome: CompletionSaveOutcome) => void>()
     let loaded = false
 
-    function persist() {
-        const list = Array.from(entries.values()).map(({ key: _key, ...rest }) => rest)
-        deps.persist(JSON.stringify(list))
+    /** Re-reads the stored queue (other tabs write it too) and changes only the given entries. */
+    function writeStored(change: (stored: Map<string, PendingCompletionSave>) => void) {
+        const stored = new Map(parseCompletionQueue(deps.load()).map(entry => [entry.key, entry]))
+        change(stored)
+        deps.persist(JSON.stringify(Array.from(stored.values()).map(({ key: _key, ...rest }) => rest)))
+    }
+
+    function storeEntry(entry: PendingCompletionSave) {
+        writeStored(stored => {
+            stored.set(entry.key, { ...entry })
+        })
+    }
+
+    function dropStored(...keys: string[]) {
+        writeStored(stored => {
+            for (const key of keys) stored.delete(key)
+        })
     }
 
     function ensureLoaded() {
         if (loaded) return
         loaded = true
         const now = deps.now()
-        let pruned = false
+        const pruned: string[] = []
         for (const entry of parseCompletionQueue(deps.load())) {
             if (now - entry.createdAt > COMPLETION_MAX_AGE_MS || entry.attempts >= COMPLETION_MAX_ATTEMPTS) {
                 log("warning", `Gave up the save of episode ${entry.episodeNumber} of ${entry.mediaId} (${entry.attempts} attempts)`)
-                pruned = true
+                pruned.push(entry.key)
                 continue
             }
             entries.set(entry.key, entry)
             restored.add(entry.key)
         }
-        if (pruned) persist()
+        if (pruned.length) dropStored(...pruned)
     }
 
     function clearTimerFor(key: string) {
@@ -176,7 +206,11 @@ export function createCompletionSaveQueue(deps: CompletionSaveDeps): CompletionS
         entries.delete(entry.key)
         restored.delete(entry.key)
         failuresThisRun.delete(entry.key)
-        persist()
+        dropStored(entry.key)
+        notify(entry, outcome)
+    }
+
+    function notify(entry: PendingCompletionSave, outcome: CompletionSaveOutcome) {
         for (const listener of Array.from(listeners)) listener(entry, outcome)
     }
 
@@ -198,9 +232,9 @@ export function createCompletionSaveQueue(deps: CompletionSaveDeps): CompletionS
 
     async function run(entry: PendingCompletionSave) {
         entry.attempts += 1
-        persist()
+        storeEntry(entry)
         try {
-            if (restored.has(entry.key) && deps.alreadyWatched && await deps.alreadyWatched(entry)) {
+            if ((entry.auto || restored.has(entry.key)) && deps.alreadyWatched && await deps.alreadyWatched(entry)) {
                 if (cancelled(entry)) return
                 log("info", `Episode ${entry.episodeNumber} of ${entry.mediaId} is already watched, dropped the queued save`)
                 finish(entry, "already-watched")
@@ -221,11 +255,26 @@ export function createCompletionSaveQueue(deps: CompletionSaveDeps): CompletionS
                 return
             }
             entry.lastError = message
-            persist()
+            storeEntry(entry)
             failuresThisRun.set(entry.key, (failuresThisRun.get(entry.key) ?? 0) + 1)
             log("warning", `Saving episode ${entry.episodeNumber} of ${entry.mediaId} failed (attempt ${entry.attempts}): ${message}`)
             scheduleRetry(entry)
         }
+    }
+
+    async function cancelKey(key: string): Promise<void> {
+        const running = inFlight.get(key)
+        const entry = entries.get(key)
+        if (entry) {
+            entries.delete(key)
+            clearTimerFor(key)
+            restored.delete(key)
+            failuresThisRun.delete(key)
+            log("info", `Dropped the queued save ${key.split("|").slice(-2).join(" / ")} (marked unwatched)`)
+        }
+        dropStored(key)
+        if (entry) notify(entry, "cancelled")
+        if (running) await running
     }
 
     function attempt(key: string): Promise<void> {
@@ -251,10 +300,13 @@ export function createCompletionSaveQueue(deps: CompletionSaveDeps): CompletionS
                 // Already queued: newer details, still one entry.
                 existing.malId = request.malId ?? existing.malId
                 existing.totalEpisodes = request.totalEpisodes || existing.totalEpisodes
-                persist()
+                // An explicit save of the episode isn't checked against the list any more.
+                if (!request.auto) existing.auto = false
+                storeEntry(existing)
             } else {
-                entries.set(key, { ...request, key, createdAt: deps.now(), attempts: 0 })
-                persist()
+                const entry = { ...request, key, createdAt: deps.now(), attempts: 0 }
+                entries.set(key, entry)
+                storeEntry(entry)
             }
             // A save waiting for its backoff keeps waiting; a new one goes now.
             if (!timers.has(key)) void attempt(key)
@@ -270,17 +322,30 @@ export function createCompletionSaveQueue(deps: CompletionSaveDeps): CompletionS
             ensureLoaded()
             return entries.has(key)
         },
-        async cancel(key) {
+        cancel(key) {
             ensureLoaded()
-            const running = inFlight.get(key)
-            if (entries.delete(key)) {
+            return cancelKey(key)
+        },
+        async cancelWhere(match) {
+            ensureLoaded()
+            const keys = new Set(Array.from(entries.values()).filter(match).map(entry => entry.key))
+            // Saves another tab stored (it forgets them on its next sync).
+            for (const entry of parseCompletionQueue(deps.load())) {
+                if (match(entry)) keys.add(entry.key)
+            }
+            await Promise.all(Array.from(keys).map(cancelKey))
+        },
+        sync() {
+            ensureLoaded()
+            const stored = new Set(parseCompletionQueue(deps.load()).map(entry => entry.key))
+            for (const key of Array.from(entries.keys())) {
+                if (stored.has(key) || inFlight.has(key)) continue
+                // Sent or cancelled by another tab.
+                entries.delete(key)
                 clearTimerFor(key)
                 restored.delete(key)
                 failuresThisRun.delete(key)
-                persist()
-                log("info", `Dropped the queued save ${key.split("|").slice(-2).join(" / ")} (marked unwatched)`)
             }
-            if (running) await running
         },
         pending() {
             ensureLoaded()
