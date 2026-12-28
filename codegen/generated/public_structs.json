@@ -80184,6 +80184,17 @@
     "package": "modules/profiles/contracts/settings",
     "fields": [
       {
+        "name": "Shared",
+        "jsonName": "shared",
+        "goType": "SharedPlayerPrefs",
+        "typescriptType": "SharedPlayerPrefs",
+        "usedTypescriptType": "SharedPlayerPrefs",
+        "usedStructName": "modules/profiles/contracts/settings.SharedPlayerPrefs",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "TV",
         "jsonName": "tv",
         "goType": "TVPlayerPrefs",
@@ -80216,7 +80227,9 @@
       }
     ],
     "comments": [
-      " PlayerPrefs is profile_settings.value.player."
+      " PlayerPrefs is profile_settings.value.player.",
+      " Shared: the settings the TV and the web share (#393, player_shared.go); the TV section always",
+      " carries a copy of them for the TV apps that read only `tv`."
     ]
   },
   {
@@ -80233,6 +80246,59 @@
       "usedStructName": "json.RawMessage"
     },
     "comments": null
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/settings/player_shared.go",
+    "filename": "player_shared.go",
+    "name": "SharedPlayerPrefs",
+    "formattedName": "SharedPlayerPrefs",
+    "package": "modules/profiles/contracts/settings",
+    "fields": [
+      {
+        "name": "PreferredSubtitleLanguages",
+        "jsonName": "preferredSubtitleLanguages",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PreferredAudioLanguages",
+        "jsonName": "preferredAudioLanguages",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SkipFillerEpisodes",
+        "jsonName": "skipFillerEpisodes",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "TimeZone",
+        "jsonName": "timeZone",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " SharedPlayerPrefs are the player preferences of a profile that apply on the TV and the web.",
+      " Every field is optional: nil = not saved yet (the device's own value or default). The names and",
+      " formats are the TV's: PreferredSubtitleLanguages and PreferredAudioLanguages are comma-separated",
+      " language lists in order of preference (\"es-419,spa,es,eng\"); SkipFillerEpisodes makes \"next",
+      " episode\" jump over filler and recap episodes; TimeZone is an IANA name (\"America/Santo_Domingo\")",
+      " or \"\" for automatic, the device's own zone."
+    ]
   },
   {
     "filepath": "../internal/modules/profiles/contracts/settings/settings.go",

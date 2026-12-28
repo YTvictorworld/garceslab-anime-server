@@ -46,6 +46,7 @@ import type {
     Report_Screenshot,
     Report_WebSocketLog,
     RunPlaygroundCodeParams,
+    SharedPlayerPrefs,
     SubTranslate_GlossaryEntry,
     TVPlayerPrefs,
     Torrentstream_PlaybackType,
@@ -2099,6 +2100,7 @@ export type EditMyListEntry_Variables = {
  * Route updates the current profile's player preferences.
  */
 export type PatchMyPlayerPrefs_Variables = {
+    shared?: SharedPlayerPrefs
     tv?: TVPlayerPrefs
     web?: WebPlayerPrefs
 }

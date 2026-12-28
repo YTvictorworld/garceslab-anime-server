@@ -2,6 +2,7 @@ import { VideoCore_PlaybackType, VideoCore_VideoPlaybackInfo, VideoCore_VideoSou
 import { atom } from "jotai"
 import { atomWithStorage } from "jotai/utils"
 import { mediaCorePreferencesAtom } from "@/app/(main)/_features/media-core/media-core-preferences"
+import { playerSettingsStorage } from "@/lib/storage/other-tabs"
 import {
     migrateSubtitleDefault,
     VC_DEFAULT_SUBTITLE_LANGUAGES,
@@ -78,9 +79,10 @@ export const vc_initialSettings: VideoCoreSettings = {
 }
 
 // Wrapped atom for backward compatibility
+// Garceslab Anime (#390): with a profile in this tab, other tabs' changes are not followed.
 export const vc_settingsRaw = atomWithStorage<Partial<VideoCoreSettings>>("sea-video-core-settings",
     vc_initialSettings,
-    undefined,
+    playerSettingsStorage<Partial<VideoCoreSettings>>(),
     { getOnInit: true })
 
 export const vc_settings = atom(

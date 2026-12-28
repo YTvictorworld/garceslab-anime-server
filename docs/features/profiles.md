@@ -47,14 +47,89 @@ in Recent changes). The server password protects the server.
   **favourites**, **custom lists** and locally computed **stats**.
 - "Continue watching", watch history and resume positions.
 - Settings and theme, auto-select profile, and **player preferences**
-  (`GET/PATCH /api/v1/profiles/me/player-prefs`): the TV's audio and subtitle languages,
-  subtitle size, autoplay, next episode, skipping, "Skip filler and recaps", the TV's **time
-  zone** (`tv.timeZone`: the IANA name the Schedule and airing times use, e.g.
-  `America/Santo_Domingo`, or `""` for "Automatic", the TV's own zone; the server only checks
-  that it looks like a zone name, the TV checks that it knows it), and the web player's own
-  section, with the web's own **time zone** (`web.timeZone`, same format; see
-  [Web: seasons row, time zone and live refresh](web-seasons-and-time-zone.md)). The server stores them as the apps send them and has no defaults of its own: a
-  missing value means the app's default.
+  (`GET/PATCH /api/v1/profiles/me/player-prefs`): the settings the TV and the web **share**
+  (subtitle and audio languages, "Skip filler and recaps", time zone; see
+  [Shared player preferences](#shared-player-preferences)), the TV's own section (subtitle
+  size, autoplay, next episode, skipping...) and the web player's own section (subtitle styles,
+  volume, speed...; see [Web: seasons row, time zone and live refresh](web-seasons-and-time-zone.md)).
+  The server stores them as the apps send them and has no defaults of its own: a missing value
+  means the app's default.
+
+### Shared player preferences
+
+Four player settings are kept **once per profile** and apply on the TV and the web: change the
+subtitle language on the TV and the web player uses it too (#393). Everything else (subtitle
+size and style, volume, speed, quality...) stays per device.
+
+They are the `shared` section of `GET/PATCH /api/v1/profiles/me/player-prefs`. Every field is
+optional (missing = not saved yet: the device keeps its own value or default):
+
+```json
+{
+  "shared": {
+    "preferredSubtitleLanguages": "es-419,spa,es,eng",
+    "preferredAudioLanguages": "jpn,jp,jap,japanese",
+    "skipFillerEpisodes": true,
+    "timeZone": "America/Santo_Domingo"
+  },
+  "tv": { "...": "the TV's own settings, plus a copy of the four above" },
+  "web": { "videoCore": {}, "mediaCore": {} },
+  "updatedAt": 1798000000
+}
+```
+
+| Field | Type | Meaning |
+|---|---|---|
+| `preferredSubtitleLanguages` | string, up to 200 characters | Subtitle languages in order of preference, comma-separated (`es-419,spa,es,eng`) |
+| `preferredAudioLanguages` | string, up to 200 characters | Audio languages in order of preference, comma-separated |
+| `skipFillerEpisodes` | boolean | "Next episode" jumps over filler and recap episodes ([Episode tags](episode-tags.md)) |
+| `timeZone` | string | IANA name (`America/Santo_Domingo`), or `""` for Automatic (the device's own zone); the server only checks the shape |
+
+The names are the TV's. In the web player they are the video core's `preferredSubtitleLanguage`
+and `preferredAudioLanguage`, the media core's `skipFillerEpisodes` and the Time zone setting.
+
+- **Writing:** `PATCH {"shared": {...}}` changes the fields sent; the others stay. Any other
+  field in `shared` is refused (400). `"shared": null` clears the four settings everywhere
+  (also the device copies below), so each device goes back to its default.
+- **Reading:** the subtitle-aware auto-select and the subtitle translation use the shared
+  languages, so a profile that only set them on the web gets them too.
+
+**Profiles saved before the shared section.** Nobody loses settings: when a field is missing from
+`shared`, the server takes it from the device sections, the TV's copy first, then the web's
+(`web.videoCore.preferredSubtitleLanguage`, `web.videoCore.preferredAudioLanguage`,
+`web.mediaCore.skipFillerEpisodes`, `web.timeZone`). The stored data has no time per device to
+tell which one changed last, and the TV's copy is the one the server's auto-select and
+translation used until now, so they keep doing what they did. Reading never writes; the next
+save stores the values worked out this way.
+
+**TV apps written before the shared section** read and write only `tv`, so during the move:
+
+- the `tv` section always carries a copy of the four shared values (also when the profile had
+  no `tv` section yet), so such an app shows the values set on the web;
+- a value it writes in `tv` changes the shared value when it differs from it (the TV sends only
+  what changed; the same value changes nothing);
+- in one request, `shared` wins over `tv`, and `tv` over `web`.
+
+**Web pages opened before the update** (a tab not reloaded yet) save `web.videoCore` and
+`web.mediaCore` as whole objects, with their old copy of the languages and "skip filler" inside.
+Those count only when the saved web copy has that field and the value differs from it: such a
+tab changing the subtitle size resends its old language unchanged, and must not undo a change
+made on the TV. Its `web.timeZone` is sent only when changed, so it always counts. The current
+web page reads and writes `shared` and leaves the four fields out of what it saves in `web`.
+
+Code: `internal/modules/profiles/contracts/settings/player_shared.go` (tests in
+`player_shared_test.go`), the web side in
+`seanime-web/src/app/(main)/_features/profiles/profile-shared-prefs.ts` and
+`profile-player-prefs-sync.tsx`.
+
+### One profile per tab on the web
+
+Profiles are chosen per browser tab. The web player's settings are kept in the browser's
+localStorage, which is one for all the tabs, and Seanime makes every tab follow the changes made
+in another. With profiles on, a tab on a profile no longer follows other tabs' player settings
+(#390): otherwise a change in a tab on profile A reached a tab on profile B, which saved it into
+B's profile (and, for the shared settings, onto B's TV). Without profiles the tabs stay in step,
+as in Seanime. Code: `seanime-web/src/lib/storage/other-tabs.ts` (tests in `other-tabs.test.ts`).
 
 ### Default subtitle languages: Spanish first
 
@@ -69,9 +144,9 @@ default** (same list, ignoring case and spaces) is treated as never customised a
 the new default **once**:
 
 - **Per profile:** when the profile is entered in the web interface. Only the subtitle
-  languages change, and a marker (`subtitleDefaultVersion: 2`) is saved with them in the
-  profile's `web.videoCore` through the normal player-prefs sync. After that, an English list
-  chosen by hand stays.
+  languages change (in `shared.preferredSubtitleLanguages` since #393, so the TV gets them too),
+  and a marker (`subtitleDefaultVersion: 2`) is saved in the profile's `web.videoCore` through
+  the normal player-prefs sync. After that, an English list chosen by hand stays.
 - **Per browser (no profile sync):** the browser's settings read the same way, and they are
   saved with the marker the next time the player settings are saved.
 - Any other value (`en,eng`, `jpn`, `spa,es`...) is never touched; it only gets the marker.

@@ -135,8 +135,10 @@ the plain next episode when the anime ends on filler, or when the episode to lan
 downloaded (library files). It applies everywhere the player plays "next": library files, torrent
 and debrid streaming (a batch torrent plays the file of that episode) and online streaming (when
 the provider doesn't list the chosen episode, the one after the current one plays). The
-setting is saved with the profile's web player preferences
-(`web.mediaCore.skipFillerEpisodes`, like Auto Next), so it follows the profile to other browsers.
+setting is one of the player settings the TV and the web share (`shared.skipFillerEpisodes`, see
+[Shared player preferences](profiles.md#shared-player-preferences)): it follows the profile to
+other browsers and to the TV's "Skip filler and recaps". (Before #393 it was saved in
+`web.mediaCore.skipFillerEpisodes`; a profile saved then keeps it.)
 
 The Up next card says what it skips: "Skipping filler episodes 64–109".
 

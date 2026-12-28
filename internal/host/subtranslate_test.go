@@ -109,6 +109,27 @@ func TestSubtranslatePrefsReadTheProfilesTVPrefs(t *testing.T) {
 	assert.Error(t, err)
 }
 
+// The subtitle languages are shared by the TV and the web (#393): the shared value wins, and a
+// profile that only set them on the web (before the shared section) gets them too.
+func TestSubtranslatePrefsUseTheSharedSubtitleLanguages(t *testing.T) {
+	store := &fakePlayerPrefs{prefs: &settings.PlayerPrefs{
+		Shared: &settings.SharedPlayerPrefs{PreferredSubtitleLanguages: ptr("es-419")},
+		TV:     &settings.TVPlayerPrefs{PreferredSubtitleLanguages: ptr("eng"), IgnoredSubtitleLabels: ptr("signs")},
+	}}
+	v, err := subtranslatePrefs{store: store}.Prefs(context.Background(), 4)
+	require.NoError(t, err)
+	assert.Equal(t, "es-419", v.SubtitleLanguages)
+	assert.Equal(t, "signs", v.IgnoredLabels)
+	assert.Equal(t, "eng", *store.prefs.TV.PreferredSubtitleLanguages, "the store's value is not changed")
+
+	store = &fakePlayerPrefs{prefs: &settings.PlayerPrefs{Web: &settings.WebPlayerPrefs{
+		VideoCore: []byte(`{"preferredSubtitleLanguage": "spa,es"}`),
+	}}}
+	v, err = subtranslatePrefs{store: store}.Prefs(context.Background(), 4)
+	require.NoError(t, err)
+	assert.Equal(t, subtranslate.PrefsValues{SubtitleLanguages: "spa,es"}, v)
+}
+
 // seriesPlatform answers one anime and its characters; any other method panics.
 type seriesPlatform struct {
 	platform.Platform

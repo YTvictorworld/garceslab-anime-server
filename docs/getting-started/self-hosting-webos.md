@@ -151,7 +151,9 @@ profile. Each profile has its own list, "Continue watching", watch history, sett
 **player preferences**: subtitle and audio languages, subtitle size, autoplay and "next
 episode", skipping openings and endings, and so on. Player preferences follow the profile:
 change them on the TV and the next time that profile is chosen on the TV they are the same.
-The web interface keeps its own set per profile (volume, subtitle styles and languages).
+The subtitle and audio languages, "Skip filler and recaps" and the time zone are the same on
+the TV and the web; the rest (subtitle size and style, volume, speed...) is kept per device, and
+the web interface keeps its own set per profile.
 
 Manage profiles from the web interface in **Settings → Profiles**: add, rename, change the
 avatar or colour, set or remove a PIN, export and import, and restore a deleted profile from
