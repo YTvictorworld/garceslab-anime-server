@@ -226,9 +226,10 @@ func (patch PlayerPrefsPatch) Apply(cur *PlayerPrefs) (*PlayerPrefs, error) {
 			if err := strictUnmarshal(withoutRetiredTVKeys(raw), &in); err != nil {
 				return nil, fmt.Errorf("%w: player.tv: %v", ErrInvalidSetting, err)
 			}
-			// What the TV sent before (the stored section): a shared field it has no value for is
-			// its first copy of it (player_shared.go).
-			shared.tvSaved = tvShared(next.TV)
+			// Whether this is an older TV app's first copy (player_shared.go), from what the
+			// stored section had before this request.
+			shared.tvFirstCopy = !tvHasSettingsBesidesTimeZone(next.TV)
+			shared.tvFirstZone = next.TV == nil || next.TV.TimeZone == nil
 			if next.TV == nil {
 				next.TV = &TVPlayerPrefs{}
 			}

@@ -11,8 +11,9 @@ Files: `internal/modules/profiles/contracts/settings/`, `internal/modules/profil
   languages, "Skip filler and recaps" and the time zone (TV field names). A profile saved before
   gets them once from the device sections (a real choice over a current default over a previous
   one, `player_shared_defaults.go`, then the TV's copy); when read, the `tv` section carries a
-  copy for TV apps that read only `tv`; an older TV's first copy of a field only fills a missing
-  shared value; values older TV apps and old web tabs still write in their own section
+  copy for TV apps that read only `tv`; an older TV's first copy (its snapshot, sent when its
+  section has none of its settings) only fills missing shared values; a leftover private key
+  from earlier test builds (`garceslabInternal`) is ignored and never shown to clients; values older TV apps and old web tabs still write in their own section
   change the shared value when they really changed. The subtitle-aware
   auto-select (`internal/core/profiles.go`) and the subtitle translation
   (`internal/host/subtranslate.go`) read the shared languages. Tests in

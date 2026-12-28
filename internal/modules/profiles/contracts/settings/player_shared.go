@@ -15,11 +15,14 @@ package settings
 //   - `shared` sent by a client always wins.
 //   - The TV section stores only what the TV app sent; when read (Resolved) a profile that has
 //     one gets the shared values copied into it, for TV apps that read only `tv`.
-//   - Older TV apps write only `tv`. A shared field the stored TV section has no value of its own
-//     for is the TV's first copy of it (its whole snapshot, sent when the section has none of its
-//     settings, split over two requests: the time zone alone, in either order): it only fills a
-//     missing shared value, never replaces one. Any other value counts when it differs from the
-//     shared one (the TV sends only what changed).
+//   - Older TV apps write only `tv`. They send their whole snapshot (their first copy) when the
+//     section has none of their settings, split over two requests: the time zone alone, and the
+//     rest, in either order. A first copy only fills a missing shared value, never replaces one:
+//     the subtitle and audio languages and skip filler are a first copy when the stored section
+//     has no settings apart from a time zone; the time zone, when the section has none. Any other
+//     value counts when it differs from the shared one (the TV sends only what changed). The new
+//     TV app writes the four in `shared` and its other settings in `tv`, so an older TV's change
+//     on a profile it also uses counts.
 //   - Older web tabs send `videoCore`/`mediaCore` as whole objects: their copy counts only when
 //     the saved web copy has that field, still equals the shared value and the tab's value
 //     differs; invalid values are skipped. `web.timeZone` is sent only on a pick, so it counts.
@@ -125,8 +128,8 @@ func webSharedChanges(in *WebPlayerPrefs, saved, before SharedPlayerPrefs) Share
 // Resolved returns a copy of p with the shared section complete (the fields missing from it taken
 // from the device sections) and copied into the TV section. The settings store returns resolved
 // preferences already; readers that can get them from elsewhere (tests, adapters) call this.
-// What clients get: the bookkeeping is left out, and a profile without shared values has an
-// empty `shared` object (so a client can tell the server has the section).
+// A profile without shared values has an empty `shared` object, so a client can tell the server
+// has the section.
 func (p *PlayerPrefs) Resolved() *PlayerPrefs {
 	next := p.clonePrefs()
 	next.resolveShared()
@@ -228,16 +231,17 @@ type sharedPatch struct {
 	clear    bool // "shared": null
 	explicit SharedPlayerPrefs
 	tv       SharedPlayerPrefs
-	// tvSaved: the values the stored TV section had before this patch (what the TV sent
-	// before). A field it has none for is the TV app's first copy of it.
-	tvSaved SharedPlayerPrefs
-	web     SharedPlayerPrefs
+	// tvFirstCopy: an older TV app's first copy of the languages and skip filler (the stored TV
+	// section had no settings apart from a time zone); tvFirstZone: of the time zone (it had
+	// none).
+	tvFirstCopy bool
+	tvFirstZone bool
+	web         SharedPlayerPrefs
 }
 
 // apply updates p's shared values. before is the resolved shared section before the patch.
-// Precedence: `shared` > the TV's copy > the web's copy. A TV value is a first copy when the
-// stored TV section has none for that field: it only fills a missing shared value. Otherwise it
-// counts when it differs from before. The web's values are already filtered (webSharedChanges).
+// Precedence: `shared` > the TV's copy > the web's copy. A TV value that is part of a first copy
+// only fills a missing shared value; otherwise it counts when it differs from before. The web's values are already filtered (webSharedChanges).
 func (sp *sharedPatch) apply(p *PlayerPrefs, before SharedPlayerPrefs) {
 	if sp.clear {
 		// The four settings go back to each device's default: no copy is left to read them from.
@@ -245,10 +249,10 @@ func (sp *sharedPatch) apply(p *PlayerPrefs, before SharedPlayerPrefs) {
 		p.clearDeviceCopies()
 	}
 	sh := before
-	sh.PreferredSubtitleLanguages = pick(before.PreferredSubtitleLanguages, sp.explicit.PreferredSubtitleLanguages, sp.tv.PreferredSubtitleLanguages, sp.web.PreferredSubtitleLanguages, sp.tvSaved.PreferredSubtitleLanguages == nil)
-	sh.PreferredAudioLanguages = pick(before.PreferredAudioLanguages, sp.explicit.PreferredAudioLanguages, sp.tv.PreferredAudioLanguages, sp.web.PreferredAudioLanguages, sp.tvSaved.PreferredAudioLanguages == nil)
-	sh.SkipFillerEpisodes = pick(before.SkipFillerEpisodes, sp.explicit.SkipFillerEpisodes, sp.tv.SkipFillerEpisodes, sp.web.SkipFillerEpisodes, sp.tvSaved.SkipFillerEpisodes == nil)
-	sh.TimeZone = pick(before.TimeZone, sp.explicit.TimeZone, sp.tv.TimeZone, sp.web.TimeZone, sp.tvSaved.TimeZone == nil)
+	sh.PreferredSubtitleLanguages = pick(before.PreferredSubtitleLanguages, sp.explicit.PreferredSubtitleLanguages, sp.tv.PreferredSubtitleLanguages, sp.web.PreferredSubtitleLanguages, sp.tvFirstCopy)
+	sh.PreferredAudioLanguages = pick(before.PreferredAudioLanguages, sp.explicit.PreferredAudioLanguages, sp.tv.PreferredAudioLanguages, sp.web.PreferredAudioLanguages, sp.tvFirstCopy)
+	sh.SkipFillerEpisodes = pick(before.SkipFillerEpisodes, sp.explicit.SkipFillerEpisodes, sp.tv.SkipFillerEpisodes, sp.web.SkipFillerEpisodes, sp.tvFirstCopy)
+	sh.TimeZone = pick(before.TimeZone, sp.explicit.TimeZone, sp.tv.TimeZone, sp.web.TimeZone, sp.tvFirstZone)
 	p.setShared(sh)
 }
 
@@ -339,4 +343,17 @@ func withoutKeys(raw json.RawMessage, keys ...string) json.RawMessage {
 		return raw
 	}
 	return out
+}
+
+// tvHasSettingsBesidesTimeZone: the stored TV section has any of the settings TV apps send, apart
+// from the time zone (sent in a request of its own). autoTranslateSubtitles doesn't count: TV apps
+// don't send it in their snapshot.
+func tvHasSettingsBesidesTimeZone(t *TVPlayerPrefs) bool {
+	if t == nil {
+		return false
+	}
+	c := *t
+	c.TimeZone = nil
+	c.AutoTranslateSubtitles = nil
+	return c != (TVPlayerPrefs{})
 }

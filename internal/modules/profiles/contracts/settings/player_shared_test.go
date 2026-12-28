@@ -400,3 +400,26 @@ func TestSharedPlayerPrefsEmptyIsAnObject(t *testing.T) {
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"shared": {}}`, string(data))
 }
+
+// Mixed TV versions: the new TV app writes the four settings in `shared`, never in `tv`, so the
+// stored TV section has its other settings but none of those. An older TV's change of one of them
+// is a deliberate change, not a first copy. The same after "shared": null emptied the TV's copies,
+// and for the older TV's one-time subtitle default migration.
+func TestSharedPlayerPrefsMixedTVVersions(t *testing.T) {
+	cur := parsedPrefs(t, `{"shared": {"preferredSubtitleLanguages": "fra", "preferredAudioLanguages": "jpn", "skipFillerEpisodes": false}, "tv": {"speed": 1.25, "subtitleFontSize": 40}}`)
+	got := applyPatch(t, cur, `{"tv": {"preferredSubtitleLanguages": "eng"}}`)
+	assert.Equal(t, "eng", *got.Shared.PreferredSubtitleLanguages)
+	got = applyPatch(t, cur, `{"tv": {"skipFillerEpisodes": true}}`)
+	assert.True(t, *got.Shared.SkipFillerEpisodes)
+	got = applyPatch(t, cur, `{"tv": {"preferredSubtitleLanguages": "`+tvDefaultSubtitles+`"}}`)
+	assert.Equal(t, tvDefaultSubtitles, *got.Shared.PreferredSubtitleLanguages, "the subtitle default migration is saved")
+
+	cleared := applyPatch(t, parsedPrefs(t, `{"shared": {"preferredAudioLanguages": "jpn"}, "tv": {"preferredAudioLanguages": "jpn", "speed": 1}}`), `{"shared": null}`)
+	cleared = applyPatch(t, cleared, `{"shared": {"preferredAudioLanguages": "spa"}}`)
+	got = applyPatch(t, cleared, `{"tv": {"preferredAudioLanguages": "fra"}}`)
+	assert.Equal(t, "fra", *got.Shared.PreferredAudioLanguages, "after shared: null")
+
+	// The time zone keeps its own rule: a section without one gets a first copy (fill-only).
+	got = applyPatch(t, cur, `{"tv": {"timeZone": ""}}`)
+	assert.Equal(t, "", *got.Shared.TimeZone, "no shared zone: filled")
+}

@@ -129,11 +129,16 @@ that ship with this change write `shared` themselves, so these rules only cover 
   and the answer to a `PATCH`), a profile that has a `tv` section gets the four shared values
   copied into it, so such an app shows the values set on the web. A profile without one doesn't
   get one made up;
-- a shared field the stored `tv` section has **no value of its own for** is the TV's **first
-  copy** of it: its whole snapshot, sent when the section has none of its settings, split over
-  two requests (the time zone alone, in either order). A first copy only **fills** a shared value
-  the profile doesn't have; it never replaces one. So the TV's defaults never override a web
-  choice, in either order of the two requests;
+- such an app sends its whole snapshot, its **first copy**, when the section has none of its
+  settings, split over two requests: the time zone alone, and the rest, in either order. The
+  subtitle and audio languages and skip filler are a first copy when the stored `tv` section has
+  no settings apart from a time zone; the time zone is a first copy when the section has none. A
+  first copy only **fills** a shared value the profile doesn't have; it never replaces one. So
+  the TV's defaults never override a web choice, in either order of the two requests;
+- the new TV app writes the four settings in `shared` and its other settings in `tv`, so on a
+  profile used by TVs of both versions the stored `tv` section has settings but not those four:
+  an older TV's change of one of them counts (also after `"shared": null`, and for its one-time
+  subtitle default migration);
 - any other value it writes in `tv` changes the shared value when it differs from it (the TV
   sends only what changed; the same value changes nothing; a change back to a default counts);
 - in one request, `shared` wins over `tv`, and `tv` over `web`.
@@ -144,6 +149,10 @@ the next time it enters it). The same goes for the first time zone change of a T
 was saved by TV 1.0, which had no time zone: the server can't tell it from the second half of a
 split first copy, so it only fills a missing zone, and the TV's next change counts. Nothing
 stored is ever lost.
+
+Earlier test builds of this change stored a private bookkeeping key, `garceslabInternal`, with the
+player preferences. It is ignored, left out of the next save, and removed (whatever its case)
+from the profile settings answer, the profile export and a raw `player` value a client sends.
 
 **Web pages opened before the update** (a tab not reloaded yet) save `web.videoCore` and
 `web.mediaCore` as whole objects, with their old copy of the languages and "skip filler" inside.
