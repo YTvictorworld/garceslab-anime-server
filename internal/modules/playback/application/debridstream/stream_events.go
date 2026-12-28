@@ -10,6 +10,7 @@ import (
 	playback "seanime/internal/modules/playback/contracts"
 	subtranslate "seanime/internal/modules/subtranslate/contracts"
 	"seanime/internal/shared/eventbus"
+	"sync"
 	"time"
 )
 
@@ -55,25 +56,77 @@ func (r *Repository) subtitleTranslation(ctx context.Context, req subtranslate.F
 
 // sendNativeSubtitleTranslation tells the browser's player that started the stream the file's
 // translation state (in the background, bounded by nativeSubtitleStatusTimeout): with a job, the
-// player adds the translated track. Nothing is sent without the port, a client or an answer.
-func (r *Repository) sendNativeSubtitleTranslation(req subtranslate.FileRequest) {
+// player adds the translated track. The wait ends early when the stream stops (stop is closed:
+// the slot was replaced by the device's next stream or cancelled) or the repository closes; then
+// nothing is sent, and the translation module, seeing the cancelled context, doesn't make the
+// device watch this file again. Nothing is sent without the port, a client or an answer.
+func (r *Repository) sendNativeSubtitleTranslation(stop <-chan struct{}, req subtranslate.FileRequest) {
 	if req.ClientID == "" || r.subtitleStatus.Load() == nil {
 		return
 	}
+	bg := r.background()
+	if bg.ctx.Err() != nil {
+		return
+	}
+	limit := r.tune.nativeSubtitleStatusTimeout()
+	ctx, cancel := context.WithTimeout(bg.ctx, limit)
+	bg.wg.Add(1)
 	go func() {
+		defer bg.wg.Done()
+		defer cancel()
 		defer func() {
 			if recover() != nil {
 				r.logger.Warn().Msg("debridstream: Sending the subtitle translation state panicked")
 			}
 		}()
-		st := r.subtitleTranslationWithin(context.Background(), req, r.tune.nativeSubtitleStatusTimeout())
-		if st == nil {
+		go func() {
+			select {
+			case <-stop:
+				cancel()
+			case <-ctx.Done():
+			}
+		}()
+		st := r.subtitleTranslationWithin(ctx, req, limit)
+		if st == nil || ctx.Err() != nil {
 			return
 		}
 		r.wsEventManager.SendEventTo(req.ClientID, events.NativePlayerSubtitleTranslation, NativePlayerSubtitleTranslationPayload{
 			MediaId: req.MediaID, EpisodeNumber: req.Episode, SubtitleTranslation: st,
 		})
 	}()
+}
+
+// backgroundWork is the repository's background work that outlives a start (the translation
+// state of the browser's player): Close cancels it and waits for it.
+type backgroundWork struct {
+	ctx    context.Context
+	cancel context.CancelFunc
+	wg     sync.WaitGroup
+}
+
+// background returns the repository's background work (made on first use: tests build the
+// repository without NewRepository).
+func (r *Repository) background() *backgroundWork {
+	r.bgOnce.Do(func() {
+		ctx, cancel := context.WithCancel(context.Background())
+		r.bg = &backgroundWork{ctx: ctx, cancel: cancel}
+	})
+	return r.bg
+}
+
+// Close stops the repository's background work and waits for it (at most until ctx ends).
+func (r *Repository) Close(ctx context.Context) {
+	bg := r.background()
+	bg.cancel()
+	done := make(chan struct{})
+	go func() {
+		bg.wg.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-ctx.Done():
+	}
 }
 
 // subtitleTranslationWithin is subtitleTranslation with its own time limit.
@@ -108,4 +161,15 @@ func (r *Repository) publishStream(topic string, ev playback.StreamEvent) {
 		return
 	}
 	eventbus.Publish(r.bus, eventbus.NewTopic[playback.StreamEvent](topic), ev)
+}
+
+// announceSubtitleTranslation is called at the end of a successful start in a browser player: the
+// player learns the file's translation (sendNativeSubtitleTranslation), until the stream stops.
+// One call per player branch that plays in the browser.
+func (s *StreamManager) announceSubtitleTranslation(slot *streamSlot, opts *StartStreamOptions, profileID int64, file playback.StreamEvent, fileID, filePath string) {
+	s.repository.sendNativeSubtitleTranslation(slot.done(), subtranslate.FileRequest{
+		ProfileID: profileID, ClientID: opts.ClientId, Provider: file.Provider,
+		InfoHash: file.InfoHash, FileID: fileID, FilePath: filePath,
+		MediaID: opts.MediaId, Episode: opts.EpisodeNumber, Position: -1,
+	})
 }

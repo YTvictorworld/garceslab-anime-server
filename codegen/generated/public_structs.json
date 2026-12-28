@@ -65725,6 +65725,28 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "bgOnce",
+        "jsonName": "bgOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "bg",
+        "jsonName": "bg",
+        "goType": "backgroundWork",
+        "typescriptType": "DebridClient_backgroundWork",
+        "usedTypescriptType": "DebridClient_backgroundWork",
+        "usedStructName": "modules/playback/application/debridstream.backgroundWork",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -87614,6 +87636,17 @@
         "typescriptType": "Mutex",
         "usedTypescriptType": "Mutex",
         "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "tracksFlight",
+        "jsonName": "tracksFlight",
+        "goType": "singleflight.Group",
+        "typescriptType": "Group",
+        "usedTypescriptType": "Group",
+        "usedStructName": "singleflight.Group",
         "required": false,
         "public": false,
         "comments": []

@@ -3,6 +3,7 @@ package debridstream
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"sync"
 	"testing"
 	"time"
@@ -20,10 +21,14 @@ import (
 
 // startNative starts a stream of a chosen file in the built-in player of client "web".
 func startNative(t *testing.T, repo *Repository, provider *scriptedProvider, hash string) *fakePlayer {
+	return startNativeEpisode(t, repo, provider, hash, 3)
+}
+
+func startNativeEpisode(t *testing.T, repo *Repository, provider *scriptedProvider, hash string, episode int) *fakePlayer {
 	t.Helper()
 	player := &fakePlayer{}
 	repo.directStreamManager = player
-	require.NoError(t, repo.StartStream(profileCtx(5), &StartStreamOptions{MediaId: 1, EpisodeNumber: 3, AniDBEpisode: "3",
+	require.NoError(t, repo.StartStream(profileCtx(5), &StartStreamOptions{MediaId: 1, EpisodeNumber: episode, AniDBEpisode: fmt.Sprint(episode),
 		Torrent: charTorrent(hash), FileId: "7", ClientId: "web", PlaybackType: PlaybackTypeNativePlayer}))
 	waitFor(t, "the link request", func() bool { return provider.isWaiting("item-" + hash) })
 	close(provider.gate("item-" + hash))
@@ -130,6 +135,64 @@ func TestNativePlayerSlowTranslationStateIsDropped(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("the translation state call was not cancelled at the limit")
 	}
+	time.Sleep(50 * time.Millisecond)
+	assert.Empty(t, nativeTranslationEvents(ws))
+}
+
+// #385 review: episode 3's state is slow (its header is read); the device starts episode 4 before
+// it comes. Episode 3's request is cancelled (the translation module then makes the device watch
+// nothing of it) and nothing is sent for it; episode 4's state is sent.
+func TestAReplacedStreamsTranslationStateIsCancelledAndNotSent(t *testing.T) {
+	provider := newScriptedProvider()
+	repo, ws, _ := newSessionTestRepo(t, provider)
+	ep3Cancelled := make(chan struct{})
+	repo.SetSubtitleStatus(func(ctx context.Context, req subtranslate.FileRequest) subtranslate.JobStatus {
+		if req.Episode == 3 {
+			select {
+			case <-ctx.Done():
+				close(ep3Cancelled)
+			case <-time.After(10 * time.Second):
+			}
+			return subtranslate.JobStatus{State: subtranslate.StateTranslating, JobID: "ep3"}
+		}
+		return subtranslate.JobStatus{State: subtranslate.StateTranslating, JobID: "ep4"}
+	})
+
+	startNativeEpisode(t, repo, provider, "aaa", 3)
+	startNativeEpisode(t, repo, provider, "bbb", 4)
+
+	select {
+	case <-ep3Cancelled:
+	case <-time.After(5 * time.Second):
+		t.Fatal("episode 3's translation state was not cancelled when episode 4 started")
+	}
+	waitFor(t, "episode 4's state", func() bool { return len(nativeTranslationEvents(ws)) >= 1 })
+	time.Sleep(50 * time.Millisecond)
+	evs := nativeTranslationEvents(ws)
+	require.Len(t, evs, 1)
+	assert.Equal(t, 4, evs[0].payload.(NativePlayerSubtitleTranslationPayload).EpisodeNumber)
+}
+
+// The server stopping cancels a state still on its way, and Close waits for it.
+func TestClosingTheRepositoryCancelsTheTranslationState(t *testing.T) {
+	provider := newScriptedProvider()
+	repo, ws, _ := newSessionTestRepo(t, provider)
+	called := make(chan struct{})
+	var once sync.Once
+	repo.SetSubtitleStatus(func(ctx context.Context, _ subtranslate.FileRequest) subtranslate.JobStatus {
+		once.Do(func() { close(called) })
+		<-ctx.Done()
+		return subtranslate.JobStatus{State: subtranslate.StateReady, JobID: "j"}
+	})
+	startNative(t, repo, provider, "ccc")
+	<-called
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	repo.Close(ctx)
+	require.NoError(t, ctx.Err(), "Close waited for the deadline instead of the work")
+	assert.Empty(t, nativeTranslationEvents(ws))
+	// After Close nothing new starts.
+	startNative(t, repo, provider, "ddd")
 	time.Sleep(50 * time.Millisecond)
 	assert.Empty(t, nativeTranslationEvents(ws))
 }
