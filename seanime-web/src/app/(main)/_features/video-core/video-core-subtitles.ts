@@ -621,6 +621,50 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
         }
     }
 
+    /**
+     * Garceslab Anime: adds events to a track, replacing earlier versions with the same id
+     * (extraData._id): the translated track's lines replace the original shown while waiting.
+     * When the track is on screen, new events are drawn and a replaced one redraws the track.
+     */
+    async upsertSubtitleEvents(trackNumber: number, events: MKVParser_SubtitleEvent[]) {
+        const trackEventMap = this.eventTracks[trackNumber]?.events
+        if (!trackEventMap) return
+        let replaced = false
+        const added: CachedEvent[] = []
+        for (const event of events) {
+            const key = this.__eventMapKey(event)
+            const had = trackEventMap.has(key)
+            const cachedEntry: CachedEvent = { event, assEvent: this._createAssEvent(event, trackEventMap.size) }
+            trackEventMap.set(key, cachedEntry)
+            if (had) replaced = true
+            else added.push(cachedEntry)
+        }
+        if (trackNumber !== this.currentTrackNumber || !this.libassRenderer) return
+        if (replaced) {
+            await this._reloadCurrentTrack()
+            return
+        }
+        for (const cachedEntry of added) {
+            if (this.shouldTranslate) {
+                if (cachedEntry.translatedAssEvent) this.libassRenderer.renderer.createEvent(cachedEntry.translatedAssEvent)
+                else this._fetchEventTranslationIfNeeded(cachedEntry)
+            } else {
+                this.libassRenderer.renderer.createEvent(cachedEntry.assEvent)
+            }
+        }
+    }
+
+    /** Garceslab Anime: a track's name in the subtitle list changed (the translation's percentage). */
+    setTrackLabel(trackNumber: number, label: string) {
+        const track = this.eventTracks[trackNumber]
+        if (!track || track.info.name === label) return
+        track.info = { ...track.info, name: label }
+        const tracks = this._getTracks()
+        const event: SubtitleManagerTracksLoadedEvent = new CustomEvent("tracksloaded", { detail: { tracks } })
+        this.dispatchEvent(event)
+        this._onTracksLoaded?.(tracks)
+    }
+
     private _getTracks(): NormalizedTrackInfo[] {
         const eventTracks = Object.values(this.eventTracks).map(t => <NormalizedTrackInfo>({
             type: "event",
@@ -700,14 +744,18 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
         this._onTracksLoaded?.(tracks)
     }
 
-    async addEventTrack(track: MKVParser_TrackInfo) {
+    // Garceslab Anime: { select: false } adds the track without switching to it (the server's
+    // translated track, native-player-translation.ts).
+    async addEventTrack(track: MKVParser_TrackInfo, options?: { select?: boolean }) {
         subtitleLog.info("Subtitle track added", track)
         this._addEventTrack(track)
         this._storeEventTrackStyles()
-        // Select the track
-        await this.selectTrack(track.number)
-        this.libassRenderer?.resize?.()
-        this.pgsRenderer?.resize()
+        if (options?.select !== false) {
+            // Select the track
+            await this.selectTrack(track.number)
+            this.libassRenderer?.resize?.()
+            this.pgsRenderer?.resize()
+        }
 
         const tracks = this._getTracks()
         const normalizedTrack = tracks.find(t => t.number === track.number)
@@ -923,8 +971,8 @@ Style: Default, Roboto Medium,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0
 
     // Stores the styles for each track.
     private _storeEventTrackStyles() {
-        if (!this.playbackInfo?.mkvMetadata?.subtitleTracks) return
-        for (const track of this.playbackInfo.mkvMetadata.subtitleTracks) {
+        // Garceslab Anime: every event track, the ones added later (the translated track) too.
+        for (const { info: track } of Object.values(this.eventTracks)) {
             const codecPrivate = track.codecPrivate?.slice?.(0, -1) || this.defaultSubtitleHeader
             const lines = codecPrivate.replaceAll("\r\n", "\n").split("\n").filter(line => line.startsWith("Style:"))
             let index = 1

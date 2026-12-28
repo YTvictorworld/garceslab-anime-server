@@ -25,6 +25,7 @@ import { useSkipData } from "../video-core/_lib/aniskip"
 import { checkBrowserPlayback, currentBrowserMediaEnv, playbackErrorMessage, sanitizeServerError } from "./browser-playback"
 import { getSubtitleEvents, isSubtitleBatchCurrent } from "./native-player-subtitles"
 import { NativePlayerBrowserPlayback, nativePlayer_openExternallyAtom, nativePlayer_stateAtom } from "./native-player.atoms"
+import { useNativePlayerTranslation } from "./use-native-player-translation"
 
 const log = logger("NATIVE PLAYER")
 
@@ -45,6 +46,9 @@ export function NativePlayer() {
     // The playback whose "can this browser play it?" check is running (#100); a newer event
     // drops the result of an older check.
     const pendingCheckRef = React.useRef<string | null>(null)
+
+    // Garceslab Anime: the server's automatic Spanish translation as a subtitle track.
+    const translation = useNativePlayerTranslation({ playbackInfo: state.playbackInfo, subtitleManager, videoElement })
 
     // AniSkip
     const { data: aniSkipData } = useSkipData(state?.playbackInfo?.media?.idMal, state?.playbackInfo?.episode?.progressNumber ?? -1)
@@ -186,6 +190,7 @@ export function NativePlayer() {
                     log.info("Abort open event received")
                     pendingCheckRef.current = null
                     resetSubtitleState("")
+                    translation.forget()
                     _preserveMiniPlayerRef.current = false
                     if (!(payload as string)) {
                         setMiniPlayer(true)
@@ -332,6 +337,7 @@ export function NativePlayer() {
     function refuseWatch(playbackInfo: NativePlayer_PlaybackInfo, message: string) {
         log.warning("This browser can't play the release", message)
         resetSubtitleState("")
+        translation.forget()
         setState(draft => {
             draft.playbackInfo = null
             draft.loadingState = null
@@ -378,6 +384,7 @@ export function NativePlayer() {
 
         pendingCheckRef.current = null
         resetSubtitleState("")
+        translation.forget()
 
         // Clean up player first
         if (videoElement) {
