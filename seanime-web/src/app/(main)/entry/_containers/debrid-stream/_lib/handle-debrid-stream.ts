@@ -80,7 +80,7 @@ export function useHandleStartDebridStream() {
         resetForcePlaybackMethod()
         logger("DEBRID STREAM SELECTION").info("Starting debrid stream", params, getPlaybackType(forcePlaybackMethod))
         // Garceslab Anime: "Try again" on the episode not found card runs this start again.
-        episodeNotFoundCard.beginStart(() => handleStreamSelection(params))
+        const startId = episodeNotFoundCard.beginStart(() => handleStreamSelection(params))
         const variables: Parameters<typeof mutate>[0] = {
             mediaId: params.mediaId,
             episodeNumber: params.episodeNumber,
@@ -95,6 +95,7 @@ export function useHandleStartDebridStream() {
         rememberOpenExternally(variables)
         mutate(variables, {
             onSuccess: () => {
+                episodeNotFoundCard.forgetStart(startId)
             },
             onError: () => {
                 setState(null)
@@ -107,7 +108,7 @@ export function useHandleStartDebridStream() {
         resetForcePlaybackMethod()
         logger("DEBRID STREAM SELECTION").info("Starting debrid stream (auto select)", params, getPlaybackType(forcePlaybackMethod))
         // Garceslab Anime: "Try again" on the episode not found card runs this start again.
-        episodeNotFoundCard.beginStart(() => handleAutoSelectStream(params))
+        const startId = episodeNotFoundCard.beginStart(() => handleAutoSelectStream(params))
         const variables: Parameters<typeof mutate>[0] = {
             mediaId: params.mediaId,
             episodeNumber: params.episodeNumber,
@@ -121,6 +122,7 @@ export function useHandleStartDebridStream() {
         rememberOpenExternally(variables)
         mutate(variables, {
             onSuccess: () => {
+                episodeNotFoundCard.forgetStart(startId)
             },
             onError: () => {
                 setState(null)

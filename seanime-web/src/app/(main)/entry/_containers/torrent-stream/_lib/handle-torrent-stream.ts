@@ -93,7 +93,7 @@ export function useHandleStartTorrentStream() {
         resetForcePlaybackMethod()
         logger("TORRENT STREAM SELECTION").info("Starting torrent stream", params, getPlaybackType(forcePlaybackMethod))
         // Garceslab Anime: "Try again" on the episode not found card runs this start again.
-        if (!params.preload) episodeNotFoundCard.beginStart(() => handleStreamSelection(params))
+        const startId = params.preload ? null : episodeNotFoundCard.beginStart(() => handleStreamSelection(params))
         const variables: Parameters<typeof mutate>[0] = {
             mediaId: params.mediaId,
             episodeNumber: params.episodeNumber,
@@ -110,6 +110,7 @@ export function useHandleStartTorrentStream() {
         mutate(variables, {
             onSuccess: () => {
                 // setLoadingState(null)
+                if (startId !== null) episodeNotFoundCard.forgetStart(startId)
             },
             onError: () => {
                 setLoadingState(null)
@@ -123,7 +124,7 @@ export function useHandleStartTorrentStream() {
         resetForcePlaybackMethod()
         logger("TORRENT STREAM SELECTION").info("Starting torrent stream (auto select)", params, getPlaybackType(forcePlaybackMethod))
         // Garceslab Anime: "Try again" on the episode not found card runs this start again.
-        if (!params.preload) episodeNotFoundCard.beginStart(() => handleAutoSelectStream(params))
+        const startId = params.preload ? null : episodeNotFoundCard.beginStart(() => handleAutoSelectStream(params))
         const variables: Parameters<typeof mutate>[0] = {
             mediaId: params.mediaId,
             episodeNumber: params.episodeNumber,
@@ -136,6 +137,9 @@ export function useHandleStartTorrentStream() {
         }
         rememberOpenExternally(variables)
         mutate(variables, {
+            onSuccess: () => {
+                if (startId !== null) episodeNotFoundCard.forgetStart(startId)
+            },
             onError: () => {
                 setLoadingState(null)
                 setIsLoaded(false)

@@ -67,8 +67,12 @@ export function createEpisodeNotFoundCard() {
         },
         /** The id of the newest start (for a failure event that doesn't say which start it is). */
         currentStart: (): number | null => (lastStartId > 0 ? lastStartId : null),
-        /** The start went through (or was stopped): a later failure isn't this start's. */
-        forgetStart() {
+        /**
+         * The start went through (or was stopped): a later failure isn't this start's. With an id,
+         * only when that start is still the armed one (a newer start keeps its card).
+         */
+        forgetStart(startId?: number | null) {
+            if (startId !== undefined && startId !== armedStart) return
             nextRetry = null
             armedStart = null
         },

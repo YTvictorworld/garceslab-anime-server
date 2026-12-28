@@ -90,3 +90,17 @@ describe("showEpisodeNotFoundForCurrentStart", () => {
         expect(card.state().open).toBe(false)
     })
 })
+
+describe("forgetStart", () => {
+    it("forgets only the start it names: a newer start keeps its card", () => {
+        const card = createEpisodeNotFoundCard()
+        const first = card.beginStart(() => {})
+        const second = card.beginStart(() => {})
+        card.forgetStart(first) // the first start's late success
+        expect(card.show(second)).toBe(true)
+
+        const third = card.beginStart(() => {})
+        card.forgetStart(third) // it went through: a later "not found" (a preload) isn't its
+        expect(showEpisodeNotFoundForCurrentStart("no torrents found", card)).toBe(false)
+    })
+})
