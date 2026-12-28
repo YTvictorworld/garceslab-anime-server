@@ -38,9 +38,10 @@ func newOCRReadyHarness(t *testing.T) *ocrReadyHarness {
 	t.Cleanup(bus.Close)
 	h := &ocrReadyHarness{t: t, bus: bus, calls: make(chan statusCall, 16), stopped: make(chan string, 4)}
 	h.m = &Module{d: Deps{Bus: bus}, log: zerolog.Nop()}
-	h.m.streamStatus = func(ctx context.Context, req contracts.FileRequest) {
+	h.m.streamStatus = func(ctx context.Context, req contracts.FileRequest) contracts.JobStatus {
 		h.calls <- statusCall{req: req, ctx: ctx}
 		<-ctx.Done() // a slow header read: ends only when cancelled (or at the module's stop)
+		return contracts.JobStatus{}
 	}
 	h.m.stopWatching = func(clientID string) { h.stopped <- clientID }
 	if err := h.m.listen(); err != nil {

@@ -68,3 +68,9 @@ Files: `internal/modules/playback/application/debridstream/`, `internal/modules/
   `untilSettled`): it waits for the start request's own promise (`mutateAsync`), not its
   callbacks, which React Query skips when another call of the same hook ("open externally")
   starts meanwhile. Tests in `single-flight.test.ts`.
+- **The language model is loaded only when a translation is about to run**
+  (`subtranslate/module.go`; owner, GPU memory): it was warmed on every stream start
+  ("resolving") of a profile with automatic translation, also for a file already translated or
+  with Spanish, taking 2.9 of the GPU's 4 GB for 5 minutes from the video converter. It is warmed
+  after the file's state, only for a job queued or reading its lines (the job then loads the same
+  model anyway, so warming adds no GPU memory of its own). Test `warm_test.go`.

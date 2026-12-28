@@ -56,7 +56,9 @@ The API key of the language server, if you set one, is never sent to the browser
 
 The server talks to any server with the OpenAI API (`/v1/chat/completions`, `/v1/models`). The
 chosen setup (the maintainer's decision) is **llama.cpp's `llama-server` behind `llama-swap`**,
-which loads the model on demand and unloads it after a few idle minutes, with
+which loads the model on demand and unloads it after a few idle minutes (the server asks for it
+only when a translation is about to run, never just because a stream starts: a file already
+translated or with Spanish leaves the GPU's memory to the video converter), with
 **Qwen3-4B-Instruct-2507 at IQ4_XS** (~2.3 GB, Apache-2.0) for the default preset `equilibrado`.
 It fits entirely on a 4 GB GPU, so the first chunk of an episode is ready in a few seconds. The
 `calidad` preset is optional and not installed.

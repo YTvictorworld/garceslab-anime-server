@@ -70,7 +70,9 @@ type Module struct {
 	cancel  context.CancelFunc
 	// streamStatus answers a playing file's translation state (nil: the service's StreamStatus;
 	// tests replace it).
-	streamStatus func(context.Context, contracts.FileRequest)
+	streamStatus func(context.Context, contracts.FileRequest) contracts.JobStatus
+	// warm loads the language model for a profile (nil: the service's Warm; tests replace it).
+	warm func(ctx context.Context, profileID int64)
 	// stopWatching forgets the device's watched job (nil: the service's StopWatching; tests
 	// replace it).
 	stopWatching func(clientID string)
@@ -171,8 +173,11 @@ func (m *Module) Start(ctx context.Context) error {
 func (m *Module) listen() error {
 	status := m.streamStatus
 	if status == nil {
-		svc := m.service
-		status = func(ctx context.Context, req contracts.FileRequest) { svc.StreamStatus(ctx, req) }
+		status = m.service.StreamStatus
+	}
+	warm := m.warm
+	if warm == nil {
+		warm = m.service.Warm
 	}
 	stopWatching := m.stopWatching
 	if stopWatching == nil {
@@ -182,18 +187,17 @@ func (m *Module) listen() error {
 	m.cancel = cancel
 	m.done = make(chan struct{})
 	readyCh, err1 := eventbus.Subscribe(m.d.Bus, eventbus.NewTopic[playback.StreamEvent](playback.StreamReadyTopic), eventbus.Options{Name: "subtranslate.stream-ready", Buffer: 32})
-	resolving, err2 := eventbus.Subscribe(m.d.Bus, eventbus.NewTopic[playback.StreamEvent](playback.StreamResolvingTopic), eventbus.Options{Name: "subtranslate.stream-resolving", Policy: eventbus.KeepLatest})
 	stopped, err3 := eventbus.Subscribe(m.d.Bus, eventbus.NewTopic[playback.StreamStoppedEvent](playback.StreamStoppedTopic), eventbus.Options{Name: "subtranslate.stream-stopped", Buffer: 32})
 	next, err4 := eventbus.Subscribe(m.d.Bus, eventbus.NewTopic[playback.NextEpisodeEvent](playback.NextEpisodePreparedTopic), eventbus.Options{Name: "subtranslate.next-episode", Buffer: 16})
 	progress, err5 := eventbus.Subscribe(m.d.Bus, eventbus.NewTopic[library.EpisodeProgressEvent](library.EpisodeProgressTopic), eventbus.Options{Name: "subtranslate.progress", Buffer: 64})
 	ocrReady, err6 := eventbus.Subscribe(m.d.Bus, eventbus.NewTopic[playback.OCRTrackReadyEvent](playback.OCRTrackReadyTopic), eventbus.Options{Name: "subtranslate.ocr-ready", Buffer: 16})
-	for _, err := range []error{err1, err2, err3, err4, err5, err6} {
+	for _, err := range []error{err1, err3, err4, err5, err6} {
 		if err != nil {
 			cancel()
 			return err
 		}
 	}
-	m.subs = []func(){readyCh.Unsubscribe, resolving.Unsubscribe, stopped.Unsubscribe, next.Unsubscribe, progress.Unsubscribe, ocrReady.Unsubscribe}
+	m.subs = []func(){readyCh.Unsubscribe, stopped.Unsubscribe, next.Unsubscribe, progress.Unsubscribe, ocrReady.Unsubscribe}
 	// Slow work (reading a file's header, loading the model) runs in its own goroutine with a
 	// time limit, so the quick events (a device leaving, positions) are never stuck behind it.
 	var workers sync.WaitGroup
@@ -208,6 +212,20 @@ func (m *Module) listen() error {
 		}()
 	}
 	slow := func(limit time.Duration, f func(ctx context.Context)) { slowFrom(runCtx, limit, f) }
+	// statusThenWarm asks a playing file's translation state and loads the language model only
+	// when a job of it is about to need it (queued or reading its source lines). It used to load
+	// on every stream start ("resolving") of a profile with automatic translation, also for a
+	// file already translated or with Spanish: 2.9 of the GPU's 4 GB for the model's 5 minutes,
+	// taken from the video converter (#376 review). Now the model is loaded only when the
+	// translation itself is going to load it anyway, so warming never adds GPU memory of its own.
+	statusThenWarm := func(ctx context.Context, ev playback.StreamEvent) {
+		st := status(ctx, fileRequest(ev))
+		if ctx.Err() != nil || !needsModelSoon(st.State) || !warming.CompareAndSwap(false, true) {
+			return
+		}
+		defer warming.Store(false)
+		warm(ctx, ev.ProfileID)
+	}
 	// The "stream ready" work of each device: a newer stream of the same device cancels the
 	// older one's, so a slow answer for the previous file can't make the device watch it again
 	// (and leave the file it watches now).
@@ -226,7 +244,7 @@ func (m *Module) listen() error {
 				parent, done := readyWork.begin(ev.ClientID)
 				slowFrom(parent, 2*time.Minute, func(ctx context.Context) {
 					defer done()
-					status(ctx, fileRequest(ev))
+					statusThenWarm(ctx, ev)
 				})
 			case ev := <-ocrReady.C():
 				// An image track of a playing file became text: the file has a source now. OCR runs
@@ -240,15 +258,8 @@ func (m *Module) listen() error {
 				parent, done := readyWork.begin(ev.Stream.ClientID)
 				slowFrom(parent, 2*time.Minute, func(ctx context.Context) {
 					defer done()
-					status(ctx, fileRequest(ev.Stream))
+					statusThenWarm(ctx, ev.Stream)
 				})
-			case ev := <-resolving.C():
-				if warming.CompareAndSwap(false, true) {
-					slow(time.Minute, func(ctx context.Context) {
-						defer warming.Store(false)
-						m.service.Warm(ctx, ev.ProfileID)
-					})
-				}
 			case ev := <-stopped.C():
 				// The device left the player: a header read still running for its stream must
 				// not make it watch that file again afterwards.
@@ -262,6 +273,13 @@ func (m *Module) listen() error {
 		}
 	}()
 	return nil
+}
+
+// needsModelSoon reports whether a job in this state is about to load the language model: queued
+// for the GPU or reading its source lines. Done, translating (the model is loaded already),
+// Spanish in the file, nothing to translate, off or failed: no.
+func needsModelSoon(st contracts.State) bool {
+	return st == contracts.StateQueued || st == contracts.StateExtracting
 }
 
 func fileRequest(ev playback.StreamEvent) contracts.FileRequest {

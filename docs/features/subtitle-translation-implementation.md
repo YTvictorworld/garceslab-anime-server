@@ -81,7 +81,10 @@ internal/modules/subtranslate/
 Other modules (each only through contracts, as archtest requires):
 
 - **playback** publishes two events on the server's event bus in `playback/contracts`:
-  `playback.stream-resolving` (warm the model up) and `playback.stream-ready` (provider, info hash,
+  `playback.stream-resolving` (the translation no longer warms the model up on it, #376 review:
+  it loads the model only when the file's state says a job is about to need it, queued or reading
+  its lines, so a translated file or one with Spanish never takes GPU memory from the video
+  converter) and `playback.stream-ready` (provider, info hash,
   file id and path, media, episode, client and profile; never the link). The debrid stream start
   fires them where it already notifies the direct stream observer. The `external-player-open-url`
   payload gains `subtitleTranslation` through a port the host fills from the subtranslate
