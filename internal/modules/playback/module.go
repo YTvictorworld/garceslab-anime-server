@@ -222,8 +222,12 @@ func (m *Module) Routes(v1 *echo.Group) {
 func (m *Module) Start(context.Context) error { return m.startPrepareNext() }
 
 // Stop ends "prepare the next episode"; core stops the media core on shutdown (Close), as before.
-func (m *Module) Stop(context.Context) error {
+func (m *Module) Stop(ctx context.Context) error {
 	m.stopPrepareNext()
+	// Garceslab Anime: the translation state still on its way to a browser's player.
+	if m.debridClient != nil {
+		m.debridClient.Close(ctx)
+	}
 	return nil
 }
 

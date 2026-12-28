@@ -600,6 +600,7 @@ export function useVideoCoreSetupEvents(id: string,
                 case "set-subtitle-track":
                     log.info("Set subtitle track event received", payload)
                     if (subtitleManager) {
+                        subtitleManager.noteUserSelection() // Garceslab Anime: a pick from outside the player
                         const trackNumber = payload as number
                         if (trackNumber === -1) {
                             subtitleManager.setNoTrack()
