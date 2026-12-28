@@ -134,6 +134,7 @@ import { cn } from "@/components/ui/core/styling"
 import { Modal } from "@/components/ui/modal"
 import { useDisclosure } from "@/hooks/use-disclosure"
 import { logger } from "@/lib/helpers/debug"
+import { useAppTimeZone } from "@/lib/time-zone/use-app-time-zone"
 import { __isDesktop__, __isElectronDesktop__ } from "@/types/constants"
 import { useQueryClient } from "@tanstack/react-query"
 import { ErrorData } from "hls.js"
@@ -369,6 +370,8 @@ const PlayerContent = React.memo<PlayerContentProps>(({
     const [muted] = useAtom(vc_storedMutedAtom)
     const showStats = useAtomValue(vc_showStatsForNerdsAtom)
     const isCastingActive = useAtomValue(vc_isCasting)
+    // Garceslab Anime: the Up next card says when an unaired episode airs in the profile's time zone.
+    const timeZone = useAppTimeZone()
 
     // Relay subtitles to Chromecast when casting
     useCastSubtitleRelay()
@@ -418,7 +421,7 @@ const PlayerContent = React.memo<PlayerContentProps>(({
 
                         <MediaCoreBufferingOverlay buffering={buffering} />
 
-                        <VideoCoreUpNext />
+                        <VideoCoreUpNext timeZone={timeZone} />
                         <VideoCoreMarkWatchedPrompt />
 
                         {busy && (

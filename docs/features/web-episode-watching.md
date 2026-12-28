@@ -159,8 +159,8 @@ tag pill (FILLER, RECAP, MIX...) and a **Next episode** button that fills up ove
   picked: during the credits the card has no countdown (a click opens the torrent search); the
   countdown only runs once the episode has ended.
 - For a show **still airing** whose next episode hasn't aired yet, there is nothing to play: a note
-  says "Episode 1128 airs Sun, Dec 7, 9:30 AM" (in the browser's time zone; the card takes a time
-  zone for a profile setting), or "Episode 1130 hasn't aired yet" when the schedule doesn't say
+  says "Episode 1128 airs Sun, Dec 7, 9:30 AM" (in the profile's Time zone setting, see
+  [web-seasons-and-time-zone.md](web-seasons-and-time-zone.md); Automatic is the browser's zone), or "Episode 1130 hasn't aired yet" when the schedule doesn't say
   when. The Next button is hidden then; it comes back by itself once the episode has aired.
 - Global playlists and watch parties keep their own way of moving on.
 
