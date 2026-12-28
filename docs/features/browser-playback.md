@@ -327,10 +327,12 @@ password is set); the debrid link stays on the server, as for the desktop app
 A playback session's playlists and segments (`/api/v1/playback/hls/{id}/…?token=…`) are opened
 by the session's own token, which is bound to the session, the device that opened it and these
 paths, and lasts the session's life (at most 12 h). Every child playlist and segment address in
-the playlists carries the same token. A player that sends no header and no cookie (the TV's
-native HLS player, or a video element in an app loaded from `file://`) needs nothing else: the
-token is checked against the session's own device. A request that names its device (the
-`X-Seanime-Client-Id` header or the client cookie) must be that device. A wrong, expired or other
+the playlists carries the same token. The token is a bearer token: on its own it opens that
+session's playlists and segments until the session ends (at most 12 h), so a player that sends no
+header and no cookie (the TV's native HLS player, or a video element in an app loaded from
+`file://`) needs nothing else, and gets no identity cookie from these requests. The device match
+applies only when a request names its device (the `X-Seanime-Client-Id` header or the client
+cookie): then it must be the session's device. A wrong, expired or other
 session's token gets `401` from the password check (with a server password) or the "playback
 ended" answer (`404`). These routes need no profile, and their CORS answer allows any origin
 without credentials (the TV's app has the `null` origin); the other routes keep the trusted

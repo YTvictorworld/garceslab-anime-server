@@ -140,8 +140,8 @@ type (
 	CancelStreamOptions struct {
 		// Whether to remove the torrent from the debrid service
 		RemoveTorrent bool `json:"removeTorrent"`
-		// NotifyStartStopped (server only): a stream still starting is told to its client as
-		// stopped (a failed stream state and its player closed). The viewer sessions set it when a
+		// NotifyStartStopped (server only): the player of a stream still starting is closed,
+		// quietly (no error: the client stopped it itself). The viewer sessions set it when a
 		// session ends for the client's own "stopped", which sends the client no other event.
 		NotifyStartStopped bool `json:"-"`
 	}

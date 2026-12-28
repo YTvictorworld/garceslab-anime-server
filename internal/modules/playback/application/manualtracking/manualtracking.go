@@ -136,7 +136,10 @@ func (t *Tracking) Cancel(clientID string, mediaID, episode int) bool {
 	if mediaID <= 0 && sess.State != sessions.StatePlaying {
 		return true
 	}
-	if hadTracked && prev.id != sess.ID && sess.State != sessions.StatePlaying &&
+	// Only when the current session replaced exactly the tracked one: if that one ended for
+	// another reason (idle, disconnected, stopped from Settings) and the device started again
+	// later, leaving while that start loads still frees its slot (#376 review).
+	if hadTracked && sess.ReplacedID != "" && sess.ReplacedID == prev.id && sess.State != sessions.StatePlaying &&
 		prev.mediaID == mediaID && (episode <= 0 || prev.episode == episode) {
 		return true // the late cancel of the tracking a newer start replaced
 	}

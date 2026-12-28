@@ -22,13 +22,18 @@ func TestTheModelIsWarmedOnlyWhenATranslationIsAboutToRun(t *testing.T) {
 	states := map[string]contracts.State{
 		"done": contracts.StateReady, "spanish": contracts.StateHasSpanish, "running": contracts.StateTranslating,
 		"off": contracts.StateNone, "queued": contracts.StateQueued, "reading": contracts.StateExtracting,
+		"toomany": contracts.StateQueued,
 	}
 	answered := make(chan string, 16)
 	warmed := make(chan int64, 16)
 	m := &Module{d: Deps{Bus: bus}, log: zerolog.Nop()}
 	m.streamStatus = func(_ context.Context, req contracts.FileRequest) contracts.JobStatus {
 		defer func() { answered <- req.InfoHash }()
-		return contracts.JobStatus{State: states[req.InfoHash]}
+		st := contracts.JobStatus{State: states[req.InfoHash], JobID: "job-" + req.InfoHash}
+		if req.InfoHash == "toomany" {
+			st.JobID = "" // queued without a job: too many live jobs, nothing runs
+		}
+		return st
 	}
 	m.warm = func(_ context.Context, profileID int64) { warmed <- profileID }
 	m.stopWatching = func(string) {}
@@ -40,7 +45,7 @@ func TestTheModelIsWarmedOnlyWhenATranslationIsAboutToRun(t *testing.T) {
 	// A stream start's "resolving" warms nothing any more.
 	eventbus.Publish(bus, eventbus.NewTopic[playback.StreamEvent](playback.StreamResolvingTopic), playback.StreamEvent{ClientID: "tv", ProfileID: 1})
 
-	for i, file := range []string{"done", "spanish", "running", "off", "queued", "reading"} {
+	for i, file := range []string{"done", "spanish", "running", "off", "toomany", "queued", "reading"} {
 		profile := int64(i + 1)
 		eventbus.Publish(bus, eventbus.NewTopic[playback.StreamEvent](playback.StreamReadyTopic),
 			playback.StreamEvent{ClientID: file, ProfileID: profile, InfoHash: file, FileID: "1", MediaID: 9, Episode: 1})

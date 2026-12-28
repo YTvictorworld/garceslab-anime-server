@@ -4,7 +4,6 @@ package debridstream
 // stream, or one client's direct stream, optionally removing the release from the service.
 
 import (
-	"errors"
 	"seanime/internal/events"
 )
 
@@ -62,13 +61,16 @@ func (s *StreamManager) cancelClientStreamIf(clientId string, opts *CancelStream
 	}
 	ws := s.eventsFor(slot)
 	ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
-	// Still starting (no link yet): its client hears that it stopped, when asked (#376 review).
+	// Still starting (no link yet): its player closes, when asked (#376 review). Quietly: the
+	// device stopped it itself (it left the player), so no error or failed state is shown.
 	starting := slot.streamURL() == ""
 	s.stopSlot(slot, opts)
-	if starting && opts != nil && opts.NotifyStartStopped {
-		ws.SendEvent(events.DebridStreamState, StreamState{Status: StreamStatusFailed, TorrentName: "-",
-			Message: startStoppedText, ErrorCode: startStoppedCode})
-		s.abortPlayerOf(slot.clientId, slot.playbackType, errors.New(startStoppedText))
+	if starting && opts != nil && opts.NotifyStartStopped && slot.playbackType == PlaybackTypeBrowser {
+		// The browser player's own close (it leaves the relay alone; the built-in player's abort
+		// would end the relayed stream).
+		if player, ok := s.repository.directStreamManager.(BrowserPlayer); ok {
+			player.AbortOpening(slot.clientId, nil)
+		}
 	}
 	return true
 }
@@ -92,9 +94,3 @@ func (s *StreamManager) stopSlot(slot *streamSlot, opts *CancelStreamOptions) {
 		s.repository.logger.Err(err).Msg("debridstream: Failed to remove torrent")
 	}
 }
-
-// The client's text and code for a start stopped because its viewer session ended (#376 review).
-const (
-	startStoppedCode = "STREAM_START_SESSION_ENDED"
-	startStoppedText = "The stream was stopped before it started: this device's viewing session ended. Start it again."
-)

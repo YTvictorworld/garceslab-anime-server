@@ -386,6 +386,11 @@ func (s *Service) Warm(ctx context.Context, profileID int64) {
 	if !st.Enabled || !online || llm == nil || !s.prefsFor(ctx, profileID).AutoTranslate {
 		return
 	}
+	// The thermal guard holds new chunks: loading the model now would only take GPU memory from
+	// the video converter until it cools (#376 review).
+	if s.thermal.Paused() {
+		return
+	}
 	cctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	_ = llm.Warm(cctx, st.ModelFor(st.DefaultPreset))

@@ -37,3 +37,11 @@ Files: `internal/modules/playback/contracts/viewer_session.go`, `internal/module
   `viewer-session-ended`; "stopped" sent nothing, so a start it cancelled before its link came now
   sends its client a failed stream state with `STREAM_START_SESSION_ENDED` and closes its player.
   Tests `start_stopped_test.go`, `TestAStoppedSessionAsksItsStartToBeTold`.
+- **Final review of #376**: a cancel is taken as late only when the current session replaced
+  exactly the tracked one (`ViewerSession.ReplacedID`, server only, set by the registry): after
+  the tracked session ended another way (idle, disconnected, stopped from Settings) and the device
+  started again, leaving while it loads frees the slot (test
+  `TestAfterTheTrackedSessionEndedLeavingWhileLoadingFreesTheSlot`). A start the device stopped
+  itself closes its browser player quietly (no failed state, no "Start it again" toast); the
+  built-in player is left alone (its abort would end the relayed stream). Test
+  `TestAStartStoppedByItsSessionClosesItsPlayerQuietly`.

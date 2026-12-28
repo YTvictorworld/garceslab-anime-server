@@ -84,3 +84,32 @@ func TestLeavingWhileTheNextEpisodeLoadsStillFreesTheSlot(t *testing.T) {
 	_, ok := viewers.Get("tv-ana")
 	require.False(t, ok, "the loading start's slot is freed")
 }
+
+// #376 review: the tracked session ended without a cancel (idle here; also a TV switched off,
+// disconnected, or stopped from Settings). The device starts the same episode again later and
+// leaves while it loads: that cancel isn't a late one (the new session replaced nothing) and
+// frees the slot.
+func TestAfterTheTrackedSessionEndedLeavingWhileLoadingFreesTheSlot(t *testing.T) {
+	env, ws, provider := newViewersEnv(t)
+	viewers := env.app.ViewerSessions()
+	_, tok := env.session("Ana", "tv-ana")
+
+	startDirectAndWait(t, env, ws, provider, "tv-ana", tok, 1)
+	code, _ := env.call(http.MethodPost, "/api/v1/playback-manager/manual-tracking/start", "tv-ana", tok,
+		map[string]any{"mediaId": 1, "episodeNumber": 1, "clientId": "tv-ana"})
+	require.Equal(t, http.StatusOK, code)
+	require.True(t, viewers.Release("tv-ana", 0, 0, sessions.ReasonIdle))
+
+	hash := "hash1c"
+	code, res := env.call(http.MethodPost, "/api/v1/debrid/stream/start", "tv-ana", tok, map[string]any{
+		"mediaId": 1, "episodeNumber": 1, "aniDBEpisode": "1", "fileId": "1",
+		"playbackType": "externalPlayerLink", "clientId": "tv-ana",
+		"torrent": map[string]any{"name": "torrent-" + hash, "infoHash": hash, "magnetLink": "magnet:?xt=urn:btih:" + hash},
+	})
+	require.Equal(t, http.StatusOK, code, res)
+	code, _ = env.call(http.MethodPost, "/api/v1/playback-manager/manual-tracking/cancel", "tv-ana", tok,
+		map[string]any{"mediaId": 1, "episodeNumber": 1})
+	require.Equal(t, http.StatusOK, code)
+	_, ok := viewers.Get("tv-ana")
+	require.False(t, ok, "the loading start's slot is freed")
+}

@@ -2,6 +2,7 @@ import { HlsAudioTrack } from "@/app/(main)/_features/video-core/video-core-hls"
 import { VideoCore_VideoPlaybackInfo, VideoCoreSettings } from "@/app/(main)/_features/video-core/video-core.atoms"
 import { logger } from "@/lib/helpers/debug"
 import { isTrackLanguageMatch } from "@/lib/helpers/language"
+import { pickHlsAudioTrack } from "./hls-audio-pick"
 
 const audioLog = logger("AUDIO")
 
@@ -211,40 +212,12 @@ export class VideoCoreAudioManager extends EventTarget {
 
     __selectDefaultHlsTrack() {
         if (!this.hlsSetAudioTrack || !this.isHlsStream()) return
-
-        // Split preferred languages by comma and trim whitespace
-        const preferredLanguages = this.settings.preferredAudioLanguage
-            .split(",")
-            .map(lang => lang.trim())
-            .filter(lang => lang.length > 0)
-
-        // Try each preferred language in order
-        for (const preferredLang of preferredLanguages) {
-            const foundTrack = this.hlsAudioTracks.find(t => (
-                isTrackLanguageMatch({
-                    language: t.language,
-                    label: t.name,
-                }, preferredLang)
-            ))
-            if (foundTrack) {
-                audioLog.info("Selecting preferred HLS audio track", foundTrack)
-                this.hlsSetAudioTrack(foundTrack.id)
-                return
-            }
-        }
-
-        // No preferred track found, look for default track
-        const defaultTrack = this.hlsAudioTracks.find(t => t.default)
-        if (defaultTrack) {
-            audioLog.info("Selecting default HLS audio track", defaultTrack)
-            this.hlsSetAudioTrack(defaultTrack.id)
-            return
-        }
-
-        // Otherwise, select the first track
-        if (this.hlsAudioTracks.length > 0) {
-            audioLog.info("Selecting first HLS audio track", this.hlsAudioTracks[0])
-            this.hlsSetAudioTrack(this.hlsAudioTracks[0].id)
+        // Garceslab Anime: the preferred language, else the default, else the first; a track the
+        // viewer picked in a playback session (AUTOSELECT=YES) wins over the preference.
+        const track = pickHlsAudioTrack(this.hlsAudioTracks, this.settings.preferredAudioLanguage)
+        if (track) {
+            audioLog.info("Selecting HLS audio track", track)
+            this.hlsSetAudioTrack(track.id)
         }
     }
 

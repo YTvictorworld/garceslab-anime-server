@@ -71594,6 +71594,15 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "Chosen",
+        "jsonName": "",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": []
@@ -72460,6 +72469,15 @@
         "jsonName": "BitrateKbps",
         "goType": "int",
         "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Chosen",
+        "jsonName": "Chosen",
+        "goType": "bool",
+        "typescriptType": "boolean",
         "required": true,
         "public": true,
         "comments": []
@@ -86450,6 +86468,15 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "ReplacedID",
+        "jsonName": "",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -99822,6 +99849,15 @@
         "usedTypescriptType": "Mutex",
         "usedStructName": "sync.Mutex",
         "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "warms",
+        "jsonName": "warms",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
         "public": false,
         "comments": []
       },

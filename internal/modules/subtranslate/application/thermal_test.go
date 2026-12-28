@@ -295,3 +295,19 @@ func TestSourceNotReadyEndsTheJobWithoutRetries(t *testing.T) {
 	require.Contains(t, s.Error, "aren't recognised yet")
 	require.Equal(t, 1, h.reads(), "read once, not retried")
 }
+
+// #376 review: while the thermal guard holds new chunks, warming the model would only take GPU
+// memory from the video converter: it waits until it cools.
+func TestNoWarmWhileTheThermalGuardHolds(t *testing.T) {
+	h := newHarness(t)
+	th := &fakeThermo{cpu: 60, gpu: 60}
+	h.withThermometer(th)
+	h.svc.Warm(context.Background(), 1)
+	require.Equal(t, 1, h.llm.Warms(), "cool: the model loads")
+	th.set(60, 85, nil)
+	h.svc.CheckTemperatures()
+	h.svc.CheckTemperatures()
+	require.True(t, h.svc.ThermalPaused())
+	h.svc.Warm(context.Background(), 1)
+	require.Equal(t, 1, h.llm.Warms(), "hot: no load")
+}

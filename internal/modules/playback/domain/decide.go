@@ -96,6 +96,9 @@ type AudioPlan struct {
 	Channels int
 	// BitrateKbps is the encoded bitrate (only when Action is encode).
 	BitrateKbps int
+	// Chosen: the viewer picked this track (the request named it); otherwise it is the file's
+	// default. A picked track is the only one a player may select by itself (#376 review).
+	Chosen bool
 }
 
 var (
@@ -141,6 +144,7 @@ func (l Ladder) Decide(src Source, p ClientProfile, req Request) (Decision, erro
 	if src.Video == nil {
 		return Decision{}, ErrNoVideo
 	}
+	chosen := req.AudioTrack != 0
 	req, notes, err := checkRequest(src, p, req)
 	if err != nil {
 		return Decision{}, err
@@ -150,6 +154,7 @@ func (l Ladder) Decide(src Source, p ClientProfile, req Request) (Decision, erro
 		if !ok {
 			continue
 		}
+		d.Audio.Chosen = chosen && d.Audio.Track == req.AudioTrack
 		d.Reasons = append(d.Reasons, notes...)
 		d.Qualities = OfferedQualities(src, p)
 		d.SourceBitrateKbps = src.BitrateKbps

@@ -208,11 +208,26 @@ func (s *Service) Enqueue(ctx context.Context, in EnqueueInput) (subtranslate.Jo
 	// the job may not be live yet; loaded without the header, its extraction read it again (CI:
 	// two reads for one file). Whichever request comes first puts it.
 	if created || (stored.Status.Active() && stored.Kind == KindTranslate && stored.LinesDone == 0) {
-		lj := newLiveJob(stored, now)
-		lj.codec, lj.header, lj.chapters, lj.duration = src.Codec, ft.Headers[src.Number], ft.Chapters, ft.Duration
-		lj.headers, lj.candidates, lj.headerLoaded = ft.Headers, d.Candidates[1:], true
 		s.mu.Lock()
 		if _, ok := s.live[stored.ID]; !ok {
+			base := stored
+			if !created {
+				// The row read by CreateJob may be stale: read it again under the lock, so a job
+				// cancelled or failed meanwhile isn't brought back (#376 review).
+				fresh, err := s.d.Store.GetJob(ctx, stored.ID)
+				if err != nil {
+					s.mu.Unlock()
+					return subtranslate.JobStatus{}, err
+				}
+				if !fresh.Status.Active() || fresh.LinesDone != 0 {
+					s.mu.Unlock()
+					return s.joinJob(ctx, fresh, in.FileRequest, in.Reason, in.Reason == domain.ReasonPlaying), nil
+				}
+				base = fresh
+			}
+			lj := newLiveJob(base, now)
+			lj.codec, lj.header, lj.chapters, lj.duration = src.Codec, ft.Headers[src.Number], ft.Chapters, ft.Duration
+			lj.headers, lj.candidates, lj.headerLoaded = ft.Headers, d.Candidates[1:], true
 			s.live[stored.ID] = lj
 		}
 		s.mu.Unlock()

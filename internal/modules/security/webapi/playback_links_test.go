@@ -20,6 +20,7 @@ func TestTheRequestSaysWhetherItNamedItsClient(t *testing.T) {
 	logger := zerolog.Nop()
 	h := NewHandler(Deps{App: legacyapp.New(&core.App{Config: &core.Config{}, Logger: &logger})})
 	e := echo.New()
+	var lastHeaders http.Header
 	run := func(req *http.Request) (presented, resolved string) {
 		rec := httptest.NewRecorder()
 		c := e.NewContext(req, rec)
@@ -27,6 +28,7 @@ func TestTheRequestSaysWhetherItNamedItsClient(t *testing.T) {
 			presented, resolved = RequestPresentedClientID(c), RequestClientID(c)
 			return nil
 		})(c)
+		lastHeaders = rec.Header()
 		return presented, resolved
 	}
 
@@ -34,6 +36,14 @@ func TestTheRequestSaysWhetherItNamedItsClient(t *testing.T) {
 	presented, resolved := run(native)
 	require.Empty(t, presented, "a native player names no client")
 	require.NotEmpty(t, resolved, "the middleware still gives it one")
+	// #376 final review: no new identity for it (it could keep the cookie and look like another
+	// device later; and one per segment).
+	require.Empty(t, lastHeaders.Values("Set-Cookie"))
+	require.Empty(t, lastHeaders.Get(clientIdHeaderName))
+
+	other := httptest.NewRequest(http.MethodGet, "/api/v1/status", nil)
+	run(other)
+	require.NotEmpty(t, lastHeaders.Values("Set-Cookie"), "any other request without a client still gets one")
 
 	withCookie := httptest.NewRequest(http.MethodGet, "/api/v1/playback/hls/s1/master.m3u8?token=T", nil)
 	withCookie.AddCookie(&http.Cookie{Name: clientIdCookieName, Value: "laptop"})

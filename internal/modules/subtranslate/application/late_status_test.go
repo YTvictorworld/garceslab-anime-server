@@ -10,6 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"seanime/internal/modules/subtranslate/application"
+	subtranslate "seanime/internal/modules/subtranslate/contracts"
+	"seanime/internal/modules/subtranslate/domain"
 )
 
 // Garceslab Anime (#385 review): the state of a stream that was replaced must not take the device
@@ -207,4 +209,45 @@ func TestAJobJoinedBeforeItsCreatorFinishesHasTheHeader(t *testing.T) {
 	require.Equal(t, first, second)
 	h.waitDone(first)
 	require.Equal(t, 1, h.tracksReads(), "the header was read once")
+}
+
+// staleCreateStore answers CreateJob with an old copy of the existing job (still queued) while
+// the database has it cancelled: another request read the row before a cancel.
+type staleCreateStore struct {
+	application.Store
+	stale *application.Job
+}
+
+func (c *staleCreateStore) CreateJob(ctx context.Context, j application.Job) (application.Job, bool, error) {
+	if c.stale != nil {
+		return *c.stale, false, nil
+	}
+	return c.Store.CreateJob(ctx, j)
+}
+
+// #376 review: a request that found the job created by another makes it live from the row it
+// read; a job cancelled meanwhile must not come back from that stale row.
+func TestAStaleRowDoesntBringACancelledJobBack(t *testing.T) {
+	stale := &staleCreateStore{}
+	h := newHarnessWith(t, func(h *harness) {
+		stale.Store = h.store
+		h.storePort = stale
+	})
+	f := file(156)
+	h.ext.add(f, english(), 20)
+	first := h.svc.StreamStatus(context.Background(), req(f, 1, "web"))
+	require.NotEmpty(t, first.JobID)
+	job, err := h.store.GetJob(context.Background(), first.JobID)
+	require.NoError(t, err)
+	copyOfRow := job
+	copyOfRow.Status = domain.JobQueued
+	require.NoError(t, h.svc.Cancel(context.Background(), first.JobID))
+
+	stale.stale = &copyOfRow
+	again := h.svc.StreamStatus(context.Background(), req(f, 1, "tv"))
+	require.Equal(t, first.JobID, again.JobID)
+	time.Sleep(50 * time.Millisecond)
+	st, err := h.svc.JobStatusFor(context.Background(), first.JobID, "")
+	require.NoError(t, err)
+	require.Equal(t, subtranslate.StateCancelled, st.State, "the cancelled job stays cancelled")
 }

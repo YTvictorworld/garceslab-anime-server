@@ -12,7 +12,11 @@
 //     is what the client identity middleware resolved, often the HttpOnly cookie, which proves
 //     nothing by itself (client_identity.go): the binding stops a leaked link from being used by
 //     a device with another cookie, not a device that also copies the cookie. The token is a
-//     capability for one session, not proof of who the viewer is;
+//     capability for one session, not proof of who the viewer is. Since #376's review it is a
+//     plain bearer token: a request that names no client (a native HLS player sends no header
+//     or cookie) is checked against the session's own device, so the token alone opens that
+//     session's paths until the session ends; the client-id match only applies when a request
+//     names a client;
 //   - it lasts the session's life, at most MaxLifetime (12 h).
 package playtoken
 

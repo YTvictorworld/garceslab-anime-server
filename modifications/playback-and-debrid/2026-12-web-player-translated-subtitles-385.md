@@ -79,3 +79,8 @@ Files: `internal/modules/playback/application/debridstream/`, `internal/modules/
   with Spanish, taking 2.9 of the GPU's 4 GB for 5 minutes from the video converter. It is warmed
   after the file's state, only for a job queued or reading its lines (the job then loads the same
   model anyway, so warming adds no GPU memory of its own). Test `warm_test.go`.
+- **Final review of #376**: a request that found the job created by another reads the row again
+  under the lock before making it live, so a job cancelled meanwhile isn't brought back (test
+  `TestAStaleRowDoesntBringACancelledJobBack`). The model isn't warmed while the thermal guard
+  holds new chunks, nor for a start refused with "too many live jobs" (tests
+  `TestNoWarmWhileTheThermalGuardHolds`, `warm_test.go`).

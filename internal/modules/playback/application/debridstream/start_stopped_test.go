@@ -16,9 +16,9 @@ import (
 
 // #376 review (TV simulator): a start whose viewer session ended by the device's own "stopped"
 // (which sends the device no viewer-session-ended event) was cancelled with no word to the
-// device. Its client now hears it: a failed stream state with STREAM_START_SESSION_ENDED, and its
-// player closed with the reason. Only a start still waiting for its link, only when asked, and
-// only to that client.
+// device. Its player now closes, quietly: the device left on purpose, so no error and no failed
+// stream state (the final review: a toast "Start it again" after pressing back). Only a start
+// still waiting for its link, only when asked, and only that client.
 
 // startBrowserWaiting starts a "browser" start of client "laptop" for viewer session "vs-1" and
 // leaves it waiting for its link.
@@ -39,41 +39,36 @@ func startBrowserWaiting(t *testing.T) (*flowScenario, *browserPlayer) {
 	return s, player
 }
 
-func stoppedStates(ws *recordingWS) []recordedEvent {
+func failedStates(ws *recordingWS) []recordedEvent {
 	var out []recordedEvent
 	for _, e := range ws.all() {
-		if st, ok := e.payload.(StreamState); ok && e.kind == events.DebridStreamState && st.ErrorCode == startStoppedCode {
+		if st, ok := e.payload.(StreamState); ok && e.kind == events.DebridStreamState && st.Status == StreamStatusFailed {
 			out = append(out, e)
 		}
 	}
 	return out
 }
 
-func TestAStartStoppedByItsSessionTellsItsClient(t *testing.T) {
+func TestAStartStoppedByItsSessionClosesItsPlayerQuietly(t *testing.T) {
 	s, player := startBrowserWaiting(t)
 	require.True(t, s.repo.CancelDirectStreamOf("laptop", "vs-1", &CancelStreamOptions{NotifyStartStopped: true}))
-
-	evs := stoppedStates(s.ws)
-	require.Len(t, evs, 1)
-	require.Equal(t, "laptop", evs[0].client, "only the starting client")
-	st := evs[0].payload.(StreamState)
-	require.Equal(t, StreamStatusFailed, st.Status)
-	require.Contains(t, st.Message, "Start it again")
-	require.Contains(t, strings.Join(player.all(), "\n"), "AbortOpening client=laptop err=The stream was stopped before it started")
+	require.Empty(t, failedStates(s.ws), "no error: the device left on purpose")
+	calls := strings.Join(player.all(), "\n")
+	require.Contains(t, calls, "AbortOpening client=laptop err=<nil>", "its player closes, without a reason")
 }
 
 func TestAStartStoppedWithoutAskingSaysNothingNew(t *testing.T) {
 	s, player := startBrowserWaiting(t)
 	require.True(t, s.repo.CancelDirectStreamOf("laptop", "vs-1", &CancelStreamOptions{}))
-	require.Empty(t, stoppedStates(s.ws))
+	require.Empty(t, failedStates(s.ws))
 	require.NotContains(t, strings.Join(player.all(), "\n"), "AbortOpening")
 }
 
 // A stream that already has its link (it plays) isn't "stopped before it started".
 func TestAPlayingStreamStoppedBySessionIsNotToldAsAStart(t *testing.T) {
-	s, _ := startBrowserWaiting(t)
+	s, player := startBrowserWaiting(t)
 	close(s.provider.gate("item-br"))
 	waitFor(t, "the link", func() bool { return s.repo.streamManager.streamURL("laptop") != "" })
 	require.True(t, s.repo.CancelDirectStreamOf("laptop", "vs-1", &CancelStreamOptions{NotifyStartStopped: true}))
-	require.Empty(t, stoppedStates(s.ws))
+	require.NotContains(t, strings.Join(player.all(), "\n"), "AbortOpening client=laptop err=<nil>")
 }

@@ -78,11 +78,16 @@ func (h *Handler) ClientIdentityMiddleware(next echo.HandlerFunc) echo.HandlerFu
 		// id now (a native video player sends neither: RequestPresentedClientID).
 		c.Set(clientIdPresentedKey, clientID != "")
 
+		// A playback session's playlist or segment request that named no client (a native HLS
+		// player) gets no new identity cookie: the player could keep it and later look like
+		// another device, and each segment would mint one. Its token stands for its device.
+		quietLink := clientID == "" && strings.HasPrefix(req.URL.Path, PlaybackHLSPrefix)
+
 		if clientID == "" {
 			clientID = uuid.New().String()
 		}
 
-		if err != nil || cookie == nil || strings.TrimSpace(cookie.Value) != clientID {
+		if !quietLink && (err != nil || cookie == nil || strings.TrimSpace(cookie.Value) != clientID) {
 			newCookie := new(http.Cookie)
 			newCookie.Name = clientIdCookieName
 			newCookie.Value = clientID
@@ -96,7 +101,9 @@ func (h *Handler) ClientIdentityMiddleware(next echo.HandlerFunc) echo.HandlerFu
 			c.SetCookie(newCookie)
 		}
 
-		setClientIdentityHeaders(c.Response().Header(), app, clientID)
+		if !quietLink {
+			setClientIdentityHeaders(c.Response().Header(), app, clientID)
+		}
 
 		c.Set(clientIdCookieName, clientID)
 		c.Set(clientPlatformHeader, getClientPlatformFromRequest(req))

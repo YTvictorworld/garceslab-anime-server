@@ -564,3 +564,17 @@ func TestReasonLabels(t *testing.T) {
 	require.Equal(t, "This device can't open WebM files; the server repackages the video and audio without converting them",
 		reasonRemuxContainer(ContainerWebM))
 }
+
+// #376 review: a track the request named is marked chosen (the master playlist lets players
+// select only it); the file's default, taken when none was named, isn't.
+func TestTheNamedAudioTrackIsChosen(t *testing.T) {
+	f := fixtures()
+	p := profiles()
+	d, err := DecidePath(f.dual, p.tv, Request{AudioTrack: 3})
+	require.NoError(t, err)
+	require.EqualValues(t, 3, d.Audio.Track)
+	require.True(t, d.Audio.Chosen)
+	d, err = DecidePath(f.dual, p.tv, Request{})
+	require.NoError(t, err)
+	require.False(t, d.Audio.Chosen, "the file's default, nobody picked it")
+}

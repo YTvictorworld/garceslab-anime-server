@@ -220,7 +220,7 @@ func (m *Module) listen() error {
 	// translation itself is going to load it anyway, so warming never adds GPU memory of its own.
 	statusThenWarm := func(ctx context.Context, ev playback.StreamEvent) {
 		st := status(ctx, fileRequest(ev))
-		if ctx.Err() != nil || !needsModelSoon(st.State) || !warming.CompareAndSwap(false, true) {
+		if ctx.Err() != nil || !needsModelSoon(st) || !warming.CompareAndSwap(false, true) {
 			return
 		}
 		defer warming.Store(false)
@@ -278,8 +278,9 @@ func (m *Module) listen() error {
 // needsModelSoon reports whether a job in this state is about to load the language model: queued
 // for the GPU or reading its source lines. Done, translating (the model is loaded already),
 // Spanish in the file, nothing to translate, off or failed: no.
-func needsModelSoon(st contracts.State) bool {
-	return st == contracts.StateQueued || st == contracts.StateExtracting
+func needsModelSoon(st contracts.JobStatus) bool {
+	// "Queued" without a job is a start refused for now (too many live jobs): nothing runs.
+	return st.JobID != "" && (st.State == contracts.StateQueued || st.State == contracts.StateExtracting)
 }
 
 func fileRequest(ev playback.StreamEvent) contracts.FileRequest {

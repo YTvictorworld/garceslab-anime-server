@@ -45,7 +45,7 @@ func CopySource(key SessionKey, input string, src domain.Source, d domain.Decisi
 			return Source{}, fmt.Errorf("%w: audio track %d", domain.ErrUnknownAudioTrack, d.Audio.Track)
 		}
 		plan.Audio[idx] = audioDecision(d.Audio)
-		PreferAudio(info, idx)
+		PreferAudio(info, idx, d.Audio.Chosen)
 	}
 	return Source{
 		Key:       key,
@@ -141,14 +141,17 @@ func strPtr(s string) *string { return &s }
 // PreferAudio makes the session's chosen audio (HLS index idx) the master playlist's default and
 // first rendition: players start on DEFAULT=YES (or the first one), so marking the file's own
 // default there made an audio track picked in the player (a new session with another track)
-// play the file's default anyway (#376 review). The others stay listed after it.
-func PreferAudio(info *videofile.MediaInfo, idx int32) {
+// play the file's default anyway (#376 review). The others stay listed after it. chosen: the viewer
+// picked it, so it is also the only rendition marked AUTOSELECT=YES (a player's own language rule
+// must not switch away from it).
+func PreferAudio(info *videofile.MediaInfo, idx int32, chosen bool) {
 	if info == nil {
 		return
 	}
 	pos := -1
 	for i := range info.Audios {
 		info.Audios[i].IsDefault = int32(info.Audios[i].Index) == idx
+		info.Audios[i].Chosen = chosen && info.Audios[i].IsDefault
 		if info.Audios[i].IsDefault {
 			pos = i
 		}

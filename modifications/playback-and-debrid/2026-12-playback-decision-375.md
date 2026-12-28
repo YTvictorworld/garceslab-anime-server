@@ -360,3 +360,16 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   started on the file's default rendition and the pick had no effect. The session's chosen track
   is now the default and first rendition, on the copy and the converted paths. Test
   `chosen_audio_test.go`.
+- **Final review of #376**:
+  - A track the viewer picked (`AudioPlan.Chosen`, the request named it) is also the only
+    rendition marked `AUTOSELECT=YES`; the web player's HLS audio pick
+    (`video-core/hls-audio-pick.ts`) only considers marked renditions when there are any, so a
+    Japanese-first preference no longer undoes picking English. Tests `chosen_audio_test.go`,
+    `TestTheNamedAudioTrackIsChosen`, `hls-audio-pick.test.ts`.
+  - Audio names and languages in the master playlist can't break it (`quotedString`: no double
+    quote or line break). Test `TestAudioNamesAreQuotedSafely`.
+  - A playlist or segment request that named no client gets no new identity cookie or headers
+    (`security/webapi/middleware.go`). The session token is documented as a bearer token
+    (`playtoken/signer.go`, `docs/features/browser-playback.md`).
+  - The profiles middleware decides "public" from the matched route only, not the decoded URL
+    path (`profiles/webapi/middleware.go`). Test `TestPublicRoutesFollowTheMatchedRoute`.

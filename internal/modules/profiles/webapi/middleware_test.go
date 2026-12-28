@@ -203,3 +203,22 @@ func TestMiddlewareTakesTheLane(t *testing.T) {
 	assert.Equal(t, 200, do(e, "POST", "/api/v1/playback-manager/manual-tracking/start", "web", as(sb.ProfileToken)).Code)
 	assert.Equal(t, pa.ID, s.Lane().OwnerID())
 }
+
+// #376 review: the public check uses the matched route, never the decoded URL path. Echo routes
+// on the raw path, so "/api/v1/directstream%2F..%2Fanilist/collection"-like tricks could make the
+// decoded path look like a public stream prefix while another route is served. Here the decoded
+// path is set to a public prefix by hand while the private route matches.
+func TestPublicRoutesFollowTheMatchedRoute(t *testing.T) {
+	s, _ := newTestService(t)
+	_, err := s.Create(context.Background(), CreateInput{Name: "Ana", AvatarID: avatar})
+	require.NoError(t, err)
+	s.SetEnforced(true)
+	e := newTestEcho(s)
+	rec := do(e, "GET", "/api/v1/anilist/collection", "c1", func(r *http.Request) {
+		r.URL.RawPath = "/api/v1/anilist/collection"
+		r.URL.Path = "/api/v1/directstream/stream/../../anilist/collection"
+	})
+	assert.NotEqual(t, 200, rec.Code, "a private route stays private")
+	rec = do(e, "GET", "/api/v1/directstream/stream", "c1", nil)
+	assert.Equal(t, 200, rec.Code, "a public route still is")
+}

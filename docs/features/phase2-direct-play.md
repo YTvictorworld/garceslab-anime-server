@@ -29,8 +29,10 @@ no per-viewer directstream, videocore or mediacore "lane" on the server.
 7. Leaving the player cancels the tracking for that episode
    (`manual-tracking/cancel` with `{mediaId, episodeNumber}`), which frees the slot (also while
    a start still loads). A cancel of the episode the device last tracked, arriving after a newer
-   start replaced that session (the same episode started again, e.g. handed to the server's
-   converter), is the late cancel of the old playback: it leaves the newer start alone.
+   start replaced exactly that tracked session (the same episode started again, e.g. handed to
+   the server's converter), is the late cancel of the old playback: it leaves the newer start
+   alone. If the tracked session had ended another way first (idle, disconnected, stopped from
+   Settings), the cancel frees the new start's slot as usual.
 
 If the TV can't play the link (or read the file's header), it asks the server for a fresh
 link to the same release and file and plays it directly again, up to **3 times** (2 s, 4 s and
@@ -94,10 +96,9 @@ event was broadcast. Now (`internal/modules/playback/application/debridstream/st
   profile was deleted), the start stops the same way but says so
   (`STREAM_START_SESSION_ENDED: this device's viewing session ended before the start finished`,
   #263); both are answered like any other failed start (500). A start already past its answer
-  whose session the device stopped itself (`stopped` sends no `viewer-session-ended`) is told to
-  that device when it is stopped before its link came: a failed `debrid-stream-state` with
-  `errorCode: "STREAM_START_SESSION_ENDED"`, and its built-in or browser player closed with the
-  reason. Only a start that took its stream
+  whose session the device stopped itself (`stopped` sends no `viewer-session-ended`) closes that
+  device's browser player when it is stopped before its link came, quietly (an empty
+  `abort-open`: no error, since the device left on purpose). Only a start that took its stream
   records its options as the previous stream options a plugin reads back, so a superseded start
   arriving late can't overwrite the newer start's (#263).
 - Status events of a direct stream go to its client (`SendEventTo`); a relayed stream

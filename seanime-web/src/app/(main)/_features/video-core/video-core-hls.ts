@@ -25,6 +25,8 @@ export interface HlsAudioTrack {
     name: string
     language?: string
     default?: boolean
+    /** Garceslab Anime: the playlist's AUTOSELECT=YES (a playback session marks the track the viewer picked). */
+    autoselect?: boolean
 }
 
 export const vc_hlsQualityLevels = atom<HlsQualityLevel[]>([])
@@ -257,6 +259,7 @@ export function useVideoCoreHls({
                         name: track.name || track.lang || `Track ${track.id}`,
                         language: track.lang,
                         default: track.default,
+                        autoselect: track.autoselect,
                     }))
 
                     hlsLog.info("Audio tracks", audioTracks)

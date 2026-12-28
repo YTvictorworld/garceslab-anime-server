@@ -76,18 +76,21 @@ func writeAudioTracks(b *strings.Builder, info *videofile.MediaInfo, token strin
 		b.WriteString("#EXT-X-MEDIA:TYPE=AUDIO,")
 		b.WriteString("GROUP-ID=\"audio\",")
 		if audio.Language != nil {
-			fmt.Fprintf(b, "LANGUAGE=\"%s\",", *audio.Language)
+			fmt.Fprintf(b, "LANGUAGE=\"%s\",", quotedString(*audio.Language))
 		}
 		switch {
 		case audio.Title != nil:
-			fmt.Fprintf(b, "NAME=\"%s\",", *audio.Title)
+			fmt.Fprintf(b, "NAME=\"%s\",", quotedString(*audio.Title))
 		case audio.Language != nil:
-			fmt.Fprintf(b, "NAME=\"%s\",", *audio.Language)
+			fmt.Fprintf(b, "NAME=\"%s\",", quotedString(*audio.Language))
 		default:
 			fmt.Fprintf(b, "NAME=\"Audio %d\",", audio.Index)
 		}
 		if audio.IsDefault {
 			b.WriteString("DEFAULT=YES,")
+		}
+		if audio.Chosen {
+			b.WriteString("AUTOSELECT=YES,")
 		}
 
 		ch := audio.Channels
@@ -97,6 +100,12 @@ func writeAudioTracks(b *strings.Builder, info *videofile.MediaInfo, token strin
 		fmt.Fprintf(b, "CHANNELS=\"%d\",", ch)
 		fmt.Fprintf(b, "URI=\"./audio/%d/index.m3u8%s\"\n", audio.Index, tokenSuffix)
 	}
+}
+
+// quotedString makes s fit an HLS quoted string, which can't hold a double quote or a line break
+// (a track title with one broke the whole master playlist; #376 review).
+func quotedString(s string) string {
+	return strings.NewReplacer(`"`, "'", "\r", " ", "\n", " ").Replace(s)
 }
 
 // GenerateVariantPlaylist builds a variant playlist listing every segment. Its target duration

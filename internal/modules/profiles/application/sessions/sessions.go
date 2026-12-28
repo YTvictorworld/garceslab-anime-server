@@ -202,9 +202,11 @@ func (r *Registry) Acquire(req AcquireRequest) (ViewerSession, error) {
 		return ViewerSession{}, &FullError{Max: r.opts.Max, Viewers: names}
 	}
 
+	replaced := ""
 	for id, s := range r.byClient {
 		switch {
 		case id == req.ClientID:
+			replaced = s.ID
 			released = append(released, ended{s.ViewerSession, ReasonNewSession})
 			delete(r.byClient, id)
 		case req.ProfileID > 0 && s.ProfileID == req.ProfileID:
@@ -224,6 +226,7 @@ func (r *Registry) Acquire(req AcquireRequest) (ViewerSession, error) {
 		State:       StatePreparing,
 		StartedAt:   now,
 		LastSeen:    now,
+		ReplacedID:  replaced,
 	}}
 	r.byClient[req.ClientID] = s
 	snap := s.snapshot()
