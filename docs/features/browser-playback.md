@@ -197,7 +197,8 @@ RTX 3050 Laptop would report; a real one from the test server replaces it later.
 4. **Starting again** (§9.3 and §8.5): a debrid start in a browser leaves the player an action
    that starts the same episode again (`nativePlayer_restartStreamAtom`, set in
    `handle-debrid-stream.ts`; `stream-restart.ts`). For another audio track it sends the start's
-   new `audioTrack` (the server's decision then repackages, since the browser doesn't pick tracks
+   new `audioTrack` (the server's decision then repackages, its master playlist marking that
+   track `DEFAULT=YES` and listing it first, since the browser doesn't pick tracks
    itself); after a media error 3 or 4 it first takes the failing codec out of the stored profile
    (`failingCodec`, `withoutCodec`, `markCodecUnsupported` in `client-profile.ts`: the video's when
    no picture was decoded, else the audio track playing). The new playback continues at the

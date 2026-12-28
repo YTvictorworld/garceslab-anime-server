@@ -354,3 +354,9 @@ Files: `internal/matroska/types.go`, `internal/matroska/parser.go`, `internal/mo
   still be that viewer. The HLS paths need no profile and answer CORS for any origin without
   credentials. Tests `TestANativePlayerWithoutClientIsOpenedByTheToken`,
   `security/webapi/playback_links_test.go`, `TestIsPublicRoute`.
+- **The audio track picked is the stream's default** (`cassette/copy_source.go` `PreferAudio`,
+  `encode_source.go`): the master playlist marked the file's default audio `DEFAULT=YES`, so
+  after picking another track (`PATCH {audioTrack}`: a new session with that track) players
+  started on the file's default rendition and the pick had no effect. The session's chosen track
+  is now the default and first rendition, on the copy and the converted paths. Test
+  `chosen_audio_test.go`.

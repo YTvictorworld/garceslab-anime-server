@@ -45,6 +45,7 @@ func CopySource(key SessionKey, input string, src domain.Source, d domain.Decisi
 			return Source{}, fmt.Errorf("%w: audio track %d", domain.ErrUnknownAudioTrack, d.Audio.Track)
 		}
 		plan.Audio[idx] = audioDecision(d.Audio)
+		PreferAudio(info, idx)
 	}
 	return Source{
 		Key:       key,
@@ -136,6 +137,28 @@ func MediaInfoFromSource(src domain.Source) *videofile.MediaInfo {
 }
 
 func strPtr(s string) *string { return &s }
+
+// PreferAudio makes the session's chosen audio (HLS index idx) the master playlist's default and
+// first rendition: players start on DEFAULT=YES (or the first one), so marking the file's own
+// default there made an audio track picked in the player (a new session with another track)
+// play the file's default anyway (#376 review). The others stay listed after it.
+func PreferAudio(info *videofile.MediaInfo, idx int32) {
+	if info == nil {
+		return
+	}
+	pos := -1
+	for i := range info.Audios {
+		info.Audios[i].IsDefault = int32(info.Audios[i].Index) == idx
+		if info.Audios[i].IsDefault {
+			pos = i
+		}
+	}
+	if pos > 0 {
+		chosen := info.Audios[pos]
+		copy(info.Audios[1:pos+1], info.Audios[:pos])
+		info.Audios[0] = chosen
+	}
+}
 
 // safeKey reports whether a session key can name a folder: 1 to 64 letters, digits, "-", "_".
 func safeKey(key SessionKey) bool {

@@ -49,6 +49,9 @@ func EncodeSource(key SessionKey, input string, src domain.Source, d domain.Deci
 		plan.Audio[idx] = audioDecision(d.Audio)
 	}
 	info := MediaInfoFromSource(src)
+	for idx := range plan.Audio {
+		PreferAudio(info, idx) // the one planned audio
+	}
 	return Source{
 		Key:       key,
 		Input:     input,
