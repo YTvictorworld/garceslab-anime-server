@@ -52,7 +52,8 @@ in Recent changes). The server password protects the server.
   zone** (`tv.timeZone`: the IANA name the Schedule and airing times use, e.g.
   `America/Santo_Domingo`, or `""` for "Automatic", the TV's own zone; the server only checks
   that it looks like a zone name, the TV checks that it knows it), and the web player's own
-  section. The server stores them as the apps send them and has no defaults of its own: a
+  section, with the web's own **time zone** (`web.timeZone`, same format; see
+  [Web: seasons row, time zone and live refresh](web-seasons-and-time-zone.md)). The server stores them as the apps send them and has no defaults of its own: a
   missing value means the app's default.
 
 ### Default subtitle languages: Spanish first

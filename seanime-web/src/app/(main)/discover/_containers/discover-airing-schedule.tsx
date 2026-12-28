@@ -7,12 +7,16 @@ import { ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuTrigger
 import { LoadingSpinner } from "@/components/ui/loading-spinner"
 import { Separator } from "@/components/ui/separator"
 import { useRouter } from "@/lib/navigation"
-import { format, isSameMonth, isToday, subDays } from "date-fns"
+import { dayKey, formatClock } from "@/lib/time-zone/time-zone"
+import { useAppTimeZone } from "@/lib/time-zone/use-app-time-zone"
+import { format, parseISO, subDays } from "date-fns"
 import { addDays } from "date-fns/addDays"
-import { isSameDay } from "date-fns/isSameDay"
 import React from "react"
 import { LuDock, LuEye } from "react-icons/lu"
 
+
+/** Yesterday, today and the next 13 days. */
+const DAYS_SHOWN = 15
 
 export function DiscoverAiringSchedule() {
     const { data, isLoading } = useAnilistListRecentAiringAnime({
@@ -47,43 +51,38 @@ export function DiscoverAiringSchedule() {
     const router = useRouter()
     const { setPreviewModalMediaId } = useMediaPreviewModal()
 
-    // State for the current displayed month
-    const [currentDate, setCurrentDate] = React.useState(new Date())
+    // Garceslab Anime: days and times in the profile's Time zone setting (the browser's zone on
+    // Automatic): yesterday to 13 days ahead in that zone, the days the request above covers in
+    // full (it asks from 2 days ago to 14 days ahead).
+    const timeZone = useAppTimeZone()
 
     const days = React.useMemo(() => {
+        const todayKey = dayKey(Date.now(), timeZone)
+        const [year, month, date] = todayKey.split("-").map(Number)
+        // Calendar days as "yyyy-MM-dd" (UTC arithmetic, so daylight saving doesn't skip one).
+        const keys = Array.from({ length: DAYS_SHOWN }, (_, index) => new Date(Date.UTC(year, month - 1, date - 1 + index)).toISOString().slice(0, 10))
 
-        // Ensure startOfWeek aligns with the correct day
-        const start = subDays(new Date(), 1)
-
-        const daysArray = []
-        let day = new Date(start.setHours(0, 0, 0, 0))  // Ensure the day starts at midnight
-        const endDate = addDays(day, 14)  // 14-day range from the current start
-
-        while (day <= endDate) {
-            const upcomingMedia = media.filter((item) => !!item?.airingAt && isSameDay(new Date(item.airingAt * 1000), day)).map((item) => {
-                if (item.media?.id === 162804) console.log(item.airingAt)
+        return keys.map(key => {
+            const upcomingMedia = media.filter((item) => !!item?.airingAt && dayKey(item.airingAt * 1000, timeZone) === key).map((item) => {
                 return {
                     id: item.id + item?.episode!,
                     name: item.media?.title?.userPreferred,
-                    time: format(new Date(item?.airingAt! * 1000), "h:mm a"),
-                    datetime: format(new Date(item?.airingAt! * 1000), "yyyy-MM-dd'T'HH:mm"),
+                    time: formatClock(item.airingAt * 1000, timeZone, { hour12: true }),
+                    datetime: new Date(item.airingAt * 1000).toISOString(),
                     href: `/entry?id=${item.id}`,
                     media: item.media,
                     episode: item?.media?.nextAiringEpisode?.episode || 1,
                 }
             })
 
-            daysArray.push({
-                date: format(day, "yyyy-MM-dd'T'HH:mm"),
-                isCurrentMonth: isSameMonth(day, currentDate),
-                isToday: isToday(day),
+            return {
+                date: key,
+                isToday: key === todayKey,
                 isSelected: false,
                 events: upcomingMedia,
-            })
-            day = addDays(day, 1)
-        }
-        return daysArray
-    }, [media, currentDate])
+            }
+        })
+    }, [media, timeZone])
 
     if (isLoading || isLoading2) return <LoadingSpinner />
 
@@ -99,7 +98,7 @@ export function DiscoverAiringSchedule() {
                         <React.Fragment key={day.date}>
                             <div className="flex flex-col gap-2">
                                 <div className="flex items-center gap-2">
-                                    <h3 className="font-semibold">{format(new Date(day.date), "EEEE, PP")}</h3>
+                                    <h3 className="font-semibold">{format(parseISO(day.date), "EEEE, PP")}</h3>
                                     {day.isToday && <span className="text-[--muted]">Today</span>}
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">

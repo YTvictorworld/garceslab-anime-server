@@ -80146,13 +80146,25 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "TimeZone",
+        "jsonName": "timeZone",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
       " WebPlayerPrefs are the web player's preferences: the video core settings",
       " (languages, subtitle and caption styles, video enhancement) and the media",
       " core preferences (autoplay, auto next, auto skip, volume, speed). They are",
-      " stored as the web app writes them (JSON objects, size-capped)."
+      " stored as the web app writes them (JSON objects, size-capped).",
+      " TimeZone: the IANA time zone the web app shows airing times and Schedule days",
+      " in (\"America/Santo_Domingo\"); \"\" or absent = automatic, the browser's own zone",
+      " (Garceslab Anime)."
     ]
   },
   {

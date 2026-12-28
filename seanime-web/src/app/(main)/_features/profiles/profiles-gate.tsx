@@ -4,6 +4,7 @@ import { ProfilePlayerPrefsSync } from "@/app/(main)/_features/profiles/profile-
 import { useProfileSwitcher } from "@/app/(main)/_features/profiles/use-profile-switcher"
 import { WhosWatching } from "@/app/(main)/_features/profiles/whos-watching"
 import { clearProfileSession, useProfileSession } from "@/lib/server/profile-session"
+import { LocalTimeZoneCopy } from "@/lib/time-zone/use-app-time-zone"
 import React from "react"
 
 type ProfilesGateProps = {
@@ -42,7 +43,11 @@ export function ProfilesGate({ status, children }: ProfilesGateProps) {
         }
     }, [enabled, sessionToken, sessionProfileId, currentId, fetchStatus, applyStatus])
 
-    if (!enabled) return children
+    // Garceslab Anime: without profiles the Time zone setting is kept in this browser.
+    if (!enabled) return <>
+        <LocalTimeZoneCopy />
+        {children}
+    </>
 
     if (status.profiles?.needsSetup && !session) {
         return <CreateProfileScreen firstRun />
