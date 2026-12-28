@@ -199,3 +199,14 @@ export const UNMARK_RESEND_DELAY_MS = 3_000
 export function unmarkMayBeOvertaken(completedReportedAt: number | null, now: number): boolean {
     return completedReportedAt !== null && now - completedReportedAt < UNMARK_RACE_WINDOW_MS
 }
+
+/**
+ * When to send an unmark again (ms from now): 3 s later, and once more just
+ * after the end of the 15 s window, when it may have been overtaken; none
+ * otherwise.
+ */
+export function unmarkResendDelays(completedReportedAt: number | null, now: number): number[] {
+    if (!unmarkMayBeOvertaken(completedReportedAt, now)) return []
+    const windowEnd = completedReportedAt! + UNMARK_RACE_WINDOW_MS - now + 1_000
+    return windowEnd > UNMARK_RESEND_DELAY_MS ? [UNMARK_RESEND_DELAY_MS, windowEnd] : [UNMARK_RESEND_DELAY_MS]
+}

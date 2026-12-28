@@ -3154,7 +3154,7 @@ declare namespace $ui {
         currentTime: number
         duration: number
         /** The user marked the episode unwatched during this playback: its list progress isn't updated. */
-        keepProgress?: boolean
+        keepProgress: boolean
     }
 
     interface VideoAudioTrackEvent extends BaseVideoEvent {

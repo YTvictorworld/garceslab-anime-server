@@ -259,12 +259,7 @@ function MediastreamPage() {
         }
     })
 
-    const onPlayEpisode = (action: "next" | "previous", chosen?: Anime_Episode) => {
-        // Garceslab Anime: the episode the player chose (Skip filler and recaps).
-        if (chosen?.localFile?.path) {
-            goToEpisode(chosen)
-            return
-        }
+    const onPlayEpisode = (action: "next" | "previous") => {
         if (!currentEpisode) return
         const currentIndex = episodes.findIndex(e => e.localFile?.path === currentEpisode.localFile?.path)
         if (currentIndex === -1) return

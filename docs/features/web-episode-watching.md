@@ -42,12 +42,14 @@ it was a fixed 80 %.
   page only keep the position. To mark it earlier, use the eye or "Mark as watched and continue".
 - **A rewatch never moves the progress back:** the automatic save is dropped when the list already
   has the episode (rewatching episode 3 with progress 10 keeps 10). This is checked before every
-  send, retries included. The eye and "Mark as watched and continue" save what you ask for.
+  send, retries included; when the list can't be read, the save waits and is retried (it is never
+  sent blind). The eye and "Mark as watched and continue" save what you ask for.
 - The player tells the server the episode is completed at the same moment (the event plugins and
   global playlists hear, once per loaded file). When you unmarked the episode with the eye during
-  this playback, the event says so (`keepProgress`) and the server doesn't mark it again; a global
-  playlist still moves on. If you unmark it within 15 s after that event, the unmark is sent again
-  3 s later, in case the server was still saving the completion.
+  this playback, the event says so (`keepProgress`) and the server doesn't mark it again: neither
+  the media core nor a global playlist, which still moves on to the next episode. Plugins see the
+  flag too. If you unmark it within 15 s after that event, the unmark is sent again 3 s later and
+  once more after those 15 s, in case the server was still saving the completion.
 - With the server setting **Automatically update progress** off, nothing is marked by
   itself, as before; the eye and "Mark as watched and continue" still work.
 
@@ -66,9 +68,11 @@ sent as the profile that is watching, through a small queue kept in the browser 
   the TV), so it can't move the progress back.
 - **One save per episode:** an episode of a profile is one entry with at most one request in
   flight, so leaving, hiding the tab and a timed retry at the same time still send one request.
-- **Several tabs** share the stored queue: each change re-reads it and writes only its own save,
-  so a save another tab already sent or cancelled never comes back, and a tab forgets those when
-  the other tab changes the queue.
+- **Several tabs** share the stored queue: each change re-reads it and writes only its own save.
+  A save that is sent or cancelled leaves a dated mark, so no tab writes it back (also when its own
+  request for it was still out), and a tab forgets those when the other tab changes the queue. A
+  save missing for any other reason (two tabs writing at the same moment) is written back by the
+  tab that holds it.
 - **Unmarking drops later saves:** marking an episode unwatched with an eye (row or player) first
   drops the queued saves of that anime's later episodes (in any tab) and waits for one already
   sent, so the lower progress reaches the server last.
@@ -126,7 +130,8 @@ jump over filler and recap episodes, using the anime's episode tags ([Episode
 tags](episode-tags.md)). MIX episodes and episodes the tags don't list are kept. It falls back to
 the plain next episode when the anime ends on filler, or when the episode to land on isn't
 downloaded (library files). It applies everywhere the player plays "next": library files, torrent
-and debrid streaming (a batch torrent plays the file of that episode) and online streaming. The
+and debrid streaming (a batch torrent plays the file of that episode) and online streaming (when
+the provider doesn't list the chosen episode, the one after the current one plays). The
 setting is saved with the profile's web player preferences
 (`web.mediaCore.skipFillerEpisodes`, like Auto Next), so it follows the profile to other browsers.
 

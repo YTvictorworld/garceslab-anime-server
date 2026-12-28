@@ -8,8 +8,10 @@
  * has at most one request in flight, so an episode is saved once.
  *
  * Several tabs share the stored queue: every change re-reads it and writes
- * only its own entry (an entry another tab sent or cancelled is never written
- * back), and `sync` drops what another tab removed.
+ * only its own entry. A save that is sent or cancelled leaves a dated
+ * tombstone, so no tab writes it back, and `sync` forgets only what has a
+ * tombstone: a save missing from storage for any other reason (two tabs
+ * writing at the same moment) is written back by the tab that holds it.
  *
  * An automatic save (playback reached the credits or 85 %) is checked against
  * the list before every send and dropped when the list already has the
@@ -114,16 +116,32 @@ function isEntry(value: unknown): value is PendingCompletionSave {
         && (v.auto === undefined || typeof v.auto === "boolean")
 }
 
-export function parseCompletionQueue(json: string | null | undefined): PendingCompletionSave[] {
-    if (!json) return []
+/** The stored queue: the saves, and when a save was last sent or cancelled (tombstones, epoch ms). */
+export type StoredCompletionQueue = { entries: PendingCompletionSave[], removed: Record<string, number> }
+
+export function parseStoredCompletionQueue(json: string | null | undefined): StoredCompletionQueue {
+    const empty: StoredCompletionQueue = { entries: [], removed: {} }
+    if (!json) return empty
     try {
         const parsed: unknown = JSON.parse(json)
-        if (!Array.isArray(parsed)) return []
-        return parsed.filter(isEntry).map(entry => ({ ...entry, key: completionSaveKey(entry) }))
+        // The first format: a plain list of saves.
+        const list: unknown[] = Array.isArray(parsed) ? parsed : Array.isArray((parsed as { entries?: unknown })?.entries) ? (parsed as { entries: unknown[] }).entries : []
+        const removedRaw = !Array.isArray(parsed) && typeof (parsed as { removed?: unknown })?.removed === "object" && (parsed as { removed?: unknown }).removed !== null
+            ? (parsed as { removed: Record<string, unknown> }).removed
+            : {}
+        const removed: Record<string, number> = {}
+        for (const [key, at] of Object.entries(removedRaw)) {
+            if (typeof at === "number") removed[key] = at
+        }
+        return { entries: list.filter(isEntry).map(entry => ({ ...entry, key: completionSaveKey(entry) })), removed }
     }
     catch {
-        return []
+        return empty
     }
+}
+
+export function parseCompletionQueue(json: string | null | undefined): PendingCompletionSave[] {
+    return parseStoredCompletionQueue(json).entries
 }
 
 export type CompletionSaveQueue = {
@@ -158,22 +176,58 @@ export function createCompletionSaveQueue(deps: CompletionSaveDeps): CompletionS
     let loaded = false
 
     /** Re-reads the stored queue (other tabs write it too) and changes only the given entries. */
-    function writeStored(change: (stored: Map<string, PendingCompletionSave>) => void) {
-        const stored = new Map(parseCompletionQueue(deps.load()).map(entry => [entry.key, entry]))
-        change(stored)
-        deps.persist(JSON.stringify(Array.from(stored.values()).map(({ key: _key, ...rest }) => rest)))
+    function writeStored<T>(change: (stored: Map<string, PendingCompletionSave>, removed: Record<string, number>) => T): T {
+        const current = parseStoredCompletionQueue(deps.load())
+        const stored = new Map(current.entries.map(entry => [entry.key, entry]))
+        const removed = current.removed
+        const result = change(stored, removed)
+        // Old tombstones go (no save lives that long).
+        const now = deps.now()
+        for (const [key, at] of Object.entries(removed)) {
+            if (now - at > COMPLETION_MAX_AGE_MS) delete removed[key]
+        }
+        deps.persist(JSON.stringify({ entries: Array.from(stored.values()).map(({ key: _key, ...rest }) => rest), removed }))
+        return result
     }
 
-    function storeEntry(entry: PendingCompletionSave) {
-        writeStored(stored => {
+    /** Sent or cancelled (by any tab) after this save was made. */
+    function tombstoned(entry: PendingCompletionSave, removed: Record<string, number>) {
+        const at = removed[entry.key]
+        return at !== undefined && at >= entry.createdAt
+    }
+
+    /**
+     * Writes the entry; `fresh` (a new save) clears an older tombstone of the same
+     * episode. Returns false when another tab sent or cancelled it meanwhile: it
+     * isn't written back, and this tab forgets it.
+     */
+    function storeEntry(entry: PendingCompletionSave, fresh = false): boolean {
+        const kept = writeStored((stored, removed) => {
+            if (fresh) delete removed[entry.key]
+            else if (tombstoned(entry, removed)) return false
             stored.set(entry.key, { ...entry })
+            return true
         })
+        if (!kept) forgetLocal(entry.key)
+        return kept
     }
 
     function dropStored(...keys: string[]) {
-        writeStored(stored => {
-            for (const key of keys) stored.delete(key)
+        const now = deps.now()
+        writeStored((stored, removed) => {
+            for (const key of keys) {
+                stored.delete(key)
+                removed[key] = now
+            }
         })
+    }
+
+    /** Forgets a save here only (another tab sent or cancelled it). */
+    function forgetLocal(key: string) {
+        entries.delete(key)
+        clearTimerFor(key)
+        restored.delete(key)
+        failuresThisRun.delete(key)
     }
 
     function ensureLoaded() {
@@ -232,7 +286,7 @@ export function createCompletionSaveQueue(deps: CompletionSaveDeps): CompletionS
 
     async function run(entry: PendingCompletionSave) {
         entry.attempts += 1
-        storeEntry(entry)
+        if (!storeEntry(entry)) return
         try {
             if ((entry.auto || restored.has(entry.key)) && deps.alreadyWatched && await deps.alreadyWatched(entry)) {
                 if (cancelled(entry)) return
@@ -255,7 +309,7 @@ export function createCompletionSaveQueue(deps: CompletionSaveDeps): CompletionS
                 return
             }
             entry.lastError = message
-            storeEntry(entry)
+            if (!storeEntry(entry)) return
             failuresThisRun.set(entry.key, (failuresThisRun.get(entry.key) ?? 0) + 1)
             log("warning", `Saving episode ${entry.episodeNumber} of ${entry.mediaId} failed (attempt ${entry.attempts}): ${message}`)
             scheduleRetry(entry)
@@ -306,7 +360,7 @@ export function createCompletionSaveQueue(deps: CompletionSaveDeps): CompletionS
             } else {
                 const entry = { ...request, key, createdAt: deps.now(), attempts: 0 }
                 entries.set(key, entry)
-                storeEntry(entry)
+                storeEntry(entry, true)
             }
             // A save waiting for its backoff keeps waiting; a new one goes now.
             if (!timers.has(key)) void attempt(key)
@@ -337,15 +391,20 @@ export function createCompletionSaveQueue(deps: CompletionSaveDeps): CompletionS
         },
         sync() {
             ensureLoaded()
-            const stored = new Set(parseCompletionQueue(deps.load()).map(entry => entry.key))
-            for (const key of Array.from(entries.keys())) {
-                if (stored.has(key) || inFlight.has(key)) continue
-                // Sent or cancelled by another tab.
-                entries.delete(key)
-                clearTimerFor(key)
-                restored.delete(key)
-                failuresThisRun.delete(key)
+            const { entries: storedList, removed } = parseStoredCompletionQueue(deps.load())
+            const stored = new Set(storedList.map(entry => entry.key))
+            const lost: PendingCompletionSave[] = []
+            for (const entry of Array.from(entries.values())) {
+                if (tombstoned(entry, removed)) {
+                    // Sent or cancelled by another tab. A request of ours still out finishes, but
+                    // isn't stored, retried or reported (`cancelled` in run).
+                    forgetLocal(entry.key)
+                } else if (!stored.has(entry.key)) {
+                    // Lost when two tabs wrote at the same moment: this tab still holds it.
+                    lost.push(entry)
+                }
             }
+            for (const entry of lost) storeEntry(entry)
         },
         pending() {
             ensureLoaded()

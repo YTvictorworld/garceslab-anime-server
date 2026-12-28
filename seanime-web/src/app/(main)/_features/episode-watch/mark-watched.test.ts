@@ -10,6 +10,7 @@ import {
     playerEyeProgress,
     trustedEndingStart,
     unmarkMayBeOvertaken,
+    unmarkResendDelays,
     watchedEyeToggle,
 } from "./mark-watched"
 
@@ -130,5 +131,14 @@ describe("an unmark right after the completion", () => {
         expect(unmarkMayBeOvertaken(null, 1_000_000)).toBe(false)
         expect(unmarkMayBeOvertaken(1_000_000, 1_000_000 + 2_000)).toBe(true)
         expect(unmarkMayBeOvertaken(1_000_000, 1_000_000 + 15_000)).toBe(false)
+    })
+})
+
+describe("sending an unmark again", () => {
+    it("goes 3 s later and after the end of the 15 s window", () => {
+        expect(unmarkResendDelays(null, 1_000_000)).toEqual([])
+        expect(unmarkResendDelays(1_000_000, 1_000_000 + 2_000)).toEqual([3_000, 14_000])
+        expect(unmarkResendDelays(1_000_000, 1_000_000 + 13_000)).toEqual([3_000])
+        expect(unmarkResendDelays(1_000_000, 1_000_000 + 20_000)).toEqual([])
     })
 })

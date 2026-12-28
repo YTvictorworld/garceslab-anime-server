@@ -74,8 +74,11 @@ async function alreadyWatched(save: PendingCompletionSave): Promise<boolean> {
         })
         return (entry?.listData?.progress ?? 0) >= save.episodeNumber
     }
-    catch {
-        // Can't tell: send it (the same progress again changes nothing).
+    catch (error) {
+        // An automatic save must not be sent blind (it could move the progress back): the queue
+        // retries it with its backoff. A save from an earlier page load that the user asked for is
+        // sent anyway (the same progress again changes nothing).
+        if (save.auto) throw asSaveError(error)
         return false
     }
 }

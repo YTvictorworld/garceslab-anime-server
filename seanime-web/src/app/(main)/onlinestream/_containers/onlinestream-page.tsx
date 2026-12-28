@@ -712,16 +712,24 @@ export function OnlinestreamPage({ animeEntry, animeEntryLoading, hideBackButton
         }
     }
 
+    /**
+     * Garceslab Anime: the episode "next" plays: the one the player chose (Skip filler and recaps)
+     * when the provider lists it, else the one after the current one, else null (none to play).
+     */
+    const nextEpisodeNumberFor = (target?: number): number | null => {
+        if (currentEpisodeNumber === null) return null
+        if (target && target > currentEpisodeNumber && episodes?.some(e => e.number === target)) return target
+        return episodes?.some(e => e.number === currentEpisodeNumber + 1) ? currentEpisodeNumber + 1 : null
+    }
+
     const goToNextEpisode = useLatestFunction((target?: number) => {
         if (currentEpisodeNumber === null) return
         if (currentPlaylist) {
             playPlaylistEpisode("next", true)
             return
         }
-        // Garceslab Anime: the episode the player chose (Skip filler and recaps), else the one after.
-        const next = target && target > currentEpisodeNumber ? target : currentEpisodeNumber + 1
-        // check if the episode exists
-        if (episodes?.find(e => e.number === next)) {
+        const next = nextEpisodeNumberFor(target)
+        if (next !== null) {
             setSelectedEpisodeNumber(next)
         }
     })
@@ -741,6 +749,8 @@ export function OnlinestreamPage({ animeEntry, animeEntryLoading, hideBackButton
     })
 
     const handlePlayEpisode = useLatestFunction((which: "next" | "previous", episode?: { episodeNumber: number }) => {
+        // Nothing to play next: keep the current episode instead of an empty player.
+        if (which === "next" && !currentPlaylist && nextEpisodeNumberFor(episode?.episodeNumber) === null) return
         setUrl(null)
         React.startTransition(() => {
             if (which === "next") {

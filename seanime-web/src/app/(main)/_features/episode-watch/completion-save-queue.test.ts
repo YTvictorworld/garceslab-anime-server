@@ -373,3 +373,83 @@ describe("two tabs share the stored queue", () => {
         expect(parseCompletionQueue(tabA.state.stored)).toEqual([])
     })
 })
+
+describe("the list can't be read for an automatic save", () => {
+    it("keeps the save and retries instead of sending it blind, then drops it once the list says watched", async () => {
+        let listReadable = false
+        const { clock, server, outcomes, queue } = setup({
+            alreadyWatched: async () => {
+                if (!listReadable) throw Object.assign(new Error("Bad gateway"), { status: 502 })
+                return true
+            },
+        })
+        const key = queue.save({ ...episode(3), auto: true })
+        await settle()
+        expect(server.calls).toHaveLength(0)
+        expect(queue.isPending(key)).toBe(true)
+        expect(outcomes).toEqual([])
+        listReadable = true
+        await clock.advance(2_000)
+        expect(server.calls).toHaveLength(0)
+        expect(outcomes).toEqual([[key, "already-watched"]])
+    })
+})
+
+describe("two tabs and requests in flight", () => {
+    it("a request still out when another tab cancels the save is neither stored again nor retried", async () => {
+        const clock = fakeClock()
+        const tabA = setup({ clock, script: ["hang"] })
+        const tabB = setup({ clock, shared: tabA.state })
+        const x = tabA.queue.save(episode(5))
+        await settle()
+        expect(tabA.server.calls).toHaveLength(1)
+        // Tab B cancels it while tab A's request is out; tab A hears the storage change.
+        expect(tabB.queue.isPending(x)).toBe(true)
+        await tabB.queue.cancel(x)
+        tabA.queue.sync()
+        expect(tabA.queue.isPending(x)).toBe(false)
+        tabA.server.release()
+        await settle()
+        await clock.advance(120_000)
+        expect(parseCompletionQueue(tabA.state.stored)).toEqual([])
+        expect(tabA.server.calls).toHaveLength(1)
+        expect(tabA.outcomes).toEqual([])
+    })
+
+    it("a tab that missed the other's cancel doesn't send or store the save", async () => {
+        const clock = fakeClock()
+        const tabA = setup({ clock, online: false })
+        const tabB = setup({ clock, shared: tabA.state })
+        const x = tabA.queue.save(episode(5))
+        expect(tabB.queue.isPending(x)).toBe(true)
+        await tabA.queue.cancel(x)
+        // No storage event yet in tab B.
+        tabA.state.online = true
+        await tabB.queue.flush("back online")
+        expect(tabB.server.calls).toHaveLength(0)
+        expect(tabB.queue.isPending(x)).toBe(false)
+        expect(parseCompletionQueue(tabA.state.stored)).toEqual([])
+    })
+
+    it("a save lost by two tabs writing at once is written back by the tab that holds it", () => {
+        const { state, queue } = setup({ online: false })
+        const x = queue.save(episode(5))
+        // The other tab's write, read before this one, overwrote it: no tombstone.
+        state.stored = JSON.stringify({ entries: [], removed: {} })
+        queue.sync()
+        expect(queue.isPending(x)).toBe(true)
+        expect(parseCompletionQueue(state.stored).map(e => e.key)).toEqual([x])
+    })
+
+    it("an episode saved again after it was sent is a new save", async () => {
+        const { clock, server, outcomes, queue } = setup()
+        const x = queue.save(episode(5))
+        await settle()
+        expect(outcomes).toEqual([[x, "saved"]])
+        await clock.advance(1_000)
+        queue.save(episode(5))
+        await settle()
+        expect(server.calls).toHaveLength(2)
+        expect(outcomes).toEqual([[x, "saved"], [x, "saved"]])
+    })
+})

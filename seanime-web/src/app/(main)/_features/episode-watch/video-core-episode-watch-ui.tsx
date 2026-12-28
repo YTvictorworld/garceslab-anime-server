@@ -7,7 +7,7 @@ import { atom, useAtom, useAtomValue } from "jotai"
 import React from "react"
 import { LuEye, LuEyeOff } from "react-icons/lu"
 import { useSaveEpisodeProgress } from "./episode-watched-eye"
-import { offerMarkOnNextEpisode, playerEyeProgress, UNMARK_RESEND_DELAY_MS, unmarkMayBeOvertaken, watchedEyeToggle } from "./mark-watched"
+import { offerMarkOnNextEpisode, playerEyeProgress, unmarkResendDelays, watchedEyeToggle } from "./mark-watched"
 import { vc_episodeWatch } from "./use-video-core-episode-watch"
 
 /**
@@ -55,14 +55,18 @@ export function VideoCoreWatchedEyeButton() {
                 if (!ok) {
                     watch.actions.setChoice(before.choice)
                     if (before.completion === "pending" && before.choice !== "unmarked") watch.actions.requeueCompletion()
-                } else if (unmarkMayBeOvertaken(watch.actions.lastCompletedReportAt(), Date.now())) {
-                    // The server may still be saving the "completed" it just heard: send the unmark again after it.
+                } else {
+                    // The server may still be saving the "completed" it just heard: send the unmark
+                    // again after it (soon, and at the end of the window), unless the user marked it
+                    // again or another episode plays by then.
                     const { playbackId, mediaId, totalEpisodes } = watch
                     const progress = toggle.nextProgress
-                    setTimeout(() => {
-                        const now = latestWatch.current
-                        if (now?.playbackId === playbackId && now.choice === "unmarked") void save(mediaId, totalEpisodes, progress, null)
-                    }, UNMARK_RESEND_DELAY_MS)
+                    for (const delay of unmarkResendDelays(watch.actions.lastCompletedReportAt(), Date.now())) {
+                        setTimeout(() => {
+                            const now = latestWatch.current
+                            if (now?.playbackId === playbackId && now.choice === "unmarked") void save(mediaId, totalEpisodes, progress, null)
+                        }, delay)
+                    }
                 }
             } else {
                 watch.actions.setChoice("marked")
