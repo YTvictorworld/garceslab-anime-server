@@ -5041,10 +5041,14 @@ export type TVPlayerPrefs = {
  *  (languages, subtitle and caption styles, video enhancement) and the media
  *  core preferences (autoplay, auto next, auto skip, volume, speed). They are
  *  stored as the web app writes them (JSON objects, size-capped).
+ *  TimeZone: the IANA time zone the web app shows airing times and Schedule days
+ *  in ("America/Santo_Domingo"); "" or absent = automatic, the browser's own zone
+ *  (Garceslab Anime).
  */
 export type WebPlayerPrefs = {
     videoCore?: Record<string, any>
     mediaCore?: Record<string, any>
+    timeZone?: string
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -5737,8 +5741,21 @@ export type Status = {
     serverReady: boolean
     serverHasPassword: boolean
     showChangelogTour: string
+    capabilities: StatusCapabilities
     profiles?: ProfilesStatus
     currentProfile?: Profile
+}
+
+/**
+ * - Filepath: internal/modules/system/webapi/status.go
+ * - Filename: status.go
+ * - Package: modules/system/webapi
+ * @description
+ *  StatusCapabilities are Garceslab Anime's server features a client detects from the status
+ *  (fixed for a build; nothing private).
+ */
+export type StatusCapabilities = {
+    serverConversion: boolean
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

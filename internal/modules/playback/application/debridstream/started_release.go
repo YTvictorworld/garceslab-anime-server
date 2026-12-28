@@ -5,7 +5,9 @@ import (
 	"seanime/internal/modules/playback/domain"
 )
 
-// Garceslab Anime (#100, plan §9.3 and §8.5): the release each client's last browser start played.
+// Garceslab Anime (#100, plan §9.3 and §8.5): the release each client's last start played (a
+// browser start, the link of a direct play, or the relay's stream; not a "none" start that only
+// prepares).
 // The browser's player starts the same episode again (another audio track, or a codec it failed
 // on taken out of its profile) with "reuseRelease": the start then takes this release and file
 // instead of running auto-select again, which could pick another release (whose audio tracks
@@ -32,8 +34,8 @@ func (s *StreamManager) rememberRelease(clientID string, mediaID, episode int, t
 	s.started[clientID] = startedRelease{mediaID: mediaID, episode: episode, torrent: t, fileID: fileID, provider: provider}
 }
 
-// PlayingFile is the file the client's last browser start plays (its OCR tracks during direct
-// play, #100 §5).
+// PlayingFile is the file the client's last start plays (its OCR tracks during direct play,
+// #100 §5: the browser's, and the TV's with the link).
 func (s *StreamManager) PlayingFile(clientID string) (domain.OCRFile, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -65,7 +67,7 @@ func (s *StreamManager) reuseRelease(opts *StartStreamOptions) bool {
 	return true
 }
 
-// PlayingFile is the file the client's last browser start plays (the stream start's record).
+// PlayingFile is the file the client's last start plays (the stream start's record).
 func (r *Repository) PlayingFile(clientID string) (domain.OCRFile, bool) {
 	return r.streamManager.PlayingFile(clientID)
 }

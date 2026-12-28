@@ -43,6 +43,9 @@ const (
 	PlaybackManagerManualTrackingStopped       = "playback-manager-manual-tracking-stopped"        // The manual tracking has been stopped
 
 	ExternalPlayerOpenURL = "external-player-open-url" // Open a URL to send media to an external media player
+	// NativePlayerSubtitleTranslation is the subtitle translation state of the file the browser's
+	// player plays (Garceslab Anime), sent only to that client.
+	NativePlayerSubtitleTranslation = "native-player-subtitle-translation"
 
 	InfoToast    = "info-toast"
 	ErrorToast   = "error-toast"

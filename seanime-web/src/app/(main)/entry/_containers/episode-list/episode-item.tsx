@@ -4,6 +4,7 @@ import { useEpisodeTags } from "@/api/hooks/episode_tags.hooks"
 import { useUpdateLocalFileData } from "@/api/hooks/localfiles.hooks"
 import { useExternalPlayerLink } from "@/app/(main)/_atoms/playback.atoms"
 import { EpisodeGridItem } from "@/app/(main)/_features/anime/_components/episode-grid-item"
+import { EpisodeWatchedEye } from "@/app/(main)/_features/episode-watch/episode-watched-eye"
 import { PluginEpisodeGridItemMenuItems } from "@/app/(main)/_features/plugin/actions/plugin-actions"
 import { useServerHMACAuth } from "@/app/(main)/_hooks/use-server-status"
 import { SeaImage } from "@/components/shared/sea-image"
@@ -33,13 +34,16 @@ export const EpisodeItemIsolation = createIsolation()
 
 const __metadataModalIsOpenAtom = atom(false)
 
-export const EpisodeItem = memo(({ episode, media, isWatched, watchedProgress, onPlay, percentageComplete, minutesRemaining, onPlayExternally }: {
+export const EpisodeItem = memo(({ episode, media, isWatched, watchedProgress, showWatchedEye, totalEpisodes, onPlay, percentageComplete, minutesRemaining, onPlayExternally }: {
     episode: Anime_Episode,
     media: AL_BaseAnime,
     onPlay?: ({ path, mediaId }: { path: string, mediaId: number }) => void,
     onPlayExternally?: ({ path, mediaId }: { path: string, mediaId: number }) => void,
     isWatched?: boolean
     watchedProgress?: number
+    /** Garceslab Anime: a main episode gets the watched eye (docs/features/web-episode-watching.md). */
+    showWatchedEye?: boolean
+    totalEpisodes?: number | null
     percentageComplete?: number
     minutesRemaining?: number
     isOffline?: boolean
@@ -85,6 +89,13 @@ export const EpisodeItem = memo(({ episode, media, isWatched, watchedProgress, o
                 progressNumber={episode.progressNumber}
                 description={episode.episodeMetadata?.summary || episode.episodeMetadata?.overview}
                 action={<>
+                    {!episode._isNakamaEpisode && showWatchedEye && <EpisodeWatchedEye
+                        mediaId={media.id}
+                        episodeNumber={episode.progressNumber}
+                        episodeType={episode.type}
+                        progress={watchedProgress}
+                        totalEpisodes={totalEpisodes}
+                    />}
                     {!episode._isNakamaEpisode && <IconButton
                         icon={episode.localFile?.locked ? <VscVerified /> : <BiLockOpenAlt />}
                         intent={episode.localFile?.locked ? "success-basic" : "warning-basic"}

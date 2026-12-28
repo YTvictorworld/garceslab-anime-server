@@ -206,6 +206,10 @@ RTX 3050 Laptop would report; a real one from the test server replaces it later.
    (`video-core/video-core-playback-quality.tsx`); the player's own HLS quality button is hidden
    for a session, since the quality is chosen on the server.
 
+A client tells whether the server has these playback sessions from `GET /api/v1/status`:
+`"capabilities": {"serverConversion": true}` (in the restricted status too). Whether it can
+convert right now is `GET /api/v1/playback/conversion`.
+
 ## Which releases play directly
 
 Measured with the [generated test videos](../development/test-videos.md) in Chromium 155 and

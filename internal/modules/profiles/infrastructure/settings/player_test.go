@@ -224,6 +224,46 @@ func TestPlayerPrefsTimeZone(t *testing.T) {
 	assert.Contains(t, string(data), `"timeZone":""`)
 }
 
+// The web app's time zone choice (Garceslab Anime) follows the profile in the web section, apart
+// from the TV's: sending it keeps the web player's settings, sending those keeps it, a name that
+// can't be a zone is refused, and "" (automatic, the browser's zone) is stored.
+func TestPlayerPrefsWebTimeZone(t *testing.T) {
+	s, ana, bruno := newPlayerTestStore(t)
+	ctx := context.Background()
+
+	_, err := s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"web": {"videoCore": {"a": 1}}, "tv": {"timeZone": "America/Adak"}}`))
+	require.NoError(t, err)
+	got, err := s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"web": {"timeZone": "America/Santo_Domingo"}}`))
+	require.NoError(t, err)
+	require.NotNil(t, got.Web.TimeZone)
+	assert.Equal(t, "America/Santo_Domingo", *got.Web.TimeZone)
+	assert.JSONEq(t, `{"a": 1}`, string(got.Web.VideoCore), "the web player's settings are kept")
+	assert.Equal(t, "America/Adak", *got.TV.TimeZone, "the TV's choice is its own")
+
+	got, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"web": {"mediaCore": {"volume": 0.5}}}`))
+	require.NoError(t, err)
+	assert.Equal(t, "America/Santo_Domingo", *got.Web.TimeZone, "saving the player's settings keeps it")
+	b, err := s.PlayerPrefs(ctx, bruno)
+	require.NoError(t, err)
+	assert.Nil(t, b.Web)
+
+	for _, bad := range []string{`"America/Santo Domingo"`, `"../etc/passwd"`, `"` + strings.Repeat("A", 65) + `"`, `4`} {
+		_, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"web": {"timeZone": `+bad+`}}`))
+		assert.ErrorIs(t, err, ErrInvalidSetting, bad)
+	}
+	a, err := s.PlayerPrefs(ctx, ana)
+	require.NoError(t, err)
+	assert.Equal(t, "America/Santo_Domingo", *a.Web.TimeZone)
+
+	got, err = s.PatchPlayerPrefs(ctx, ana, patchOf(t, `{"web": {"timeZone": ""}}`))
+	require.NoError(t, err)
+	require.NotNil(t, got.Web.TimeZone)
+	assert.Equal(t, "", *got.Web.TimeZone)
+	data, err := json.Marshal(got.Web)
+	require.NoError(t, err)
+	assert.Contains(t, string(data), `"timeZone":""`)
+}
+
 // The subtitle translation and "prepare the next episode" preferences (Garceslab Anime) follow
 // the profile; the choices are checked against their allowed values, a refused patch keeps the
 // previous value, and a profile saved before them reads them as nil (the server's defaults).

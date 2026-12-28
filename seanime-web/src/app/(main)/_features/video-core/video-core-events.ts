@@ -344,13 +344,15 @@ export function useVideoCoreSetupEvents(id: string,
         })
     }
 
-    function dispatchVideoCompletedEvent() {
+    /** Garceslab Anime: `keepProgress` asks the server not to mark the episode watched (the user unmarked it). */
+    function dispatchVideoCompletedEvent(keepProgress = false) {
         if (!videoElement) return
         log.trace("Video completed")
         sendEvent("video-completed", {
             currentTime: videoElement.currentTime,
             duration: videoElement.duration,
             paused: videoElement.paused,
+            keepProgress,
         })
     }
 
@@ -598,6 +600,7 @@ export function useVideoCoreSetupEvents(id: string,
                 case "set-subtitle-track":
                     log.info("Set subtitle track event received", payload)
                     if (subtitleManager) {
+                        subtitleManager.noteUserSelection() // Garceslab Anime: a pick from outside the player
                         const trackNumber = payload as number
                         if (trackNumber === -1) {
                             subtitleManager.setNoTrack()

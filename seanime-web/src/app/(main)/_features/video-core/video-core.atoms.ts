@@ -198,6 +198,15 @@ export const vc_autoNextAtom = atom(
         set(mediaCorePreferencesAtom, { ...current, autoNext: next })
     }
 )
+/** Garceslab Anime: Skip filler and recaps (saved with the profile's web player preferences). */
+export const vc_skipFillerEpisodesAtom = atom(
+    (get) => get(mediaCorePreferencesAtom).skipFillerEpisodes ?? false,
+    (get, set, newValue: boolean | ((prev: boolean) => boolean)) => {
+        const current = get(mediaCorePreferencesAtom)
+        const next = typeof newValue === "function" ? newValue(current.skipFillerEpisodes ?? false) : newValue
+        set(mediaCorePreferencesAtom, { ...current, skipFillerEpisodes: next })
+    }
+)
 export const vc_autoPlayVideoAtom = atom(
     (get) => get(mediaCorePreferencesAtom).autoPlay,
     (get, set, newValue: boolean | ((prev: boolean) => boolean)) => {

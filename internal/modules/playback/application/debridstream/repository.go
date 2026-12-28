@@ -82,6 +82,9 @@ type (
 		bus            *eventbus.Bus
 		prepared       atomic.Pointer[PreparedReleases]
 		subtitleStatus atomic.Pointer[SubtitleStatusFunc]
+		// bg is the background work that outlives a start (stream_events.go).
+		bgOnce sync.Once
+		bg     *backgroundWork
 	}
 
 	NewRepositoryOptions struct {

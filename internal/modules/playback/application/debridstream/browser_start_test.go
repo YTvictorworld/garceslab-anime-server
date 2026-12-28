@@ -11,6 +11,7 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	playback "seanime/internal/modules/playback/contracts"
 	"seanime/internal/modules/playback/domain"
+	profiles "seanime/internal/modules/profiles/contracts"
 
 	"github.com/samber/mo"
 	"github.com/stretchr/testify/require"
@@ -89,6 +90,17 @@ func (c *fakeClaim) counts() (int, int) {
 
 func runBrowserStartWith(t *testing.T, sessions *fakeBrowserSessions, active string, claim *fakeClaim, playErr error) ([]string, []domain.StartState, BrowserChoice) {
 	t.Helper()
+	_, player, states := runBrowserStartSetup(t, sessions, active, claim, playErr, nil)
+	sessions.mu.Lock()
+	defer sessions.mu.Unlock()
+	require.NotEmpty(t, sessions.choices)
+	return player.all(), states, sessions.choices[0]
+}
+
+// runBrowserStartSetup is runBrowserStartWith with a hook on the repository before the start
+// (setup may be nil); it returns the scenario, the player and the start's states.
+func runBrowserStartSetup(t *testing.T, sessions *fakeBrowserSessions, active string, claim *fakeClaim, playErr error, setup func(*Repository)) (*flowScenario, *browserPlayer, []domain.StartState) {
+	t.Helper()
 	var out strings.Builder
 	s := newFlowScenario(t, &out, "browser", nil)
 	s.repo.provider = mo.Some[debrid.Provider](s.flow)
@@ -96,10 +108,13 @@ func runBrowserStartWith(t *testing.T, sessions *fakeBrowserSessions, active str
 	s.player = player.fakePlayer
 	s.repo.directStreamManager = player
 	s.repo.browserSessions = sessions
+	if setup != nil {
+		setup(s.repo)
+	}
 	rec := &runRecorder{}
 	s.repo.streamManager.onStartRun = rec.add
 	profile := domain.ClientProfile{Preset: domain.PresetBrowser, HLS: domain.HLSMSE}
-	ctx := playback.WithViewerSession(context.Background(), "vs-1", func() error { return nil })
+	ctx := playback.WithViewerSession(profiles.WithProfile(context.Background(), &profiles.Profile{ID: 5}), "vs-1", func() error { return nil })
 	if claim != nil {
 		ctx = playback.WithRelayClaim(ctx, claim.claim)
 	}
@@ -116,10 +131,7 @@ func runBrowserStartWith(t *testing.T, sessions *fakeBrowserSessions, active str
 	for _, st := range rec.last().steps() {
 		states = append(states, st.To)
 	}
-	sessions.mu.Lock()
-	defer sessions.mu.Unlock()
-	require.NotEmpty(t, sessions.choices)
-	return player.all(), states, sessions.choices[0]
+	return s, player, states
 }
 
 func lastStates(states []domain.StartState, n int) []domain.StartState {

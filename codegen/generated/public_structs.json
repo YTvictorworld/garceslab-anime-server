@@ -66052,6 +66052,28 @@
         "required": true,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "bgOnce",
+        "jsonName": "bgOnce",
+        "goType": "sync.Once",
+        "typescriptType": "Once",
+        "usedTypescriptType": "Once",
+        "usedStructName": "sync.Once",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "bg",
+        "jsonName": "bg",
+        "goType": "backgroundWork",
+        "typescriptType": "DebridClient_backgroundWork",
+        "usedTypescriptType": "DebridClient_backgroundWork",
+        "usedStructName": "modules/playback/application/debridstream.backgroundWork",
+        "required": false,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": []
@@ -66362,6 +66384,51 @@
       }
     ],
     "comments": []
+  },
+  {
+    "filepath": "../internal/modules/playback/application/debridstream/stream_events.go",
+    "filename": "stream_events.go",
+    "name": "NativePlayerSubtitleTranslationPayload",
+    "formattedName": "DebridClient_NativePlayerSubtitleTranslationPayload",
+    "package": "modules/playback/application/debridstream",
+    "fields": [
+      {
+        "name": "MediaId",
+        "jsonName": "mediaId",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "EpisodeNumber",
+        "jsonName": "episodeNumber",
+        "goType": "int",
+        "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "SubtitleTranslation",
+        "jsonName": "subtitleTranslation",
+        "goType": "any",
+        "typescriptType": "DebridClient_any",
+        "usedTypescriptType": "DebridClient_any",
+        "usedStructName": "modules/playback/application/debridstream.any",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " NativePlayerSubtitleTranslationPayload is the native-player-subtitle-translation event: the",
+      " translation state of the file the browser's player (the built-in player) plays, which never sees",
+      " the external player link payload. Only the client that started the stream receives it; it names",
+      " the episode, so a late answer for an earlier episode is ignored. Never the link nor the debrid",
+      " service: the state is subtranslate.JobStatus."
+    ]
   },
   {
     "filepath": "../internal/modules/playback/application/manualtracking/manualtracking.go",
@@ -82572,6 +82639,15 @@
         "required": true,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "KeepProgress",
+        "jsonName": "keepProgress",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [],
@@ -86656,13 +86732,25 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "TimeZone",
+        "jsonName": "timeZone",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
       " WebPlayerPrefs are the web player's preferences: the video core settings",
       " (languages, subtitle and caption styles, video enhancement) and the media",
       " core preferences (autoplay, auto next, auto skip, volume, speed). They are",
-      " stored as the web app writes them (JSON objects, size-capped)."
+      " stored as the web app writes them (JSON objects, size-capped).",
+      " TimeZone: the IANA time zone the web app shows airing times and Schedule days",
+      " in (\"America/Santo_Domingo\"); \"\" or absent = automatic, the browser's own zone",
+      " (Garceslab Anime)."
     ]
   },
   {
@@ -94364,6 +94452,17 @@
         "comments": []
       },
       {
+        "name": "tracksFlight",
+        "jsonName": "tracksFlight",
+        "goType": "singleflight.Group",
+        "typescriptType": "Group",
+        "usedTypescriptType": "Group",
+        "usedStructName": "singleflight.Group",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "wake",
         "jsonName": "wake",
         "goType": "",
@@ -100139,6 +100238,15 @@
         "comments": []
       },
       {
+        "name": "streamStatus",
+        "jsonName": "streamStatus",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "done",
         "jsonName": "done",
         "goType": "",
@@ -101069,6 +101177,17 @@
         "comments": []
       },
       {
+        "name": "Capabilities",
+        "jsonName": "capabilities",
+        "goType": "StatusCapabilities",
+        "typescriptType": "StatusCapabilities",
+        "usedTypescriptType": "StatusCapabilities",
+        "usedStructName": "modules/system/webapi.StatusCapabilities",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
         "name": "Profiles",
         "jsonName": "profiles",
         "goType": "profiles.ProfilesStatus",
@@ -101094,6 +101213,28 @@
     "comments": [
       " Status is a struct containing the user data, settings, and OS.",
       " It is used by the client in various places to access necessary information."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/system/webapi/status.go",
+    "filename": "status.go",
+    "name": "StatusCapabilities",
+    "formattedName": "StatusCapabilities",
+    "package": "modules/system/webapi",
+    "fields": [
+      {
+        "name": "ServerConversion",
+        "jsonName": "serverConversion",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " StatusCapabilities are Garceslab Anime's server features a client detects from the status",
+      " (fixed for a build; nothing private)."
     ]
   },
   {
@@ -112358,6 +112499,15 @@
         "jsonName": "Duration",
         "goType": "float64",
         "typescriptType": "number",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "KeepProgress",
+        "jsonName": "KeepProgress",
+        "goType": "bool",
+        "typescriptType": "boolean",
         "required": true,
         "public": true,
         "comments": []

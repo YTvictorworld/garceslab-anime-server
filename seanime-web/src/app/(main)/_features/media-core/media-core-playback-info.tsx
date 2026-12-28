@@ -1,3 +1,5 @@
+import { EpisodeTags_Kind } from "@/api/generated/types"
+import { EpisodeTagPill } from "@/app/(main)/_features/anime/_components/episode-tag-pill"
 import { cn } from "@/components/ui/core/styling"
 import { __isDesktop__ } from "@/types/constants"
 import React from "react"
@@ -49,6 +51,8 @@ export interface MediaCoreTopPlaybackInfoViewProps {
     animeTitle?: string
     episodeDisplayTitle?: string
     episodeTitle?: string
+    /** Garceslab Anime: the episode's CANON / FILLER / RECAP / MIX tag, when known. */
+    episodeTag?: EpisodeTags_Kind
     onAnimeTitleClick?: () => void
     isMiniPlayer: boolean
     paused: boolean
@@ -60,6 +64,7 @@ export function MediaCoreTopPlaybackInfoView(props: MediaCoreTopPlaybackInfoView
         animeTitle,
         episodeDisplayTitle,
         episodeTitle,
+        episodeTag,
         onAnimeTitleClick,
         isMiniPlayer,
         paused,
@@ -90,10 +95,11 @@ export function MediaCoreTopPlaybackInfoView(props: MediaCoreTopPlaybackInfoView
                     {animeTitle}
                 </p>
             )}
-            <div className="flex flex-row gap-2" data-vc-element="top-playback-info-episode">
+            <div className="flex flex-row gap-2 items-center" data-vc-element="top-playback-info-episode">
                 <p className="text-white font-bold text-base">
                     {episodeDisplayTitle}
                 </p>
+                {episodeTag && <EpisodeTagPill kind={episodeTag} data-vc-element="top-playback-info-episode-tag" />}
                 {episodeTitle && (
                     <p className="text-white/50 text-base !font-normal max-w-[400px] line-clamp-1">
                         {episodeTitle}

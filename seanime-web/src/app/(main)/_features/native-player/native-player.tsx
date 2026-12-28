@@ -24,6 +24,8 @@ import React from "react"
 import { toast } from "sonner"
 import { useWebsocketMessageListener, useWebsocketSender } from "../../_hooks/handle-websockets"
 import { useSkipData } from "../video-core/_lib/aniskip"
+import { episodeNotFoundCard } from "@/app/(main)/_features/stream-start/episode-not-found"
+import { streamStartStepLabel } from "@/app/(main)/_features/stream-start/stream-start-steps"
 import { checkBrowserPlayback, currentBrowserMediaEnv, playbackErrorMessage, sanitizeServerError } from "./browser-playback"
 import { bandwidthAfterStall, CodecFailures, decodeFailureEvidence, failingCodec, loadBandwidthKbps, markCodecUnsupported, saveBandwidthKbps } from "./client-profile"
 import { getSubtitleEvents, isSubtitleBatchCurrent } from "./native-player-subtitles"
@@ -56,6 +58,7 @@ import {
     shouldRetryAuto,
     steppedDown,
 } from "./playback-quality"
+import { useNativePlayerTranslation } from "./use-native-player-translation"
 
 const log = logger("NATIVE PLAYER")
 
@@ -114,6 +117,9 @@ export function NativePlayer() {
     const retriedRef = React.useRef<string | null>(null)
     // The codecs the browser failed on in this page, by episode (stored only after two episodes).
     const codecFailuresRef = React.useRef(new CodecFailures())
+
+    // Garceslab Anime: the server's automatic Spanish translation as a subtitle track.
+    const translation = useNativePlayerTranslation({ playbackInfo: state.playbackInfo, subtitleManager, videoElement })
 
     // AniSkip
     const { data: aniSkipData } = useSkipData(state?.playbackInfo?.media?.idMal, state?.playbackInfo?.episode?.progressNumber ?? -1)
@@ -241,7 +247,8 @@ export function NativePlayer() {
                     _preserveMiniPlayerRef.current = state.active && miniPlayer
                     setState(draft => {
                         draft.active = true
-                        draft.loadingState = payload as string
+                        // Garceslab Anime: the plain step name, never the debrid service's name.
+                        draft.loadingState = streamStartStepLabel(payload as string)
                         draft.playbackInfo = null
                         draft.playbackError = null
                         draft.session = null
@@ -257,8 +264,11 @@ export function NativePlayer() {
                     log.info("Abort open event received")
                     pendingCheckRef.current = null
                     resetSubtitleState("")
+                    translation.forget()
                     _preserveMiniPlayerRef.current = false
-                    if (!(payload as string)) {
+                    // Garceslab Anime: "no release of this episode" closes the player; the episode not
+                    // found card says it (abort-open goes only to the client that started).
+                    if (!(payload as string) || episodeNotFoundCard.reportAbortOpen(payload)) {
                         setMiniPlayer(true)
                         setState(draft => {
                             draft.active = false
@@ -420,6 +430,7 @@ export function NativePlayer() {
     function refuseWatch(playbackInfo: NativePlayer_PlaybackInfo, message: string) {
         log.warning("This browser can't play the release", message)
         resetSubtitleState("")
+        translation.forget()
         setState(draft => {
             draft.playbackInfo = null
             draft.loadingState = null
@@ -863,6 +874,7 @@ export function NativePlayer() {
 
         pendingCheckRef.current = null
         resetSubtitleState("")
+        translation.forget()
 
         // Clean up player first
         if (videoElement) {

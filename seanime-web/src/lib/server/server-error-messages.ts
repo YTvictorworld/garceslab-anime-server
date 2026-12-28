@@ -37,7 +37,7 @@ const codeMessages: Record<string, string> = {
 }
 
 // Names of the debrid services the server can use: never shown to the person.
-const providerNames = /\b(torbox|real[\s-]?debrid|all[\s-]?debrid|premiumize|debrid[\s-]?link)\b/gi
+const providerNames = /\b(torbox|real[\s-]?debrid|all[\s-]?debrid|premiumize(?:\.me)?|debrid[\s-]?link|offcloud)\b/gi
 
 /**
  * A server text made safe to show: no web addresses (a debrid download link carries the

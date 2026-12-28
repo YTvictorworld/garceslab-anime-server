@@ -667,6 +667,9 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 			return
 
 		case PlaybackTypeExternalPlayer:
+			// #100 §5: the file the device plays directly (the TV's direct play), so its OCR tracks
+			// of image subtitles are listed for it, as for a browser start.
+			s.rememberRelease(opts.ClientId, opts.MediaId, opts.EpisodeNumber, selectedTorrent, fileId, ocrFile.Provider)
 			// Send the external player link
 			ws.SendEventTo(opts.ClientId, events.ExternalPlayerOpenURL, ExternalPlayerLinkPayload{
 				Url:           streamUrl,
@@ -703,6 +706,9 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				return
 			}
 			if !direct {
+				// Converted: the player has the session's playlist; it learns the file's translation
+				// too (Spanish subtitles made on the server, #385), bound to this stream.
+				s.announceSubtitleTranslation(slot, opts, profileID, fileEvent, fileId, filepath)
 				break
 			}
 			// The browser plays the file as it is, through the server's relay (PR 1's path), with
@@ -722,6 +728,7 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				failedLate()
 				return
 			}
+			s.announceSubtitleTranslation(slot, opts, profileID, fileEvent, fileId, filepath)
 		case PlaybackTypeNativePlayer:
 			ws.SendEvent(events.DebridStreamState, StreamState{
 				Status:      StreamStatusReady,
@@ -756,6 +763,9 @@ func (s *StreamManager) startStream(ctx context.Context, opts *StartStreamOption
 				failedLate()
 				return
 			}
+			// #100 §5: the relayed file the device plays (its OCR tracks).
+			s.rememberRelease(opts.ClientId, opts.MediaId, opts.EpisodeNumber, selectedTorrent, fileId, ocrFile.Provider)
+			s.announceSubtitleTranslation(slot, opts, profileID, fileEvent, fileId, filepath)
 		}
 
 		go func() {

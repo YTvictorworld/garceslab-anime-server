@@ -13,6 +13,7 @@ import { browserStartOptions } from "@/app/(main)/_features/native-player/client
 import { type ProfileCodec, withoutCodec } from "@/app/(main)/_features/native-player/client-profile"
 import { singleFlight } from "@/app/(main)/_features/native-player/single-flight"
 import { restartRequest } from "@/app/(main)/_features/native-player/stream-restart"
+import { episodeNotFoundCard } from "@/app/(main)/_features/stream-start/episode-not-found"
 import { nativePlayer_openExternallyAtom, nativePlayer_restartStreamAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
 import { clientIdAtom } from "@/app/websocket-provider"
 import { logger } from "@/lib/helpers/debug"
@@ -82,7 +83,9 @@ export function useHandleStartDebridStream() {
     // A "browser" start carries what this browser plays and the quality chosen last (#100). Reading
     // the browser's capabilities can't fail the start: without them the server assumes little.
     const setRestart = useSetAtom(nativePlayer_restartStreamAtom)
-    const sendStart = async (variables: Parameters<typeof mutate>[0], options: Parameters<typeof mutate>[1]) => {
+    // `retry` (a start the person asked for, not a restart) lets the episode not found card open for
+    // it until its answer; "Try again" runs it again.
+    const sendStart = async (variables: Parameters<typeof mutate>[0], options: Parameters<typeof mutate>[1], retry?: () => void) => {
         // The browser's player can start this episode again with another audio track or a profile
         // without a codec it failed on (#100, §9.3 and §8.5). The profile is read again then.
         if (variables.playbackType === "browser" && !(variables as { preload?: boolean }).preload) {
@@ -110,9 +113,20 @@ export function useHandleStartDebridStream() {
             }
         }
         rememberOpenExternally(sent)
+        // Garceslab Anime: registered with the object actually sent (the one with the browser's
+        // profile), so its HTTP error and the mutation's own onSettled find this start.
+        const startId = retry ? episodeNotFoundCard.beginStart(retry, sent) : null
         await new Promise<void>(resolve => {
             mutate(sent, {
                 ...options,
+                onSuccess: (...args) => {
+                    episodeNotFoundCard.endStart(startId)
+                    options?.onSuccess?.(...args)
+                },
+                onError: (...args) => {
+                    episodeNotFoundCard.endStart(startId)
+                    options?.onError?.(...args)
+                },
                 onSettled: (...args) => {
                     options?.onSettled?.(...args)
                     resolve()
@@ -124,8 +138,8 @@ export function useHandleStartDebridStream() {
     // One start at a time: reading the browser's capabilities takes a moment before the request
     // goes out, so a double click would otherwise send two starts.
     const startFlight = React.useRef(singleFlight())
-    const startStream = (variables: Parameters<typeof mutate>[0], options: Parameters<typeof mutate>[1]) =>
-        startFlight.current.run(() => sendStart(variables, options))
+    const startStream = (variables: Parameters<typeof mutate>[0], options: Parameters<typeof mutate>[1], retry?: () => void) =>
+        startFlight.current.run(() => sendStart(variables, options, retry))
 
     const handleStreamSelection = (params: DebridStreamSelectionProps) => {
         const forcePlaybackMethod = getForcePlaybackMethod()
@@ -148,7 +162,7 @@ export function useHandleStartDebridStream() {
             onError: () => {
                 setState(null)
             },
-        })
+        }, () => handleStreamSelection(params))
     }
 
     const handleAutoSelectStream = (params: DebridStreamAutoSelectProps) => {
@@ -174,7 +188,7 @@ export function useHandleStartDebridStream() {
                     setCurrentSessionAutoSelect(false)
                 })
             },
-        })
+        }, () => handleAutoSelectStream(params))
     }
 
     return {

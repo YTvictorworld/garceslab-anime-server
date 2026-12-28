@@ -269,11 +269,15 @@ func (m *Module) Start(context.Context) error {
 }
 
 // Stop ends "prepare the next episode"; core stops the media core on shutdown (Close), as before.
-func (m *Module) Stop(context.Context) error {
+func (m *Module) Stop(ctx context.Context) error {
 	if m.playback != nil {
 		m.playback.stop()
 	}
 	m.stopPrepareNext()
+	// Garceslab Anime: the translation state still on its way to a browser's player.
+	if m.debridClient != nil {
+		m.debridClient.Close(ctx)
+	}
 	return nil
 }
 

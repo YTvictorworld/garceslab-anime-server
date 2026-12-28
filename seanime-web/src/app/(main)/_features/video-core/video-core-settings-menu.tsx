@@ -29,6 +29,7 @@ import {
     vc_autoNextAtom,
     vc_autoPlayVideoAtom,
     vc_autoSkipOPEDAtom,
+    vc_skipFillerEpisodesAtom,
     vc_beautifyImageAtom,
     vc_highlightOPEDChaptersAtom,
     vc_initialSettings,
@@ -54,7 +55,7 @@ import { IoCaretForwardCircleOutline } from "react-icons/io5"
 import { LuChevronUp, LuHeading, LuPaintbrush, LuPalette, LuSettings, LuSettings2, LuSparkles, LuTvMinimalPlay, LuVolume2 } from "react-icons/lu"
 import { MdOutlineAccessTime, MdOutlineSubtitles, MdSpeed } from "react-icons/md"
 import { RiShadowLine } from "react-icons/ri"
-import { TbArrowForwardUp } from "react-icons/tb"
+import { TbArrowForwardUp, TbPlayerSkipForward } from "react-icons/tb"
 import { VscTextSize } from "react-icons/vsc"
 
 const SUBTITLE_STYLES_FONT_SIZE_OPTIONS = [
@@ -223,6 +224,7 @@ export function VideoCoreSettingsMenu() {
     const [autoNext, setAutoNext] = useAtom(vc_autoNextAtom)
     const [autoPlay, setAutoPlay] = useAtom(vc_autoPlayVideoAtom)
     const [autoSkipOPED, setAutoSkipOPED] = useAtom(vc_autoSkipOPEDAtom)
+    const [skipFillerEpisodes, setSkipFillerEpisodes] = useAtom(vc_skipFillerEpisodesAtom)
 
     const [menuOpen, setMenuOpen] = useAtom(vc_menuOpen)
     const [openMenuSection, setOpenMenuSection] = useAtom(vc_menuSectionOpen)
@@ -352,6 +354,7 @@ export function VideoCoreSettingsMenu() {
                     <VideoCoreMenuOption title="Auto Play" icon={IoCaretForwardCircleOutline} value={autoPlay ? "On" : "Off"} />
                     <VideoCoreMenuOption title="Auto Next" icon={HiFastForward} value={autoNext ? "On" : "Off"} />
                     <VideoCoreMenuOption title="Skip OP/ED" icon={TbArrowForwardUp} value={autoSkipOPED ? "On" : "Off"} />
+                    <VideoCoreMenuOption title="Skip Filler & Recaps" icon={TbPlayerSkipForward} value={skipFillerEpisodes ? "On" : "Off"} />
                     <VideoCoreMenuOption title="Anime4K" icon={LuSparkles} value={currentAnime4kOption?.label || "Off"} />
                     {(subtitleManager || mediaCaptionsManager) && <VideoCoreMenuOption
                         title="Subtitle Delay"
@@ -641,6 +644,21 @@ export function VideoCoreSettingsMenu() {
                                 setAutoSkipOPED(!!v)
                             }}
                             value={autoSkipOPED ? 1 : 0}
+                        />
+                    </VideoCoreMenuOption>
+                    <VideoCoreMenuOption title="Skip Filler & Recaps" icon={TbPlayerSkipForward}>
+                        <p className="text-[--muted] text-sm mb-2">
+                            Next episode skips filler and recap episodes when the anime's episode tags are known.
+                        </p>
+                        <VideoCoreSettingSelect
+                            options={[
+                                { label: "On", value: 1 },
+                                { label: "Off", value: 0 },
+                            ]}
+                            onValueChange={(v: number) => {
+                                setSkipFillerEpisodes(!!v)
+                            }}
+                            value={skipFillerEpisodes ? 1 : 0}
                         />
                     </VideoCoreMenuOption>
                     <VideoCoreMenuOption title="Anime4K" icon={LuSparkles}>

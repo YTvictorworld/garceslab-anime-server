@@ -80,8 +80,42 @@ Example, a release the debrid service hasn't cached yet:
 - **`DEBRID_ERROR`, `TORRENT_ERROR`, `INVALID_TORRENT`**: show the `error` text; offer to try
   again only when `retryable` is true.
 
-The TV app doesn't read the codes yet (it still shows its own "No files found" text next to the
-error message); that is the TV part of #151.
+The TV app and the web interface both act on these codes (the TV in
+`src/features/stream-start/domain/file-chooser-state.ts`, the web in
+`seanime-web/src/app/(main)/_features/stream-start/file-chooser-state.ts`): the file chooser
+shows the server's text under a short title ("This release isn't ready yet", "No video files",
+"Couldn't list the files"), with "Play anyway" (the debrid start without a file) and
+"Auto-select" when `canStartWithoutFile` is true, and Retry only when `retryable` isn't false.
+The web no longer shows an error toast for these routes: the chooser says it, worded like the
+web's toasts (a profile or viewing slot code such as `PROFILE_REQUIRED` or `LANES_FULL` in plain
+words, never a raw code).
+
+## The web's stream start messages
+
+Besides the file chooser, the web shows the same plain messages as the TV while an episode
+starts (`seanime-web/src/app/(main)/_features/stream-start/`):
+
+- **Steps** (`stream-start-steps.ts`): the floating stream pill and the player's loading screen
+  say "Searching for a release...", "Adding the release...", "Downloading... 45%",
+  "Preparing..." and "Starting playback..." instead of the server's technical texts ("Analyzing
+  selected torrent...", "Awaiting stream: 45%", auto-select's "Querying <extension> for Episode
+  3..."). A text that isn't a known step (the language wait) is shown as the server wrote it,
+  without a debrid service's name, a link or a token.
+- **Episode not found** (`episode-not-found.ts`, `episode-not-found-card.tsx`): when a start
+  fails because no release of the episode exists (auto-select's "no torrents found"), or the
+  release search for the episode to stream comes back empty (no typed query, no resolution
+  filter; only once the debounced search ran with what the viewer typed, once per search and
+  again after Try again, not on an airing show's automatic retries), a card says "Sorry, we couldn't find this episode" with OK and Try again (the same
+  start, or the same search, again), instead of an error toast with the server's text. Only
+  reports meant for this tab open it: the start request's own HTTP error (a prepared next
+  episode isn't registered and never opens it) and the browser player's `abort-open`, which the
+  server sends only to the starting client. The `debrid-stream-state` failure event goes to
+  every client (it has no client id), so it never opens the card; it only keeps the error toast
+  away while this tab's start is in flight or its card shows. A start can open the card only
+  until its answer (success or error; also disarmed from the hook's own `onSettled`, which runs
+  when the component unmounted), so a start that failed another way (viewing slots full,
+  network error) can't be revived by another viewer's failure. The tests run the real React
+  Query callback order (`start-request-sequence.test.ts`).
 
 ## Where it is
 
@@ -93,6 +127,11 @@ error message); that is the TV part of #151.
 - The HTTP answer: the routes in `internal/modules/debrid/webapi/debrid.go` and
   `internal/modules/playback/webapi/torrentstream.go`; `FilePreviewsError` implements `httpx.Coded`;
   the fields of an error answer: `internal/shared/httpx/coded_error.go`, `response.go`.
+- The web: `seanime-web/src/app/(main)/_features/stream-start/` (tests next to each file:
+  `file-chooser-state.test.ts`, `stream-start-steps.test.ts`, `episode-not-found.test.ts`,
+  `start-request-sequence.test.ts`),
+  used by the file choosers in `seanime-web/src/app/(main)/entry/_containers/` and the stream
+  pill (`torrent-stream/playback-play-pill.tsx`).
 - Tests: `previews_error_test.go` in both packages,
   `internal/modules/debrid/infrastructure/torbox/file_list_errors_test.go` (503, 401/403, refused
   connection, no metadata, timeout, through the adapter),

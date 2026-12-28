@@ -1,6 +1,11 @@
 import { getServerBaseUrl } from "@/api/client/server-url"
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
+import type { Anime_Episode } from "@/api/generated/types"
 import { useHandleCurrentMediaContinuity } from "@/api/hooks/continuity.hooks"
+import { endOfVideoAction } from "@/app/(main)/_features/episode-watch/up-next"
+import { useVideoCoreEpisodeWatch, vc_episodeWatch, vc_upNextRun } from "@/app/(main)/_features/episode-watch/use-video-core-episode-watch"
+import { VideoCoreMarkWatchedPrompt, vc_markWatchedPrompt } from "@/app/(main)/_features/episode-watch/video-core-episode-watch-ui"
+import { VideoCoreUpNext } from "@/app/(main)/_features/episode-watch/video-core-up-next"
 import { useDirectstreamConvertSubs } from "@/api/hooks/directstream.hooks"
 import { MediaCoreBufferingOverlay, MediaCoreErrorOverlay, MediaCoreLoadingOverlay } from "@/app/(main)/_features/media-core/media-core-overlays"
 import { useNakamaWatchParty } from "@/app/(main)/_features/nakama/nakama-manager"
@@ -129,6 +134,7 @@ import { cn } from "@/components/ui/core/styling"
 import { Modal } from "@/components/ui/modal"
 import { useDisclosure } from "@/hooks/use-disclosure"
 import { logger } from "@/lib/helpers/debug"
+import { useAppTimeZone } from "@/lib/time-zone/use-app-time-zone"
 import { __isDesktop__, __isElectronDesktop__ } from "@/types/constants"
 import { useQueryClient } from "@tanstack/react-query"
 import { ErrorData } from "hls.js"
@@ -267,6 +273,9 @@ export function VideoCoreProvider(props: { id: string, children: React.ReactNode
                 vc_isSwiping,
                 vc_isMobile,
                 vc_swipeSeekTime,
+                vc_episodeWatch,
+                vc_upNextRun,
+                vc_markWatchedPrompt,
             ]}
         >
             {children}
@@ -361,6 +370,8 @@ const PlayerContent = React.memo<PlayerContentProps>(({
     const [muted] = useAtom(vc_storedMutedAtom)
     const showStats = useAtomValue(vc_showStatsForNerdsAtom)
     const isCastingActive = useAtomValue(vc_isCasting)
+    // Garceslab Anime: the Up next card says when an unaired episode airs in the profile's time zone.
+    const timeZone = useAppTimeZone()
 
     // Relay subtitles to Chromecast when casting
     useCastSubtitleRelay()
@@ -409,6 +420,9 @@ const PlayerContent = React.memo<PlayerContentProps>(({
                         <VideoCoreOverlayDisplay />
 
                         <MediaCoreBufferingOverlay buffering={buffering} />
+
+                        <VideoCoreUpNext timeZone={timeZone} />
+                        <VideoCoreMarkWatchedPrompt />
 
                         {busy && (
                             <>
@@ -625,7 +639,7 @@ export interface VideoCoreProps {
     onVideoSourceChange?: ((source: VideoCore_VideoSource) => void) | undefined
     hlsPreferredQuality?: string
     onHlsQualityChange?: (quality: string) => void
-    onPlayEpisode?: (which: "previous" | "next") => void
+    onPlayEpisode?: (which: "previous" | "next", episode?: Anime_Episode) => void
     inlineClassName?: string
     onHlsMediaDetached?: () => void
     onHlsFatalError?: (error: ErrorData) => void
@@ -911,6 +925,8 @@ export function VideoCore(props: VideoCoreProps) {
     React.useEffect(() => {
         qc.invalidateQueries({ queryKey: [API_ENDPOINTS.CONTINUITY.GetContinuityWatchHistory.key] })
         qc.invalidateQueries({ queryKey: [API_ENDPOINTS.CONTINUITY.GetContinuityWatchHistoryItem.key] })
+        qc.invalidateQueries({ queryKey: [API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgress.key] })
+        qc.invalidateQueries({ queryKey: [API_ENDPOINTS.CONTINUITY.GetContinuityEpisodeProgressBatch.key] })
 
     }, [state.playbackInfo?.id])
 
@@ -1324,28 +1340,42 @@ export function VideoCore(props: VideoCoreProps) {
         if (!videoRef.current) return
         const v = videoRef.current
 
-        // Video completed event
-        const percent = v.currentTime / v.duration
-        if (!!v.duration && !videoCompletedRef.current && percent >= 0.8) {
+        // Video completed event. Garceslab Anime: at the start of the ending credits or 85 %,
+        // whichever comes first (was 80 %); the "watched" save itself is useVideoCoreEpisodeWatch's.
+        // Once per loaded source (videoCompletedRef resets with the metadata). Sent even after an unmark
+        // (global playlists move on with it), then with keepProgress so the server doesn't mark it again.
+        const completion = episodeWatch.onTimeUpdate(v.currentTime, v.duration)
+        if (completion.reached && !videoCompletedRef.current) {
             videoCompletedRef.current = true
             onCompleted?.()
-            dispatchVideoCompletedEvent()
+            dispatchVideoCompletedEvent(completion.keepProgress)
+            episodeWatch.onCompletedReported(completion.keepProgress)
         }
     }
 
-    const { playEpisode, isGlobalPlaylistActive } = useVideoCorePlaylist()
+    const { playEpisode, isGlobalPlaylistActive, playlistState } = useVideoCorePlaylist()
+    const isPipActive = useAtomValue(vc_pip)
+    const upNextRun = useAtomValue(vc_upNextRun)
     const handleEnded = (e: React.SyntheticEvent<HTMLVideoElement>) => {
         log.info("Video ended")
         subtitleManager?.pgsRenderer?.stop()
         onEnded?.()
-        if (autoNext && !isWatchPartyParticipant) {
-            if (props.id === "native-player" && isGlobalPlaylistActive) {
-                log.info("Skipping frontend auto next for native global playlist")
-                return
-            }
-            // videoRef?.current?.pause()
-            playEpisode("next")
-        }
+        // Garceslab Anime: the Up next card plays the next episode when it can run (its countdown runs
+        // at the end too); otherwise (picture in picture, mini player...) it plays at once, as before.
+        const runOfThisEpisode = upNextRun.playbackId === (state.playbackInfo?.id ?? null)
+        const action = endOfVideoAction({
+            autoNextEnabled: autoNext,
+            isWatchPartyParticipant,
+            isGlobalPlaylistActive,
+            isNativePlayer: props.id === "native-player",
+            hasNextEpisode: !!playlistState?.nextEpisode,
+            isPiPActive: isPipActive,
+            isMiniPlayer,
+            triggered: runOfThisEpisode && upNextRun.triggered,
+            dismissedForGood: runOfThisEpisode && upNextRun.dismissedForGood,
+        })
+        log.info("End of video", action)
+        if (action === "play-now") playEpisode("next")
     }
 
     const [debouncedMenuOpen, setDebouncedMenuOpen] = React.useState(false)
@@ -1510,8 +1540,10 @@ export function VideoCore(props: VideoCoreProps) {
 
             // Restore previous position if available
             if (!state.playbackInfo.disableRestoreFromContinuity && !state.playbackInfo.initialState) {
-                if (state.playbackInfo?.episode?.progressNumber && watchHistory?.found && watchHistory.item?.episodeNumber === state.playbackInfo?.episode?.progressNumber) {
-                    const lastWatchedTime = getEpisodeContinuitySeekTo(state.playbackInfo?.episode?.progressNumber,
+                // Garceslab Anime: each episode resumes from its own position (the watch history only as fallback).
+                const resumeEpisodeNumber = state.playbackInfo?.episode?.episodeNumber || state.playbackInfo?.episode?.progressNumber
+                if (resumeEpisodeNumber) {
+                    const lastWatchedTime = getEpisodeContinuitySeekTo(resumeEpisodeNumber,
                         videoRef.current?.currentTime,
                         videoRef.current?.duration)
                     log.info("Watch continuity: Fetched last watched time", { lastWatchedTime })
@@ -1722,6 +1754,9 @@ export function VideoCore(props: VideoCoreProps) {
             duration,
             state?.playbackInfo?.media?.format,
         ])
+
+    // Garceslab Anime: when the episode counts as watched (credits or 85 %), the eye and Up next.
+    const episodeWatch = useVideoCoreEpisodeWatch(state.playbackInfo, chapterCues, resolvedSkipData, duration)
 
     // Inline mode
     if (inline) {

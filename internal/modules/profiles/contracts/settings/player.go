@@ -51,9 +51,13 @@ type TVPlayerPrefs struct {
 // (languages, subtitle and caption styles, video enhancement) and the media
 // core preferences (autoplay, auto next, auto skip, volume, speed). They are
 // stored as the web app writes them (JSON objects, size-capped).
+// TimeZone: the IANA time zone the web app shows airing times and Schedule days
+// in ("America/Santo_Domingo"); "" or absent = automatic, the browser's own zone
+// (Garceslab Anime).
 type WebPlayerPrefs struct {
 	VideoCore json.RawMessage `json:"videoCore,omitempty"`
 	MediaCore json.RawMessage `json:"mediaCore,omitempty"`
+	TimeZone  *string         `json:"timeZone,omitempty"`
 }
 
 // PlayerPrefs is profile_settings.value.player.
@@ -159,6 +163,9 @@ func (p *PlayerPrefs) Validate() error {
 		if err := checkObject("web.mediaCore", w.MediaCore); err != nil {
 			return err
 		}
+		if err := checkTimeZone("web.timeZone", w.TimeZone); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -177,7 +184,7 @@ func ParsePlayerPrefs(raw json.RawMessage) (*PlayerPrefs, error) {
 
 // PlayerPrefsPatch is a partial update: a section that is sent replaces the
 // fields it contains (TV: the non-null fields; web: videoCore/mediaCore as a
-// whole), `"tv": null` / `"web": null` clears that section.
+// whole, timeZone when sent), `"tv": null` / `"web": null` clears that section.
 type PlayerPrefsPatch map[string]json.RawMessage
 
 // Apply returns cur with the patch applied.
@@ -216,6 +223,9 @@ func (patch PlayerPrefsPatch) Apply(cur *PlayerPrefs) (*PlayerPrefs, error) {
 			}
 			if len(in.MediaCore) > 0 {
 				next.Web.MediaCore = in.MediaCore
+			}
+			if in.TimeZone != nil {
+				next.Web.TimeZone = in.TimeZone
 			}
 		default:
 			return nil, fmt.Errorf("%w: unknown player section %q", ErrInvalidSetting, key)

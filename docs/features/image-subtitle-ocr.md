@@ -74,7 +74,8 @@ The log has one line per track: kept, dropped and skipped lines, and the time it
   `subtitleTracks` (`{"id": "ocr-3", "kind": "text", "automatic": true, "state": "ready"}`); the
   player is told when one changes (websocket event `playback-ocr`).
 - **Routes:** `GET /api/v1/playback/ocr` (the caller's playback's OCR tracks; `session=` for a
-  session, else its direct play; `content=1` adds the text), `GET /api/v1/playback/ocr/{id}` (the
+  session, else the file its last start plays: a browser's direct play, the TV's direct play with
+  the link, or the relayed stream; `content=1` adds the text), `GET /api/v1/playback/ocr/{id}` (the
   SRT, `X-OCR-State` says working, ready or failed). An id such as `ocr-3` means track 3 of the
   caller's own file: another viewer's session or file finds nothing (`404`).
 - **Translation:** a ready OCR track is one more text track of the file for the
