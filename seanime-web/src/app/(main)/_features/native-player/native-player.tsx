@@ -22,6 +22,8 @@ import React from "react"
 import { toast } from "sonner"
 import { useWebsocketMessageListener, useWebsocketSender } from "../../_hooks/handle-websockets"
 import { useSkipData } from "../video-core/_lib/aniskip"
+import { showEpisodeNotFoundForCurrentStart } from "@/app/(main)/_features/stream-start/episode-not-found"
+import { streamStartStepLabel } from "@/app/(main)/_features/stream-start/stream-start-steps"
 import { checkBrowserPlayback, currentBrowserMediaEnv, playbackErrorMessage, sanitizeServerError } from "./browser-playback"
 import { getSubtitleEvents, isSubtitleBatchCurrent } from "./native-player-subtitles"
 import { NativePlayerBrowserPlayback, nativePlayer_openExternallyAtom, nativePlayer_stateAtom } from "./native-player.atoms"
@@ -172,7 +174,8 @@ export function NativePlayer() {
                     _preserveMiniPlayerRef.current = state.active && miniPlayer
                     setState(draft => {
                         draft.active = true
-                        draft.loadingState = payload as string
+                        // Garceslab Anime: the plain step name, never the debrid service's name.
+                        draft.loadingState = streamStartStepLabel(payload as string)
                         draft.playbackInfo = null
                         draft.playbackError = null
                         return
@@ -187,7 +190,9 @@ export function NativePlayer() {
                     pendingCheckRef.current = null
                     resetSubtitleState("")
                     _preserveMiniPlayerRef.current = false
-                    if (!(payload as string)) {
+                    // Garceslab Anime: "no release of this episode" closes the player; the episode not
+                    // found card says it.
+                    if (!(payload as string) || showEpisodeNotFoundForCurrentStart(payload)) {
                         setMiniPlayer(true)
                         setState(draft => {
                             draft.active = false

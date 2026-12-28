@@ -21,6 +21,7 @@ import {
 } from "@/app/(main)/entry/_containers/torrent-stream/torrent-stream-page"
 import { ForcePlaybackMethod, useForcePlaybackMethod } from "@/app/(main)/entry/_lib/handle-play-media"
 import { chooseStreamPlaybackType, streamsUseBuiltInPlayer } from "@/app/(main)/entry/_lib/stream-playback-type"
+import { episodeNotFoundCard } from "@/app/(main)/_features/stream-start/episode-not-found"
 import { nativePlayer_openExternallyAtom } from "@/app/(main)/_features/native-player/native-player.atoms"
 import { clientIdAtom } from "@/app/websocket-provider"
 import { logger } from "@/lib/helpers/debug"
@@ -91,6 +92,8 @@ export function useHandleStartTorrentStream() {
         const forcePlaybackMethod = getForcePlaybackMethod()
         resetForcePlaybackMethod()
         logger("TORRENT STREAM SELECTION").info("Starting torrent stream", params, getPlaybackType(forcePlaybackMethod))
+        // Garceslab Anime: "Try again" on the episode not found card runs this start again.
+        if (!params.preload) episodeNotFoundCard.beginStart(() => handleStreamSelection(params))
         const variables: Parameters<typeof mutate>[0] = {
             mediaId: params.mediaId,
             episodeNumber: params.episodeNumber,
@@ -119,6 +122,8 @@ export function useHandleStartTorrentStream() {
         const forcePlaybackMethod = getForcePlaybackMethod()
         resetForcePlaybackMethod()
         logger("TORRENT STREAM SELECTION").info("Starting torrent stream (auto select)", params, getPlaybackType(forcePlaybackMethod))
+        // Garceslab Anime: "Try again" on the episode not found card runs this start again.
+        if (!params.preload) episodeNotFoundCard.beginStart(() => handleAutoSelectStream(params))
         const variables: Parameters<typeof mutate>[0] = {
             mediaId: params.mediaId,
             episodeNumber: params.episodeNumber,

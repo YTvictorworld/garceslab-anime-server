@@ -215,6 +215,11 @@ function getHeaderValue(headers: unknown, name: string): string {
 type ServerMutationProps<R, V = void> = UseMutationOptions<R | undefined, SeaError, V, unknown> & {
     endpoint: string
     method: "POST" | "GET" | "PATCH" | "DELETE" | "PUT"
+    /**
+     * Garceslab Anime: true when the error is already shown another way (the episode not found
+     * card), so no error toast is shown for it.
+     */
+    quietError?: (error: SeaError) => boolean
 }
 
 /**
@@ -226,6 +231,7 @@ export function useServerMutation<R = void, V = void>(
     {
         endpoint,
         method,
+        quietError,
         ...options
     }: ServerMutationProps<R, V>) {
 
@@ -241,6 +247,9 @@ export function useServerMutation<R = void, V = void>(
                 return
             }
             console.log("Mutation error", error)
+            if (quietError?.(error)) {
+                return
+            }
             const errorMsg = _handleSeaError(error.response?.data)
             if (errorMsg.includes("feature disabled")) {
                 toast.warning("This feature is disabled")

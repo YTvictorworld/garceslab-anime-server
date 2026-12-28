@@ -188,6 +188,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · A transcoding request never hangs after a stop that came while ffmpeg was starting (#284)](modifications/playback-and-debrid/2026-12-transcoder-stop-waits-starting-ffmpeg-284.md)
 - [2026-12 · The transcoder gives up on a stuck ffprobe, and going back to a file works again (#249, #251)](modifications/playback-and-debrid/2026-12-transcoder-stuck-ffprobe-and-file-switch-249-251.md)
 - [2026-12 · Releases TorBox hasn't cached yet (#74)](modifications/playback-and-debrid/2026-12-uncached-torbox-releases-74.md)
+- [2026-12 · The web explains why a release isn't ready and shows simple loading steps](modifications/playback-and-debrid/2026-12-web-stream-start-messages.md)
 - [2026-11 · Faster debrid stream start (#43)](modifications/playback-and-debrid/2026-11-faster-debrid-start-43.md)
 - [2026-11 · No panic without a desktop media player](modifications/playback-and-debrid/2026-11-playback-manager-without-player.md)
 

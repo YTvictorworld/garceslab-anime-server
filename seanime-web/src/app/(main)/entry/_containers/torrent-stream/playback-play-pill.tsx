@@ -12,6 +12,9 @@ import { ConfirmationDialog, useConfirmationDialog } from "@/components/shared/c
 import { cn } from "@/components/ui/core/styling"
 import { Spinner } from "@/components/ui/loading-spinner"
 import { WSEvents } from "@/lib/server/ws-events"
+import { scrubSensitiveText } from "@/lib/server/server-error-messages"
+import { showEpisodeNotFoundForCurrentStart } from "@/app/(main)/_features/stream-start/episode-not-found"
+import { autoSelectStepLabel, STREAM_START_STEP_LABELS, streamStartStepLabel, torrentStreamLoadingStepLabel } from "@/app/(main)/_features/stream-start/stream-start-steps"
 import { atom } from "jotai"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { AnimatePresence, motion } from "motion/react"
@@ -246,14 +249,16 @@ export function PlaybackPlayPill({ isNativePlayerComponent, show }: {
                 if (data.status === "failed") {
                     setDebridState(null)
                     setAutoSelectState(null)
-                    toast.error(data.message)
+                    // Garceslab Anime: "no release of this episode" opens the episode not found
+                    // card; other failures keep their text, without a service name or link.
+                    if (!showEpisodeNotFoundForCurrentStart(data.message)) toast.error(scrubSensitiveText(data.message) || "The episode couldn't start.")
                     setShowMediaPlayerLoading(false)
                     return
                 }
                 if (data.status === "ready") {
                     setDebridState(null)
                     setAutoSelectState(null)
-                    toast.info("Sending stream to player...", { duration: 1 })
+                    toast.info(STREAM_START_STEP_LABELS.starting, { duration: 1 })
                     setShowMediaPlayerLoading(true)
                     return
                 }
@@ -286,7 +291,9 @@ export function PlaybackPlayPill({ isNativePlayerComponent, show }: {
                 if (data.status === "failed") {
                     setDebridState(null)
                     setAutoSelectState(null)
-                    toast.error(data.message)
+                    // Garceslab Anime: "no release of this episode" opens the episode not found
+                    // card; other failures keep their text, without a service name or link.
+                    if (!showEpisodeNotFoundForCurrentStart(data.message)) toast.error(scrubSensitiveText(data.message) || "The episode couldn't start.")
                     setShowMediaPlayerLoading(false)
                     return
                 }
@@ -294,7 +301,7 @@ export function PlaybackPlayPill({ isNativePlayerComponent, show }: {
                     setDebridState(null)
                     setAutoSelectState(null)
                     if (data.message !== "") {
-                        toast.info("Sending stream to player...", { duration: 1 })
+                        toast.info(STREAM_START_STEP_LABELS.starting, { duration: 1 })
                     }
                     setShowMediaPlayerLoading(true)
                     return
@@ -382,27 +389,13 @@ export function PlaybackPlayPill({ isNativePlayerComponent, show }: {
         }
     }, [isAutoSelecting, isTorrentLoading, isDebridLoading])
 
-    const loadingStateStr = React.useMemo(() => {
-        if (!loadingState) return ""
-        switch (loadingState) {
-            case "LOADING":
-                return "Loading..."
-            case "SEARCHING_TORRENTS":
-                return "Selecting file..."
-            case "ADDING_TORRENT":
-                return torrentBeingLoaded ? `Adding torrent "${torrentBeingLoaded}"` : "Adding torrent..."
-            case "CHECKING_TORRENT":
-                return torrentBeingLoaded ? `Checking torrent "${torrentBeingLoaded}"` : "Checking torrent..."
-            case "SELECTING_FILE":
-                return "Selecting file..."
-            case "SENDING_STREAM_TO_MEDIA_PLAYER":
-                return "Sending stream to player..."
-            default:
-                return loadingState
-        }
-    }, [loadingState, torrentBeingLoaded])
+    // Garceslab Anime: plain step names (stream-start-steps.ts, the same as the TV app's) instead
+    // of the server's technical texts, and never the debrid service's name.
+    const loadingStateStr = torrentStreamLoadingStepLabel(loadingState)
+    const debridStepStr = debridState ? streamStartStepLabel(debridState.message, debridState.status) : ""
+    const autoSelectStepStr = autoSelectState ? autoSelectStepLabel(autoSelectState.step, autoSelectState.stepDetail) : null
 
-    const currentStepDetail = autoSelectState?.stepDetail || debridState?.message || loadingStateStr || ""
+    const currentStepDetail = autoSelectStepStr || debridStepStr || loadingStateStr || ""
 
     if (!showFloatingPill) return null
 
@@ -497,10 +490,10 @@ export function PlaybackPlayPill({ isNativePlayerComponent, show }: {
                             <div className="flex items-center justify-between gap-4 border-b border-[--border]/60 pb-2">
                                 <div className="min-w-0 flex-1">
                                     <h3 className="text-sm font-bold text-[--foreground] truncate">
-                                        {autoSelectState?.mediaTitle || debridState?.torrentName || "Active Streaming"}
+                                        {autoSelectState?.mediaTitle || debridState?.torrentName || torrentBeingLoaded || "Active Streaming"}
                                     </h3>
                                     <p className="text-[11px] text-[--muted] mt-0.5">
-                                        {autoSelectState ? `Episode ${autoSelectState.episode}` : (debridState?.message || "Loading...")}
+                                        {autoSelectState ? `Episode ${autoSelectState.episode}` : (debridStepStr || "Loading...")}
                                     </p>
                                 </div>
                                 <div className="flex items-center gap-1 flex-shrink-0">

@@ -1,6 +1,8 @@
 import { Anime_Entry, HibikeTorrent_AnimeTorrent, HibikeTorrent_BatchEpisodeFiles } from "@/api/generated/types"
 import { useGetTorrentstreamTorrentFilePreviews } from "@/api/hooks/torrentstream.hooks"
 import { useAutoPlaySelectedTorrent } from "@/app/(main)/_features/autoplay/autoplay"
+import { FileChooserProblemView } from "@/app/(main)/_features/stream-start/file-chooser-problem"
+import { fileChooserProblem } from "@/app/(main)/_features/stream-start/file-chooser-state"
 import { useTorrentSearchSelectedStreamEpisode } from "@/app/(main)/entry/_containers/torrent-search/_lib/handle-torrent-selection"
 import { __torrentSearch_selectionAtom } from "@/app/(main)/entry/_containers/torrent-search/torrent-search-drawer"
 import { useHandleStartTorrentStream } from "@/app/(main)/entry/_containers/torrent-stream/_lib/handle-torrent-stream"
@@ -29,13 +31,17 @@ export function TorrentstreamFileSelectionModal({ entry }: { entry: Anime_Entry 
 
     const { torrentSearchStreamEpisode } = useTorrentSearchSelectedStreamEpisode()
 
-    const { data: filePreviews, isLoading } = useGetTorrentstreamTorrentFilePreviews({
+    const { data: filePreviews, isLoading, error: previewsError, refetch: refetchPreviews, isRefetching } = useGetTorrentstreamTorrentFilePreviews({
         torrent: selectedTorrent,
         episodeNumber: torrentSearchStreamEpisode?.episodeNumber,
         media: entry.media,
     }, !!selectedTorrent)
 
     const { handleStreamSelection } = useHandleStartTorrentStream()
+
+    // Garceslab Anime (#151): why there are no files to pick (the server's errorCode). Torrent
+    // streaming can't start without the list, so a release that isn't ready only offers Retry.
+    const problem = !selectedTorrent ? null : fileChooserProblem({ isLoading, previews: filePreviews, error: previewsError })
 
     const { setAutoPlayTorrent } = useAutoPlaySelectedTorrent()
 
@@ -132,7 +138,9 @@ export function TorrentstreamFileSelectionModal({ entry }: { entry: Anime_Entry 
                 <AppLayoutStack className="mt-4 p-3 lg:p-6">
                     {(isLoading || filePreviews?.length === 1) ? <LoadingSpinner
                         title={filePreviews?.length === 1 ? "Launching stream..." : "Fetching torrent info..."}
-                    /> : (
+                    /> : problem ? (
+                        <FileChooserProblemView problem={problem} onRetry={() => void refetchPreviews()} refetching={isRefetching} />
+                    ) : (
                         <AppLayoutStack className="pb-0">
 
                             <ScrollArea
