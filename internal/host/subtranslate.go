@@ -20,13 +20,14 @@ import (
 	"seanime/internal/modules/security"
 	"seanime/internal/modules/subtranslate"
 	"seanime/internal/shared/logging"
+	"seanime/internal/shared/thermal"
 	"strings"
 	"time"
 )
 
 // subtranslateDeps builds the module's ports from core.App (Logger, Bus and DataDir come from
 // host's Deps in activeModules).
-func subtranslateDeps(app *core.App) subtranslate.Deps {
+func subtranslateDeps(app *core.App, thermometer *thermal.Shared) subtranslate.Deps {
 	d := subtranslate.Deps{
 		Provider: func() (debrid.Provider, error) {
 			if app.DebridClientRepository == nil {
@@ -37,6 +38,8 @@ func subtranslateDeps(app *core.App) subtranslate.Deps {
 		Catalog:  subtranslateCatalog{platform: app.AnilistPlatformRef.Get},
 		Opening:  chapterOpening{},
 		ClientID: security.RequestClientID,
+		// One temperature reader for the server: video conversion reads the same one (#100).
+		Thermometer: thermometer,
 	}
 	if app.ProfilesParts != nil && app.ProfilesParts.Settings != nil {
 		d.Prefs = subtranslatePrefs{store: app.ProfilesParts.Settings}
@@ -52,6 +55,8 @@ func subtranslateDeps(app *core.App) subtranslate.Deps {
 		if cache := m.TrackProbeCache(); cache != nil {
 			d.TrackCache = cache
 		}
+		// #100 §5.4: a ready OCR track of image subtitles is a translation source.
+		d.OCR = m.OCRTracks()
 	}
 	return d
 }

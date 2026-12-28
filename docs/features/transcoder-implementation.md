@@ -1,7 +1,16 @@
 # Watching any stream in the browser and on the TV: the plan
-<!-- summary: Implementation plan for issue #100, the whole design: device profiles, a direct / remux / audio / full decision ladder, lower qualities (1080p, 720p, 480p, Auto) converted on the GPU for slow connections, an owner-set limit of simultaneous conversions shared with translation, device-aware auto-select ranking, OCR of image subtitles into text; browser direct play (PR 1) is done -->
+<!-- summary: Implementation plan for issue #100, the whole design: device profiles, a direct / remux / audio / full decision ladder, lower qualities (1080p, 720p, 480p, Auto) converted on the GPU for slow connections, an owner-set limit of simultaneous conversions shared with translation, device-aware auto-select ranking, OCR of image subtitles into text; PR 1 and PR 2 (the server and the browser) are done, the TV (PR 3) is next -->
 
-> **Status: plan; PR 1 done.** Issue #100. Base: `main` at `015c47a20`. This is the plan for the
+> **Status: PR 1 and PR 2 done (PR 2 waits for the owner's test-server run); PR 3 (the TV) is
+> next.** How it works now, for the people using it and for the owner:
+> [Watching in the browser](browser-playback.md) (paths, quality menu, Auto),
+> [Image subtitles to text](image-subtitle-ocr.md),
+> [Subtitle-aware auto-select](subtitle-autoselect.md) (device ranking),
+> [Video conversion and subtitle recognition](../getting-started/video-conversion.md) (the GPU,
+> the limit, heat, OCR). Where the build differs from this plan, the PR's "Decisions for the
+> owner" list says so (and the pages' "Differences from the plan").
+>
+> Issue #100. Base: `main` at `015c47a20`. This is the plan for the
 > **whole** of #100, the design the owner adopted on 2026-12-12 (refactor plan §8.8,
 > "★ 2.ª PRIORIDAD", points 1–8), with the later owner decisions applied: no burned subtitles
 > (image subtitles become text by OCR) and auto-select ranks instead of excluding (both
@@ -10,7 +19,7 @@
 > | PR | What | State |
 > |---|---|---|
 > | PR 1 (#373) | Generated test videos; the browser plays torrent and debrid streams **as they are** ([Watching in the browser](browser-playback.md), [Generated test videos](../development/test-videos.md)) | **Done**, merged 2026-12-25 |
-> | PR 2 | The server side of #100 in **one piece**: decision ladder, repackaging, audio conversion, video conversion and lower qualities on the GPU, the web's quality menu, auto-select ranking, OCR | Planned (section 14) |
+> | PR 2 (#376) | The server side of #100 in **one piece**: decision ladder, repackaging, audio conversion, video conversion and lower qualities on the GPU, the web's quality menu, auto-select ranking, OCR | **Done** (steps 3–16), waiting for the test-server run |
 > | PR 3 | The TV, after PR 2 | Planned |
 >
 > **Blocked on #368:** the base `015c47a20` has no `subtranslate` module yet. Step 12 (the
@@ -220,7 +229,11 @@ the GPU only works when it is really needed):
    segments). So segments get a **per-session cap (1.5 GB)** and a **global cap (4 GB)**, both
    evicting the **oldest segments first** (never the one being played or the next three); an
    evicted segment is simply made again if the viewer seeks back. The caps are checked before
-   each segment is written and covered by tests.
+   each segment is written and covered by tests. The loopback source's file cache (step 6) is
+   not the direct stream reader's: since the test-server run it is pieces on disk in the
+   transcode folder (`playback-sources/`) with caps of its own, 512 MiB per session and 1.5 GiB
+   for all, the least recently read pieces first (a GPU conversion reads the file faster than it
+   plays: a 1.4 GB episode was all cached in RAM in 5 minutes before).
 
 ### 3.6 The use case and the start
 
@@ -256,8 +269,41 @@ play it.
 | 1080p | NVENC, 6 Mbps (max 6.6) | AAC stereo 128 kbps, or copy when playable | ≈ 7 Mbps |
 | 720p | NVENC, 3 Mbps (max 3.3) | same | ≈ 3.5 Mbps: the owner's 3.8 Mbps away-from-home upload |
 | 480p | NVENC, 1.2 Mbps (max 1.4) | same | ≈ 1.6 Mbps: mobile data |
-| Auto | hls.js switches between the encoded tiers by the measured bandwidth | same | the connection |
+| Auto | the original copied (`remux`/`audio`) when the bandwidth hint is at least 1.5 times the source's bitrate, or unknown; else hls.js switches between the encoded tiers by the measured bandwidth | same | the connection |
 
+- **Auto plays the original when the connection carries it** (owner decision, 2026-12-26: the GPU
+  only when it's needed). The `auto` rung of the ladder, before `full`: Auto, the original hasn't
+  stalled, the profile's bandwidth hint is at least 1.5 times the file's bitrate (or the hint or
+  the bitrate is unknown: it can't be checked, so the original is tried) and the remux or audio
+  rung applies to the original. The decision is `remux`/`audio` with quality `auto` ("Auto
+  (Original)" in the menu), always a session (never direct play: the menu and the step-down need
+  one). When the original stalls, the player sends `PATCH {quality: "auto", originalStalled:
+  true}`; the session keeps the stall and Auto converts from then on, starting on the best tier
+  under the original's bitrate (or under the hint, when lower).
+- **Paced, not flat out** (test-server run, 2026-12-26): a playback session's ffmpeg (converted,
+  repackaged or its audio) reads its input with `-readrate 1.5 -readrate_initial_burst 30` and a
+  head covers at most 180 s of video (`cassette/pacing.go`), so the encoder stays about three
+  minutes ahead of where the head started, and the next head starts when the player's requests
+  come near the end (prefetch), with a burst of its own; a seek or a tier switch is a new head as
+  before. A request more than 12 s of video ahead of the head that covers it (a skipped
+  opening, a switch back to a tier whose head is behind) gets a new head with its own burst
+  instead of waiting for the paced one; requests in order stay one segment behind the head and
+  wait for it. The copy and audio heads are paced too: they are cheap to run, but pacing them is
+  what bounds how far ahead the debrid file is downloaded and cached. Before, a head converted its 100 segments as fast as it could (NVENC 6 to 9.5× playing
+  speed; a Hi10p source took ~3 cores and reached 91 °C within seconds). A CPU decoder (Hi10p,
+  AV1 12-bit, H.264 of unknown depth) gets `-threads 2`. The local files' transcoder isn't paced. The next head of a paced session starts when the
+  first segment not made yet is within 40 s of the player's requests, whether the head before it
+  still runs or not (a paced head ends about 100 s after it starts), and never more than one head
+  ahead (Seanime's prefetch, a look-ahead growing with the request rate, started the head
+  after next whenever a head finished); and the browser's hls.js buffers about a minute of a
+  playback session (`maxBufferLength` 30, `maxMaxBufferLength` 60) instead of up to 60 MB, more
+  than five minutes of 480p (test-server run: the converter ran 5 to 9 minutes ahead). The subtitle side channel's reader is paced by media time
+  (`playbacksessions/paced_reader.go`: at most 60 s of video ahead of where a player at up to 2x
+  speed is, the
+  media time of a byte position read from the file's Cues, so a stretch above the average bitrate
+  isn't read late; without Cues, 3 times the average bitrate after a 120 s burst): unpaced, it read the whole episode through the loopback source and filled its
+  cache to the 512 MiB cap within a minute of a paced conversion (test-server run). The OCR of an
+  image track still reads at its own 6 MB/s through the same cache, within the caps.
 - **At most three tiers per session,** never above the source's resolution (a 720p release
   offers 720p and 480p). "Auto" lists the encoded tiers (1080p, 720p, 480p) in its master
   playlist, all cut on the same 4 s boundaries, so hls.js switches cleanly; it starts on the
@@ -374,6 +420,12 @@ Mini PC, RTX 3050 Laptop 4 GB, NVIDIA driver 595.71.05, 2026-12-25:
 
 So the encoder is not the limit; **video memory is**: about 2 conversions at once while the
 translation model is loaded, more once llama-swap unloads it (ttl 300 s).
+
+`TestNVENCSessionLimit` on the same machine (2026-12-26, translation model unloaded; 1080p→720p
+sessions of a test pattern uploaded from the CPU, so no GPU decoding): about **140 MiB per
+session**; **12 sessions** ran, the 13th failed with `OpenEncodeSessionEx failed: incompatible
+client key (21)` while 2077 MiB were free: the GeForce driver's session cap, not the memory. The
+test tells the two apart by the error and the free memory (`nvencFailureCause`).
 
 **The ffmpeg build matters:** ffmpeg builds that require NVENC API 13.1 (driver 610 or newer)
 **fail** on this driver ("Required: 13.1 Found: 13.0"); ffmpeg 7.1.1 works. The image's ffmpeg
@@ -617,7 +669,8 @@ estimate for this server, if any.
 
 - The player's settings menu gets **Quality: Auto, Original, 1080p, 720p, 480p** (only the tiers
   the session offers). Picking one sends `PATCH {quality}` and continues from the same position.
-- On Auto, the menu shows the tier playing now ("Auto (720p)").
+- On Auto, the menu shows the tier playing now ("Auto (720p)"), or "Auto (Original)" while Auto
+  plays the original (section 4.2).
 - Away from home the player starts on Auto (section 4.2); the browser remembers a manual choice.
 - The notices of section 4.4 show as a short message over the player and stay in "Playback info".
 
@@ -666,10 +719,14 @@ The TV gets no quality menu: it is at home on the LAN and plays the original.
     `82bd7422530740af738891c54b548eadf9bb572ff875976eddbe231e6f02482b`). **It must open
     `h264_nvenc` on NVENC API 13.0 / driver 595** (section 4.6); if it needs 13.1, the step pins a
     **jellyfin-ffmpeg 7.1.x** build instead (ffmpeg 7.1.1 was measured working). Updating the
-    host driver to 610+ is the other way out, the owner's choice, not required by this plan;
+    host driver to 610+ is the other way out, the owner's choice, not required by this plan.
+    **Checked in step 11: 8.1.3-2 is pinned.** Its Debian packages are built against
+    nv-codec-headers n12.0.16.1, so it asks for NVENC API 12.0 (driver 520.56.06 or newer),
+    below the 13.0 driver 595 offers (evidence and the GPU-machine check:
+    [jellyfin-ffmpeg](../development/dependencies.md#jellyfin-ffmpeg-the-images-ffmpeg));
   - Tesseract with `eng`, `fra`, `spa` from Debian (step 15);
   - **size:** Debian slim plus jellyfin-ffmpeg is larger than Alpine with its ffmpeg, about
-    +150–250 MB; the step measures it and writes it in the PR;
+    +150–250 MB; the step measures it and writes it in the PR (measured: 230 MB → 447 MB);
   - the **smoke test** (CI) checks ffmpeg has the Matroska demuxer, the HLS/MPEG-TS muxer, AAC,
     libx264, `h264_nvenc` and `scale_cuda` listed, and `tesseract --version`/`--list-langs`. It
     can't open NVENC without a GPU: that is the test-server check (section 13.3).
@@ -745,6 +802,9 @@ VPS reached the home server **over Tailscale**, every internet request would arr
   address is classified as a proxy, not as a home device.
 - The VPS is a **trusted proxy that overwrites `X-Forwarded-For`** (never appends a client's own
   header), and the server only reads that header from the VPS's address.
+- TODO (before the VPS): the request boundary reads the **leftmost** `X-Forwarded-For` value from
+  a trusted proxy, which a client can set itself if a proxy appends; read the value the VPS wrote
+  (the rightmost one, or a header only the VPS sets) instead.
 - **Tokens in URLs** (`?token=`, `?k=`) are kept out of the VPS's and the server's access logs.
 - **TLS on the VPS.**
 - A **per-user conversion quota** (with accounts), on top of the global limit of section 4.4.
@@ -881,7 +941,7 @@ decision, OCR tracks, notices and messages. About 3 commits.
 | OCR without subtitle Cues needs one full background read per file | done once per file, paced, starting at the playback position; stored for good |
 | Browser detection says "probably" and playback fails | one automatic retry with a new decision, then a plain message |
 | A tier switch runs two ffmpeg processes for a moment | one slot per session, but the memory floor is checked per process; the switch waits for the old process when memory is short |
-| The `/tmp` tmpfs (8 GB) shared by the reader's file cache and the segments fills up | per-session (1.5 GB) and global (4 GB) segment caps, oldest first |
+| The `/tmp` tmpfs (8 GB) shared by the reader's file cache and the segments fills up | per-session (1.5 GB) and global (4 GB) segment caps, oldest first; the loopback source's cache is on disk with its own caps (512 MiB per session, 1.5 GiB for all) |
 | Playback tokens readable or reusable by another viewer (the existing signer uses a public constant without a password and lasts 24 h) | a new per-start random secret; tokens bound to session id and client id; 12 h at most |
 | A later VPS over Tailscale would make every internet request look like the tailnet | not opened in this PR; the LAN / tailnet / internet classifier, a trusted proxy that overwrites `X-Forwarded-For`, tokens out of access logs, TLS and per-user quotas are required first (section 12.3) |
 | Steps 12 and 15 can't start before #368 merges | the other steps don't depend on it; the order lets steps 3–11 and 13–14 go ahead |

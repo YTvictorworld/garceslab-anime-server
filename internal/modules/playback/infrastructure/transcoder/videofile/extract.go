@@ -117,6 +117,7 @@ func ExtractAttachment(ffmpegPath string, path string, hash string, mediaInfo *M
 
 	cmd := util.NewCmdCtx(ctx, ffmpegPath, args...)
 	cmd.Dir = attachmentPath
+	cmd.Env = LoopbackSafeEnv(path) // the loopback URL's secret never goes through a proxy
 
 	cmd.Stdout = crashLogger.Stdout()
 	cmd.Stderr = crashLogger.Stdout()

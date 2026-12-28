@@ -41,7 +41,7 @@ type statusError struct {
 }
 
 func (e *statusError) Error() string {
-	return fmt.Sprintf("request failed: code %d, body: %s", e.code, logging.RedactText(e.body))
+	return fmt.Sprintf("request failed: code %d, body: %s", e.code, logging.RedactServiceText(e.body))
 }
 
 // isNotFound tells whether TorBox answered 404 (e.g. ITEM_NOT_FOUND).
@@ -52,7 +52,7 @@ func isNotFound(err error) bool {
 
 func (t *TorBox) CachedFileLink(ctx context.Context, opts debrid.CachedFileLinkOptions) (*debrid.CachedFileLink, error) {
 	if opts.InfoHash == "" || opts.FileId == "" {
-		return nil, fmt.Errorf("torbox: missing info hash or file")
+		return nil, fmt.Errorf("debrid: missing info hash or file")
 	}
 	apiKey, found := t.apiKey.Get()
 	if !found {
@@ -71,7 +71,7 @@ func (t *TorBox) CachedFileLink(ctx context.Context, opts debrid.CachedFileLinkO
 			}
 			go func() {
 				if err := t.DeleteTorrent(strconv.Itoa(id)); err != nil {
-					t.logger.Warn().Str("error", cleanErr(err).Error()).Msg("torbox: Could not remove a probed torrent")
+					t.logger.Warn().Str("error", cleanErr(err).Error()).Msg("debrid: Could not remove a probed torrent")
 				}
 			}()
 		})
@@ -87,7 +87,7 @@ func (t *TorBox) CachedFileLink(ctx context.Context, opts debrid.CachedFileLinkO
 	}
 	f := t.matchFile(torrent, opts.FileId) // by path, then name and size (file_list.go)
 	if f == nil {
-		return fail(fmt.Errorf("torbox: file not found in torrent"))
+		return fail(fmt.Errorf("debrid: file not found in torrent"))
 	}
 	fileId := strconv.Itoa(f.ID)
 
@@ -102,10 +102,10 @@ func (t *TorBox) CachedFileLink(ctx context.Context, opts debrid.CachedFileLinkO
 	var link string
 	b, _ := json.Marshal(resp.Data)
 	if err := json.Unmarshal(b, &link); err != nil || link == "" {
-		return fail(fmt.Errorf("torbox: no download link"))
+		return fail(fmt.Errorf("debrid: no download link"))
 	}
 	if link, err = normalizeDownloadUrl(link); err != nil {
-		return fail(fmt.Errorf("torbox: bad download link"))
+		return fail(fmt.Errorf("debrid: bad download link"))
 	}
 	return &debrid.CachedFileLink{URL: link, Release: release}, nil
 }
@@ -120,7 +120,7 @@ func (t *TorBox) findOrAddCached(ctx context.Context, opts debrid.CachedFileLink
 	var list []*Torrent
 	b, _ := json.Marshal(resp.Data)
 	if err := json.Unmarshal(b, &list); err != nil {
-		return 0, false, fmt.Errorf("torbox: could not parse the torrent list")
+		return 0, false, fmt.Errorf("debrid: could not parse the torrent list")
 	}
 	for _, tr := range list {
 		if strings.EqualFold(tr.Hash, opts.InfoHash) {
@@ -178,7 +178,7 @@ func (t *TorBox) waitReady(ctx context.Context, id int) (*Torrent, error) {
 		var tr Torrent
 		b, _ := json.Marshal(resp.Data)
 		if err := json.Unmarshal(b, &tr); err != nil {
-			return nil, fmt.Errorf("torbox: could not parse the torrent")
+			return nil, fmt.Errorf("debrid: could not parse the torrent")
 		}
 		if tr.DownloadPresent || tr.DownloadFinished {
 			return &tr, nil
@@ -201,7 +201,7 @@ func cleanErr(err error) error {
 		if errors.Is(ue.Err, context.Canceled) {
 			return context.Canceled
 		}
-		return fmt.Errorf("torbox: request failed: %w", logging.RedactError(ue.Err))
+		return fmt.Errorf("debrid: request failed: %w", logging.RedactServiceErrorOf(ue.Err, ue.URL))
 	}
-	return logging.RedactError(err)
+	return logging.RedactServiceError(err)
 }

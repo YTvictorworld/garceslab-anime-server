@@ -106,6 +106,23 @@ func (st *SegmentTable) MarkReady(seg int32, encoderID int, path string) bool {
 	}
 }
 
+// Unmark makes a ready segment served from path not ready again (its file was removed to stay
+// within the disk caps): the next request for it makes it again. It reports whether it did.
+func (st *SegmentTable) Unmark(seg int32, path string) bool {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	if !st.inRangeLocked(seg) || st.segments[seg].path != path {
+		return false
+	}
+	select {
+	case <-st.segments[seg].ch:
+	default:
+		return false
+	}
+	st.segments[seg] = segmentEntry{ch: make(chan struct{}), encoderID: -1}
+	return true
+}
+
 // Path returns the file a ready segment is served from.
 func (st *SegmentTable) Path(seg int32) string {
 	st.mu.RLock()

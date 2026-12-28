@@ -59,8 +59,24 @@ func (s *StreamManager) cancelClientStreamIf(clientId string, opts *CancelStream
 	if !ok {
 		return false
 	}
-	s.eventsFor(slot).SendEvent(events.HideIndefiniteLoader, "debridstream")
+	ws := s.eventsFor(slot)
+	ws.SendEvent(events.HideIndefiniteLoader, "debridstream")
+	// Still starting (no link yet): its player closes, when asked (#376 review). Quietly: the
+	// device stopped it itself (it left the player), so no error or failed state is shown.
+	starting := slot.streamURL() == ""
 	s.stopSlot(slot, opts)
+	if starting && opts != nil && opts.NotifyStartStopped {
+		// Its client (only it: a direct slot's events) drops its loading state, without an error
+		// (the TV's link start waits for an answer otherwise).
+		ws.SendEvent(events.DebridStreamState, StreamState{Status: StreamStatusStopped, TorrentName: "-"})
+		if slot.playbackType == PlaybackTypeBrowser {
+			// The browser player's own quiet close (it leaves the relay alone; the built-in
+			// player's abort would end the relayed stream).
+			if player, ok := s.repository.directStreamManager.(BrowserPlayer); ok {
+				player.AbortOpening(slot.clientId, nil)
+			}
+		}
+	}
 	return true
 }
 

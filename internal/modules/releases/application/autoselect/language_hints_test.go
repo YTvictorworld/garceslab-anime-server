@@ -231,7 +231,7 @@ func TestPreferTracks_Ep9Regression(t *testing.T) {
 			if !wait {
 				assert.Equal(t, "varyg", res.OriginalTorrent.InfoHash)
 				assert.Nil(t, res.Fallback)
-				assert.Contains(t, out, `autoselect: Spanish release \"`+ep9Kotopi+`\" isn't ready on TorBox (not cached); started \"`+ep9VARYG+`\" with English subtitles instead (profile order: spa > eng)`)
+				assert.Contains(t, out, `autoselect: Spanish release \"`+ep9Kotopi+`\" isn't ready on the debrid service (not cached); started \"`+ep9VARYG+`\" with English subtitles instead (profile order: spa > eng)`)
 				assert.Contains(t, notes, "Spanish not ready yet, playing with English")
 				assert.True(t, linker.keep["varyg"], "the pick's probe link is kept")
 			} else {
@@ -239,7 +239,7 @@ func TestPreferTracks_Ep9Regression(t *testing.T) {
 				require.NotNil(t, res.Fallback)
 				assert.Equal(t, "varyg", res.Fallback.OriginalTorrent.InfoHash)
 				assert.Equal(t, "Spanish", res.WaitLanguage)
-				assert.Contains(t, out, `Spanish release \"`+ep9Kotopi+`\" isn't ready on TorBox (not cached); waiting for it, falls back to \"`+ep9VARYG+`\"`)
+				assert.Contains(t, out, `Spanish release \"`+ep9Kotopi+`\" isn't ready on the debrid service (not cached); waiting for it, falls back to \"`+ep9VARYG+`\"`)
 				assert.False(t, linker.keep["varyg"], "the fallback's probe link is released (it's added again if needed)")
 			}
 		})
@@ -269,7 +269,7 @@ func TestPreferTracks_UncachedLanguageSetting(t *testing.T) {
 			uncached:   []string{"kotopi"},
 			tracks:     tracks,
 			want:       "varyg",
-			logHas:     `isn't ready on TorBox (not cached); started \"` + ep9VARYG + `\" with English subtitles instead (profile order: spa > eng)`,
+			logHas:     `isn't ready on the debrid service (not cached); started \"` + ep9VARYG + `\" with English subtitles instead (profile order: spa > eng)`,
 			probeCalls: []string{"varyg", "hidive"},
 		},
 		{

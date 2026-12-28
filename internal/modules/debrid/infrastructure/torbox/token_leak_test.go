@@ -81,7 +81,7 @@ func TestFailedDownloadLinkNeverShowsTheToken(t *testing.T) {
 			_, err := tb.GetTorrentDownloadUrl(debrid.DownloadTorrentOptions{ID: "42"})
 			require.Error(t, err)
 			assert.NotContains(t, err.Error(), leakKey, "the error shows the token")
-			assert.True(t, strings.HasPrefix(err.Error(), "torbox: Failed to get download URL"), err.Error())
+			assert.True(t, strings.HasPrefix(err.Error(), "debrid: Failed to get download URL"), err.Error())
 			assert.NotContains(t, logs.String(), leakKey, "the log shows the token")
 		})
 	}
@@ -143,4 +143,30 @@ func TestAddTorrentNeverLogsTheMagnetPasskey(t *testing.T) {
 	}
 	assert.Contains(t, logs.String(), "Adding torrent", "the step is still logged")
 	assert.NotContains(t, logs.String(), passkey, "the log shows the passkey")
+}
+
+// #100 test-server run: the server's log never names the debrid service (the PR checklist greps
+// `docker compose logs` for it). A download link retrieved, its failures and retries, and adding
+// a torrent log "debrid: …".
+func TestLogNeverNamesTheService(t *testing.T) {
+	f, tb, logs := newLeakTorBox(t)
+	f.on("/torrents/requestdl", answer("https://cdn.example/dl/ep01.mkv?token="+leakKey))
+	_, err := tb.GetTorrentDownloadUrl(debrid.DownloadTorrentOptions{ID: "42"})
+	require.NoError(t, err)
+	require.Contains(t, logs.String(), "debrid: Download link retrieved")
+
+	f.on("/torrents/mylist", answer(map[string]any{
+		"id": 42, "download_present": true, "download_finished": true, "download_state": "completed",
+		"files": []map[string]any{{"id": 3, "name": "Show/ep01.mkv", "short_name": "ep01.mkv"}},
+	}))
+	f.on("/torrents/requestdl", hangUp)
+	f.on("/torrents/createtorrent", hangUp)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	_, err = tb.GetTorrentStreamUrl(ctx, debrid.StreamTorrentOptions{ID: "42", FileId: "Show/ep01.mkv"}, make(chan debrid.TorrentItem, 8))
+	require.Error(t, err)
+	_, err = tb.AddTorrent(debrid.AddTorrentOptions{MagnetLink: "magnet:?xt=urn:btih:abc", InfoHash: "abc"})
+	require.Error(t, err)
+	assert.NotContains(t, strings.ToLower(err.Error()), "torbox")
+	assert.NotContains(t, strings.ToLower(logs.String()), "torbox", "the log names the service")
 }

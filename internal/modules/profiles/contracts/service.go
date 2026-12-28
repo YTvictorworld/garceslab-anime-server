@@ -53,6 +53,9 @@ type PlaybackLane interface {
 	// again, only if this call took it while it was free and nobody took it since (true when it
 	// did).
 	AcquireForStart(p *Profile, clientID string) (release func() bool, err error)
+	// AcquireForStartGen is AcquireForStart that also returns the lane's generation this call
+	// took (for ReleaseIfIdle: read afterwards, another start could have renewed it already).
+	AcquireForStartGen(p *Profile, clientID string) (release func() bool, gen uint64, err error)
 	// ActiveOwner reports whether a relayed playback holds the lane right now, and its owner.
 	ActiveOwner() (*Profile, bool)
 	// Owner returns the profile that owns the lane (nil if none); OwnerID its id (0).
@@ -62,6 +65,13 @@ type PlaybackLane interface {
 	Context(ctx context.Context) context.Context
 	// ForgetProfile releases the lane if the profile owns it (profile deleted).
 	ForgetProfile(id int64)
+	// ReleaseIfIdle releases the lane if p (nil: no profile) owns it, nobody took or renewed it
+	// since generation gen and nothing plays through the server, also within the grace after it
+	// was taken (its holder is gone), and reports whether it did.
+	ReleaseIfIdle(p *Profile, gen uint64) bool
+	// Generation counts the times the lane was taken or renewed (a release that waits checks
+	// nobody took it since).
+	Generation() uint64
 
 	// SetActiveFunc sets what reports whether something is playing (the media core).
 	SetActiveFunc(f func() bool)

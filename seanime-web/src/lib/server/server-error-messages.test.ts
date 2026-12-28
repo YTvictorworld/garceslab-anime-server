@@ -22,6 +22,12 @@ describe("plainServerErrorMessage", () => {
             "PLAYBACK_ACTIVE",
             "TV_UPDATER_UNREACHABLE",
             "SEARCH_RATE_LIMITED",
+            // playback sessions (#100)
+            "TRANSCODE_BUSY",
+            "SERVER_TOO_HOT",
+            "CONVERSION_UNAVAILABLE",
+            "SOURCE_EXPIRED",
+            "SESSION_ENDED",
         ]) {
             const m = plainServerErrorMessage(raw)
             expect(m, raw).toBeTruthy()

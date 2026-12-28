@@ -1970,6 +1970,95 @@ export const API_ENDPOINTS = {
             endpoint: "/api/v1/playback-manager/playlist-next",
         },
     },
+    PLAYBACK_OCR: {
+        /**
+         *  @description
+         *  Route returns the OCR tracks of the caller's playback.
+         *  The file of its playback session (session query parameter), else of its direct play. Each track's state is working, ready or failed; with content=1 each track carries its SRT so far.
+         */
+        GetOCRTracks: {
+            key: "PLAYBACK-OCR-get-o-c-r-tracks",
+            methods: ["GET"],
+            endpoint: "/api/v1/playback/ocr",
+        },
+        /**
+         *  @description
+         *  Route returns an OCR track's text (SRT).
+         *  What is recognised so far while the track is being worked on (the X-OCR-State header says working, ready or failed). The id ("ocr-3" or "ocr-3.srt") is resolved through the caller's own playback, so another file's track is not found.
+         */
+        GetOCRTrack: {
+            key: "PLAYBACK-OCR-get-o-c-r-track",
+            methods: ["GET"],
+            endpoint: "/api/v1/playback/ocr/{trackId}",
+        },
+        /**
+         *  @description
+         *  Route asks for the OCR of an image subtitle track of the caller's playback session.
+         *  One running OCR per session and at most 5 requests a minute per client (429 with retryable). The track must be an image track of the session's own file.
+         */
+        RequestOCR: {
+            key: "PLAYBACK-OCR-request-o-c-r",
+            methods: ["POST"],
+            endpoint: "/api/v1/playback/ocr",
+        },
+    },
+    PLAYBACK_SESSIONS: {
+        /**
+         *  @description
+         *  Route returns whether the server can convert video, and its limit and temperatures.
+         *  The video converter's self-check (run at start and when the settings change), for the admin settings.
+         */
+        GetConversionStatus: {
+            key: "PLAYBACK-SESSIONS-get-conversion-status",
+            methods: ["GET"],
+            endpoint: "/api/v1/playback/conversion",
+        },
+        /**
+         *  @description
+         *  Route returns where the server sees this device connecting from (lan, tailnet or internet).
+         *  The browser's player reads it during direct play, which has no playback session telling it: a quality picked there is remembered for this network, and the original stalling restarts on Auto only when Original wasn't picked here.
+         */
+        GetPlaybackNetwork: {
+            key: "PLAYBACK-SESSIONS-get-playback-network",
+            methods: ["GET"],
+            endpoint: "/api/v1/playback/network",
+        },
+        /**
+         *  @description
+         *  Route returns a playback session: its decision, reasons, notice and a fresh link.
+         *  It keeps the session alive (a paused player asks it every 30 s).
+         */
+        GetPlaybackSession: {
+            key: "PLAYBACK-SESSIONS-get-playback-session",
+            methods: ["GET"],
+            endpoint: "/api/v1/playback/sessions/{id}",
+        },
+        /**
+         *  @description
+         *  Route changes a playback session's audio track or quality.
+         *  The server decides again for the same file and device; the answer has the new link. originalStalled: Auto's original stalled in the player, so Auto converts from now on in this session.
+         */
+        PatchPlaybackSession: {
+            key: "PLAYBACK-SESSIONS-patch-playback-session",
+            methods: ["PATCH"],
+            endpoint: "/api/v1/playback/sessions/{id}",
+        },
+        DeletePlaybackSession: {
+            key: "PLAYBACK-SESSIONS-delete-playback-session",
+            methods: ["DELETE"],
+            endpoint: "/api/v1/playback/sessions/{id}",
+        },
+        /**
+         *  @description
+         *  Route serves a playback session's playlists and segments.
+         *  master.m3u8, {quality}/index.m3u8, {quality}/segment-{n}.ts, audio/{track}/index.m3u8 and audio/{track}/segment-{n}.ts, with the session's token.
+         */
+        PlaybackHLS: {
+            key: "PLAYBACK-SESSIONS-playback-h-l-s",
+            methods: ["GET"],
+            endpoint: "/api/v1/playback/hls/{id}/*",
+        },
+    },
     PLAYLIST: {
         /**
          *  @description

@@ -34,7 +34,8 @@ The implementation plan, with the order of the code, is in
   translated ahead, and pressing Next uses that same release. If the next episode hasn't aired,
   it waits in the airing queue and is translated as soon as a cached release appears.
 - Two people watching the same file share one translation.
-- **In the web player** (a debrid stream played in the browser) the track shows up in the
+- **In the web player** (a debrid stream played in the browser, as it is or converted by the
+  server) the track shows up in the
   subtitle list the same way, with its percentage while it is being made, and fills in as lines
   arrive. A profile whose first subtitle language is Spanish and whose file has no real Spanish
   track switches to it by itself once it has translated lines around where you are watching
@@ -55,7 +56,9 @@ The API key of the language server, if you set one, is never sent to the browser
 
 The server talks to any server with the OpenAI API (`/v1/chat/completions`, `/v1/models`). The
 chosen setup (the maintainer's decision) is **llama.cpp's `llama-server` behind `llama-swap`**,
-which loads the model on demand and unloads it after a few idle minutes, with
+which loads the model on demand and unloads it after a few idle minutes (the server asks for it
+only when a translation is about to run, never just because a stream starts: a file already
+translated or with Spanish leaves the GPU's memory to the video converter), with
 **Qwen3-4B-Instruct-2507 at IQ4_XS** (~2.3 GB, Apache-2.0) for the default preset `equilibrado`.
 It fits entirely on a 4 GB GPU, so the first chunk of an episode is ready in a few seconds. The
 `calidad` preset is optional and not installed.
@@ -343,7 +346,8 @@ All routes need a profile (`/api/v1/subtranslate/…`):
 The `external-player-open-url` payload carries `subtitleTranslation` (the same object as
 `/jobs/:id`, with `maxWaitSec`, `autoTranslate` and `gapFallback`), so the TV knows at once. The
 web player never gets that payload (its stream plays through the server's built-in player), so
-after its stream starts the server sends it `native-player-subtitle-translation` (`mediaId`,
+after its stream starts (played as it is, or converted by the server) the server sends it
+`native-player-subtitle-translation` (`mediaId`,
 `episodeNumber` and the same `subtitleTranslation`), only to that device; the episode lets the
 player ignore a late answer for an earlier one. Then it asks `/jobs/:id/lines?since=<seq>` when a
 `subtitle-translation` or `subtitle-translation-chunk` event says there is something newer (and
@@ -352,12 +356,15 @@ checks `/jobs/:id` every 20 s while the job runs, in case an event was missed), 
 again. The state is sent only while that stream lasts: when the device starts another stream (or
 stops), the request for the old one is cancelled, nothing is sent for it, and the device doesn't
 watch its job again; the module's own work on the "stream ready" event is cancelled the same way
-by the device's next stream or by its leaving the player. Two requests for the same file at once read its header once. Torrent
+by the device's next stream or by its leaving the player, and so is its work when an OCR track
+of image subtitles becomes ready (an OCR track of a file the device no longer plays, finishing
+late, is ignored). Two requests for the same file at once read its header once. Torrent
 streams and local files have no translation. The
 websocket events `subtitle-translation` (status, at most every 2 s) and
 `subtitle-translation-chunk` (new lines) go only to the devices watching the job now: a device
 that left the player, or started another file (it watches one file at a time), gets no more of
-them (the job still finishes in the background); a device that missed them asks
+them, not even one prepared just before it switched (each send checks it still watches the job;
+the job still finishes in the background); a device that missed them asks
 `/lines?since=<last seq>`.
 
 ## Limits and what is not there yet

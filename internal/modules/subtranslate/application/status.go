@@ -106,7 +106,7 @@ func (s *Service) sendStatus(lj *liveJob, force bool) {
 	}
 	s.mu.Unlock()
 	for _, m := range msgs {
-		s.d.Events.SendTo(m.client, subtranslate.EventStatus, m.status)
+		s.sendToWatcher(lj, m.client, subtranslate.EventStatus, m.status)
 	}
 }
 

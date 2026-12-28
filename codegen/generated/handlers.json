@@ -4934,6 +4934,60 @@
           "typescriptType": "HibikeTorrent_BatchEpisodeFiles",
           "required": false,
           "descriptions": []
+        },
+        {
+          "name": "ClientProfile",
+          "jsonName": "clientProfile",
+          "goType": "playback.ClientProfileBody",
+          "usedStructType": "modules/playback/contracts.ClientProfileBody",
+          "typescriptType": "DebridClient_ClientProfileBody",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Quality",
+          "jsonName": "quality",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "AudioTrack",
+          "jsonName": "audioTrack",
+          "goType": "int64",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "QualityByNetwork",
+          "jsonName": "qualityByNetwork",
+          "goType": "map[string]string",
+          "usedStructType": "",
+          "typescriptType": "Record\u003cstring, string\u003e",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "ReuseRelease",
+          "jsonName": "reuseRelease",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "OriginalStalled",
+          "jsonName": "originalStalled",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": false,
+          "descriptions": []
         }
       ],
       "returns": "bool",
@@ -5485,6 +5539,385 @@
       "returns": "bool",
       "returnGoType": "bool",
       "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandleGetOCRTracks",
+    "trimmedName": "GetOCRTracks",
+    "comments": [
+      "HandleGetOCRTracks",
+      "",
+      "\t@summary returns the OCR tracks of the caller's playback.",
+      "\t@desc The file of its playback session (session query parameter), else of its direct play. Each track's state is working, ready or failed; with content=1 each track carries its SRT so far.",
+      "\t@returns []webapi.OCRTrack",
+      "\t@route /api/v1/playback/ocr [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_ocr.go",
+    "filename": "playback_ocr.go",
+    "api": {
+      "summary": "returns the OCR tracks of the caller's playback.",
+      "descriptions": [
+        "The file of its playback session (session query parameter), else of its direct play. Each track's state is working, ready or failed; with content=1 each track carries its SRT so far."
+      ],
+      "endpoint": "/api/v1/playback/ocr",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "[]modules/playback/webapi.OCRTrack",
+      "returnGoType": "modules/playback/webapi.OCRTrack",
+      "returnTypescriptType": "Array\u003cPlayback_OCRTrack\u003e"
+    }
+  },
+  {
+    "name": "HandleGetOCRTrack",
+    "trimmedName": "GetOCRTrack",
+    "comments": [
+      "HandleGetOCRTrack",
+      "",
+      "\t@summary returns an OCR track's text (SRT).",
+      "\t@desc What is recognised so far while the track is being worked on (the X-OCR-State header says working, ready or failed). The id (\"ocr-3\" or \"ocr-3.srt\") is resolved through the caller's own playback, so another file's track is not found.",
+      "\t@returns string",
+      "\t@param trackId - string - true - \"The OCR track's id\"",
+      "\t@route /api/v1/playback/ocr/{trackId} [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_ocr.go",
+    "filename": "playback_ocr.go",
+    "api": {
+      "summary": "returns an OCR track's text (SRT).",
+      "descriptions": [
+        "What is recognised so far while the track is being worked on (the X-OCR-State header says working, ready or failed). The id (\"ocr-3\" or \"ocr-3.srt\") is resolved through the caller's own playback, so another file's track is not found."
+      ],
+      "endpoint": "/api/v1/playback/ocr/{trackId}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "trackId",
+          "jsonName": "trackId",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "The OCR track's id"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "string",
+      "returnGoType": "string",
+      "returnTypescriptType": "string"
+    }
+  },
+  {
+    "name": "HandleRequestOCR",
+    "trimmedName": "RequestOCR",
+    "comments": [
+      "HandleRequestOCR",
+      "",
+      "\t@summary asks for the OCR of an image subtitle track of the caller's playback session.",
+      "\t@desc One running OCR per session and at most 5 requests a minute per client (429 with retryable). The track must be an image track of the session's own file.",
+      "\t@returns webapi.OCRTrack",
+      "\t@route /api/v1/playback/ocr [POST]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_ocr.go",
+    "filename": "playback_ocr.go",
+    "api": {
+      "summary": "asks for the OCR of an image subtitle track of the caller's playback session.",
+      "descriptions": [
+        "One running OCR per session and at most 5 requests a minute per client (429 with retryable). The track must be an image track of the session's own file."
+      ],
+      "endpoint": "/api/v1/playback/ocr",
+      "methods": [
+        "POST"
+      ],
+      "params": [],
+      "bodyFields": [
+        {
+          "name": "SessionID",
+          "jsonName": "sessionId",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": []
+        },
+        {
+          "name": "Track",
+          "jsonName": "track",
+          "goType": "int64",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": true,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/playback/webapi.OCRTrack",
+      "returnGoType": "modules/playback/webapi.OCRTrack",
+      "returnTypescriptType": "Playback_OCRTrack"
+    }
+  },
+  {
+    "name": "HandleGetConversionStatus",
+    "trimmedName": "GetConversionStatus",
+    "comments": [
+      "HandleGetConversionStatus",
+      "",
+      "\t@summary returns whether the server can convert video, and its limit and temperatures.",
+      "\t@desc The video converter's self-check (run at start and when the settings change), for the admin settings.",
+      "\t@returns webapi.ConversionStatus",
+      "\t@route /api/v1/playback/conversion [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "api": {
+      "summary": "returns whether the server can convert video, and its limit and temperatures.",
+      "descriptions": [
+        "The video converter's self-check (run at start and when the settings change), for the admin settings."
+      ],
+      "endpoint": "/api/v1/playback/conversion",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/playback/webapi.ConversionStatus",
+      "returnGoType": "modules/playback/webapi.ConversionStatus",
+      "returnTypescriptType": "Playback_ConversionStatus"
+    }
+  },
+  {
+    "name": "HandleGetPlaybackNetwork",
+    "trimmedName": "GetPlaybackNetwork",
+    "comments": [
+      "HandleGetPlaybackNetwork",
+      "",
+      "\t@summary returns where the server sees this device connecting from (lan, tailnet or internet).",
+      "\t@desc The browser's player reads it during direct play, which has no playback session telling it: a quality picked there is remembered for this network, and the original stalling restarts on Auto only when Original wasn't picked here.",
+      "\t@returns webapi.PlaybackNetwork",
+      "\t@route /api/v1/playback/network [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "api": {
+      "summary": "returns where the server sees this device connecting from (lan, tailnet or internet).",
+      "descriptions": [
+        "The browser's player reads it during direct play, which has no playback session telling it: a quality picked there is remembered for this network, and the original stalling restarts on Auto only when Original wasn't picked here."
+      ],
+      "endpoint": "/api/v1/playback/network",
+      "methods": [
+        "GET"
+      ],
+      "params": [],
+      "bodyFields": [],
+      "returns": "modules/playback/webapi.PlaybackNetwork",
+      "returnGoType": "modules/playback/webapi.PlaybackNetwork",
+      "returnTypescriptType": "Playback_PlaybackNetwork"
+    }
+  },
+  {
+    "name": "HandleGetPlaybackSession",
+    "trimmedName": "GetPlaybackSession",
+    "comments": [
+      "HandleGetPlaybackSession",
+      "",
+      "\t@summary returns a playback session: its decision, reasons, notice and a fresh link.",
+      "\t@desc It keeps the session alive (a paused player asks it every 30 s).",
+      "\t@returns webapi.PlaybackSession",
+      "\t@param id - string - true - \"The session id\"",
+      "\t@route /api/v1/playback/sessions/{id} [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "api": {
+      "summary": "returns a playback session: its decision, reasons, notice and a fresh link.",
+      "descriptions": [
+        "It keeps the session alive (a paused player asks it every 30 s)."
+      ],
+      "endpoint": "/api/v1/playback/sessions/{id}",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "The session id"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "modules/playback/webapi.PlaybackSession",
+      "returnGoType": "modules/playback/webapi.PlaybackSession",
+      "returnTypescriptType": "Playback_PlaybackSession"
+    }
+  },
+  {
+    "name": "HandlePatchPlaybackSession",
+    "trimmedName": "PatchPlaybackSession",
+    "comments": [
+      "HandlePatchPlaybackSession",
+      "",
+      "\t@summary changes a playback session's audio track or quality.",
+      "\t@desc The server decides again for the same file and device; the answer has the new link. originalStalled: Auto's original stalled in the player, so Auto converts from now on in this session.",
+      "\t@returns webapi.PlaybackSession",
+      "\t@param id - string - true - \"The session id\"",
+      "\t@route /api/v1/playback/sessions/{id} [PATCH]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "api": {
+      "summary": "changes a playback session's audio track or quality.",
+      "descriptions": [
+        "The server decides again for the same file and device; the answer has the new link. originalStalled: Auto's original stalled in the player, so Auto converts from now on in this session."
+      ],
+      "endpoint": "/api/v1/playback/sessions/{id}",
+      "methods": [
+        "PATCH"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "The session id"
+          ]
+        }
+      ],
+      "bodyFields": [
+        {
+          "name": "AudioTrack",
+          "jsonName": "audioTrack",
+          "goType": "int64",
+          "usedStructType": "",
+          "typescriptType": "number",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "Quality",
+          "jsonName": "quality",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "OriginalStalled",
+          "jsonName": "originalStalled",
+          "goType": "bool",
+          "usedStructType": "",
+          "typescriptType": "boolean",
+          "required": false,
+          "descriptions": []
+        }
+      ],
+      "returns": "modules/playback/webapi.PlaybackSession",
+      "returnGoType": "modules/playback/webapi.PlaybackSession",
+      "returnTypescriptType": "Playback_PlaybackSession"
+    }
+  },
+  {
+    "name": "HandleDeletePlaybackSession",
+    "trimmedName": "DeletePlaybackSession",
+    "comments": [
+      "HandleDeletePlaybackSession",
+      "",
+      "\t@summary ends a playback session (the player closed).",
+      "\t@returns bool",
+      "\t@param id - string - true - \"The session id\"",
+      "\t@route /api/v1/playback/sessions/{id} [DELETE]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "api": {
+      "summary": "ends a playback session (the player closed).",
+      "descriptions": [],
+      "endpoint": "/api/v1/playback/sessions/{id}",
+      "methods": [
+        "DELETE"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "The session id"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "bool",
+      "returnGoType": "bool",
+      "returnTypescriptType": "boolean"
+    }
+  },
+  {
+    "name": "HandlePlaybackHLS",
+    "trimmedName": "PlaybackHLS",
+    "comments": [
+      "HandlePlaybackHLS",
+      "",
+      "\t@summary serves a playback session's playlists and segments.",
+      "\t@desc master.m3u8, {quality}/index.m3u8, {quality}/segment-{n}.ts, audio/{track}/index.m3u8 and audio/{track}/segment-{n}.ts, with the session's token.",
+      "\t@returns string",
+      "\t@param id - string - true - \"The session id\"",
+      "\t@route /api/v1/playback/hls/{id}/* [GET]",
+      ""
+    ],
+    "filepath": "internal/modules/playback/webapi/playback_sessions.go",
+    "filename": "playback_sessions.go",
+    "api": {
+      "summary": "serves a playback session's playlists and segments.",
+      "descriptions": [
+        "master.m3u8, {quality}/index.m3u8, {quality}/segment-{n}.ts, audio/{track}/index.m3u8 and audio/{track}/segment-{n}.ts, with the session's token."
+      ],
+      "endpoint": "/api/v1/playback/hls/{id}/*",
+      "methods": [
+        "GET"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "jsonName": "id",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": true,
+          "descriptions": [
+            "The session id"
+          ]
+        }
+      ],
+      "bodyFields": [],
+      "returns": "string",
+      "returnGoType": "string",
+      "returnTypescriptType": "string"
     }
   },
   {

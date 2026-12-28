@@ -1,4 +1,4 @@
-== mode open (355 routes)
+== mode open (364 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
@@ -19,7 +19,7 @@ GET /api/v1/anime/episode-collection/:id -> (reaches the network, not probed)
 GET /api/v1/anime/episode-tags/:id -> 200 application/json {data:{episodes:{…} hasNonCanon:bool malId:number status:string}}
 POST /api/v1/announcements -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/auth/login -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 DELETE /api/v1/auto-downloader/item -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 GET /api/v1/auto-downloader/items -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 PATCH /api/v1/auto-downloader/profile -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
@@ -197,7 +197,7 @@ GET /api/v1/mediastream/file -> 404 (empty)
 GET /api/v1/mediastream/local-subtitles -> 404 (empty)
 POST /api/v1/mediastream/preload -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/request -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/mediastream/settings -> 200 application/json {data:{createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
+GET /api/v1/mediastream/settings -> 200 application/json {data:{conversionCpuPause:null conversionCpuResume:null conversionGpuPause:null conversionGpuResume:null createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number maxSimultaneousConversions:null preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
 PATCH /api/v1/mediastream/settings -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/shutdown-transcode -> 200 application/json {data:bool}
 GET /api/v1/mediastream/subs/* -> 500 application/json {message:string}
@@ -257,6 +257,15 @@ POST /api/v1/playback-manager/play-random -> 501 application/json {code:string e
 POST /api/v1/playback-manager/playlist-next -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/start-playlist -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/sync-current-progress -> 404 application/json {error="nothing is being tracked on this device"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
+GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/network -> 200 application/json {data:{network:string}}
+GET /api/v1/playback/ocr -> 200 application/json {data:[]}
+POST /api/v1/playback/ocr -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/playback/ocr/:trackId -> 404 (empty)
+DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+PATCH /api/v1/playback/sessions/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -306,7 +315,7 @@ PATCH /api/v1/settings/auto-downloader -> 400 application/json {error="code=400,
 PATCH /api/v1/settings/media-player -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/settings/path -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+GET /api/v1/status -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
@@ -613,6 +622,15 @@ POST /api/v1/playback-manager/play-random -> 403 application/json {error="this a
 POST /api/v1/playback-manager/playlist-next -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/start-playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/sync-current-progress -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/conversion -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/hls/:id/* -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/network -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/ocr -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/playback/ocr -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/ocr/:trackId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+DELETE /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PATCH /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 DELETE /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -798,6 +816,12 @@ GET /api/v1/nakama/room/available -> 501 application/json {code:string error="Na
 GET /api/v1/nakama/stream -> 501 application/json {code:string error="Nakama: this feature is parked in Garceslab Anime"}
 GET /api/v1/nakama/ws -> 501 application/json {code:string error="Nakama: this feature is parked in Garceslab Anime"}
 GET /api/v1/playback-manager/next-episode -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
+GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/network -> 200 application/json {data:{network:string}}
+GET /api/v1/playback/ocr -> 200 application/json {data:[]}
+GET /api/v1/playback/ocr/:trackId -> 404 (empty)
+GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
 GET /api/v1/playlist/episodes/:id -> (reaches the network, not probed)
 GET /api/v1/playlists -> 200 application/json {data:[]}
 GET /api/v1/profiles -> 200 application/json {data:[]}
@@ -814,7 +838,7 @@ GET /api/v1/profiles/viewers -> 200 application/json {data:{max:number relayed:{
 GET /api/v1/report/issue/download -> 501 application/json {code:string error="Issue reports: this feature is parked in Garceslab Anime"}
 GET /api/v1/search/suggest -> 200 application/json {data:[]}
 GET /api/v1/settings -> 500 application/json {error="linux"}
-GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+GET /api/v1/status -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
 GET /api/v1/subtranslate/glossary/:mediaId -> 200 application/json {data:[]}
@@ -1090,6 +1114,15 @@ POST /api/v1/playback-manager/play-random -> 403 application/json {error="this a
 POST /api/v1/playback-manager/playlist-next -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/start-playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/sync-current-progress -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/conversion -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/hls/:id/* -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/network -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/ocr -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/playback/ocr -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/ocr/:trackId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+DELETE /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PATCH /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 DELETE /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -1208,7 +1241,7 @@ GET /api/v1/anime/episode-collection/:id -> (reaches the network, not probed)
 GET /api/v1/anime/episode-tags/:id -> 200 application/json {data:{episodes:{…} hasNonCanon:bool malId:number status:string}}
 POST /api/v1/announcements -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/auth/login -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 DELETE /api/v1/auto-downloader/item -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 GET /api/v1/auto-downloader/items -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 PATCH /api/v1/auto-downloader/profile -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
@@ -1386,7 +1419,7 @@ GET /api/v1/mediastream/file -> 404 (empty)
 GET /api/v1/mediastream/local-subtitles -> 404 (empty)
 POST /api/v1/mediastream/preload -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/request -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/mediastream/settings -> 200 application/json {data:{createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
+GET /api/v1/mediastream/settings -> 200 application/json {data:{conversionCpuPause:null conversionCpuResume:null conversionGpuPause:null conversionGpuResume:null createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number maxSimultaneousConversions:null preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
 PATCH /api/v1/mediastream/settings -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/shutdown-transcode -> 200 application/json {data:bool}
 GET /api/v1/mediastream/subs/* -> 500 application/json {message:string}
@@ -1446,6 +1479,15 @@ POST /api/v1/playback-manager/play-random -> 501 application/json {code:string e
 POST /api/v1/playback-manager/playlist-next -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/start-playlist -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/sync-current-progress -> 404 application/json {error="nothing is being tracked on this device"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
+GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/network -> 200 application/json {data:{network:string}}
+GET /api/v1/playback/ocr -> 200 application/json {data:[]}
+POST /api/v1/playback/ocr -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/playback/ocr/:trackId -> 404 (empty)
+DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+PATCH /api/v1/playback/sessions/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -1495,7 +1537,7 @@ PATCH /api/v1/settings/auto-downloader -> 400 application/json {error="code=400,
 PATCH /api/v1/settings/media-player -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/settings/path -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+GET /api/v1/status -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
@@ -1564,7 +1606,7 @@ GET /api/v1/anime/episode-collection/:id -> (reaches the network, not probed)
 GET /api/v1/anime/episode-tags/:id -> 200 application/json {data:{episodes:{…} hasNonCanon:bool malId:number status:string}}
 POST /api/v1/announcements -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/auth/login -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 DELETE /api/v1/auto-downloader/item -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 GET /api/v1/auto-downloader/items -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 PATCH /api/v1/auto-downloader/profile -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
@@ -1786,6 +1828,15 @@ POST /api/v1/playback-manager/play-random -> 501 application/json {code:string e
 POST /api/v1/playback-manager/playlist-next -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/start-playlist -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/sync-current-progress -> 404 application/json {error="nothing is being tracked on this device"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
+GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/network -> 200 application/json {data:{network:string}}
+GET /api/v1/playback/ocr -> 200 application/json {data:[]}
+POST /api/v1/playback/ocr -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/playback/ocr/:trackId -> 404 (empty)
+DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+PATCH /api/v1/playback/sessions/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -1833,7 +1884,7 @@ PATCH /api/v1/settings/auto-downloader -> 400 application/json {error="code=400,
 PATCH /api/v1/settings/media-player -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/settings/path -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+GET /api/v1/status -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
@@ -1890,7 +1941,7 @@ POST /api/v1/anilist/list-entry -> 400 application/json {error="code=400, messag
 POST /api/v1/anilist/list-recent-anime -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/announcements -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/auth/login -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 DELETE /api/v1/auto-downloader/item -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 PATCH /api/v1/auto-downloader/profile -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 POST /api/v1/auto-downloader/profile -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
@@ -2036,6 +2087,9 @@ POST /api/v1/playback-manager/play-random -> 501 application/json {code:string e
 POST /api/v1/playback-manager/playlist-next -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/start-playlist -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/sync-current-progress -> 404 application/json {error="nothing is being tracked on this device"}
+POST /api/v1/playback/ocr -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+PATCH /api/v1/playback/sessions/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -2097,7 +2151,7 @@ POST /api/v1/tv-updates/later -> 404 application/json {error="TV_UPDATER_NOT_CON
 PATCH /api/v1/tv-updates/settings -> 400 application/json {error="invalid request body"}
 POST /api/v1/videocore/screenshot -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 
-== mode password (355 routes)
+== mode password (364 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
@@ -2356,6 +2410,15 @@ POST /api/v1/playback-manager/play-random -> 401 application/json {error="UNAUTH
 POST /api/v1/playback-manager/playlist-next -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/playback-manager/start-playlist -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/playback-manager/sync-current-progress -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/playback/conversion -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/playback/hls/:id/* -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/playback/network -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/playback/ocr -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/playback/ocr -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/playback/ocr/:trackId -> 401 application/json {error="UNAUTHENTICATED"}
+DELETE /api/v1/playback/sessions/:id -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/playback/sessions/:id -> 401 application/json {error="UNAUTHENTICATED"}
+PATCH /api/v1/playback/sessions/:id -> 401 application/json {error="UNAUTHENTICATED"}
 DELETE /api/v1/playlist -> 401 application/json {error="UNAUTHENTICATED"}
 PATCH /api/v1/playlist -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/playlist -> 401 application/json {error="UNAUTHENTICATED"}
@@ -2405,7 +2468,7 @@ PATCH /api/v1/settings/auto-downloader -> 401 application/json {error="UNAUTHENT
 PATCH /api/v1/settings/media-player -> 401 application/json {error="UNAUTHENTICATED"}
 PATCH /api/v1/settings/path -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/start -> 401 application/json {error="UNAUTHENTICATED"}
-GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:null disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:null os:string serverHasPassword:bool serverReady:bool settings:{…} showChangelogTour:string themeSettings:null torrentstreamSettings:null updating:bool user:{…} version:string versionName:string}}
+GET /api/v1/status -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:null disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:null os:string serverHasPassword:bool serverReady:bool settings:{…} showChangelogTour:string themeSettings:null torrentstreamSettings:null updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/status/home-items -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/subtranslate/airing -> 401 application/json {error="UNAUTHENTICATED"}
@@ -2455,7 +2518,7 @@ GET /api/v1/videocore/insight/character/:malId -> 401 application/json {error="U
 POST /api/v1/videocore/screenshot -> 401 application/json {error="UNAUTHENTICATED"}
 GET /events -> 401 application/json {error="unauthorized"}
 
-== mode strict (355 routes)
+== mode strict (364 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/anilist/cache-layer/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -2714,6 +2777,15 @@ POST /api/v1/playback-manager/play-random -> 403 application/json {error="this a
 POST /api/v1/playback-manager/playlist-next -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/start-playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/sync-current-progress -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/conversion -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/hls/:id/* -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/network -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/ocr -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/playback/ocr -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/ocr/:trackId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+DELETE /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PATCH /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 DELETE /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -3070,6 +3142,15 @@ POST /api/v1/playback-manager/play-random -> 403 application/json {error="this a
 POST /api/v1/playback-manager/playlist-next -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/start-playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/sync-current-progress -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/conversion -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/hls/:id/* -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/network -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/ocr -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/playback/ocr -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/ocr/:trackId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+DELETE /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PATCH /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 DELETE /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -3426,6 +3507,15 @@ POST /api/v1/playback-manager/play-random -> 403 application/json {error="this a
 POST /api/v1/playback-manager/playlist-next -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/start-playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/sync-current-progress -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/conversion -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/hls/:id/* -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/network -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/ocr -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/playback/ocr -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/ocr/:trackId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+DELETE /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PATCH /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 DELETE /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -3782,6 +3872,15 @@ POST /api/v1/playback-manager/play-random -> 403 application/json {error="this a
 POST /api/v1/playback-manager/playlist-next -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/start-playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/sync-current-progress -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/conversion -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/hls/:id/* -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/network -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/ocr -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/playback/ocr -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/ocr/:trackId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+DELETE /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PATCH /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 DELETE /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -4122,6 +4221,15 @@ POST /api/v1/playback-manager/play-random -> 403 application/json {error="this a
 POST /api/v1/playback-manager/playlist-next -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/start-playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playback-manager/sync-current-progress -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/conversion -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/hls/:id/* -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/network -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/ocr -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+POST /api/v1/playback/ocr -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/ocr/:trackId -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+DELETE /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+GET /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
+PATCH /api/v1/playback/sessions/:id -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 DELETE /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 PATCH /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 POST /api/v1/playlist -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -4226,7 +4334,7 @@ POST /api/v1/anilist/list-entry -> 400 application/json {error="code=400, messag
 POST /api/v1/anilist/list-recent-anime -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/announcements -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/auth/login -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 DELETE /api/v1/auto-downloader/item -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 PATCH /api/v1/auto-downloader/profile -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 POST /api/v1/auto-downloader/profile -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
@@ -4372,6 +4480,9 @@ POST /api/v1/playback-manager/play-random -> 501 application/json {code:string e
 POST /api/v1/playback-manager/playlist-next -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/start-playlist -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/sync-current-progress -> 404 application/json {error="nothing is being tracked on this device"}
+POST /api/v1/playback/ocr -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+PATCH /api/v1/playback/sessions/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -4433,7 +4544,7 @@ POST /api/v1/tv-updates/later -> 404 application/json {error="TV_UPDATER_NOT_CON
 PATCH /api/v1/tv-updates/settings -> 400 application/json {error="invalid request body"}
 POST /api/v1/videocore/screenshot -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 
-== mode strict+password (355 routes)
+== mode strict+password (364 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
@@ -4454,7 +4565,7 @@ GET /api/v1/anime/episode-collection/:id -> (reaches the network, not probed)
 GET /api/v1/anime/episode-tags/:id -> 200 application/json {data:{episodes:{…} hasNonCanon:bool malId:number status:string}}
 POST /api/v1/announcements -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/auth/login -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 DELETE /api/v1/auto-downloader/item -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 GET /api/v1/auto-downloader/items -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 PATCH /api/v1/auto-downloader/profile -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
@@ -4632,7 +4743,7 @@ GET /api/v1/mediastream/file -> 404 (empty)
 GET /api/v1/mediastream/local-subtitles -> 403 application/json {error="this path is not allowed when secure mode is strict"}
 POST /api/v1/mediastream/preload -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/request -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/mediastream/settings -> 200 application/json {data:{createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
+GET /api/v1/mediastream/settings -> 200 application/json {data:{conversionCpuPause:null conversionCpuResume:null conversionGpuPause:null conversionGpuResume:null createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number maxSimultaneousConversions:null preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
 PATCH /api/v1/mediastream/settings -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/shutdown-transcode -> 200 application/json {data:bool}
 GET /api/v1/mediastream/subs/* -> 500 application/json {message:string}
@@ -4692,6 +4803,15 @@ POST /api/v1/playback-manager/play-random -> 501 application/json {code:string e
 POST /api/v1/playback-manager/playlist-next -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/start-playlist -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/sync-current-progress -> 404 application/json {error="nothing is being tracked on this device"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
+GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/network -> 200 application/json {data:{network:string}}
+GET /api/v1/playback/ocr -> 200 application/json {data:[]}
+POST /api/v1/playback/ocr -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/playback/ocr/:trackId -> 404 (empty)
+DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+PATCH /api/v1/playback/sessions/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -4741,7 +4861,7 @@ PATCH /api/v1/settings/auto-downloader -> 400 application/json {error="code=400,
 PATCH /api/v1/settings/media-player -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/settings/path -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+GET /api/v1/status -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
@@ -4810,7 +4930,7 @@ GET /api/v1/anime/episode-collection/:id -> (reaches the network, not probed)
 GET /api/v1/anime/episode-tags/:id -> 200 application/json {data:{episodes:{…} hasNonCanon:bool malId:number status:string}}
 POST /api/v1/announcements -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/auth/login -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 DELETE /api/v1/auto-downloader/item -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 GET /api/v1/auto-downloader/items -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 PATCH /api/v1/auto-downloader/profile -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
@@ -4988,7 +5108,7 @@ GET /api/v1/mediastream/file -> 404 (empty)
 GET /api/v1/mediastream/local-subtitles -> 403 application/json {error="this path is not allowed when secure mode is strict"}
 POST /api/v1/mediastream/preload -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/request -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/mediastream/settings -> 200 application/json {data:{createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
+GET /api/v1/mediastream/settings -> 200 application/json {data:{conversionCpuPause:null conversionCpuResume:null conversionGpuPause:null conversionGpuResume:null createdAt:string directPlayOnly:bool disableAutoSwitchToDirectPlay:bool ffmpegPath:string ffprobePath:string id:number maxSimultaneousConversions:null preTranscodeEnabled:bool preTranscodeLibraryDir:string transcodeEnabled:bool transcodeHwAccel:string transcodeHwAccelCustomSettings:string transcodePreset:string transcodeThreads:number updatedAt:string}}
 PATCH /api/v1/mediastream/settings -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/mediastream/shutdown-transcode -> 200 application/json {data:bool}
 GET /api/v1/mediastream/subs/* -> 500 application/json {message:string}
@@ -5048,6 +5168,15 @@ POST /api/v1/playback-manager/play-random -> 501 application/json {code:string e
 POST /api/v1/playback-manager/playlist-next -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/start-playlist -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/sync-current-progress -> 404 application/json {error="nothing is being tracked on this device"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
+GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/network -> 200 application/json {data:{network:string}}
+GET /api/v1/playback/ocr -> 200 application/json {data:[]}
+POST /api/v1/playback/ocr -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/playback/ocr/:trackId -> 404 (empty)
+DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+PATCH /api/v1/playback/sessions/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -5097,7 +5226,7 @@ PATCH /api/v1/settings/auto-downloader -> 400 application/json {error="code=400,
 PATCH /api/v1/settings/media-player -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/settings/path -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+GET /api/v1/status -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
@@ -5166,7 +5295,7 @@ GET /api/v1/anime/episode-collection/:id -> (reaches the network, not probed)
 GET /api/v1/anime/episode-tags/:id -> 200 application/json {data:{episodes:{…} hasNonCanon:bool malId:number status:string}}
 POST /api/v1/announcements -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/auth/login -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+POST /api/v1/auth/logout -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 DELETE /api/v1/auto-downloader/item -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 GET /api/v1/auto-downloader/items -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
 PATCH /api/v1/auto-downloader/profile -> 501 application/json {code:string error="Auto-downloader: this feature is parked in Garceslab Anime"}
@@ -5388,6 +5517,15 @@ POST /api/v1/playback-manager/play-random -> 501 application/json {code:string e
 POST /api/v1/playback-manager/playlist-next -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/start-playlist -> 501 application/json {code:string error="Desktop media players: this feature is parked in Garceslab Anime"}
 POST /api/v1/playback-manager/sync-current-progress -> 404 application/json {error="nothing is being tracked on this device"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
+GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/network -> 200 application/json {data:{network:string}}
+GET /api/v1/playback/ocr -> 200 application/json {data:[]}
+POST /api/v1/playback/ocr -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+GET /api/v1/playback/ocr/:trackId -> 404 (empty)
+DELETE /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+PATCH /api/v1/playback/sessions/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
@@ -5435,7 +5573,7 @@ PATCH /api/v1/settings/auto-downloader -> 400 application/json {error="code=400,
 PATCH /api/v1/settings/media-player -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 PATCH /api/v1/settings/path -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/start -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
-GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+GET /api/v1/status -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 POST /api/v1/status/home-items -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
@@ -5483,7 +5621,7 @@ GET /api/v1/tv-updates/status -> 200 application/json {data:{configured:bool}}
 GET /api/v1/videocore/insight/character/:malId -> (reaches the network, not probed)
 POST /api/v1/videocore/screenshot -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 
-== mode lockdown (355 routes)
+== mode lockdown (364 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 500 application/json {error="feature disabled"}
@@ -5742,6 +5880,15 @@ POST /api/v1/playback-manager/play-random -> 500 application/json {error="featur
 POST /api/v1/playback-manager/playlist-next -> 500 application/json {error="feature disabled"}
 POST /api/v1/playback-manager/start-playlist -> 500 application/json {error="feature disabled"}
 POST /api/v1/playback-manager/sync-current-progress -> 500 application/json {error="feature disabled"}
+GET /api/v1/playback/conversion -> 200 application/json {data:{cpuTemperature:number cpuTemperatureKnown:bool driver:string encoder:string gpu:string gpuTemperature:number gpuTemperatureKnown:bool guide:string maxSimultaneousConversions:number message:string ready:bool running:number tooHot:bool}}
+GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/network -> 200 application/json {data:{network:string}}
+GET /api/v1/playback/ocr -> 200 application/json {data:[]}
+POST /api/v1/playback/ocr -> 200 application/json {}
+GET /api/v1/playback/ocr/:trackId -> 404 (empty)
+DELETE /api/v1/playback/sessions/:id -> 200 application/json {}
+GET /api/v1/playback/sessions/:id -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+PATCH /api/v1/playback/sessions/:id -> 200 application/json {}
 DELETE /api/v1/playlist -> 500 application/json {error="feature disabled"}
 PATCH /api/v1/playlist -> 500 application/json {error="feature disabled"}
 POST /api/v1/playlist -> 500 application/json {error="feature disabled"}
@@ -5791,7 +5938,7 @@ PATCH /api/v1/settings/auto-downloader -> 500 application/json {error="feature d
 PATCH /api/v1/settings/media-player -> 500 application/json {error="feature disabled"}
 PATCH /api/v1/settings/path -> 500 application/json {error="feature disabled"}
 POST /api/v1/start -> 500 application/json {error="feature disabled"}
-GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:[…] featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+GET /api/v1/status -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:[…] featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 200 application/json {data:null}
 POST /api/v1/status/home-items -> 500 application/json {error="feature disabled"}
 GET /api/v1/subtranslate/airing -> 200 application/json {data:[]}
@@ -5841,7 +5988,7 @@ GET /api/v1/videocore/insight/character/:malId -> (reaches the network, not prob
 POST /api/v1/videocore/screenshot -> 200 application/json {}
 GET /events -> 400 text/plain (not JSON, under 64 bytes)
 
-== mode lockdown+password (355 routes)
+== mode lockdown+password (364 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/anilist/cache-layer/status -> 401 application/json {error="UNAUTHENTICATED"}
@@ -6100,6 +6247,15 @@ POST /api/v1/playback-manager/play-random -> 401 application/json {error="UNAUTH
 POST /api/v1/playback-manager/playlist-next -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/playback-manager/start-playlist -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/playback-manager/sync-current-progress -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/playback/conversion -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/playback/hls/:id/* -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/playback/network -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/playback/ocr -> 401 application/json {error="UNAUTHENTICATED"}
+POST /api/v1/playback/ocr -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/playback/ocr/:trackId -> 401 application/json {error="UNAUTHENTICATED"}
+DELETE /api/v1/playback/sessions/:id -> 401 application/json {error="UNAUTHENTICATED"}
+GET /api/v1/playback/sessions/:id -> 401 application/json {error="UNAUTHENTICATED"}
+PATCH /api/v1/playback/sessions/:id -> 401 application/json {error="UNAUTHENTICATED"}
 DELETE /api/v1/playlist -> 401 application/json {error="UNAUTHENTICATED"}
 PATCH /api/v1/playlist -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/playlist -> 401 application/json {error="UNAUTHENTICATED"}
@@ -6149,7 +6305,7 @@ PATCH /api/v1/settings/auto-downloader -> 401 application/json {error="UNAUTHENT
 PATCH /api/v1/settings/media-player -> 401 application/json {error="UNAUTHENTICATED"}
 PATCH /api/v1/settings/path -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/start -> 401 application/json {error="UNAUTHENTICATED"}
-GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:null disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:null os:string serverHasPassword:bool serverReady:bool settings:{…} showChangelogTour:string themeSettings:null torrentstreamSettings:null updating:bool user:{…} version:string versionName:string}}
+GET /api/v1/status -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:null disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:null os:string serverHasPassword:bool serverReady:bool settings:{…} showChangelogTour:string themeSettings:null torrentstreamSettings:null updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 401 application/json {error="UNAUTHENTICATED"}
 POST /api/v1/status/home-items -> 401 application/json {error="UNAUTHENTICATED"}
 GET /api/v1/subtranslate/airing -> 401 application/json {error="UNAUTHENTICATED"}
@@ -6199,7 +6355,7 @@ GET /api/v1/videocore/insight/character/:malId -> 401 application/json {error="U
 POST /api/v1/videocore/screenshot -> 401 application/json {error="UNAUTHENTICATED"}
 GET /events -> 401 application/json {error="unauthorized"}
 
-== mode enforced profiles (355 routes)
+== mode enforced profiles (364 routes)
 -- client lan
 GET /api/v1/anilist/cache-layer/status -> 200 application/json {data:bool}
 POST /api/v1/anilist/cache-layer/status -> 401 application/json {error="PROFILE_REQUIRED"}
@@ -6458,6 +6614,15 @@ POST /api/v1/playback-manager/play-random -> 401 application/json {error="PROFIL
 POST /api/v1/playback-manager/playlist-next -> 401 application/json {error="PROFILE_REQUIRED"}
 POST /api/v1/playback-manager/start-playlist -> 401 application/json {error="PROFILE_REQUIRED"}
 POST /api/v1/playback-manager/sync-current-progress -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/playback/conversion -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/playback/hls/:id/* -> 404 application/json {error="This playback ended. Press play again." errorCode:string retryable:bool}
+GET /api/v1/playback/network -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/playback/ocr -> 401 application/json {error="PROFILE_REQUIRED"}
+POST /api/v1/playback/ocr -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/playback/ocr/:trackId -> 401 application/json {error="PROFILE_REQUIRED"}
+DELETE /api/v1/playback/sessions/:id -> 401 application/json {error="PROFILE_REQUIRED"}
+GET /api/v1/playback/sessions/:id -> 401 application/json {error="PROFILE_REQUIRED"}
+PATCH /api/v1/playback/sessions/:id -> 401 application/json {error="PROFILE_REQUIRED"}
 DELETE /api/v1/playlist -> 401 application/json {error="PROFILE_REQUIRED"}
 PATCH /api/v1/playlist -> 401 application/json {error="PROFILE_REQUIRED"}
 POST /api/v1/playlist -> 401 application/json {error="PROFILE_REQUIRED"}
@@ -6507,7 +6672,7 @@ PATCH /api/v1/settings/auto-downloader -> 401 application/json {error="PROFILE_R
 PATCH /api/v1/settings/media-player -> 401 application/json {error="PROFILE_REQUIRED"}
 PATCH /api/v1/settings/path -> 401 application/json {error="PROFILE_REQUIRED"}
 POST /api/v1/start -> 401 application/json {error="PROFILE_REQUIRED"}
-GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+GET /api/v1/status -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status/home-items -> 401 application/json {error="PROFILE_REQUIRED"}
 POST /api/v1/status/home-items -> 401 application/json {error="PROFILE_REQUIRED"}
 GET /api/v1/subtranslate/airing -> 401 application/json {error="PROFILE_REQUIRED"}
@@ -6561,8 +6726,8 @@ GET /events -> 400 text/plain (not JSON, under 64 bytes)
 password+lockdown+enforced, no token: PATCH /api/v1/settings -> 401 application/json {error="UNAUTHENTICATED"}
 password+lockdown+enforced, token: PATCH /api/v1/settings -> 401 application/json {error="PROFILE_REQUIRED"}
 password+lockdown+enforced, token, bad profile token: PATCH /api/v1/settings -> 401 application/json {error="PROFILE_REQUIRED"}
-password+lockdown+enforced, token: GET /api/v1/status (public) -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:[…] featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
-password+lockdown+enforced, no token: GET /api/v1/status (public) -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:null disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:null os:string serverHasPassword:bool serverReady:bool settings:{…} showChangelogTour:string themeSettings:null torrentstreamSettings:null updating:bool user:{…} version:string versionName:string}}
+password+lockdown+enforced, token: GET /api/v1/status (public) -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:[…] featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+password+lockdown+enforced, no token: GET /api/v1/status (public) -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:null disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:null os:string serverHasPassword:bool serverReady:bool settings:{…} showChangelogTour:string themeSettings:null torrentstreamSettings:null updating:bool user:{…} version:string versionName:string}}
 lockdown+enforced: PATCH /api/v1/settings -> 401 application/json {error="PROFILE_REQUIRED"}
 lockdown+enforced: GET /api/v1/settings -> 401 application/json {error="PROFILE_REQUIRED"}
 foreign: POST /api/v1/open-in-explorer -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
@@ -6572,7 +6737,7 @@ lan: POST /api/v1/directory-selector -> 400 application/json {error="code=400, m
 foreign: POST /api/v1/download-torrent-file -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
 lan: POST /api/v1/download-torrent-file -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 foreign: GET /api/v1/status -> 403 application/json {error="this action requires either a server password or a trusted local origin"}
-lan: GET /api/v1/status -> 200 application/json {data:{anilistClientId:string clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
+lan: GET /api/v1/status -> 200 application/json {data:{anilistClientId:string capabilities:{…} clientDevice:string clientPlatform:string clientUserAgent:string currentProfile:null dataDir:string debridSettings:{…} disabledFeatures:null featureFlags:{…} garceslabVersion:string isDesktopSidecar:bool isOffline:bool mediastreamSettings:{…} os:string profiles:{…} serverHasPassword:bool serverReady:bool settings:null showChangelogTour:string themeSettings:{…} torrentstreamSettings:{…} updating:bool user:{…} version:string versionName:string}}
 GET /api/v1/status from the local web page -> 200
   headers: Access-Control-Allow-Origin=http://127.0.0.1:43211 | Access-Control-Allow-Credentials=true | Access-Control-Expose-Headers=X-Seanime-Client-Id,X-Seanime-Client-Id-Proof | Vary=Origin | X-Seanime-Client-Id=<set> | X-Seanime-Client-Id-Proof=<set>
   cookies: Seanime-Client-Id (Path=/; HttpOnly; SameSite=Lax)

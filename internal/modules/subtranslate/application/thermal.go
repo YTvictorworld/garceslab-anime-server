@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"seanime/internal/modules/subtranslate/domain"
+	"seanime/internal/shared/thermal"
 )
 
 // ThermalEvery is how often the temperatures are read (the guard takes the median of the last
@@ -30,12 +30,12 @@ func (s *Service) CheckTemperatures() {
 	if s.d.Thermometer == nil {
 		return
 	}
-	read := func(f func() (float64, error)) domain.Reading {
+	read := func(f func() (float64, error)) thermal.Reading {
 		c, err := f()
 		if err != nil || c <= 0 || c > 150 {
-			return domain.Reading{}
+			return thermal.Reading{}
 		}
-		return domain.Reading{C: c, OK: true}
+		return thermal.Reading{C: c, OK: true}
 	}
 	cpu, gpu := read(s.d.Thermometer.CPU), read(s.d.Thermometer.GPU)
 	st, _, _ := s.current()
@@ -75,9 +75,17 @@ func (s *Service) ThermalPaused() bool {
 	return s.thermal.Paused()
 }
 
+// DefaultThermalLimits are when translation pauses and resumes (°C), from the test server's
+// thermal benchmark: pause at a CPU of 82 °C or a GPU of 80 °C, resume once the CPU is at 70 °C
+// or less and the GPU at 65 °C or less. Video conversion has its own, higher limits (#100), so
+// translation pauses first.
+func DefaultThermalLimits() thermal.Limits {
+	return thermal.Limits{CPUPause: 82, GPUPause: 80, CPUResume: 70, GPUResume: 65}
+}
+
 // thermalLimits are the settings' limits (0: the defaults).
-func (s StoredSettings) thermalLimits() domain.ThermalLimits {
-	l := domain.DefaultThermalLimits()
+func (s StoredSettings) thermalLimits() thermal.Limits {
+	l := DefaultThermalLimits()
 	if s.ThermalCPUPause > 0 {
 		l.CPUPause = float64(s.ThermalCPUPause)
 	}

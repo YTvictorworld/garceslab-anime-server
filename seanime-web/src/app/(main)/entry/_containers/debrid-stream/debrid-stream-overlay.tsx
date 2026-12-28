@@ -55,6 +55,12 @@ export function DebridStreamOverlay() {
                     setShowMediaPlayerLoading(false)
                     return
                 }
+                // Garceslab Anime: the device stopped the start itself (it left the player): no error.
+                if (data.status === "stopped") {
+                    setState(null)
+                    setShowMediaPlayerLoading(false)
+                    return
+                }
                 if (data.status === "ready") {
                     setState(null)
                     toast.info("Sending stream to player...", { duration: 1 })

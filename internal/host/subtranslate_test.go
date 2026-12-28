@@ -67,7 +67,7 @@ func TestSubtranslateRoutesRequireAProfile(t *testing.T) {
 // subtranslateDeps on a bare core.App: every port that needs a missing part is left nil (that
 // part of the translation is off), never a typed nil.
 func TestSubtranslateDepsOnABareApp(t *testing.T) {
-	d := subtranslateDeps(&core.App{})
+	d := subtranslateDeps(&core.App{}, nil)
 	assert.Nil(t, d.Prefs)
 	assert.Nil(t, d.Resume)
 	assert.Nil(t, d.Finder)

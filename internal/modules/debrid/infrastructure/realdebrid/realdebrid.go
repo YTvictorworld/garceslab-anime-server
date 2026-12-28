@@ -126,14 +126,14 @@ func (t *RealDebrid) doQuery(method, uri string, body io.Reader, contentType str
 	// unrestrict, a redirect's target); they leave here without it.
 	req, err := http.NewRequest(method, uri, body)
 	if err != nil {
-		return nil, logging.RedactError(err)
+		return nil, logging.RedactServiceError(err)
 	}
 	req.Header.Add("Content-Type", contentType)
 	req.Header.Add("Authorization", "Bearer "+apiKey)
 
 	resp, err := t.client.Do(req)
 	if err != nil {
-		return nil, logging.RedactError(err)
+		return nil, logging.RedactServiceError(err)
 	}
 	defer resp.Body.Close()
 
@@ -141,8 +141,8 @@ func (t *RealDebrid) doQuery(method, uri string, body io.Reader, contentType str
 		var errResp ErrorResponse
 
 		if err := json.NewDecoder(resp.Body).Decode(&errResp); err != nil {
-			t.logger.Error().Err(err).Msg("realdebrid: Failed to decode response")
-			return nil, fmt.Errorf("failed to decode response: %w", err)
+			t.logger.Error().Err(debrid.ErrUnexpectedAnswer).Msg("debrid: Failed to decode response")
+			return nil, fmt.Errorf("failed to decode response: %w", debrid.ErrUnexpectedAnswer)
 		}
 
 		// If the error details are empty, we'll just return the response body
@@ -185,7 +185,7 @@ type instantAvailabilityFile struct {
 
 func (t *RealDebrid) GetInstantAvailability(hashes []string) map[string]debrid.TorrentItemInstantAvailability {
 
-	t.logger.Trace().Strs("hashes", hashes).Msg("realdebrid: Checking instant availability")
+	t.logger.Trace().Strs("hashes", hashes).Msg("debrid: Checking instant availability")
 
 	availability := make(map[string]debrid.TorrentItemInstantAvailability)
 
@@ -221,7 +221,7 @@ func (t *RealDebrid) getInstantAvailabilityT(hashes []string, retries int, limit
 
 		resp, err := t.doQuery("GET", t.baseUrl+"/torrents/instantAvailability"+hashParams, nil, "application/json")
 		if err != nil {
-			t.logger.Error().Err(err).Msg("realdebrid: Failed to get instant availability")
+			t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to get instant availability")
 			return
 		}
 
@@ -231,10 +231,10 @@ func (t *RealDebrid) getInstantAvailabilityT(hashes []string, retries int, limit
 		err = json.Unmarshal(resp, &instantAvailability)
 		if err != nil {
 			if limit != 1 && retries > 0 {
-				t.logger.Warn().Msg("realdebrid: Retrying instant availability request")
+				t.logger.Warn().Msg("debrid: Retrying instant availability request")
 				return t.getInstantAvailabilityT(hashes, retries-1, int(math.Ceil(float64(limit)/10)))
 			} else {
-				t.logger.Error().Err(err).Msg("realdebrid: Failed to parse instant availability")
+				t.logger.Error().Err(debrid.ErrUnexpectedAnswer).Msg("debrid: Failed to parse instant availability")
 				return
 			}
 		}
@@ -291,7 +291,7 @@ func (t *RealDebrid) AddTorrent(opts debrid.AddTorrentOptions) (string, error) {
 		if err == nil {
 			for _, torrent := range torrents {
 				if strings.EqualFold(torrent.Hash, opts.InfoHash) {
-					t.logger.Debug().Str("torrentId", torrent.ID).Msg("realdebrid: Torrent already added")
+					t.logger.Debug().Str("torrentId", torrent.ID).Msg("debrid: Torrent already added")
 					torrentId = torrent.ID
 					break
 				}
@@ -324,7 +324,7 @@ func (t *RealDebrid) AddTorrent(opts debrid.AddTorrentOptions) (string, error) {
 // GetTorrentStreamUrl blocks until the torrent is downloaded and returns the stream URL for the torrent file by calling GetTorrentDownloadUrl.
 func (t *RealDebrid) GetTorrentStreamUrl(ctx context.Context, opts debrid.StreamTorrentOptions, itemCh chan debrid.TorrentItem) (streamUrl string, err error) {
 
-	t.logger.Trace().Str("torrentId", opts.ID).Str("fileId", opts.FileId).Msg("realdebrid: Retrieving stream link")
+	t.logger.Trace().Str("torrentId", opts.ID).Str("fileId", opts.FileId).Msg("debrid: Retrieving stream link")
 
 	doneCh := make(chan struct{})
 
@@ -340,9 +340,9 @@ func (t *RealDebrid) GetTorrentStreamUrl(ctx context.Context, opts debrid.Stream
 			if _err != nil {
 				errRetries++
 				if errRetries >= 5 {
-					return "", false, false, fmt.Errorf("realdebrid: Failed to get torrent: %w", _err)
+					return "", false, false, fmt.Errorf("debrid: Failed to get torrent: %w", _err)
 				}
-				t.logger.Warn().Err(_err).Msg("realdebrid: Failed to get torrent info, retrying...")
+				t.logger.Warn().Err(logging.RedactServiceError(_err)).Msg("debrid: Failed to get torrent info, retrying...")
 				return "", false, false, nil
 			}
 			errRetries = 0
@@ -377,7 +377,7 @@ func (t *RealDebrid) GetTorrentStreamUrl(ctx context.Context, opts debrid.Stream
 				}
 
 				if len(files) == 0 {
-					return "", true, false, fmt.Errorf("realdebrid: No files downloaded")
+					return "", true, false, fmt.Errorf("debrid: No files downloaded")
 				}
 
 				for idx, f := range files {
@@ -387,14 +387,14 @@ func (t *RealDebrid) GetTorrentStreamUrl(ctx context.Context, opts debrid.Stream
 						}
 						resp, _err := t.unrestrictLink(ti.Links[idx])
 						if _err != nil {
-							t.logger.Error().Err(_err).Msg("realdebrid: Failed to get download URL")
+							t.logger.Error().Err(logging.RedactServiceError(_err)).Msg("debrid: Failed to get download URL")
 							return "", true, false, nil
 						}
 
 						return resp.Download, true, true, nil
 					}
 				}
-				return "", true, false, fmt.Errorf("realdebrid: File not found")
+				return "", true, false, fmt.Errorf("debrid: File not found")
 			}
 			return "", false, false, nil
 		}
@@ -453,11 +453,11 @@ type unrestrictLinkResponse struct {
 // If no opts.FileId is provided, it will return a comma-separated list of download URLs for all selected files in the torrent.
 func (t *RealDebrid) GetTorrentDownloadUrl(opts debrid.DownloadTorrentOptions) (downloadUrl string, err error) {
 
-	t.logger.Trace().Str("torrentId", opts.ID).Msg("realdebrid: Retrieving download link")
+	t.logger.Trace().Str("torrentId", opts.ID).Msg("debrid: Retrieving download link")
 
 	torrentInfo, err := t.getTorrentInfo(opts.ID)
 	if err != nil {
-		return "", fmt.Errorf("realdebrid: Failed to get download URL: %w", err)
+		return "", fmt.Errorf("debrid: Failed to get download URL: %w", err)
 	}
 
 	files := make([]*TorrentInfoFile, 0)
@@ -481,12 +481,12 @@ func (t *RealDebrid) GetTorrentDownloadUrl(opts debrid.DownloadTorrentOptions) (
 		}
 
 		if file == nil || link == "" {
-			return "", fmt.Errorf("realdebrid: File not found")
+			return "", fmt.Errorf("debrid: File not found")
 		}
 
 		unrestrictLink, err := t.unrestrictLink(link)
 		if err != nil {
-			return "", fmt.Errorf("realdebrid: Failed to get download URL: %w", err)
+			return "", fmt.Errorf("debrid: Failed to get download URL: %w", err)
 		}
 
 		return unrestrictLink.Download, nil
@@ -496,7 +496,7 @@ func (t *RealDebrid) GetTorrentDownloadUrl(opts debrid.DownloadTorrentOptions) (
 		link := torrentInfo.Links[idx]
 		unrestrictLink, err := t.unrestrictLink(link)
 		if err != nil {
-			return "", fmt.Errorf("realdebrid: Failed to get download URL: %w", err)
+			return "", fmt.Errorf("debrid: Failed to get download URL: %w", err)
 		}
 		if downloadUrl != "" {
 			downloadUrl += ","
@@ -523,13 +523,13 @@ func (t *RealDebrid) GetTorrent(id string) (ret *debrid.TorrentItem, err error) 
 func (t *RealDebrid) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (ret *debrid.TorrentInfo, err error) {
 
 	if opts.MagnetLink == "" {
-		return nil, fmt.Errorf("realdebrid: Magnet link is required")
+		return nil, fmt.Errorf("debrid: Magnet link is required")
 	}
 
 	// Add the torrent to the user's account without downloading it
 	resp, err := t.addMagnet(opts.MagnetLink)
 	if err != nil {
-		return nil, fmt.Errorf("realdebrid: Failed to get info: %w", err)
+		return nil, fmt.Errorf("debrid: Failed to get info: %w", err)
 	}
 
 	torrent, err := t.getTorrentInfo(resp.ID)
@@ -540,7 +540,7 @@ func (t *RealDebrid) GetTorrentInfo(opts debrid.GetTorrentInfoOptions) (ret *deb
 	// Remove the torrent
 	err = t.DeleteTorrent(torrent.ID)
 	if err != nil {
-		t.logger.Error().Err(err).Msg("realdebrid: Failed to delete torrent")
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to delete torrent")
 	}
 
 	ret = toDebridTorrentInfo(torrent)
@@ -552,7 +552,7 @@ func (t *RealDebrid) GetTorrents() (ret []*debrid.TorrentItem, err error) {
 
 	torrents, err := t.getTorrents(true)
 	if err != nil {
-		return nil, fmt.Errorf("realdebrid: Failed to get torrents: %w", err)
+		return nil, fmt.Errorf("debrid: Failed to get torrents: %w", err)
 	}
 
 	for _, t := range torrents {
@@ -573,11 +573,11 @@ func (t *RealDebrid) GetTorrents() (ret []*debrid.TorrentItem, err error) {
 // To avoid this, we'll select all *cached* files in the torrent if the file we want to download is cached.
 func (t *RealDebrid) selectCachedFiles(id string, idStr string) (err error) {
 
-	t.logger.Trace().Str("torrentId", id).Str("fileId", "all").Msg("realdebrid: Selecting all files")
+	t.logger.Trace().Str("torrentId", id).Str("fileId", "all").Msg("debrid: Selecting all files")
 
 	return t._selectFiles(id, "all")
 
-	//t.logger.Trace().Str("torrentId", id).Str("fileId", idStr).Msg("realdebrid: Selecting cached files")
+	//t.logger.Trace().Str("torrentId", id).Str("fileId", idStr).Msg("debrid: Selecting cached files")
 	//// If the file ID is "all" or a list of IDs, just call selectFiles
 	//if idStr == "all" || strings.Contains(idStr, ",") {
 	//	return t._selectFiles(id, idStr)
@@ -613,12 +613,12 @@ func (t *RealDebrid) selectCachedFiles(id string, idStr string) (err error) {
 }
 
 func (t *RealDebrid) _selectFiles(id string, idStr string) (err error) {
-	t.logger.Trace().Str("torrentId", id).Str("fileId", idStr).Msg("realdebrid: Selecting files")
+	t.logger.Trace().Str("torrentId", id).Str("fileId", idStr).Msg("debrid: Selecting files")
 	values := url.Values{"files": []string{idStr}}
 	_, err = t.doQuery("POST", t.baseUrl+fmt.Sprintf("/torrents/selectFiles/%s", id), strings.NewReader(values.Encode()), "application/x-www-form-urlencoded")
 	if err != nil {
-		t.logger.Error().Err(err).Msg("realdebrid: Failed to select files")
-		return fmt.Errorf("realdebrid: Failed to select files: %w", err)
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to select files")
+		return fmt.Errorf("debrid: Failed to select files: %w", err)
 	}
 
 	return nil
@@ -630,18 +630,18 @@ type addMagnetResponse struct {
 }
 
 func (t *RealDebrid) addMagnet(magnet string) (ret *addMagnetResponse, err error) {
-	t.logger.Trace().Str("magnetLink", logging.RedactMagnet(magnet)).Msg("realdebrid: Adding torrent")
+	t.logger.Trace().Str("magnetLink", logging.RedactMagnet(magnet)).Msg("debrid: Adding torrent")
 	values := url.Values{"magnet": []string{magnet}}
 	resp, err := t.doQuery("POST", t.baseUrl+"/torrents/addMagnet", strings.NewReader(values.Encode()), "application/x-www-form-urlencoded")
 	if err != nil {
-		t.logger.Error().Err(err).Msg("realdebrid: Failed to add torrent")
-		return nil, fmt.Errorf("realdebrid: Failed to add torrent: %w", err)
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to add torrent")
+		return nil, fmt.Errorf("debrid: Failed to add torrent: %w", err)
 	}
 
 	err = json.Unmarshal(resp, &ret)
 	if err != nil {
-		t.logger.Error().Err(err).Msg("realdebrid: Failed to parse torrent")
-		return nil, fmt.Errorf("realdebrid: Failed to parse torrent: %w", err)
+		t.logger.Error().Err(debrid.ErrUnexpectedAnswer).Msg("debrid: Failed to parse torrent")
+		return nil, fmt.Errorf("debrid: Failed to parse torrent: %w", debrid.ErrUnexpectedAnswer)
 	}
 
 	return ret, nil
@@ -651,14 +651,14 @@ func (t *RealDebrid) unrestrictLink(link string) (ret *unrestrictLinkResponse, e
 	values := url.Values{"link": []string{link}}
 	resp, err := t.doQuery("POST", t.baseUrl+"/unrestrict/link", strings.NewReader(values.Encode()), "application/x-www-form-urlencoded")
 	if err != nil {
-		t.logger.Error().Err(err).Msg("realdebrid: Failed to unrestrict link")
-		return nil, fmt.Errorf("realdebrid: Failed to unrestrict link: %w", err)
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to unrestrict link")
+		return nil, fmt.Errorf("debrid: Failed to unrestrict link: %w", err)
 	}
 
 	err = json.Unmarshal(resp, &ret)
 	if err != nil {
-		t.logger.Error().Err(err).Msg("realdebrid: Failed to parse unrestrict link")
-		return nil, fmt.Errorf("realdebrid: Failed to parse unrestrict link: %w", err)
+		t.logger.Error().Err(debrid.ErrUnexpectedAnswer).Msg("debrid: Failed to parse unrestrict link")
+		return nil, fmt.Errorf("debrid: Failed to parse unrestrict link: %w", debrid.ErrUnexpectedAnswer)
 	}
 
 	return ret, nil
@@ -675,14 +675,14 @@ func (t *RealDebrid) getTorrents(activeOnly bool) (ret []*Torrent, err error) {
 
 	resp, err := t.doQuery("GET", _url.String(), nil, "application/json")
 	if err != nil {
-		t.logger.Error().Err(err).Msg("realdebrid: Failed to get torrents")
-		return nil, fmt.Errorf("realdebrid: Failed to get torrents: %w", err)
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to get torrents")
+		return nil, fmt.Errorf("debrid: Failed to get torrents: %w", err)
 	}
 
 	err = json.Unmarshal(resp, &ret)
 	if err != nil {
-		t.logger.Error().Err(err).Msg("realdebrid: Failed to parse torrents")
-		return nil, fmt.Errorf("realdebrid: Failed to parse torrents: %w", err)
+		t.logger.Error().Err(debrid.ErrUnexpectedAnswer).Msg("debrid: Failed to parse torrents")
+		return nil, fmt.Errorf("debrid: Failed to parse torrents: %w", debrid.ErrUnexpectedAnswer)
 	}
 
 	return ret, nil
@@ -692,16 +692,16 @@ func (t *RealDebrid) getTorrent(id string) (ret *Torrent, err error) {
 
 	resp, err := t.doQuery("GET", t.baseUrl+fmt.Sprintf("/torrents/info/%s", id), nil, "application/json")
 	if err != nil {
-		t.logger.Error().Err(err).Msg("realdebrid: Failed to get torrent")
-		return nil, fmt.Errorf("realdebrid: Failed to get torrent: %w", err)
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to get torrent")
+		return nil, fmt.Errorf("debrid: Failed to get torrent: %w", err)
 	}
 
 	var ti TorrentInfo
 
 	err = json.Unmarshal(resp, &ti)
 	if err != nil {
-		t.logger.Error().Err(err).Msg("realdebrid: Failed to parse torrent")
-		return nil, fmt.Errorf("realdebrid: Failed to parse torrent: %w", err)
+		t.logger.Error().Err(debrid.ErrUnexpectedAnswer).Msg("debrid: Failed to parse torrent")
+		return nil, fmt.Errorf("debrid: Failed to parse torrent: %w", debrid.ErrUnexpectedAnswer)
 	}
 
 	ret = &Torrent{
@@ -727,14 +727,14 @@ func (t *RealDebrid) getTorrentInfo(id string) (ret *TorrentInfo, err error) {
 
 	resp, err := t.doQuery("GET", t.baseUrl+fmt.Sprintf("/torrents/info/%s", id), nil, "application/json")
 	if err != nil {
-		t.logger.Error().Err(err).Msg("realdebrid: Failed to get torrent")
-		return nil, fmt.Errorf("realdebrid: Failed to get torrent: %w", err)
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to get torrent")
+		return nil, fmt.Errorf("debrid: Failed to get torrent: %w", err)
 	}
 
 	err = json.Unmarshal(resp, &ret)
 	if err != nil {
-		t.logger.Error().Err(err).Msg("realdebrid: Failed to parse torrent")
-		return nil, fmt.Errorf("realdebrid: Failed to parse torrent: %w", err)
+		t.logger.Error().Err(debrid.ErrUnexpectedAnswer).Msg("debrid: Failed to parse torrent")
+		return nil, fmt.Errorf("debrid: Failed to parse torrent: %w", debrid.ErrUnexpectedAnswer)
 	}
 
 	return ret, nil
@@ -809,8 +809,8 @@ func (t *RealDebrid) DeleteTorrent(id string) error {
 
 	_, err := t.doQuery("DELETE", t.baseUrl+fmt.Sprintf("/torrents/delete/%s", id), nil, "application/json")
 	if err != nil {
-		t.logger.Error().Err(err).Msg("realdebrid: Failed to delete torrent")
-		return fmt.Errorf("realdebrid: Failed to delete torrent: %w", err)
+		t.logger.Error().Err(logging.RedactServiceError(err)).Msg("debrid: Failed to delete torrent")
+		return fmt.Errorf("debrid: Failed to delete torrent: %w", err)
 	}
 
 	return nil

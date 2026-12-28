@@ -92,6 +92,8 @@ func fakeWords(s string, first *bool) string {
 // to break answers, a gate to hold requests and counters.
 type Fake struct {
 	mu sync.Mutex
+	// warms counts the Warm calls (Warms).
+	warms int
 	// OnBatch may change a batch's answer (or fail it); texts holds the default answer.
 	OnBatch func(req application.BatchRequest, texts map[int]string) (map[int]string, error)
 	// OnLine may change a line's answer (or fail it).
@@ -235,11 +237,19 @@ func (f *Fake) Models(ctx context.Context) ([]string, error) {
 func (f *Fake) Warm(ctx context.Context, _ string) error {
 	f.mu.Lock()
 	down := f.Down
+	f.warms++
 	f.mu.Unlock()
 	if down {
 		return application.ErrLLMUnavailable
 	}
 	return nil
+}
+
+// Warms returns how many times the model was asked to load.
+func (f *Fake) Warms() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.warms
 }
 
 // Counts returns how many batch and line requests were answered.

@@ -51,7 +51,7 @@ func TestSwarmUnavailable_KeepsAuthAndRateLimit(t *testing.T) {
 	assert.Contains(t, err.Error(), "timed out after 10s")
 	// #151 review: TorBox's own failure answer is "not available yet"; an HTTP error or another
 	// failure is not, and 401/403 say "not authenticated".
-	assert.ErrorIs(t, swarmUnavailable(fmt.Errorf("torbox: Failed to get torrent info: %w", &apiFailure{detail: "not found"})), debrid.ErrFileListUnavailable)
+	assert.ErrorIs(t, swarmUnavailable(fmt.Errorf("debrid: Failed to get torrent info: %w", &apiFailure{detail: "not found"})), debrid.ErrFileListUnavailable)
 	assert.NotErrorIs(t, swarmUnavailable(&statusError{code: 503}), debrid.ErrFileListUnavailable)
 	assert.NotErrorIs(t, swarmUnavailable(errors.New("torbox: request failed: dial tcp: connection refused")), debrid.ErrFileListUnavailable)
 	assert.ErrorIs(t, swarmUnavailable(&statusError{code: 401}), debrid.ErrNotAuthenticated)

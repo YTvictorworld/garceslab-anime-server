@@ -3,6 +3,7 @@ package videofile
 import (
 	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"mime"
 	"path/filepath"
@@ -101,6 +102,12 @@ func (f *FFprobe) FfprobeGetInfoContext(ctx context.Context, ffprobePath, path, 
 		f.once.Do(func() {
 			ffprobe.SetFFProbeBinPath(ffprobePath)
 		})
+	}
+
+	if IsLoopbackURL(path) {
+		// The ffprobe library runs ffprobe with the server's environment (a proxy would get the
+		// URL's secret), and a remote file's description comes from its Matroska header anyway.
+		return nil, errors.New("videofile: a loopback source is described from its header, not with ffprobe")
 	}
 
 	ffprobeCtx, cancel := context.WithTimeout(ctx, 40*time.Second)

@@ -23,6 +23,8 @@ type (
 		mu      sync.Mutex
 		relayed *streamSlot
 		direct  map[string]*streamSlot
+		// started is the release each client's last browser start played (started_release.go).
+		started map[string]startedRelease
 
 		// findBest runs auto-select (Garceslab Anime: a seam for tests; nil =
 		// repository.findBestTorrent).

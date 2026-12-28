@@ -23,6 +23,7 @@ const (
 	StreamStatusReady       = playback.StreamStatusReady
 	StreamStatusFailed      = playback.StreamStatusFailed
 	StreamStatusStarted     = playback.StreamStatusStarted
+	StreamStatusStopped     = playback.StreamStatusStopped
 
 	DirectStreamResolving = playback.DirectStreamResolving
 	DirectStreamReady     = playback.DirectStreamReady
@@ -32,6 +33,7 @@ const (
 	PlaybackTypeNoneAndAwait   = playback.PlaybackTypeNoneAndAwait
 	PlaybackTypeDefault        = playback.PlaybackTypeDefault
 	PlaybackTypeNativePlayer   = playback.PlaybackTypeNativePlayer
+	PlaybackTypeBrowser        = playback.PlaybackTypeBrowser
 	PlaybackTypeExternalPlayer = playback.PlaybackTypeExternalPlayer
 )
 

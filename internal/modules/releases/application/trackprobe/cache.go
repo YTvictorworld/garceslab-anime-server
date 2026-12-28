@@ -36,11 +36,15 @@ type Cache struct {
 // caller that needs codecs (subtitle translation) can probe the file again
 // and Put the v2 result over it. v1 entries also expire after the TTL.
 //
+//   - v4 (Garceslab Anime #100): also the first video track (codec, CodecPrivate, size) and
+//     the audio channels, for the device-aware ranking. Older entries come back with
+//     Tracks.VideoUnknown set: their files rank as "fit unknown" until probed again.
+//
 // v1 and v2 entries come back with Tracks.DurationUnknown set: they never
 // looked for the duration. Auto-select's "same work?" check probes such a file
 // again when it needs its length and Puts the v3 result over it; everything
 // else reads them as before.
-const CacheVersion = 3
+const CacheVersion = 4
 
 type cacheEntry struct {
 	Version  int     `json:"version,omitempty"` // 0 = v1
@@ -99,6 +103,7 @@ func (c *Cache) Get(key string) (*Tracks, bool) {
 	// downgrade) is read with the fields this build knows.
 	e.Tracks.CodecsUnknown = e.version() < 2
 	e.Tracks.DurationUnknown = e.version() < 3
+	e.Tracks.VideoUnknown = e.version() < 4
 	return e.Tracks, true
 }
 
@@ -120,6 +125,9 @@ func (c *Cache) Put(key string, tracks *Tracks) error {
 	case tracks.DurationUnknown:
 		// Nor tracks from a v2 entry as v3 (their duration was never read).
 		version = 2
+	case tracks.VideoUnknown:
+		// Nor tracks from a v3 entry as v4 (their video track was never kept).
+		version = 3
 	}
 	b, err := json.Marshal(cacheEntry{Version: version, Key: key, ProbedAt: c.now().Unix(), Tracks: tracks})
 	if err != nil {

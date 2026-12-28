@@ -120,7 +120,7 @@ func TestNotAuthenticated_NoRequest(t *testing.T) {
 
 	_, err := tb.GetTorrents()
 	assert.ErrorIs(t, err, debrid.ErrNotAuthenticated)
-	assert.Equal(t, "torbox: Failed to get torrents: torbox: Failed to get torrents: not authenticated", err.Error())
+	assert.Equal(t, "debrid: Failed to get torrents: debrid: Failed to get torrents: not authenticated", err.Error())
 
 	_, err = tb.GetTorrentDownloadUrl(debrid.DownloadTorrentOptions{ID: "1"})
 	assert.ErrorIs(t, err, debrid.ErrNotAuthenticated)
@@ -288,7 +288,7 @@ func TestAddTorrent_Errors(t *testing.T) {
 		require.NoError(t, tb.Authenticate(testKey))
 		_, err := tb.AddTorrent(debrid.AddTorrentOptions{MagnetLink: "magnet:?xt=urn:btih:abc"})
 		require.Error(t, err)
-		assert.Equal(t, "torbox: Failed to add torrent: request failed: Invalid magnet", err.Error())
+		assert.Equal(t, "debrid: Failed to add torrent: request failed: Invalid magnet", err.Error())
 	})
 	t.Run("rate limited", func(t *testing.T) {
 		f, tb := newRecordingTorBox(t)
@@ -307,7 +307,7 @@ func TestAddTorrent_Errors(t *testing.T) {
 		require.NoError(t, tb.Authenticate(testKey))
 		_, err := tb.AddTorrent(debrid.AddTorrentOptions{MagnetLink: "magnet:?xt=urn:btih:abc"})
 		require.Error(t, err)
-		assert.Equal(t, "torbox: Failed to add torrent: request failed: code 500, body: {\"detail\":\"DOWNLOAD_SERVER_ERROR\"}\n", err.Error())
+		assert.Equal(t, "debrid: Failed to add torrent: request failed: code 500, body: {\"detail\":\"DOWNLOAD_SERVER_ERROR\"}\n", err.Error())
 	})
 	t.Run("not JSON", func(t *testing.T) {
 		f, tb := newRecordingTorBox(t)
@@ -317,7 +317,7 @@ func TestAddTorrent_Errors(t *testing.T) {
 		require.NoError(t, tb.Authenticate(testKey))
 		_, err := tb.AddTorrent(debrid.AddTorrentOptions{MagnetLink: "magnet:?xt=urn:btih:abc"})
 		require.Error(t, err)
-		assert.True(t, strings.HasPrefix(err.Error(), "torbox: Failed to add torrent: "), err.Error())
+		assert.True(t, strings.HasPrefix(err.Error(), "debrid: Failed to add torrent: "), err.Error())
 	})
 }
 
@@ -413,7 +413,7 @@ func TestGetTorrentStreamUrl_GivesUpAfterFiveFailedLooks(t *testing.T) {
 
 	_, err := tb.GetTorrentStreamUrl(context.Background(), debrid.StreamTorrentOptions{ID: "42"}, make(chan debrid.TorrentItem))
 	require.Error(t, err)
-	assert.Equal(t, "torbox: Failed to get torrent: torbox: Failed to get torrent: request failed: code 502, body: boom\n", err.Error())
+	assert.Equal(t, "debrid: Failed to get torrent: debrid: Failed to get torrent: request failed: code 502, body: boom\n", err.Error())
 	assert.Len(t, f.paths(), 5)
 }
 
@@ -438,7 +438,7 @@ func TestDeleteTorrent_Error(t *testing.T) {
 	require.NoError(t, tb.Authenticate(testKey))
 	err := tb.DeleteTorrent("42")
 	require.Error(t, err)
-	assert.Equal(t, "torbox: Failed to delete torrent: request failed: nope", err.Error())
+	assert.Equal(t, "debrid: Failed to delete torrent: request failed: nope", err.Error())
 }
 
 func TestErrorsNeverCarryTheKey(t *testing.T) {

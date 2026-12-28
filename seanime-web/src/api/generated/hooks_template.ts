@@ -2412,6 +2412,101 @@
 // }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// playback_ocr
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// export function useGetOCRTracks() {
+//     return useServerQuery<Array<Playback_OCRTrack>>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_OCR.GetOCRTracks.endpoint,
+//         method: API_ENDPOINTS.PLAYBACK_OCR.GetOCRTracks.methods[0],
+//         queryKey: [API_ENDPOINTS.PLAYBACK_OCR.GetOCRTracks.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useGetOCRTrack(trackId: string) {
+//     return useServerQuery<string>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_OCR.GetOCRTrack.endpoint.replace("{trackId}", String(trackId)),
+//         method: API_ENDPOINTS.PLAYBACK_OCR.GetOCRTrack.methods[0],
+//         queryKey: [API_ENDPOINTS.PLAYBACK_OCR.GetOCRTrack.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useRequestOCR() {
+//     return useServerMutation<Playback_OCRTrack, RequestOCR_Variables>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_OCR.RequestOCR.endpoint,
+//         method: API_ENDPOINTS.PLAYBACK_OCR.RequestOCR.methods[0],
+//         mutationKey: [API_ENDPOINTS.PLAYBACK_OCR.RequestOCR.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// playback_sessions
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// export function useGetConversionStatus() {
+//     return useServerQuery<Playback_ConversionStatus>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_SESSIONS.GetConversionStatus.endpoint,
+//         method: API_ENDPOINTS.PLAYBACK_SESSIONS.GetConversionStatus.methods[0],
+//         queryKey: [API_ENDPOINTS.PLAYBACK_SESSIONS.GetConversionStatus.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useGetPlaybackNetwork() {
+//     return useServerQuery<Playback_PlaybackNetwork>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_SESSIONS.GetPlaybackNetwork.endpoint,
+//         method: API_ENDPOINTS.PLAYBACK_SESSIONS.GetPlaybackNetwork.methods[0],
+//         queryKey: [API_ENDPOINTS.PLAYBACK_SESSIONS.GetPlaybackNetwork.key],
+//         enabled: true,
+//     })
+// }
+
+// export function useGetPlaybackSession(id: string) {
+//     return useServerQuery<Playback_PlaybackSession>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_SESSIONS.GetPlaybackSession.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.PLAYBACK_SESSIONS.GetPlaybackSession.methods[0],
+//         queryKey: [API_ENDPOINTS.PLAYBACK_SESSIONS.GetPlaybackSession.key],
+//         enabled: true,
+//     })
+// }
+
+// export function usePatchPlaybackSession(id: string) {
+//     return useServerMutation<Playback_PlaybackSession, PatchPlaybackSession_Variables>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_SESSIONS.PatchPlaybackSession.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.PLAYBACK_SESSIONS.PatchPlaybackSession.methods[0],
+//         mutationKey: [API_ENDPOINTS.PLAYBACK_SESSIONS.PatchPlaybackSession.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function useDeletePlaybackSession(id: string) {
+//     return useServerMutation<boolean>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_SESSIONS.DeletePlaybackSession.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.PLAYBACK_SESSIONS.DeletePlaybackSession.methods[0],
+//         mutationKey: [API_ENDPOINTS.PLAYBACK_SESSIONS.DeletePlaybackSession.key],
+//         onSuccess: async () => {
+//
+//         },
+//     })
+// }
+
+// export function usePlaybackHLS(id: string) {
+//     return useServerQuery<string>({
+//         endpoint: API_ENDPOINTS.PLAYBACK_SESSIONS.PlaybackHLS.endpoint.replace("{id}", String(id)),
+//         method: API_ENDPOINTS.PLAYBACK_SESSIONS.PlaybackHLS.methods[0],
+//         queryKey: [API_ENDPOINTS.PLAYBACK_SESSIONS.PlaybackHLS.key],
+//         enabled: true,
+//     })
+// }
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // playlist
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

@@ -9,6 +9,7 @@ import (
 	"seanime/internal/database/models"
 	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/util"
+	"sync/atomic"
 
 	"github.com/labstack/echo/v4"
 	"github.com/rs/zerolog"
@@ -58,6 +59,19 @@ type Handler struct {
 	// upgrades, per client address (abuse_limits.go).
 	authFailureRateLimits      *rateLimitStore
 	websocketUpgradeRateLimits *rateLimitStore
+
+	// playbackLinkCheck lets a playback session's playlist or segment request through the
+	// password check when it carries that session's own token (#100; nil: none).
+	playbackLinkCheck atomic.Pointer[func(c echo.Context) bool]
+}
+
+// SetPlaybackLinkCheck sets how a playback session's link is checked (the playback module's).
+func (h *Handler) SetPlaybackLinkCheck(check func(c echo.Context) bool) {
+	if check == nil {
+		h.playbackLinkCheck.Store(nil)
+		return
+	}
+	h.playbackLinkCheck.Store(&check)
 }
 
 // NewHandler builds the handler.
