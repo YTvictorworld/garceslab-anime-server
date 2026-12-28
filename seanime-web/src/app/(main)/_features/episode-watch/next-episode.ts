@@ -1,4 +1,6 @@
 import type { EpisodeTags_Kind } from "@/api/generated/types"
+// Relative, not "@/lib/...": vitest runs without the "@" alias.
+import { formatAiringTime } from "../../../../lib/time-zone/time-zone"
 
 /**
  * Garceslab Anime: which episode the web player plays next (the same rules as
@@ -147,27 +149,6 @@ export function nextEpisodeOffer(options: {
         episodeNumber: target.episodeNumber,
         airingAt: nextAiring && target.episodeNumber === nextAiring.episode ? nextAiring.airingAt : null,
     }
-}
-
-/** "Sun, Nov 30, 9:30 AM" in this browser's time zone, or in `timeZone` (an IANA name) when given. */
-export function formatAiringTime(airingAt: number, timeZone?: string): string {
-    const options: Intl.DateTimeFormatOptions = {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-    }
-    const date = new Date(airingAt * 1000)
-    if (timeZone) {
-        try {
-            return date.toLocaleString("en-US", { ...options, timeZone })
-        }
-        catch {
-            // RangeError: not a zone this browser knows.
-        }
-    }
-    return date.toLocaleString("en-US", options)
 }
 
 /** "Episode 1128 airs Sun, Dec 7, 9:30 AM", or "Episode 1130 hasn't aired yet" when the schedule doesn't say when. */
