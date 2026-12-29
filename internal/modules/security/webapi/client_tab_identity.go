@@ -1,0 +1,124 @@
+package webapi
+
+// Garceslab Anime (#397): each browser tab of the web app is its own device.
+//
+// The client id cookie is one for the whole browser, so every tab had the same client id: the
+// player events sent to that client id reached every tab (starting an episode in one tab opened
+// the player in all of them), and two tabs counted as one device. A web tab now asks for an
+// identity of its own with the X-Seanime-Client-Tab header (or ?tab=1 on /events):
+//
+//   - the tab's client id is "<browser id>~<tab suffix>", where the browser id is the cookie's
+//     client id and the suffix is random, made by the server;
+//   - the tab proves it with the signed proof, as any client (the header or ?id=&proof=);
+//   - a tab whose proof no longer validates (the server restarted: the proofs' secret is new on
+//     every start; or 24 hours passed) keeps its client id when the id belongs to the browser
+//     that sends it: its prefix is the request's client id cookie. Holding that HttpOnly cookie
+//     is already what makes a request that browser's device, so this lets nobody be a device
+//     they couldn't be before;
+//   - otherwise the tab gets a new client id of this browser.
+//
+// The cookie keeps the browser id (it is not overwritten by a tab's id): requests that can't
+// send headers (a video element, a subtitle or font file) are the browser's, not a tab's.
+// Clients that don't send the header (the TV app, the mobile and desktop apps) keep the rules
+// of client_identity.go unchanged.
+
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"net/http"
+	"strings"
+
+	"github.com/google/uuid"
+)
+
+const (
+	clientTabHeaderName = "X-Seanime-Client-Tab"
+	clientTabQueryParam = "tab"
+	// clientTabSeparator separates the browser id from the tab suffix in a tab's client id.
+	clientTabSeparator = "~"
+	clientTabSuffixLen = 32 // hex characters (16 random bytes)
+)
+
+// requestWantsTabIdentity reports whether the request comes from a web tab that wants a client
+// id of its own (the header, or ?tab=1 on the websocket).
+func requestWantsTabIdentity(req *http.Request) bool {
+	if req == nil {
+		return false
+	}
+	if isTruthy(req.Header.Get(clientTabHeaderName)) {
+		return true
+	}
+	return req.URL != nil && req.URL.Path == "/events" && isTruthy(req.URL.Query().Get(clientTabQueryParam))
+}
+
+func isTruthy(v string) bool {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "1", "true", "yes":
+		return true
+	}
+	return false
+}
+
+// browserIdFromCookie is the browser id the cookie holds, or "" when it holds none usable (a
+// tab's client id is never a browser id: it would nest).
+func browserIdFromCookie(cookieValue string) string {
+	v := strings.TrimSpace(cookieValue)
+	if v == "" || strings.Contains(v, clientTabSeparator) {
+		return ""
+	}
+	return v
+}
+
+// isTabClientIdOf reports whether clientID is a tab client id of browserID.
+func isTabClientIdOf(clientID, browserID string) bool {
+	if browserID == "" {
+		return false
+	}
+	suffix, ok := strings.CutPrefix(clientID, browserID+clientTabSeparator)
+	return ok && isTabSuffix(suffix)
+}
+
+func isTabSuffix(s string) bool {
+	if len(s) != clientTabSuffixLen {
+		return false
+	}
+	for _, r := range s {
+		if (r < '0' || r > '9') && (r < 'a' || r > 'f') {
+			return false
+		}
+	}
+	return true
+}
+
+func newTabClientId(browserID string) string {
+	b := make([]byte, clientTabSuffixLen/2)
+	if _, err := rand.Read(b); err != nil {
+		// crypto/rand doesn't fail on supported systems; a UUID's random bits are the fallback.
+		u := uuid.New()
+		copy(b, u[:])
+	}
+	return browserID + clientTabSeparator + hex.EncodeToString(b)
+}
+
+// resolveTabClientIdentity returns the tab's client id, the browser id the cookie must hold, and
+// whether the request itself named the client id (false: made now).
+func resolveTabClientIdentity(app App, req *http.Request, cookieValue string) (clientID, browserID string, presented bool) {
+	browserID = browserIdFromCookie(cookieValue)
+	if browserID == "" {
+		browserID = uuid.New().String()
+	}
+
+	// A proven client id (signed header or websocket query), or one a trusted app may claim.
+	if id := getClientIdFromRequest(app, req); id != "" {
+		return id, browserID, true
+	}
+	claimed := getClaimedClientIdFromRequest(req)
+	if claimed != "" && canAcceptClaimedClientId(app, req) {
+		return claimed, browserID, true
+	}
+	// A tab of this browser whose proof expired (server restart).
+	if isTabClientIdOf(claimed, browserIdFromCookie(cookieValue)) {
+		return claimed, browserID, true
+	}
+	return newTabClientId(browserID), browserID, false
+}

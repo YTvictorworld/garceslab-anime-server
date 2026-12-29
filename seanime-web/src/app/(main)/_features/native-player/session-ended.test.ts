@@ -5,7 +5,7 @@ const playing = { media: { id: 30 }, episode: { episodeNumber: 2 } }
 
 describe("the server ended this device's viewer session", () => {
     it("another device of the same profile: a plain message (test-server run)", () => {
-        expect(sessionEndedMessage({ reason: "replaced", mediaId: 30, episodeNumber: 2 }, playing)).toBe("This profile started playing on another device.")
+        expect(sessionEndedMessage({ reason: "replaced", mediaId: 30, episodeNumber: 2 }, playing)).toBe("This profile started playing on another device or browser tab.")
         expect(sessionEndedMessage({ reason: "admin", mediaId: 30, episodeNumber: 2 }, playing)).toBe("This playback was stopped from the server's settings.")
         expect(sessionEndedMessage({ reason: "profile-gone" }, playing)).toBe("This profile was deleted.")
     })

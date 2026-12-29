@@ -18,7 +18,7 @@ import (
 // request that named one, so the session's token alone opens them.
 func TestTheRequestSaysWhetherItNamedItsClient(t *testing.T) {
 	logger := zerolog.Nop()
-	h := NewHandler(Deps{App: legacyapp.New(&core.App{Config: &core.Config{}, Logger: &logger})})
+	h := NewHandler(Deps{App: legacyapp.New(&core.App{Config: &core.Config{}, Logger: &logger, ClientIdentitySecret: "secret"})})
 	e := echo.New()
 	var lastHeaders http.Header
 	run := func(req *http.Request) (presented, resolved string) {
@@ -45,10 +45,21 @@ func TestTheRequestSaysWhetherItNamedItsClient(t *testing.T) {
 	run(other)
 	require.NotEmpty(t, lastHeaders.Values("Set-Cookie"), "any other request without a client still gets one")
 
+	// #397: the cookie is the browser's while a session is a tab's, so the playback links don't
+	// go by it (the token opens them, as for a request without the cookie), and don't move it.
 	withCookie := httptest.NewRequest(http.MethodGet, "/api/v1/playback/hls/s1/master.m3u8?token=T", nil)
 	withCookie.AddCookie(&http.Cookie{Name: clientIdCookieName, Value: "laptop"})
 	presented, _ = run(withCookie)
-	require.Equal(t, "laptop", presented)
+	require.Empty(t, presented, "the cookie doesn't name the device of a playback link")
+	require.Empty(t, lastHeaders.Values("Set-Cookie"))
+
+	// A request that names its device with the header still must be the session's viewer.
+	proof := generateClientIdentityProof(h.App, "tv-1")
+	withHeader := httptest.NewRequest(http.MethodGet, "/api/v1/playback/hls/s1/master.m3u8?token=T", nil)
+	withHeader.Header.Set(clientIdHeaderName, "tv-1")
+	withHeader.Header.Set(clientIdProofHeaderName, proof)
+	presented, _ = run(withHeader)
+	require.Equal(t, "tv-1", presented)
 }
 
 // The playback links answer CORS for any origin without credentials (the TV's app runs from

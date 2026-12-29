@@ -201,4 +201,8 @@ func RequestUsesTrustedHTTPS(r *http.Request) bool { return requestUsesTrustedHT
 const (
 	ClientIDHeader      = clientIdHeaderName
 	ClientIDProofHeader = clientIdProofHeaderName
+	// ClientTabHeader is the header with which a web tab asks for a client id of its own (#397).
+	ClientTabHeader = clientTabHeaderName
+	// ClientIDCookie is the cookie that holds the browser's client id.
+	ClientIDCookie = clientIdCookieName
 )

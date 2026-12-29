@@ -16,6 +16,8 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner"
 import { ExternalPlayerLink } from "@/lib/external-player-link/external-player-link"
 import { openTab } from "@/lib/helpers/browser"
 import { logger } from "@/lib/helpers/debug"
+import { clientIdentityHeaders } from "@/lib/server/client-id"
+import { getProfileToken } from "@/lib/server/profile-session"
 import { useRouter, useSearchParams } from "@/lib/navigation"
 import { useAtomValue, useSetAtom } from "jotai"
 import React from "react"
@@ -56,6 +58,9 @@ export default function Page() {
             const subtitleFilesResponse = await fetch(`${getServerBaseUrl()}/api/v1/mediastream/local-subtitles?path=${encodeFilePath(filePath)}${subtitlesToken}`,
                 {
                     credentials: "include",
+                    // Garceslab Anime (#397): the tab's identity and profile, as the API calls send them
+                    // (the profile cookie belongs to a tab's client id, not to the browser's cookie).
+                    headers: localSubtitlesHeaders(),
                 })
             if (!subtitleFilesResponse.ok) return []
 
@@ -207,4 +212,11 @@ export default function Page() {
         </>
     )
 
+}
+
+function localSubtitlesHeaders(): Record<string, string> {
+    const headers = clientIdentityHeaders()
+    const profileToken = getProfileToken()
+    if (profileToken) headers["X-Seanime-Profile"] = profileToken
+    return headers
 }

@@ -1,0 +1,25 @@
+# Each browser tab of the web app is its own device (#397)
+
+Date: 2026-12
+Files: `internal/modules/security/webapi/client_tab_identity.go`, `internal/modules/security/webapi/middleware.go`, `internal/modules/security/webapi/guards.go`, `seanime-web/src/lib/server/client-id.ts`, `seanime-web/src/api/client/requests.ts`, `seanime-web/src/api/hooks/subtranslate.hooks.ts`, `seanime-web/src/app/websocket-provider.tsx`, `seanime-web/src/app/(main)/_features/native-player/session-ended.ts`, `seanime-web/src/app/(main)/medialinks/page.tsx`, `docs/features/web-tabs-as-devices.md`
+
+## 2026-12 (a client id per tab, #397)
+
+- **A client id per browser tab** (`internal/modules/security/webapi/client_tab_identity.go`,
+  `middleware.go`; `seanime-web/src/lib/server/client-id.ts`): Seanime's web app kept one client id
+  for the whole browser (the cookie and `localStorage`), so with two tabs open a player event
+  reached both and starting an episode in one tab played it in both. A web tab now sends
+  `X-Seanime-Client-Tab: 1` (`?tab=1` on `/events`) and gets a client id of its own made and signed
+  by the server (`<browser id>~<random>`), kept in the tab's `sessionStorage`; a duplicated tab is
+  told apart with a Web Lock per id and gets a new one; after a server restart a tab keeps its id
+  only in its own browser (the id's prefix is the request's cookie). The cookie keeps the browser
+  id. The tab's requests and websocket wait for its id (`requests.ts`, `websocket-provider.tsx`).
+  Clients without the header (TV, mobile, desktop) are unchanged.
+- **Playback links don't go by the cookie** (`middleware.go`): a playback session's playlists and
+  segments are opened by their token; the cookie (the browser's) no longer names their device.
+- **"Another device or browser tab"** (`session-ended.ts`): the message when the same profile starts
+  playing elsewhere.
+- **The local subtitle list sends the tab's headers** (`medialinks/page.tsx`): the profile cookie
+  belongs to a tab's client id, so that request names the tab and its profile like the API calls.
+- See `../../docs/features/web-tabs-as-devices.md`; tests in `client_tab_identity_test.go`,
+  `playback_links_test.go`, `internal/host/tab_identity_test.go` and `client-id.test.ts`.
