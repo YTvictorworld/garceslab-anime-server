@@ -1,5 +1,6 @@
 import { useServerMutation, useServerQuery } from "@/api/client/requests"
 import { getServerBaseUrl } from "@/api/client/server-url"
+import { clientIdentityHeaders } from "@/lib/server/client-id"
 import { getProfileToken } from "@/lib/server/profile-session"
 import { DeleteLogs_Variables, GetAnnouncements_Variables, UpdateHomeItems_Variables } from "@/api/generated/endpoint.types"
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
@@ -127,6 +128,8 @@ export function useDownloadMemoryProfile() {
                 if (getProfileToken()) {
                     headers["X-Seanime-Profile"] = getProfileToken()
                 }
+                // The profile session belongs to this tab's client id (#397).
+                Object.assign(headers, clientIdentityHeaders())
 
                 const response = await fetch(downloadUrl, {
                     method: "GET",
@@ -189,6 +192,8 @@ export function useDownloadGoRoutineProfile() {
                 if (getProfileToken()) {
                     headers["X-Seanime-Profile"] = getProfileToken()
                 }
+                // The profile session belongs to this tab's client id (#397).
+                Object.assign(headers, clientIdentityHeaders())
 
                 const response = await fetch(downloadUrl, {
                     method: "GET",
@@ -245,6 +250,8 @@ export function useDownloadCPUProfile() {
                 if (getProfileToken()) {
                     headers["X-Seanime-Profile"] = getProfileToken()
                 }
+                // The profile session belongs to this tab's client id (#397).
+                Object.assign(headers, clientIdentityHeaders())
 
                 const response = await fetch(downloadUrl, {
                     method: "GET",

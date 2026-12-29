@@ -10,6 +10,7 @@ import (
 	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/util"
 	"sync/atomic"
+	"time"
 
 	"github.com/labstack/echo/v4"
 	"github.com/rs/zerolog"
@@ -63,6 +64,22 @@ type Handler struct {
 	// playbackLinkCheck lets a playback session's playlist or segment request through the
 	// password check when it carries that session's own token (#100; nil: none).
 	playbackLinkCheck atomic.Pointer[func(c echo.Context) bool]
+
+	// Garceslab Anime (#397): when this server started, the clock, and the clients with an open
+	// websocket (nil: unknown), for the tab ids resumed after a restart (client_tab_identity.go).
+	startedAt        time.Time
+	now              func() time.Time
+	connectedClients atomic.Pointer[func() []string]
+}
+
+// SetConnectedClients sets how the clients with an open websocket are listed (the websocket event
+// manager's). Without it no tab id is resumed without its proof after a restart.
+func (h *Handler) SetConnectedClients(list func() []string) {
+	if list == nil {
+		h.connectedClients.Store(nil)
+		return
+	}
+	h.connectedClients.Store(&list)
 }
 
 // SetPlaybackLinkCheck sets how a playback session's link is checked (the playback module's).
@@ -81,6 +98,8 @@ func NewHandler(deps Deps) *Handler {
 		status:                     deps.Status,
 		authFailureRateLimits:      newRateLimitStore(),
 		websocketUpgradeRateLimits: newRateLimitStore(),
+		startedAt:                  time.Now(),
+		now:                        time.Now,
 	}
 }
 

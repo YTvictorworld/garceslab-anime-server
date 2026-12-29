@@ -7,7 +7,7 @@ import { __openDrawersAtom } from "@/components/ui/drawer"
 import { useMainTab } from "@/hooks/use-main-tab"
 import { logger } from "@/lib/helpers/debug"
 import { ensureClientIdentity } from "@/api/client/requests"
-import { getClientIdentity, setClientIdentity, subscribeToClientIdentity } from "@/lib/server/client-id"
+import { getClientIdentity, setClientIdentity, subscribeToClientIdentity, USES_TAB_IDENTITY } from "@/lib/server/client-id"
 import { getProfileToken, subscribeToProfileSession } from "@/lib/server/profile-session"
 import { useResyncOnReconnect } from "@/lib/server/use-resync-on-reconnect"
 import { WSEvents } from "@/lib/server/ws-events"
@@ -222,8 +222,10 @@ function WebsocketManagement() {
                 if (clientIdProof) {
                     queryParams.set("proof", clientIdProof)
                 }
-                // Garceslab Anime (#397): this tab is its own device.
-                queryParams.set("tab", "1")
+                // Garceslab Anime (#397): this tab is its own device (the web app in a browser only).
+                if (USES_TAB_IDENTITY) {
+                    queryParams.set("tab", "1")
+                }
                 if (__clientPlatform__) {
                     queryParams.set("platform", __clientPlatform__)
                 }

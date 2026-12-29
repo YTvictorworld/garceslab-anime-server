@@ -17,6 +17,8 @@
 //
 // Unit-tested in client-id.test.ts.
 
+import { __clientPlatform__, __isDesktop__ } from "../../types/constants"
+
 const TAB_ID_STORAGE_KEY = "garceslab-tab-client-id"
 const TAB_PROOF_STORAGE_KEY = "garceslab-tab-client-id-proof"
 const TAB_LOCK_PREFIX = "garceslab-tab-client:"
@@ -29,6 +31,17 @@ export const DUPLICATE_TAB_WAIT_MS = 1000
 
 /** The header with which a web tab asks the server for a client id of its own. */
 export const CLIENT_TAB_HEADER = "X-Seanime-Client-Tab"
+
+/**
+ * Whether this build asks for a client id per tab: the web app in a browser (the server's own
+ * build, which names no platform, or the "web" one). The desktop apps (Electron "denshi", Tauri)
+ * and the mobile build keep the identity they had (no X-Seanime-Client-Tab).
+ */
+export const USES_TAB_IDENTITY = isBrowserBuild(__clientPlatform__, __isDesktop__)
+
+export function isBrowserBuild(platform: string, isDesktop: boolean): boolean {
+    return !isDesktop && platform !== "mobile" && platform !== "denshi"
+}
 
 export type ClientIdentity = {
     clientId: string
@@ -259,7 +272,7 @@ export function subscribeToClientIdentity(callback: (identity: ClientIdentity) =
 /** The identity headers of this tab's requests. */
 export function clientIdentityHeaders(): Record<string, string> {
     const { clientId, clientIdProof } = tab.get()
-    const headers: Record<string, string> = { [CLIENT_TAB_HEADER]: "1" }
+    const headers: Record<string, string> = USES_TAB_IDENTITY ? { [CLIENT_TAB_HEADER]: "1" } : {}
     if (clientId) headers["X-Seanime-Client-Id"] = clientId
     if (clientIdProof) headers["X-Seanime-Client-Id-Proof"] = clientIdProof
     return headers

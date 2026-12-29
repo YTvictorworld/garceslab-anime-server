@@ -10,11 +10,14 @@ package webapi
 //   - the tab's client id is "<browser id>~<tab suffix>", where the browser id is the cookie's
 //     client id and the suffix is random, made by the server;
 //   - the tab proves it with the signed proof, as any client (the header or ?id=&proof=);
-//   - a tab whose proof no longer validates (the server restarted: the proofs' secret is new on
-//     every start; or 24 hours passed) keeps its client id when the id belongs to the browser
-//     that sends it: its prefix is the request's client id cookie. Holding that HttpOnly cookie
-//     is already what makes a request that browser's device, so this lets nobody be a device
-//     they couldn't be before;
+//   - a tab whose proof no longer validates because the server restarted (the proofs' secret is
+//     new on every start) keeps its client id only when all of these hold (tabResumable):
+//     the server started less than tabRestartWindow ago; the request presents the proof it had,
+//     a token made out to that very client id and not expired (only its signature, from the
+//     previous run, can't be checked); the id is of the browser that sends it (its prefix is the
+//     request's own client id cookie); and no websocket of that id is open right now. So nobody
+//     takes over a tab that is open, and outside the minutes after a start there is no way in
+//     without a valid proof;
 //   - otherwise the tab gets a new client id of this browser.
 //
 // The cookie keeps the browser id (it is not overwritten by a tab's id): requests that can't
@@ -24,9 +27,12 @@ package webapi
 
 import (
 	"crypto/rand"
+	"encoding/base64"
 	"encoding/hex"
+	"encoding/json"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -37,6 +43,9 @@ const (
 	// clientTabSeparator separates the browser id from the tab suffix in a tab's client id.
 	clientTabSeparator = "~"
 	clientTabSuffixLen = 32 // hex characters (16 random bytes)
+	// tabRestartWindow is how long after the server started a tab may resume its id with the
+	// proof of the previous run (the tabs open at the restart reconnect within seconds).
+	tabRestartWindow = 10 * time.Minute
 )
 
 // requestWantsTabIdentity reports whether the request comes from a web tab that wants a client
@@ -101,8 +110,9 @@ func newTabClientId(browserID string) string {
 }
 
 // resolveTabClientIdentity returns the tab's client id, the browser id the cookie must hold, and
-// whether the request itself named the client id (false: made now).
-func resolveTabClientIdentity(app App, req *http.Request, cookieValue string) (clientID, browserID string, presented bool) {
+// whether the request itself named the client id (false: made now). resumable says whether an
+// unproven tab id of this browser may be kept (tabResumable; nil: never).
+func resolveTabClientIdentity(app App, req *http.Request, cookieValue string, resumable func(clientID, proof string) bool) (clientID, browserID string, presented bool) {
 	browserID = browserIdFromCookie(cookieValue)
 	if browserID == "" {
 		browserID = uuid.New().String()
@@ -116,9 +126,67 @@ func resolveTabClientIdentity(app App, req *http.Request, cookieValue string) (c
 	if claimed != "" && canAcceptClaimedClientId(app, req) {
 		return claimed, browserID, true
 	}
-	// A tab of this browser whose proof expired (server restart).
-	if isTabClientIdOf(claimed, browserIdFromCookie(cookieValue)) {
+	// A tab of this browser whose proof is from before a server restart.
+	if isTabClientIdOf(claimed, browserIdFromCookie(cookieValue)) && resumable != nil && resumable(claimed, getClaimedProofFromRequest(req)) {
 		return claimed, browserID, true
 	}
 	return newTabClientId(browserID), browserID, false
+}
+
+// getClaimedProofFromRequest is the proof the request presents with its claimed client id.
+func getClaimedProofFromRequest(req *http.Request) string {
+	if req == nil {
+		return ""
+	}
+	if proof := strings.TrimSpace(req.Header.Get(clientIdProofHeaderName)); proof != "" {
+		return proof
+	}
+	if req.URL != nil && req.URL.Path == "/events" {
+		return strings.TrimSpace(req.URL.Query().Get(clientIdProofQueryParam))
+	}
+	return ""
+}
+
+// tabResumable reports whether a tab may keep clientID without a valid proof, after a restart:
+// in the first minutes of this server, with its old proof made out to that id and not expired,
+// and with no websocket of that id open now (see the top of the file).
+func (h *Handler) tabResumable(clientID, proof string) bool {
+	now := h.now()
+	if now.Sub(h.startedAt) > tabRestartWindow {
+		return false
+	}
+	if !proofIsMadeOutTo(proof, clientID, now) {
+		return false
+	}
+	list := h.connectedClients.Load()
+	if list == nil {
+		return false // can't tell whether the tab is open: never resume
+	}
+	for _, id := range (*list)() {
+		if id == clientID {
+			return false
+		}
+	}
+	return true
+}
+
+// proofIsMadeOutTo reports whether proof is a client id token (claims.signature) whose claims name
+// clientID and haven't expired. The signature isn't checked: it is from the previous run.
+func proofIsMadeOutTo(proof, clientID string, now time.Time) bool {
+	claimsB64, signature, ok := strings.Cut(proof, ".")
+	if !ok || claimsB64 == "" || signature == "" {
+		return false
+	}
+	raw, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(claimsB64, "="))
+	if err != nil {
+		return false
+	}
+	var claims struct {
+		Endpoint  string `json:"endpoint"`
+		ExpiresAt int64  `json:"exp"`
+	}
+	if err := json.Unmarshal(raw, &claims); err != nil {
+		return false
+	}
+	return claims.Endpoint == formatClientIdTokenSubject(clientID) && claims.ExpiresAt >= now.Unix()
 }

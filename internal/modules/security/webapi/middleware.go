@@ -86,10 +86,12 @@ func (h *Handler) ClientIdentityMiddleware(next echo.HandlerFunc) echo.HandlerFu
 		}
 
 		var clientID, cookieValue string
+		renewCookie := false
 		if requestWantsTabIdentity(req) && !hlsLink {
 			// Garceslab Anime (#397): a web tab is its own device; the cookie keeps the browser id.
 			var presented bool
-			clientID, cookieValue, presented = resolveTabClientIdentity(app, req, cookieClientID)
+			clientID, cookieValue, presented = resolveTabClientIdentity(app, req, cookieClientID, h.tabResumable)
+			renewCookie = true // #397: a tab open for days keeps its browser id (and so its own id)
 			c.Set(clientIdPresentedKey, presented)
 		} else {
 			clientID = resolveClientIdFromRequest(app, req, cookieClientID)
@@ -110,7 +112,9 @@ func (h *Handler) ClientIdentityMiddleware(next echo.HandlerFunc) echo.HandlerFu
 			cookieValue = clientID
 		}
 
-		if !quietLink && (err != nil || cookie == nil || strings.TrimSpace(cookie.Value) != cookieValue) {
+		// A tab's answer always renews the cookie's expiry (L3, #397): without it the cookie of a
+		// tab open more than a day would lapse, and the tab couldn't resume its id after a restart.
+		if !quietLink && (renewCookie || err != nil || cookie == nil || strings.TrimSpace(cookie.Value) != cookieValue) {
 			newCookie := new(http.Cookie)
 			newCookie.Name = clientIdCookieName
 			newCookie.Value = cookieValue

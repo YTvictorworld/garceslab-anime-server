@@ -151,3 +151,14 @@ describe("the client id of a tab (#397)", () => {
         expect(storage.data).toEqual({})
     })
 })
+
+describe("which builds ask for a client id per tab (#397)", () => {
+    it("the web app in a browser does; the desktop and mobile apps keep their identity", async () => {
+        const { isBrowserBuild } = await import("./client-id")
+        expect(isBrowserBuild("", false)).toBe(true) // the server's own build names no platform
+        expect(isBrowserBuild("web", false)).toBe(true)
+        expect(isBrowserBuild("denshi", true)).toBe(false)
+        expect(isBrowserBuild("", true)).toBe(false) // Tauri desktop
+        expect(isBrowserBuild("mobile", false)).toBe(false)
+    })
+})

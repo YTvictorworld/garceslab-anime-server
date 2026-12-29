@@ -51,6 +51,10 @@ func initRoutes(app *core.App, e *echo.Echo, mods routeModules) {
 	// as before: the trusted local boundary and CORS here, the client identity after the
 	// recovery middleware.
 	sec := mods.Security
+	// #397: a tab id is resumed after a restart only while no websocket of it is open.
+	if ws := app.WSEventManager; ws != nil {
+		sec.SetConnectedClients(ws.GetClientIds)
+	}
 	e.Use(sec.TrustedLocalRequestMiddleware)
 
 	// CORS middleware

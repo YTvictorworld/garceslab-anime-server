@@ -22,11 +22,18 @@ every player event.
 | Every request | The tab sends `X-Seanime-Client-Tab: 1` with its id and proof; the websocket sends `?tab=1&id=…&proof=…` on `/events`. Every answer carries a renewed proof. |
 | Reload | The id and proof are in the tab's `sessionStorage`, so the tab keeps its id (and its profile, without the PIN). |
 | Duplicated tab | "Duplicate tab" (and, in some browsers, a link opened in a new tab) copies `sessionStorage`, id included. Each open tab holds a [Web Lock](https://developer.mozilla.org/docs/Web/API/Web_Locks_API) named after its id; a tab that can't take the lock of the id it found (the original tab still holds it, after waiting up to a second in case it was just a reload) forgets that id and asks for a new one. In a browser without Web Locks a duplicated tab keeps the original's id, as all tabs did before. |
-| Server restart | The proofs' secret is new on every server start, so the old proofs stop being valid. A tab keeps its id anyway when the id belongs to the browser that sends it (see below); it gets a new proof with the next answer. |
+| Server restart | The proofs' secret is new on every server start, so the old proofs stop being valid. A tab that reloads or reconnects in the first 10 minutes after the start keeps its id under the conditions of [Security](#security) (its old proof, its own browser, no open websocket of that id); it gets a new proof with the answer. Later, or otherwise, it gets a new id (and asks "Who's watching?" again). |
 
-The id is made by the server, never by the tab: `<browser id>~<32 random hex characters>`, where
-the browser id is the client id cookie (`Seanime-Client-Id`, HttpOnly). The cookie keeps the
-browser id; a tab's requests never overwrite it with the tab's id.
+A tab's id is `<browser id>~<32 random hex characters>`, where the browser id is the client id
+cookie (`Seanime-Client-Id`, HttpOnly). New ids are always made by the server; the only id a tab
+can bring back without a valid proof is its own, after a restart, as described under
+[Security](#security). The cookie keeps the browser id: a tab's requests never overwrite it with
+the tab's id, and every answer to a tab renews its expiry (one day), so a tab open for days still
+holds the cookie its id is tied to.
+
+Only the web app in a browser asks for a client id per tab: the server's own web build (which names
+no platform) and the `web` build. The desktop apps (Electron, Tauri) and the `mobile` build don't
+send `X-Seanime-Client-Tab` and keep the identity they had (`isBrowserBuild` in `client-id.ts`).
 
 Code: `internal/modules/security/webapi/client_tab_identity.go` (the server's rules, used by the
 client identity middleware in `middleware.go`) and `seanime-web/src/lib/server/client-id.ts` (the
@@ -35,15 +42,27 @@ tab's side); the requests wait for the id in `seanime-web/src/api/client/request
 
 ## Security
 
-A tab's id can't be made up or taken from another device:
+Which tab ids the server takes:
 
-- The server accepts a tab's id when its proof is valid (the same signed proof as every client), or
-  when a trusted app claims it (the rule the desktop app already had), or, without a valid proof,
-  only when the id starts with the browser id the request's own cookie holds and ends with a
-  well-formed random part. Holding a browser's HttpOnly cookie is already what makes a request that
-  browser's device, so this lets nobody be a device they couldn't be before. A cookie that holds a
-  tab id is not a browser id.
-- Otherwise the request gets a new id of its own browser.
+- **A valid proof** (the same signed proof as every client): the id is the request's. Whoever holds
+  a tab's current proof is that tab, as for any client.
+- **A trusted app's claim** (the unsigned claim the desktop app already could make from a trusted
+  origin): unchanged.
+- **After a server restart, without a valid proof**, the id is kept only when all of these hold:
+  the server started less than 10 minutes ago; the request presents its old proof, a token made out
+  to that very id and not expired (its signature is from the previous run and can't be checked);
+  the id starts with the browser id the request's own cookie holds and ends with a well-formed
+  random part; and no websocket of that id is open right now. So nobody can take over a tab that is
+  open (another tab of the same browser that learned its id gets a new id instead), an id made up
+  by the tab (even well-formed) is refused, and outside the first minutes after a start there is
+  no way to an id without its valid proof. What remains: within those minutes, a page of the same
+  browser that knows a closed tab's id and its old proof could take that id before the tab comes
+  back; that tab then gets a new id.
+- **Otherwise** the request gets a new id of its own browser. A cookie that holds a tab id is never
+  taken as a browser id.
+
+Known, from before this change (a separate issue): a request without the identity headers is still
+the device its cookie names, and the cookie's value isn't signed.
 
 A playback session's playlists and segments (`/api/v1/playback/hls/…`, see
 [browser playback](browser-playback.md#security-details)) no longer go by the cookie: the cookie is
@@ -67,12 +86,16 @@ with the header must still be the session's device.
 - **Continue watching and resume positions** belong to the profile, not the device: two tabs on one
   profile update the same list, as two devices do.
 - **Requests that can't send headers** (a video element, subtitle and font files, image links) go by
-  the browser's cookie, as before; the server routes they use don't depend on the tab and need no
-  profile. The profile cookie belongs to the tab that picked the profile (its client id), not to the
-  browser's cookie, so a request that needs the profile sends the tab's headers: the local subtitle
-  list of the external player links page now does (`medialinks/page.tsx`).
+  the browser's cookie, as before; the media routes they use don't depend on the tab and are
+  reachable without a profile. The profile cookie belongs to the tab that picked the profile (its
+  client id), not to the browser's cookie, so the requests the app makes itself to routes that need
+  the profile send the tab's identity headers along with the profile: the API calls, the
+  translated subtitle download, the local subtitle list of the external player links page
+  (`medialinks/page.tsx`) and the memory, goroutine and CPU diagnostic downloads
+  (`status.hooks.ts`).
 - **The TV app, the mobile and desktop apps** don't send `X-Seanime-Client-Tab`, so their identity
-  works exactly as before.
+  works exactly as before (the desktop and mobile builds of the web code keep their id in the
+  window's session storage, and the server answers them by its old rules).
 
 ## Device records don't grow forever
 

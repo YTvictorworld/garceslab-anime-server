@@ -87131,6 +87131,44 @@
         "required": false,
         "public": false,
         "comments": []
+      },
+      {
+        "name": "taggedAt",
+        "jsonName": "taggedAt",
+        "goType": "map[string]time.Time",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "lastPrune",
+        "jsonName": "lastPrune",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "connected",
+        "jsonName": "connected",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       }
     ],
     "comments": [
@@ -87415,7 +87453,19 @@
         "required": false,
         "public": false,
         "comments": [
-          " clientID -\u003e last profile_devices write"
+          " clientID + \"\\x00\" + profileID -\u003e last profile_devices write"
+        ]
+      },
+      {
+        "name": "lastSweep",
+        "jsonName": "lastSweep",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": [
+          " last sweep of lastTouch (device_cleanup.go)"
         ]
       },
       {
@@ -92327,6 +92377,34 @@
       {
         "name": "playbackLinkCheck",
         "jsonName": "playbackLinkCheck",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "startedAt",
+        "jsonName": "startedAt",
+        "goType": "time.Time",
+        "typescriptType": "string",
+        "usedStructName": "time.Time",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "now",
+        "jsonName": "now",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "connectedClients",
+        "jsonName": "connectedClients",
         "goType": "",
         "typescriptType": "any",
         "required": true,
