@@ -51,7 +51,6 @@ func isTabSuffix(s string) bool {
 	return true
 }
 
-
 func runIdentity(t *testing.T, h *Handler, req *http.Request) tabResult {
 	t.Helper()
 	rec := httptest.NewRecorder()
