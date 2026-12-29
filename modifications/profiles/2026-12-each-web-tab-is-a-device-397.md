@@ -1,7 +1,7 @@
 # Each browser tab of the web app is its own device (#397)
 
 Date: 2026-12
-Files: `internal/modules/security/webapi/client_tab_identity.go`, `internal/modules/security/webapi/middleware.go`, `internal/modules/security/webapi/guards.go`, `seanime-web/src/lib/server/client-id.ts`, `seanime-web/src/api/client/requests.ts`, `seanime-web/src/api/hooks/subtranslate.hooks.ts`, `seanime-web/src/app/websocket-provider.tsx`, `seanime-web/src/app/(main)/_features/native-player/session-ended.ts`, `seanime-web/src/app/(main)/medialinks/page.tsx`, `docs/features/web-tabs-as-devices.md`
+Files: `internal/modules/security/webapi/client_tab_identity.go`, `internal/modules/profiles/infrastructure/sqlite/device_cleanup.go`, `internal/modules/profiles/infrastructure/sqlite/service.go`, `internal/modules/profiles/infrastructure/profilews/profilews.go`, `internal/modules/profiles/module.go`, `internal/modules/security/webapi/middleware.go`, `internal/modules/security/webapi/guards.go`, `seanime-web/src/lib/server/client-id.ts`, `seanime-web/src/api/client/requests.ts`, `seanime-web/src/api/hooks/subtranslate.hooks.ts`, `seanime-web/src/app/websocket-provider.tsx`, `seanime-web/src/app/(main)/_features/native-player/session-ended.ts`, `seanime-web/src/app/(main)/medialinks/page.tsx`, `docs/features/web-tabs-as-devices.md`
 
 ## 2026-12 (a client id per tab, #397)
 
@@ -21,5 +21,11 @@ Files: `internal/modules/security/webapi/client_tab_identity.go`, `internal/modu
   playing elsewhere.
 - **The local subtitle list sends the tab's headers** (`medialinks/page.tsx`): the profile cookie
   belongs to a tab's client id, so that request names the tab and its profile like the API calls.
+- **Device records are cleaned up** (`internal/modules/profiles/infrastructure/sqlite/device_cleanup.go`,
+  `profilews/profilews.go`): with a client id per tab, the `profile_devices` rows, the in-memory
+  touch times and the websocket tags grew with every tab and never shrank. Rows not seen for 30
+  days are purged by the purge loop, touch times are swept once they no longer throttle, tags of
+  clients not connected and not seen for a day are pruned; logout now really drops a device's touch
+  times. No migration. Tests in `device_cleanup_test.go` and `tags_prune_test.go`.
 - See `../../docs/features/web-tabs-as-devices.md`; tests in `client_tab_identity_test.go`,
   `playback_links_test.go`, `internal/host/tab_identity_test.go` and `client-id.test.ts`.

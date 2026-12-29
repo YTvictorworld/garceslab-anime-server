@@ -55,7 +55,8 @@ type Service struct {
 	now      func() time.Time
 
 	touchMu   sync.Mutex
-	lastTouch map[string]time.Time // clientID -> last profile_devices write
+	lastTouch map[string]time.Time // clientID + "\x00" + profileID -> last profile_devices write
+	lastSweep time.Time            // last sweep of lastTouch (device_cleanup.go)
 
 	stopPurge chan struct{}
 	stopOnce  sync.Once
@@ -510,12 +511,16 @@ func (s *Service) PurgeDeleted(ctx context.Context, retention time.Duration) (in
 	return purged, nil
 }
 
-// StartPurgeLoop purges expired trash now and every few hours until Close.
+// StartPurgeLoop purges expired trash and idle devices now and every few hours until Close.
 func (s *Service) StartPurgeLoop() {
 	go func() {
 		run := func() {
 			if _, err := s.PurgeDeleted(context.Background(), TrashRetention); err != nil {
 				s.logger.Error().Err(err).Msg("profiles: Purge failed")
+			}
+			// Garceslab Anime (#397): the devices not seen for DeviceRetention (device_cleanup.go).
+			if _, err := s.PurgeIdleDevices(context.Background(), DeviceRetention); err != nil {
+				s.logger.Error().Err(err).Msg("profiles: Device purge failed")
 			}
 		}
 		run()
@@ -793,9 +798,7 @@ func (s *Service) Resolve(ctx context.Context, token, clientID string) (*Profile
 // Logout forgets the device <-> profile link of this client. The token itself is
 // stateless; clients drop it and the cookie is cleared by the handler.
 func (s *Service) Logout(ctx context.Context, clientID string) error {
-	s.touchMu.Lock()
-	delete(s.lastTouch, clientID)
-	s.touchMu.Unlock()
+	s.forgetTouchesOf(clientID)
 	return s.db.WithContext(ctx).Exec("DELETE FROM profile_devices WHERE client_id = ?", clientID).Error
 }
 
@@ -816,6 +819,7 @@ func (s *Service) touchDevice(ctx context.Context, clientID string, profileID in
 		return
 	}
 	s.lastTouch[key] = now
+	s.sweepTouchesLocked(now)
 	s.touchMu.Unlock()
 
 	var plat *string

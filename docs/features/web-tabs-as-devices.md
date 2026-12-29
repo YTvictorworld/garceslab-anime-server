@@ -74,6 +74,23 @@ with the header must still be the session's device.
 - **The TV app, the mobile and desktop apps** don't send `X-Seanime-Client-Tab`, so their identity
   works exactly as before.
 
+## Device records don't grow forever
+
+A client id per tab means a new one for every tab opened (before, one per browser, renewed after a
+day without use). Three records per client id were kept and never shrank; now each is cleaned up:
+
+| Record | Kept | Cleanup |
+|---|---|---|
+| `profile_devices` row (the profile a device used last, for event routing) | Until the device is not seen for **30 days** (`DeviceRetention`) | The profiles purge loop (at start, then every 6 hours) deletes older rows. A device in use touches its row at least once a minute of requests, and a profile session lasts at most 24 hours, so such a row belongs to no session. Never less than 24 hours, whatever is asked. |
+| In-memory time of the last row write (only throttles those writes to one a minute) | While it still throttles | Entries older than a minute are swept while touching, at most once a minute: the map holds the devices active in the last minute or two. Logout now really removes the device's entries (it removed nothing: the keys hold the profile too). |
+| In-memory websocket tag (the profile whose broadcasts a client gets) | While the client is connected, or was tagged in the last 24 hours | Pruned while tagging, at most once an hour. A connected client keeps its tag however old, so a long-open TV or tab keeps getting its profile's events. |
+
+Nothing that decides who watches reads these records: the viewer slots, the playback lane and the
+"same profile on another device" rule live in the viewer sessions, per session, and are unchanged.
+No migration: the table doesn't change, and the first purge at start removes the old rows. Code:
+`internal/modules/profiles/infrastructure/sqlite/device_cleanup.go` and
+`internal/modules/profiles/infrastructure/profilews/profilews.go`.
+
 ## Tests
 
 - Go: `internal/modules/security/webapi/client_tab_identity_test.go` (a tab's own id, a reload, a
@@ -82,3 +99,8 @@ with the header must still be the session's device.
   `internal/host/tab_identity_test.go` (a player event for tab A doesn't reach tab B).
 - Web: `seanime-web/src/lib/server/client-id.test.ts` (a new tab asks once, a reload keeps the id,
   a duplicated tab gets a new one, the server unreachable, the old browser-wide id dropped).
+- Device records: `internal/modules/profiles/infrastructure/sqlite/device_cleanup_test.go` (the
+  touch times keep only the active devices and the throttle is unchanged, logout forgets a device's
+  touch times, idle rows are purged while the active device and its session stay) and
+  `internal/modules/profiles/infrastructure/profilews/tags_prune_test.go` (gone clients are
+  forgotten, connected and recent ones keep their tags and get their profile's events).
