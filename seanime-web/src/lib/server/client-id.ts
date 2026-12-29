@@ -87,6 +87,9 @@ export function createTabClientIdentity(deps: TabClientIdentityDeps) {
     let lockToken = ""
     let loaded = false
     let lockedToken = ""
+    // The stored id came without a lock token: it was kept by an earlier version that named the
+    // lock after the id itself, so that lock is checked once too (an open tab of that version).
+    let checkIdNamedLock = false
     let releaseLock: (() => void) | null = null
     let ready: Promise<void> | null = null
     const listeners = new Set<(identity: ClientIdentity) => void>()
@@ -111,6 +114,7 @@ export function createTabClientIdentity(deps: TabClientIdentityDeps) {
         })
         if (clientId && !lockToken) {
             lockToken = newLockToken()
+            checkIdNamedLock = true
             persist()
         }
         safely(() => {
@@ -151,6 +155,20 @@ export function createTabClientIdentity(deps: TabClientIdentityDeps) {
         return true
     }
 
+    /**
+     * Whether the lock an earlier version named after the stored id is free (no open tab of that
+     * version has this id). Checked once, then released right away: the id stays out of the lock
+     * names from now on.
+     */
+    async function idNamedLockIsFree(): Promise<boolean> {
+        if (!checkIdNamedLock || !deps.locks || !clientId) return true
+        checkIdNamedLock = false
+        const release = await deps.locks.claim(TAB_LOCK_PREFIX + clientId, DUPLICATE_TAB_WAIT_MS)
+        if (!release) return false
+        release()
+        return true
+    }
+
     /** The identity the server answered (response headers or the websocket's identity event). */
     function set(nextId: string, nextProof = ""): ClientIdentity {
         load()
@@ -184,7 +202,8 @@ export function createTabClientIdentity(deps: TabClientIdentityDeps) {
         if (!ready) {
             const attempt = (async () => {
                 load()
-                if (clientId && !(await lockCurrent(DUPLICATE_TAB_WAIT_MS))) {
+                const duplicate = !!clientId && (!(await idNamedLockIsFree()) || !(await lockCurrent(DUPLICATE_TAB_WAIT_MS)))
+                if (duplicate) {
                     // Another open tab has this id (this tab is its duplicate): forget it.
                     clientId = ""
                     clientIdProof = ""

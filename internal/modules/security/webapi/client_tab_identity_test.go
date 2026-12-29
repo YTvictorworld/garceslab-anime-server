@@ -223,3 +223,41 @@ func TestClientsWithoutTheTabHeaderAreUnchanged(t *testing.T) {
 	require.Equal(t, "browser-1", got.clientID, "a request without headers is the browser's")
 	require.Empty(t, got.setCookie)
 }
+
+// #402 review: a tab never takes an unsigned claim. Trusted local apps may still name their id
+// without a proof (resolveClientIdFromRequest, #403), but a page of the server's own origin on a
+// trusted (LAN) address could otherwise send X-Seanime-Client-Tab with any client id and become
+// that device.
+func TestATabNeverTakesAnUnsignedClaimEvenFromATrustedAddress(t *testing.T) {
+	h := tabIdentityHandler("secret")
+	sameOriginLAN := func(path string) *http.Request {
+		req := httptest.NewRequest(http.MethodGet, "http://192.168.1.10:43211"+path, nil)
+		req.RemoteAddr = "192.168.1.20:51111"
+		req.Header.Set("Origin", "http://192.168.1.10:43211")
+		req.AddCookie(&http.Cookie{Name: clientIdCookieName, Value: "browser-1"})
+		return req
+	}
+	for _, mk := range []func(string) *http.Request{
+		sameOriginLAN,
+		func(path string) *http.Request { return newTrustedClientIDRequest(http.MethodGet, path) },
+	} {
+		probe := mk("/api/v1/status")
+		probe.Header.Set(clientIdHeaderName, "tv-victim")
+		require.True(t, canAcceptClaimedClientId(h.App, probe), "the address is trusted for unsigned claims")
+
+		api := mk("/api/v1/status")
+		api.Header.Set(clientTabHeaderName, "1")
+		api.Header.Set(clientIdHeaderName, "tv-victim")
+		got := runIdentity(t, h, api)
+		require.NotEqual(t, "tv-victim", got.clientID, "a tab can't name another client")
+		require.Contains(t, got.clientID, clientTabSeparator)
+
+		ws := mk("/events?tab=1&id=tv-victim")
+		require.NotEqual(t, "tv-victim", runIdentity(t, h, ws).clientID, "nor on the websocket")
+
+		// Without the tab header the old rule is unchanged (tracked in #403).
+		old := mk("/api/v1/status")
+		old.Header.Set(clientIdHeaderName, "tv-victim")
+		require.Equal(t, "tv-victim", runIdentity(t, h, old).clientID)
+	}
+}

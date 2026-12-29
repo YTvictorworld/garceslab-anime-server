@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -47,4 +48,33 @@ func TestWithoutADirectoryTheSecretIsKeptNowhere(t *testing.T) {
 	b, err := LoadOrCreate("", "s")
 	require.NoError(t, err)
 	require.NotEqual(t, a, b)
+}
+
+func TestASymlinkIsRefused(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symbolic links need privileges on Windows")
+	}
+	dir := t.TempDir()
+	target := filepath.Join(t.TempDir(), "elsewhere")
+	require.NoError(t, os.WriteFile(target, []byte(strings.Repeat("a", 64)), 0o600))
+	require.NoError(t, os.Symlink(target, filepath.Join(dir, "s")))
+	_, err := LoadOrCreate(dir, "s")
+	require.Error(t, err)
+}
+
+func TestAFileReadableByOthersIsRestricted(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("no Unix permissions")
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "s")
+	want := strings.Repeat("b", 64)
+	require.NoError(t, os.WriteFile(path, []byte(want+"\n"), 0o644))
+	require.NoError(t, os.Chmod(path, 0o644))
+	got, err := LoadOrCreate(dir, "s")
+	require.NoError(t, err)
+	require.Equal(t, want, got, "kept, not replaced")
+	info, err := os.Stat(path)
+	require.NoError(t, err)
+	require.Equal(t, os.FileMode(0o600), info.Mode().Perm())
 }

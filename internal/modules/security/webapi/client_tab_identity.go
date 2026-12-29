@@ -79,8 +79,10 @@ func newTabClientId(browserID string) string {
 }
 
 // resolveTabClientIdentity returns the tab's client id, the browser id the cookie must hold, and
-// whether the request itself named the client id (false: made now). Only a proven client id (or
-// one a trusted app may claim, as for any client) is kept; anything else gets a new id.
+// whether the request itself named the client id (false: made now). Only a proven client id is
+// kept; anything else gets a new id. A tab always gets a signed proof, so it never needs the
+// unsigned claim that trusted local apps may make (client_identity.go): taking it here would let
+// any page of the server's own origin on a trusted address name any client id (#402 review).
 func resolveTabClientIdentity(app App, req *http.Request, cookieValue string) (clientID, browserID string, presented bool) {
 	browserID = browserIdFromCookie(cookieValue)
 	if browserID == "" {
@@ -88,9 +90,6 @@ func resolveTabClientIdentity(app App, req *http.Request, cookieValue string) (c
 	}
 	if id := getClientIdFromRequest(app, req); id != "" {
 		return id, browserID, true
-	}
-	if claimed := getClaimedClientIdFromRequest(req); claimed != "" && canAcceptClaimedClientId(app, req) {
-		return claimed, browserID, true
 	}
 	return newTabClientId(browserID), browserID, false
 }

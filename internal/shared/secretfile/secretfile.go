@@ -24,14 +24,28 @@ func LoadOrCreate(dir, name string) (string, error) {
 		return newSecret()
 	}
 	path := filepath.Join(dir, name)
-	data, err := os.ReadFile(path)
+	info, err := os.Lstat(path)
 	switch {
 	case err == nil:
+		// Only a regular file: a symbolic link (or anything else) could point the secret anywhere.
+		if !info.Mode().IsRegular() {
+			return "", fmt.Errorf("secretfile: %s is not a regular file", name)
+		}
+		if info.Mode().Perm()&0o077 != 0 {
+			// Readable by others: keep it to the owner.
+			if err := os.Chmod(path, 0o600); err != nil {
+				return "", fmt.Errorf("secretfile: restrict %s: %w", name, err)
+			}
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return "", fmt.Errorf("secretfile: read %s: %w", name, err)
+		}
 		if s := strings.TrimSpace(string(data)); len(s) >= minLen {
 			return s, nil
 		}
 	case !errors.Is(err, fs.ErrNotExist):
-		return "", fmt.Errorf("secretfile: read %s: %w", name, err)
+		return "", fmt.Errorf("secretfile: stat %s: %w", name, err)
 	}
 	secret, err := newSecret()
 	if err != nil {
@@ -52,6 +66,11 @@ func LoadOrCreate(dir, name string) (string, error) {
 	if _, err := tmp.WriteString(secret + "\n"); err != nil {
 		_ = tmp.Close()
 		return "", fmt.Errorf("secretfile: write %s: %w", name, err)
+	}
+	// On disk before it replaces the file: a crash must not leave an empty secret behind.
+	if err := tmp.Sync(); err != nil {
+		_ = tmp.Close()
+		return "", fmt.Errorf("secretfile: sync %s: %w", name, err)
 	}
 	if err := tmp.Close(); err != nil {
 		return "", fmt.Errorf("secretfile: %w", err)

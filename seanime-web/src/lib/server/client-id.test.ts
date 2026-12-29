@@ -55,6 +55,12 @@ function fakeBrowser() {
         duplicate: (tab: ReturnType<typeof openPage>) => openPage(memoryStorage(tab.storage.data)),
         /** The lock names any page of the site can list (navigator.locks.query()). */
         lockNames: () => [...held.keys()],
+        /** A tab of an earlier version: its sessionStorage has no lock token, it locks the id. */
+        oldVersionTab: (clientId: string) => {
+            held.set("garceslab-tab-client:" + clientId, nextPage++)
+            return memoryStorage({ "garceslab-tab-client-id": clientId, "garceslab-tab-client-id-proof": "old-proof" })
+        },
+        openPage,
     }
 }
 
@@ -123,6 +129,25 @@ describe("the client id of a tab (#397)", () => {
                 expect(name).not.toContain(id)
             }
         }
+    })
+
+    it("an earlier version's open tab is still told apart from its duplicate", async () => {
+        const browser = fakeBrowser()
+        const copied = browser.oldVersionTab("browser~old") // the open tab locks its id
+        const copy = browser.openPage(memoryStorage(copied.data))
+        await copy.identity.ensure(copy.mint)
+        expect(copy.mint).toHaveBeenCalledTimes(1)
+        expect(copy.identity.get().clientId).toBe("browser~tab1")
+    })
+
+    it("an earlier version's id is kept when no tab of it is open, and leaves the lock names", async () => {
+        const browser = fakeBrowser()
+        const storage = memoryStorage({ "garceslab-tab-client-id": "browser~old", "garceslab-tab-client-id-proof": "p" })
+        const tab = browser.openPage(storage)
+        await tab.identity.ensure(tab.mint)
+        expect(tab.mint).not.toHaveBeenCalled()
+        expect(tab.identity.get().clientId).toBe("browser~old")
+        expect(browser.lockNames().some(n => n.includes("browser~old"))).toBe(false)
     })
 
     it("a tab that closed leaves its id to the tab that reopens with its storage", async () => {

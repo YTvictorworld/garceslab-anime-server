@@ -25,8 +25,8 @@ every player event.
 | Server restart | The secret that signs the proofs is kept in the data directory (`client-identity.secret`, made once with permissions 0600 and read on every start), so a tab's proof still verifies after a restart and the tab keeps its id and its profile. If that file is lost, the old proofs stop verifying and every tab gets a new id (and asks "Who's watching?" again). |
 
 A tab's id is `<browser id>~<32 random hex characters>`, where the browser id is the client id
-cookie (`Seanime-Client-Id`, HttpOnly). New ids are always made by the server, and an id is only
-ever kept with its valid signed proof. The cookie keeps the browser id: a tab's requests never overwrite it with
+cookie (`Seanime-Client-Id`, HttpOnly). New ids are always made by the server, and a tab's id is
+only ever kept with its valid signed proof. The cookie keeps the browser id: a tab's requests never overwrite it with
 the tab's id, and every answer to a tab renews its expiry (one day), so a tab open for days still
 holds the cookie its id is tied to.
 
@@ -48,20 +48,24 @@ Which tab ids the server takes:
   proof is only ever given to the tab it was made for (in the answers to its own requests and its
   own websocket), and the tab keeps it in its own `sessionStorage`. The secret is kept in the data
   directory, so proofs verify across restarts; there is no other way to keep an id.
-- **A trusted app's claim** (the unsigned claim the desktop app already could make from a trusted
-  origin): unchanged.
-- **Otherwise** the request gets a new id of its own browser. A cookie that holds a tab id is never
-  taken as a browser id.
+- **Nothing else.** A tab never takes an unsigned claim, not even from a trusted local address:
+  without a valid proof the request gets a new id of its own browser. (Requests without
+  `X-Seanime-Client-Tab`, the trusted local apps, still may name their id without a proof, as
+  before; that older rule is tracked in issue #403.)
+- A cookie that holds a tab id is never taken as a browser id.
 
 A tab's id doesn't leak to the other tabs: the Web Lock that tells duplicated tabs apart is named
-after a random token, not the id (any page of the site can list the locks).
+after a random token, not the id (any page of the site can list the locks). A tab whose stored id
+came from an earlier test version of this change (which named the lock after the id) checks that
+old lock once, so its duplicate is still told apart, and then uses a token.
 
 An earlier version of this change let a tab resume its id after a restart with a proof whose
 signature couldn't be checked (the secret was new on every start). Such a token could be forged, so
 that path is gone; keeping the secret is what makes restarts work.
 
-Known, from before this change (a separate issue): a request without the identity headers is still
-the device its cookie names, and the cookie's value isn't signed.
+Known, from before this change (issue #403): a request without the tab header is still the device
+its cookie names (the cookie's value isn't signed), and a trusted local app may name its id
+without a proof.
 
 A playback session's playlists and segments (`/api/v1/playback/hls/…`, see
 [browser playback](browser-playback.md#security-details)) no longer go by the cookie: the cookie is
