@@ -9,9 +9,11 @@
 //   none and asks the server for one (the X-Seanime-Client-Tab header: the server makes the id,
 //   "<browser id>~<random>", and signs it; the tab can't choose it).
 // - A duplicated tab (and a link opened in a new tab, in some browsers) starts with a copy of the
-//   original tab's sessionStorage. Each tab holds a Web Lock named after its id for as long as it
-//   is open; a tab that can't take its stored id's lock (another open tab holds it) forgets that id
-//   and gets a new one. A reload takes it back as soon as the old page is gone.
+//   original tab's sessionStorage. Each tab holds, for as long as it is open, a Web Lock named
+//   after a random token kept with its id (never the id itself: any page of the site can list the
+//   locks, and an id must not leak to another tab); a tab that can't take its stored token's lock
+//   (another open tab holds it) forgets that id and gets a new one. A reload takes it back as soon
+//   as the old page is gone.
 // - Until the tab has its id, its requests wait for the one request that asks for it, so the tab
 //   never ends up with several ids.
 //
@@ -21,6 +23,7 @@ import { __clientPlatform__, __isDesktop__ } from "../../types/constants"
 
 const TAB_ID_STORAGE_KEY = "garceslab-tab-client-id"
 const TAB_PROOF_STORAGE_KEY = "garceslab-tab-client-id-proof"
+const TAB_LOCK_STORAGE_KEY = "garceslab-tab-client-lock"
 const TAB_LOCK_PREFIX = "garceslab-tab-client:"
 // The browser-wide keys used before #397 (the id in localStorage).
 const LEGACY_ID_STORAGE_KEY = "seanime-client-id"
@@ -80,8 +83,10 @@ function normalize(value: string | null | undefined): string {
 export function createTabClientIdentity(deps: TabClientIdentityDeps) {
     let clientId = ""
     let clientIdProof = ""
+    // The random name of this id's Web Lock (made with the id, copied with it into a duplicate).
+    let lockToken = ""
     let loaded = false
-    let lockedId = ""
+    let lockedToken = ""
     let releaseLock: (() => void) | null = null
     let ready: Promise<void> | null = null
     const listeners = new Set<(identity: ClientIdentity) => void>()
@@ -102,7 +107,12 @@ export function createTabClientIdentity(deps: TabClientIdentityDeps) {
         safely(() => {
             clientId = normalize(deps.storage?.getItem(TAB_ID_STORAGE_KEY))
             clientIdProof = normalize(deps.storage?.getItem(TAB_PROOF_STORAGE_KEY))
+            lockToken = normalize(deps.storage?.getItem(TAB_LOCK_STORAGE_KEY))
         })
+        if (clientId && !lockToken) {
+            lockToken = newLockToken()
+            persist()
+        }
         safely(() => {
             deps.legacyStorage?.removeItem(LEGACY_ID_STORAGE_KEY)
             deps.storage?.removeItem(LEGACY_PROOF_STORAGE_KEY)
@@ -115,6 +125,8 @@ export function createTabClientIdentity(deps: TabClientIdentityDeps) {
             else deps.storage?.removeItem(TAB_ID_STORAGE_KEY)
             if (clientIdProof) deps.storage?.setItem(TAB_PROOF_STORAGE_KEY, clientIdProof)
             else deps.storage?.removeItem(TAB_PROOF_STORAGE_KEY)
+            if (lockToken) deps.storage?.setItem(TAB_LOCK_STORAGE_KEY, lockToken)
+            else deps.storage?.removeItem(TAB_LOCK_STORAGE_KEY)
         })
     }
 
@@ -125,17 +137,17 @@ export function createTabClientIdentity(deps: TabClientIdentityDeps) {
 
     /** Takes the lock of the current id (waiting up to waitMs); false when another tab holds it. */
     async function lockCurrent(waitMs: number): Promise<boolean> {
-        if (!deps.locks || !clientId || lockedId === clientId) return true
-        const id = clientId
-        const release = await deps.locks.claim(TAB_LOCK_PREFIX + id, waitMs)
+        if (!deps.locks || !clientId || !lockToken || lockedToken === lockToken) return true
+        const token = lockToken
+        const release = await deps.locks.claim(TAB_LOCK_PREFIX + token, waitMs)
         if (!release) return false
-        if (clientId !== id) { // the id changed meanwhile: that lock is no longer this tab's
+        if (lockToken !== token) { // the id changed meanwhile: that lock is no longer this tab's
             release()
             return true
         }
         releaseLock?.()
         releaseLock = release
-        lockedId = id
+        lockedToken = token
         return true
     }
 
@@ -146,11 +158,12 @@ export function createTabClientIdentity(deps: TabClientIdentityDeps) {
         const proof = normalize(nextProof)
         if (!id) return snapshot()
         const changed = id !== clientId || proof !== clientIdProof
+        if (id !== clientId || !lockToken) lockToken = newLockToken()
         clientId = id
         clientIdProof = proof
         persist()
-        if (lockedId !== id) {
-            // A new id (never another tab's: the server made it for this tab) takes its lock.
+        if (lockedToken !== lockToken) {
+            // A new id (never another tab's: the server made it for this tab) takes its new lock.
             void lockCurrent(0)
         }
         if (changed) emit()
@@ -175,6 +188,7 @@ export function createTabClientIdentity(deps: TabClientIdentityDeps) {
                     // Another open tab has this id (this tab is its duplicate): forget it.
                     clientId = ""
                     clientIdProof = ""
+                    lockToken = ""
                     persist()
                     emit()
                 }
@@ -202,6 +216,16 @@ export function createTabClientIdentity(deps: TabClientIdentityDeps) {
     }
 
     return { get, set, ensure, subscribe }
+}
+
+function newLockToken(): string {
+    const bytes = new Uint8Array(16)
+    if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+        crypto.getRandomValues(bytes)
+    } else {
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256)
+    }
+    return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("")
 }
 
 function browserStorage(kind: "sessionStorage" | "localStorage"): KeyValueStorage | null {

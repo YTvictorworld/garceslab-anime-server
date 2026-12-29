@@ -21,13 +21,12 @@ every player event.
 | New tab | It has no id yet. Its first request asks the server for one: `GET /api/v1/status` with the header `X-Seanime-Client-Tab: 1` and no client id. The server answers a new id and its signed proof in the `X-Seanime-Client-Id` and `X-Seanime-Client-Id-Proof` headers. The tab's other requests and its websocket wait for that answer, so a tab never ends up with two ids. |
 | Every request | The tab sends `X-Seanime-Client-Tab: 1` with its id and proof; the websocket sends `?tab=1&id=…&proof=…` on `/events`. Every answer carries a renewed proof. |
 | Reload | The id and proof are in the tab's `sessionStorage`, so the tab keeps its id (and its profile, without the PIN). |
-| Duplicated tab | "Duplicate tab" (and, in some browsers, a link opened in a new tab) copies `sessionStorage`, id included. Each open tab holds a [Web Lock](https://developer.mozilla.org/docs/Web/API/Web_Locks_API) named after its id; a tab that can't take the lock of the id it found (the original tab still holds it, after waiting up to a second in case it was just a reload) forgets that id and asks for a new one. In a browser without Web Locks a duplicated tab keeps the original's id, as all tabs did before. |
-| Server restart | The proofs' secret is new on every server start, so the old proofs stop being valid. A tab that reloads or reconnects in the first 10 minutes after the start keeps its id under the conditions of [Security](#security) (its old proof, its own browser, no open websocket of that id); it gets a new proof with the answer. Later, or otherwise, it gets a new id (and asks "Who's watching?" again). |
+| Duplicated tab | "Duplicate tab" (and, in some browsers, a link opened in a new tab) copies `sessionStorage`, id included. Each open tab holds a [Web Lock](https://developer.mozilla.org/docs/Web/API/Web_Locks_API) named after a random token kept with its id (never the id itself: any page of the site can list the locks); a tab that can't take the lock of the token it found (the original tab still holds it, after waiting up to a second in case it was just a reload) forgets that id and asks for a new one. In a browser without Web Locks a duplicated tab keeps the original's id, as all tabs did before. |
+| Server restart | The secret that signs the proofs is kept in the data directory (`client-identity.secret`, made once with permissions 0600 and read on every start), so a tab's proof still verifies after a restart and the tab keeps its id and its profile. If that file is lost, the old proofs stop verifying and every tab gets a new id (and asks "Who's watching?" again). |
 
 A tab's id is `<browser id>~<32 random hex characters>`, where the browser id is the client id
-cookie (`Seanime-Client-Id`, HttpOnly). New ids are always made by the server; the only id a tab
-can bring back without a valid proof is its own, after a restart, as described under
-[Security](#security). The cookie keeps the browser id: a tab's requests never overwrite it with
+cookie (`Seanime-Client-Id`, HttpOnly). New ids are always made by the server, and an id is only
+ever kept with its valid signed proof. The cookie keeps the browser id: a tab's requests never overwrite it with
 the tab's id, and every answer to a tab renews its expiry (one day), so a tab open for days still
 holds the cookie its id is tied to.
 
@@ -44,22 +43,22 @@ tab's side); the requests wait for the id in `seanime-web/src/api/client/request
 
 Which tab ids the server takes:
 
-- **A valid proof** (the same signed proof as every client): the id is the request's. Whoever holds
-  a tab's current proof is that tab, as for any client.
+- **A valid proof** (the same signed proof as every client, an HMAC with the server's secret): the
+  id is the request's. Whoever holds a tab's current proof is that tab, as for any client. The
+  proof is only ever given to the tab it was made for (in the answers to its own requests and its
+  own websocket), and the tab keeps it in its own `sessionStorage`. The secret is kept in the data
+  directory, so proofs verify across restarts; there is no other way to keep an id.
 - **A trusted app's claim** (the unsigned claim the desktop app already could make from a trusted
   origin): unchanged.
-- **After a server restart, without a valid proof**, the id is kept only when all of these hold:
-  the server started less than 10 minutes ago; the request presents its old proof, a token made out
-  to that very id and not expired (its signature is from the previous run and can't be checked);
-  the id starts with the browser id the request's own cookie holds and ends with a well-formed
-  random part; and no websocket of that id is open right now. So nobody can take over a tab that is
-  open (another tab of the same browser that learned its id gets a new id instead), an id made up
-  by the tab (even well-formed) is refused, and outside the first minutes after a start there is
-  no way to an id without its valid proof. What remains: within those minutes, a page of the same
-  browser that knows a closed tab's id and its old proof could take that id before the tab comes
-  back; that tab then gets a new id.
 - **Otherwise** the request gets a new id of its own browser. A cookie that holds a tab id is never
   taken as a browser id.
+
+A tab's id doesn't leak to the other tabs: the Web Lock that tells duplicated tabs apart is named
+after a random token, not the id (any page of the site can list the locks).
+
+An earlier version of this change let a tab resume its id after a restart with a proof whose
+signature couldn't be checked (the secret was new on every start). Such a token could be forged, so
+that path is gone; keeping the secret is what makes restarts work.
 
 Known, from before this change (a separate issue): a request without the identity headers is still
 the device its cookie names, and the cookie's value isn't signed.

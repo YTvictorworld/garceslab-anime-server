@@ -32,5 +32,7 @@ password = "your password"
 Data written by these features lives in the data directory
 (`/home/seanime/.config/Seanime` in the container): `profiles.db`, `title-index/`,
 `episode-tags/`, `track-probe/`, `playback-ocr/` (the text of image subtitles) and
-`tv-updates.json`. Back up the volume to keep the profiles. The limit of simultaneous video
+`tv-updates.json`, and `client-identity.secret` (the key that signs each device's and browser tab's
+identity, so they keep it across restarts; keep it private, permissions 0600). Back up the volume
+to keep the profiles. The limit of simultaneous video
 conversions and the heat limits are web settings ([video-conversion.md](video-conversion.md)).

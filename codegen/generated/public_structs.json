@@ -92382,34 +92382,6 @@
         "required": true,
         "public": false,
         "comments": []
-      },
-      {
-        "name": "startedAt",
-        "jsonName": "startedAt",
-        "goType": "time.Time",
-        "typescriptType": "string",
-        "usedStructName": "time.Time",
-        "required": false,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "now",
-        "jsonName": "now",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
-      },
-      {
-        "name": "connectedClients",
-        "jsonName": "connectedClients",
-        "goType": "",
-        "typescriptType": "any",
-        "required": true,
-        "public": false,
-        "comments": []
       }
     ],
     "comments": [

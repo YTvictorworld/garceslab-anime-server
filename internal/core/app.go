@@ -29,6 +29,7 @@ import (
 	"seanime/internal/modules/system/contracts/features"
 	"seanime/internal/player"
 	"seanime/internal/shared/eventbus"
+	"seanime/internal/shared/secretfile"
 	"seanime/internal/torrents/torrent"
 	"seanime/internal/torrentstream"
 	"seanime/internal/updater"
@@ -276,6 +277,14 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 	go TrimLogEntries(cfg.Logs.Dir, logger)
 
 	logger.Info().Msgf("app: Data directory: %s", cfg.Data.AppDataDir)
+
+	// Garceslab Anime (#397): the secret that signs the client ids' proofs is kept in the data
+	// directory, so the proofs still verify after a restart (it was new on every start).
+	clientIdentitySecret, secretErr := secretfile.LoadOrCreate(cfg.Data.AppDataDir, "client-identity.secret")
+	if secretErr != nil {
+		logger.Error().Err(secretErr).Msg("app: Could not keep the client identity secret; using one for this run only")
+		clientIdentitySecret = util.GenerateCryptoID()
+	}
 	logger.Info().Msgf("app: Working directory: %s", cfg.Data.WorkingDir)
 
 	// Log if running in desktop sidecar mode
@@ -491,7 +500,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 		HookManager:                     hookManager,
 		isOfflineRef:                    isOfflineRef,
 		ServerPasswordHash:              serverPasswordHash,
-		ClientIdentitySecret:            util.GenerateCryptoID(),
+		ClientIdentitySecret:            clientIdentitySecret,
 		Profiles:                        profilesService, // profiles-hook
 		ProfilesParts:                   profilesParts,   // profiles-hook
 		ProfilesRuntime:                 profilesRuntime, // profiles-hook

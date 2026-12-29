@@ -16,7 +16,7 @@ function memoryStorage(initial: Record<string, string> = {}): KeyValueStorage & 
  * goes away (a reload or a closed tab releases its locks).
  */
 function fakeBrowser() {
-    const held = new Map<string, number>() // lock name -> page
+    const held = new Map<string, number>() // lock name -> page (navigator.locks.query() shows them)
     let nextPage = 1
     // The server: makes a tab id (as the X-Seanime-Client-Tab rule does) and counts the calls.
     let minted = 0
@@ -53,6 +53,8 @@ function fakeBrowser() {
         },
         /** "Duplicate tab": a new tab with a copy of the original's sessionStorage. */
         duplicate: (tab: ReturnType<typeof openPage>) => openPage(memoryStorage(tab.storage.data)),
+        /** The lock names any page of the site can list (navigator.locks.query()). */
+        lockNames: () => [...held.keys()],
     }
 }
 
@@ -104,6 +106,23 @@ describe("the client id of a tab (#397)", () => {
         const copyReloaded = browser.reload(copy)
         await copyReloaded.identity.ensure(copyReloaded.mint)
         expect(copyReloaded.identity.get().clientId).toBe("browser~tab2")
+    })
+
+    it("the lock names other pages can list never show a tab's id", async () => {
+        const browser = fakeBrowser()
+        const a = browser.newTab()
+        await a.identity.ensure(a.mint)
+        const b = browser.newTab()
+        await b.identity.ensure(b.mint)
+        a.identity.set("browser~tab7", "proof7") // a new id from the server: a new lock
+        await Promise.resolve()
+        const names = browser.lockNames()
+        expect(names.length).toBe(2)
+        for (const name of names) {
+            for (const id of ["browser~tab1", "browser~tab2", "browser~tab7", "tab1", "tab2", "tab7"]) {
+                expect(name).not.toContain(id)
+            }
+        }
     })
 
     it("a tab that closed leaves its id to the tab that reopens with its storage", async () => {

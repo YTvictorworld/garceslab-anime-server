@@ -1,6 +1,7 @@
 package webapi
 
 import (
+	"encoding/base64"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -26,10 +27,30 @@ type tabResult struct {
 
 func tabIdentityHandler(secret string) *Handler {
 	logger := zerolog.Nop()
-	h := NewHandler(Deps{App: legacyapp.New(&core.App{Config: &core.Config{}, Logger: &logger, ClientIdentitySecret: secret})})
-	h.SetConnectedClients(func() []string { return nil })
-	return h
+	return NewHandler(Deps{App: legacyapp.New(&core.App{Config: &core.Config{}, Logger: &logger, ClientIdentitySecret: secret})})
 }
+
+// isTabClientIdOf reports whether clientID is a tab client id of browserID.
+func isTabClientIdOf(clientID, browserID string) bool {
+	if browserID == "" {
+		return false
+	}
+	suffix, ok := strings.CutPrefix(clientID, browserID+clientTabSeparator)
+	return ok && isTabSuffix(suffix)
+}
+
+func isTabSuffix(s string) bool {
+	if len(s) != clientTabSuffixLen {
+		return false
+	}
+	for _, r := range s {
+		if (r < '0' || r > '9') && (r < 'a' || r > 'f') {
+			return false
+		}
+	}
+	return true
+}
+
 
 func runIdentity(t *testing.T, h *Handler, req *http.Request) tabResult {
 	t.Helper()
@@ -95,79 +116,51 @@ func TestEachWebTabGetsItsOwnClientId(t *testing.T) {
 	require.Equal(t, tabA.clientID, getSignedClientId(h.App, again.header, again.proof), "the proof is renewed")
 }
 
-// After a server restart (new proof secret) a tab that reloads or reconnects keeps its id: in the
-// first minutes of the server, with its old proof made out to that id, in its own browser, and
-// while no websocket of that id is open. Security review of #402 (M1): before, any id shaped
-// "<cookie>~<32 hex>" was taken without proof at any time, so a sibling tab that learned tab A's
-// id could take it over while A was open.
-func TestATabKeepsItsIdAfterARestartOnlyInItsOwnBrowser(t *testing.T) {
-	before := tabIdentityHandler("secret-before")
-	first := runIdentity(t, before, tabRequest("", "", ""))
-	browser := first.setCookie
+// After a server restart a tab keeps its id because its proof still verifies: the secret is kept
+// in the data directory (internal/shared/secretfile). Without a valid proof there is no way to an
+// id. Security review of #402: a version that let a tab resume its id after a restart with a proof
+// whose signature couldn't be checked could be forged (any {"endpoint":..,"exp":..}.x token).
+func TestATabKeepsItsIdAfterARestartOnlyWithItsRealProof(t *testing.T) {
+	const persisted = "secret-kept-in-the-data-directory"
+	before := tabIdentityHandler(persisted)
+	browser := runIdentity(t, before, tabRequest("", "", "")).setCookie
 	tab := runIdentity(t, before, tabRequest(browser, "", ""))
 
-	var open []string
-	after := tabIdentityHandler("secret-after")
-	after.SetConnectedClients(func() []string { return open })
-	require.Empty(t, getSignedClientId(after.App, tab.clientID, tab.proof), "the old proof is no longer valid")
-
+	after := tabIdentityHandler(persisted) // the next run reads the same secret
 	kept := runIdentity(t, after, tabRequest(browser, tab.clientID, tab.proof))
-	require.Equal(t, tab.clientID, kept.clientID, "same browser: the tab keeps its id")
-	require.Equal(t, tab.clientID, getSignedClientId(after.App, kept.header, kept.proof), "and gets a new proof")
+	require.Equal(t, tab.clientID, kept.clientID, "the real proof still verifies")
+	ws := newUntrustedClientIDRequest(http.MethodGet, "/events?tab=1&id="+tab.clientID+"&proof="+tab.proof)
+	ws.AddCookie(&http.Cookie{Name: clientIdCookieName, Value: browser})
+	require.Equal(t, tab.clientID, runIdentity(t, after, ws).clientID, "and on the websocket")
 
-	t.Run("a sibling can't take a tab that is open", func(t *testing.T) {
-		open = []string{tab.clientID}
-		defer func() { open = nil }()
-		got := runIdentity(t, after, tabRequest(browser, tab.clientID, tab.proof))
-		require.NotEqual(t, tab.clientID, got.clientID)
-		require.True(t, isTabClientIdOf(got.clientID, browser))
-		ws := newUntrustedClientIDRequest(http.MethodGet, "/events?tab=1&id="+tab.clientID+"&proof="+tab.proof)
-		ws.AddCookie(&http.Cookie{Name: clientIdCookieName, Value: browser})
-		require.NotEqual(t, tab.clientID, runIdentity(t, after, ws).clientID, "nor through the websocket")
+	t.Run("a forged token gets a new id", func(t *testing.T) {
+		claims := base64.RawURLEncoding.EncodeToString([]byte(`{"endpoint":"` + formatClientIdTokenSubject(tab.clientID) + `","iat":1,"exp":9999999999}`))
+		for _, forged := range []string{claims + ".x", claims + "." + strings.Repeat("A", 43)} {
+			got := runIdentity(t, after, tabRequest(browser, tab.clientID, forged))
+			require.NotEqual(t, tab.clientID, got.clientID, forged)
+			require.True(t, isTabClientIdOf(got.clientID, browser))
+			ws := newUntrustedClientIDRequest(http.MethodGet, "/events?tab=1&id="+tab.clientID+"&proof="+forged)
+			ws.AddCookie(&http.Cookie{Name: clientIdCookieName, Value: browser})
+			require.NotEqual(t, tab.clientID, runIdentity(t, after, ws).clientID, "nor on the websocket")
+		}
 	})
-	t.Run("not without the old proof", func(t *testing.T) {
+	t.Run("no proof, or another id's proof, gets a new id", func(t *testing.T) {
 		require.NotEqual(t, tab.clientID, runIdentity(t, after, tabRequest(browser, tab.clientID, "")).clientID)
-	})
-	t.Run("not a made-up suffix, even shaped right", func(t *testing.T) {
 		madeUp := browser + "~" + strings.Repeat("ab", 16)
 		require.NotEqual(t, madeUp, runIdentity(t, after, tabRequest(browser, madeUp, "")).clientID)
-		// The old proof of another tab doesn't name it.
 		require.NotEqual(t, madeUp, runIdentity(t, after, tabRequest(browser, madeUp, tab.proof)).clientID)
-		require.NotEqual(t, madeUp, runIdentity(t, after, tabRequest(browser, madeUp, "x.y")).clientID)
 	})
-	t.Run("not once the restart window is over", func(t *testing.T) {
-		late := tabIdentityHandler("secret-late")
-		late.startedAt = time.Now().Add(-tabRestartWindow - time.Minute)
-		require.NotEqual(t, tab.clientID, runIdentity(t, late, tabRequest(browser, tab.clientID, tab.proof)).clientID)
+	t.Run("a lost secret means new ids", func(t *testing.T) {
+		other := tabIdentityHandler("another-secret")
+		require.NotEqual(t, tab.clientID, runIdentity(t, other, tabRequest(browser, tab.clientID, tab.proof)).clientID)
 	})
-	t.Run("not when the open websockets can't be listed", func(t *testing.T) {
-		unknown := tabIdentityHandler("secret-unknown")
-		unknown.SetConnectedClients(nil)
-		require.NotEqual(t, tab.clientID, runIdentity(t, unknown, tabRequest(browser, tab.clientID, tab.proof)).clientID)
-	})
-	t.Run("another browser can't claim it", func(t *testing.T) {
-		other := runIdentity(t, after, tabRequest("other-browser", tab.clientID, tab.proof))
-		require.NotEqual(t, tab.clientID, other.clientID)
-		require.True(t, isTabClientIdOf(other.clientID, "other-browser"))
-	})
-	t.Run("nor a request without the cookie", func(t *testing.T) {
-		none := runIdentity(t, after, tabRequest("", tab.clientID, tab.proof))
-		require.NotEqual(t, tab.clientID, none.clientID)
-		require.NotEqual(t, browser, none.setCookie)
-	})
-	t.Run("nor the browser id itself, without its proof", func(t *testing.T) {
+	t.Run("the browser id itself, without its proof, gets a new id", func(t *testing.T) {
 		got := runIdentity(t, after, tabRequest(browser, browser, ""))
 		require.NotEqual(t, browser, got.clientID)
 		require.True(t, isTabClientIdOf(got.clientID, browser))
 	})
-	t.Run("nor a malformed suffix", func(t *testing.T) {
-		for _, forged := range []string{browser + "~x", browser + "~" + strings.Repeat("G", 32), browser + "~~" + strings.Repeat("a", 31), browser + "~" + strings.Repeat("a", 31)} {
-			got := runIdentity(t, after, tabRequest(browser, forged, tab.proof))
-			require.NotEqual(t, forged, got.clientID, forged)
-		}
-	})
 	t.Run("a cookie that holds a tab id isn't a browser id", func(t *testing.T) {
-		got := runIdentity(t, after, tabRequest(tab.clientID, tab.clientID+"~"+strings.Repeat("a", 32), ""))
+		got := runIdentity(t, after, tabRequest(tab.clientID, "", ""))
 		require.False(t, strings.HasPrefix(got.clientID, tab.clientID))
 		require.NotEmpty(t, got.setCookie)
 		require.NotContains(t, got.setCookie, clientTabSeparator)

@@ -90,7 +90,7 @@ func (h *Handler) ClientIdentityMiddleware(next echo.HandlerFunc) echo.HandlerFu
 		if requestWantsTabIdentity(req) && !hlsLink {
 			// Garceslab Anime (#397): a web tab is its own device; the cookie keeps the browser id.
 			var presented bool
-			clientID, cookieValue, presented = resolveTabClientIdentity(app, req, cookieClientID, h.tabResumable)
+			clientID, cookieValue, presented = resolveTabClientIdentity(app, req, cookieClientID)
 			renewCookie = true // #397: a tab open for days keeps its browser id (and so its own id)
 			c.Set(clientIdPresentedKey, presented)
 		} else {
