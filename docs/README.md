@@ -53,6 +53,7 @@ What Garceslab Anime adds to Seanime, and how each feature behaves.
 | [TV app updates (optional)](features/tv-updates.md) | Optional TV app updates confirmed from the web or the TV: the updater URL and token, the server and updater APIs, the playback check, security |
 | [Watching episodes in the web player](features/web-episode-watching.md) | The web player's episode flow, with the TV's rules: every episode resumes from its own position, an episode counts as watched at its credits or 85 % (retried until the server confirms), the watched eye on episode rows and in the player, "Mark as watched and continue", Skip filler and recaps, and the Up next card |
 | [Web: seasons row, time zone and live refresh](features/web-seasons-and-time-zone.md) | The web anime page's seasons row, the per-profile Time zone setting for airing times, Upcoming cards like the TV's, the tag pill in the player and the refresh after a reconnect |
+| [Each browser tab is its own device](features/web-tabs-as-devices.md) | Why two tabs of the web app don't play each other's episodes, how a tab gets its own signed client id, and what it changes for viewers, profiles and security. |
 
 <!-- END GENERATED INDEX: features -->
 

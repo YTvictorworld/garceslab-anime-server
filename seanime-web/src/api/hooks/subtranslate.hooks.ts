@@ -16,7 +16,7 @@ import {
     SubTranslate_Settings,
     SubTranslate_TestResult,
 } from "@/api/generated/types"
-import { getClientId, getClientIdProof } from "@/lib/server/client-id"
+import { clientIdentityHeaders } from "@/lib/server/client-id"
 import { getProfileToken } from "@/lib/server/profile-session"
 import { SubTranslateSettingsPatch } from "@/lib/subtranslate/subtranslate"
 import { useQueryClient } from "@tanstack/react-query"
@@ -152,10 +152,7 @@ export async function downloadSubtitleTranslationFile(id: string, password?: str
     if (password) headers["X-Seanime-Token"] = password
     const profileToken = getProfileToken()
     if (profileToken) headers["X-Seanime-Profile"] = profileToken
-    const clientId = getClientId()
-    if (clientId) headers["X-Seanime-Client-Id"] = clientId
-    const proof = getClientIdProof()
-    if (proof) headers["X-Seanime-Client-Id-Proof"] = proof
+    Object.assign(headers, clientIdentityHeaders()) // this tab's client id (#397)
 
     const res = await axios.get<Blob>(subtitleTranslationFileUrl(id), { headers, responseType: "blob", withCredentials: true })
     const disposition = String(res.headers["content-disposition"] ?? "")

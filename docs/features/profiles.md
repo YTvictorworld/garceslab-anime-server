@@ -185,6 +185,10 @@ value taken from another tab counts as saved in the taking tab, so it isn't save
 change made on the TV in between. Without profiles every tab follows the others, as in Seanime.
 Code: `seanime-web/src/lib/storage/other-tabs.ts` (tests in `other-tabs.test.ts`).
 
+Each tab is also its own device for the server (#397): two tabs on one profile play like two
+devices of the profile (starting in one ends the other's playback), and a duplicated tab asks
+"Who's watching?" again. See [Each browser tab is its own device](web-tabs-as-devices.md).
+
 ### Default subtitle languages: Spanish first
 
 The web player and the TV app both default to **Latin American Spanish, then any Spanish,

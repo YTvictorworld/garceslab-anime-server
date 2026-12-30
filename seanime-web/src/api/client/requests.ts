@@ -1,7 +1,7 @@
 import { getServerBaseUrl } from "@/api/client/server-url"
 import { pageUrl } from "@/lib/server/same-origin"
 import { SERVER_AUTH_TOKEN_STORAGE_KEY, serverAuthTokenAtom } from "@/app/(main)/_atoms/server-status.atoms"
-import { getClientId, getClientIdProof, setClientIdentity } from "@/lib/server/client-id"
+import { clientIdentityHeaders, ensureTabClientIdentity, setClientIdentity } from "@/lib/server/client-id"
 import { serverErrorToastText } from "@/lib/server/server-error-messages"
 import { clearProfileSession, getProfileToken, isProfileErrorCode } from "@/lib/server/profile-session"
 import { __clientPlatform__ } from "@/types/constants"
@@ -142,14 +142,9 @@ export async function buildSeaQuery<T, D extends any = any>(
         headers["X-Seanime-Profile"] = sentProfileToken
     }
 
-    const clientId = getClientId()
-    const clientIdProof = getClientIdProof()
-    if (clientId) {
-        headers["X-Seanime-Client-Id"] = clientId
-    }
-    if (clientIdProof) {
-        headers["X-Seanime-Client-Id-Proof"] = clientIdProof
-    }
+    // Garceslab Anime (#397): this tab's own client id (it waits for it on the tab's first request).
+    await ensureClientIdentity()
+    Object.assign(headers, clientIdentityHeaders())
     if (__clientPlatform__) {
         headers["X-Seanime-Client-Platform"] = __clientPlatform__
     }
@@ -178,6 +173,25 @@ export async function buildSeaQuery<T, D extends any = any>(
 
     const response = _handleSeaResponse<T>(res.data)
     return response.data
+}
+
+/**
+ * Garceslab Anime (#397): resolves once this tab has its own client id. A tab without one asks the
+ * server with one request (the status, which any client may read); the tab's other requests and
+ * its websocket wait for it, so the tab gets one id only.
+ */
+export function ensureClientIdentity(): Promise<void> {
+    return ensureTabClientIdentity(mintTabClientIdentity)
+}
+
+async function mintTabClientIdentity() {
+    const headers: Record<string, string> = clientIdentityHeaders()
+    if (__clientPlatform__) {
+        headers["X-Seanime-Client-Platform"] = __clientPlatform__
+    }
+    // The identity headers come with any answer, an error's too.
+    const res = await axios.get(getServerBaseUrl() + "/api/v1/status", { headers, withCredentials: true, validateStatus: () => true })
+    syncClientIdFromHeader(res.headers)
 }
 
 function syncClientIdFromHeader(headers: unknown) {

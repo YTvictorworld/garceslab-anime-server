@@ -6751,7 +6751,7 @@ GET /api/v1/status from an allowlisted origin -> 200
   headers: Access-Control-Allow-Origin=http://tv.lan:3000 | Access-Control-Allow-Credentials=true | Access-Control-Expose-Headers=X-Seanime-Client-Id,X-Seanime-Client-Id-Proof | Vary=Origin | X-Seanime-Client-Id=<set> | X-Seanime-Client-Id-Proof=<set>
   cookies: Seanime-Client-Id (Path=/; HttpOnly; SameSite=Lax)
 OPTIONS /api/v1/settings preflight from the local web page -> 204
-  headers: Access-Control-Allow-Origin=http://127.0.0.1:43211 | Access-Control-Allow-Credentials=true | Access-Control-Allow-Headers=Origin,Content-Type,Accept,Cookie,Authorization,X-Seanime-Token,X-Seanime-Client-Id,X-Seanime-Client-Id-Proof,X-Seanime-Client-Platform,X-Seanime-Profile,X-Seanime-Nakama-Token,X-Seanime-Nakama-Username,X-Seanime-Nakama-Server-Version,X-Seanime-Nakama-Peer-Id | Access-Control-Allow-Methods=GET,HEAD,PUT,PATCH,POST,DELETE | Vary=Origin
+  headers: Access-Control-Allow-Origin=http://127.0.0.1:43211 | Access-Control-Allow-Credentials=true | Access-Control-Allow-Headers=Origin,Content-Type,Accept,Cookie,Authorization,X-Seanime-Token,X-Seanime-Client-Id,X-Seanime-Client-Id-Proof,X-Seanime-Client-Platform,X-Seanime-Client-Tab,X-Seanime-Profile,X-Seanime-Nakama-Token,X-Seanime-Nakama-Username,X-Seanime-Nakama-Server-Version,X-Seanime-Nakama-Peer-Id | Access-Control-Allow-Methods=GET,HEAD,PUT,PATCH,POST,DELETE | Vary=Origin
   cookies: 
 OPTIONS /api/v1/settings preflight from a foreign page -> 403
   headers: 

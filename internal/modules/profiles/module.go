@@ -94,7 +94,12 @@ func New(deps Deps) (*Module, error) {
 		DisconnectGrace: deps.Config.ViewerDisconnectGrace,
 		Events:          deps.Events,
 	})
-	tags := profilews.NewTags()
+	// #397: the tags forget the clients that are gone (no websocket, not seen for a day).
+	var connected func() []string
+	if deps.Events != nil {
+		connected = deps.Events.GetClientIds
+	}
+	tags := profilews.NewTagsWith(connected, nil)
 	// The server-side players' "broadcasts" reach only the devices of the lane owner's profile.
 	laneWS := profilews.New(deps.Events, tags, svc.Lane().OwnerID)
 	laneWS.BroadcastWithoutProfile = true

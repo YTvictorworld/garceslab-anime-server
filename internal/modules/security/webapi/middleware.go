@@ -28,6 +28,7 @@ func (h *Handler) TrustedLocalRequestMiddleware(next echo.HandlerFunc) echo.Hand
 func (h *Handler) CORS() echo.MiddlewareFunc {
 	allowHeaders := []string{"Origin", "Content-Type", "Accept", "Cookie", "Authorization",
 		"X-Seanime-Token", clientIdHeaderName, clientIdProofHeaderName, clientPlatformHeader,
+		clientTabHeaderName, // #397: a web tab asks for a client id of its own
 		profiles.HeaderName, // profiles-hook
 		"X-Seanime-Nakama-Token", "X-Seanime-Nakama-Username", "X-Seanime-Nakama-Server-Version", "X-Seanime-Nakama-Peer-Id"}
 	trusted := middleware.CORSWithConfig(middleware.CORSConfig{
@@ -63,7 +64,9 @@ const PlaybackHLSPrefix = "/api/v1/playback/hls/"
 
 // ClientIdentityMiddleware resolves the request's client id (signed header, trusted claimed
 // header or the cookie; a new one otherwise), refreshes the client id cookie, answers the signed
-// client id in the headers and puts the client id and platform in the context.
+// client id in the headers and puts the client id and platform in the context. A web tab
+// (X-Seanime-Client-Tab) gets a client id of its own and the cookie keeps the browser's
+// (client_tab_identity.go, #397).
 func (h *Handler) ClientIdentityMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 	app := h.App
 	return func(c echo.Context) error {
@@ -73,24 +76,48 @@ func (h *Handler) ClientIdentityMiddleware(next echo.HandlerFunc) echo.HandlerFu
 		if err == nil {
 			cookieClientID = strings.TrimSpace(cookie.Value)
 		}
-		clientID := resolveClientIdFromRequest(app, req, cookieClientID)
-		// Garceslab Anime: whether the request named its client (header or cookie) or gets a new
-		// id now (a native video player sends neither: RequestPresentedClientID).
-		c.Set(clientIdPresentedKey, clientID != "")
+		hlsLink := strings.HasPrefix(req.URL.Path, PlaybackHLSPrefix)
+		if hlsLink {
+			// Garceslab Anime (#397): a playback session's playlists and segments don't go by the
+			// cookie. It is the browser's, while the session is a tab's (client_tab_identity.go),
+			// and the session's token is what opens them anyway (a request without the cookie gets
+			// in with the token alone, so ignoring it lets nothing new in).
+			cookieClientID = ""
+		}
+
+		var clientID, cookieValue string
+		renewCookie := false
+		if requestWantsTabIdentity(req) && !hlsLink {
+			// Garceslab Anime (#397): a web tab is its own device; the cookie keeps the browser id.
+			var presented bool
+			clientID, cookieValue, presented = resolveTabClientIdentity(app, req, cookieClientID)
+			renewCookie = true // #397: a tab open for days keeps its browser id (and so its own id)
+			c.Set(clientIdPresentedKey, presented)
+		} else {
+			clientID = resolveClientIdFromRequest(app, req, cookieClientID)
+			// Garceslab Anime: whether the request named its client (header or cookie) or gets a
+			// new id now (a native video player sends neither: RequestPresentedClientID).
+			c.Set(clientIdPresentedKey, clientID != "")
+		}
 
 		// A playback session's playlist or segment request that named no client (a native HLS
 		// player) gets no new identity cookie: the player could keep it and later look like
 		// another device, and each segment would mint one. Its token stands for its device.
-		quietLink := clientID == "" && strings.HasPrefix(req.URL.Path, PlaybackHLSPrefix)
+		quietLink := clientID == "" && hlsLink
 
 		if clientID == "" {
 			clientID = uuid.New().String()
 		}
+		if cookieValue == "" {
+			cookieValue = clientID
+		}
 
-		if !quietLink && (err != nil || cookie == nil || strings.TrimSpace(cookie.Value) != clientID) {
+		// A tab's answer always renews the cookie's expiry (L3, #397): without it the cookie of a
+		// tab open more than a day would lapse, and the tab couldn't resume its id after a restart.
+		if !quietLink && (renewCookie || err != nil || cookie == nil || strings.TrimSpace(cookie.Value) != cookieValue) {
 			newCookie := new(http.Cookie)
 			newCookie.Name = clientIdCookieName
-			newCookie.Value = clientID
+			newCookie.Value = cookieValue
 			newCookie.HttpOnly = true
 			newCookie.Expires = time.Now().Add(24 * time.Hour)
 			newCookie.Path = "/"

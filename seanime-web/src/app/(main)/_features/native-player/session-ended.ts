@@ -39,7 +39,8 @@ export function sessionEndedMessage(ev: ViewerSessionEnded | null | undefined, p
     if (ev.episodeNumber && episode && ev.episodeNumber !== episode) return null
     switch (ev.reason) {
         case "replaced":
-            return "This profile started playing on another device."
+            // #397: each browser tab is a device of its own, so it can be another tab too.
+            return "This profile started playing on another device or browser tab."
         case "admin":
             return "This playback was stopped from the server's settings."
         case "profile-gone":

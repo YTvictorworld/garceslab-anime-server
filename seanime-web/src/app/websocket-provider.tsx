@@ -6,7 +6,8 @@ import { ExtensionPrompt } from "@/app/(main)/_features/plugin/extension-prompt"
 import { __openDrawersAtom } from "@/components/ui/drawer"
 import { useMainTab } from "@/hooks/use-main-tab"
 import { logger } from "@/lib/helpers/debug"
-import { getClientId, getClientIdentity, getClientIdProof, setClientIdentity, subscribeToClientIdentity } from "@/lib/server/client-id"
+import { ensureClientIdentity } from "@/api/client/requests"
+import { getClientIdentity, setClientIdentity, subscribeToClientIdentity, USES_TAB_IDENTITY } from "@/lib/server/client-id"
 import { getProfileToken, subscribeToProfileSession } from "@/lib/server/profile-session"
 import { useResyncOnReconnect } from "@/lib/server/use-resync-on-reconnect"
 import { WSEvents } from "@/lib/server/ws-events"
@@ -105,6 +106,8 @@ function WebsocketManagement() {
     const socketRef = React.useRef<WebSocket | null>(null)
     const clientIdRef = React.useRef<string>("")
     const clientIdProofRef = React.useRef<string>("")
+    // Garceslab Anime (#397): the client id the open socket was opened with.
+    const socketClientIdRef = React.useRef<string>("")
     const connectWebSocketRef = React.useRef<(() => void) | null>(null)
     const clearAllIntervalsRef = React.useRef<(() => void) | null>(null)
     const wasDisconnected = React.useRef<boolean>(false)
@@ -116,6 +119,14 @@ function WebsocketManagement() {
             clientIdRef.current = clientId
             clientIdProofRef.current = clientIdProof
             setClientId(clientId || null)
+            // Garceslab Anime (#397): the tab got another id (a duplicated tab, or its proof could no
+            // longer be renewed): the player's events go to the new id, so the socket follows it.
+            const socket = socketRef.current
+            if (clientId && socketClientIdRef.current && clientId !== socketClientIdRef.current
+                && socket && socket.readyState !== WebSocket.CLOSED) {
+                logger("WebsocketProvider").info("Client id changed, reconnecting")
+                connectWebSocketRef.current?.()
+            }
         }
 
         updateClientIdentity(getClientIdentity())
@@ -146,8 +157,7 @@ function WebsocketManagement() {
 
     useEffectOnce(() => {
         function initClientIdentity() {
-            const clientId = clientIdRef.current || getClientId()
-            const clientIdProof = clientIdProofRef.current || getClientIdProof()
+            const { clientId, clientIdProof } = getClientIdentity()
             clientIdRef.current = clientId
             clientIdProofRef.current = clientIdProof
             setClientId(clientId)
@@ -171,11 +181,23 @@ function WebsocketManagement() {
 
         clearAllIntervalsRef.current = clearAllIntervals
 
+        // Garceslab Anime (#397): the socket opens with the tab's own client id, so it waits for the
+        // tab to have one (the tab's first request asks the server for it). The latest call wins.
+        let connectGeneration = 0
+
         function connectWebSocket() {
             if (shouldPauseForAuthRef.current) {
                 return
             }
+            const generation = ++connectGeneration
+            const open = () => {
+                if (generation !== connectGeneration || shouldPauseForAuthRef.current || connectWebSocketRef.current !== connectWebSocket) return
+                openWebSocket()
+            }
+            void ensureClientIdentity().then(open, open)
+        }
 
+        function openWebSocket() {
             // Clear existing connection attempts
             clearAllIntervals()
 
@@ -200,6 +222,10 @@ function WebsocketManagement() {
                 if (clientIdProof) {
                     queryParams.set("proof", clientIdProof)
                 }
+                // Garceslab Anime (#397): this tab is its own device (the web app in a browser only).
+                if (USES_TAB_IDENTITY) {
+                    queryParams.set("tab", "1")
+                }
                 if (__clientPlatform__) {
                     queryParams.set("platform", __clientPlatform__)
                 }
@@ -214,6 +240,7 @@ function WebsocketManagement() {
                 const query = queryParams.toString()
                 const ws = new WebSocket(query ? `${wsUrl}?${query}` : wsUrl)
                 socketRef.current = ws
+                socketClientIdRef.current = clientId
 
                 // Reset the last pong timestamp whenever we connect
                 lastPongRef.current = Date.now()
@@ -273,6 +300,8 @@ function WebsocketManagement() {
                             const nextClientId = typeof data.payload?.clientId === "string" ? data.payload.clientId : ""
                             const nextProof = typeof data.payload?.proof === "string" ? data.payload.proof : ""
                             if (nextClientId) {
+                                // The server named this socket with it: no reconnect for it.
+                                if (socketRef.current === ws) socketClientIdRef.current = nextClientId
                                 setClientIdentity(nextClientId, nextProof)
                             }
                             return
