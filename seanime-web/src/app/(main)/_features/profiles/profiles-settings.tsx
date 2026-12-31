@@ -8,7 +8,6 @@ import {
     importAnilistWithOptionsRequest,
     importJSONRequest,
     importServerAccountRequest,
-    selectProfileRequest,
     useCreateProfile,
     useGetAvatarCatalog,
     useGetProfileAudit,
@@ -22,6 +21,7 @@ import {
 } from "@/api/hooks/profiles.hooks"
 import { serverAuthTokenAtom } from "@/app/(main)/_atoms/server-status.atoms"
 import { useCurrentProfile } from "@/app/(main)/_features/profiles/profile-menu"
+import { MyPin } from "@/app/(main)/_features/profiles/my-profile-settings"
 import { isValidPin, PIN_NOTICE, PinFields, ProfileIdentityFields } from "@/app/(main)/_features/profiles/profile-form"
 import { ProfileAvatar } from "@/app/(main)/_features/profiles/profile-avatar"
 import { useProfileSwitcher } from "@/app/(main)/_features/profiles/use-profile-switcher"
@@ -109,7 +109,8 @@ export function ProfilesSettings() {
         <div data-profiles-settings className="space-y-4">
             <SettingsCard>
                 <div className="space-y-1 text-sm text-[--muted]">
-                    <p>Any profile can create, edit or delete any profile and change any setting.</p>
+                    <p>Any profile can add or delete profiles. Your own name, avatar and PIN are in Settings → My profile; another profile's
+                        can't be changed from here, only a forgotten PIN removed.</p>
                     <p>{PIN_NOTICE}</p>
                 </div>
             </SettingsCard>
@@ -130,8 +131,10 @@ export function ProfilesSettings() {
                                 {!!p.lastUsedAt && <p className="text-xs text-[--muted]">Last used {formatDate(p.lastUsedAt)}</p>}
                             </div>
                             <div className="flex flex-wrap gap-1">
-                                <Button size="sm" intent="gray-subtle" leftIcon={<LuPencil />} onClick={() => setEditing(p)}>Edit</Button>
-                                <Button size="sm" intent="gray-subtle" leftIcon={<LuKeyRound />} onClick={() => setPinFor(p)}>PIN</Button>
+                                {current?.id === p.id && <Button size="sm" intent="gray-subtle" leftIcon={<LuPencil />} onClick={() => setEditing(p)}>Edit</Button>}
+                                {(current?.id === p.id || p.hasPin) && <Button size="sm" intent="gray-subtle" leftIcon={<LuKeyRound />} onClick={() => setPinFor(p)}>
+                                    {current?.id === p.id ? "PIN" : "Reset PIN"}
+                                </Button>}
                                 <Button size="sm" intent="gray-subtle" leftIcon={<LuUpload />} onClick={() => setImportFor(p)}>Import</Button>
                                 <ExportButton profile={p} />
                                 <Button size="sm" intent="alert-subtle" leftIcon={<LuTrash2 />} onClick={() => setDeleting(p)}>Delete</Button>
@@ -296,50 +299,44 @@ function NameConfirmation({ name, value, onChange }: { name: string, value: stri
     )
 }
 
+/**
+ * Your own PIN asks for the current one (#101). Another profile's PIN can only be removed, for
+ * a forgotten PIN (until the admin panel takes it over), confirmed with its name.
+ */
 function PinModal({ profile, isCurrent, onClose }: { profile: Profile, isCurrent: boolean, onClose: () => void }) {
-    const password = useAtomValue(serverAuthTokenAtom)
     const { mutateAsync: setPinMutation, isPending } = useSetProfilePin()
-    const { enter } = useProfileSwitcher()
-
-    const [pin, setPin] = React.useState("")
-    const [confirm, setConfirm] = React.useState("")
     const [confirmName, setConfirmName] = React.useState("")
 
-    // Changing another profile's PIN asks for its name.
-    const nameOk = isCurrent || confirmName.trim() === profile.name
-    const pinOk = isValidPin(pin) && pin === confirm
+    if (isCurrent) {
+        return (
+            <Modal open onOpenChange={v => !v && onClose()} title="Your PIN">
+                <MyPin />
+            </Modal>
+        )
+    }
 
-    async function apply(newPin: string | null) {
+    async function reset() {
         try {
-            await setPinMutation({ id: profile.id, pin: newPin })
+            await setPinMutation({ id: profile.id, pin: null })
         }
         catch {
             return
         }
-        toast.success(newPin ? "PIN saved" : "PIN removed")
-        // Any PIN change closes the profile's sessions, ours included: enter again.
-        if (isCurrent) {
-            try {
-                const session = await selectProfileRequest(profile.id, password, newPin ?? undefined)
-                if (session) await enter({ profileToken: session.profileToken, expiresAt: session.expiresAt, profileId: profile.id })
-            }
-            catch {
-            }
-        }
+        toast.success("PIN removed")
         onClose()
     }
 
     return (
-        <Modal open onOpenChange={v => !v && onClose()} title={`PIN of ${profile.name}`}>
+        <Modal open onOpenChange={v => !v && onClose()} title={`Reset the PIN of ${profile.name}`}>
             <div className="space-y-4">
-                <PinFields pin={pin} confirm={confirm} onPinChange={setPin} onConfirmChange={setConfirm} />
-                {!isCurrent && <NameConfirmation name={profile.name} value={confirmName} onChange={setConfirmName} />}
-                <div className="flex flex-wrap justify-end gap-2">
-                    {profile.hasPin && <Button intent="alert-subtle" disabled={!nameOk} loading={isPending} onClick={() => apply(null)}>
+                <p className="text-sm text-[--muted]">
+                    For a forgotten PIN: it is removed, and {profile.name} can set a new one in Settings → My profile. It shows in Recent changes.
+                </p>
+                <NameConfirmation name={profile.name} value={confirmName} onChange={setConfirmName} />
+                <div className="flex justify-end gap-2">
+                    <Button intent="gray-outline" onClick={onClose}>Cancel</Button>
+                    <Button intent="alert" disabled={confirmName.trim() !== profile.name} loading={isPending} onClick={reset} data-reset-pin>
                         Remove PIN
-                    </Button>}
-                    <Button intent="primary" disabled={!nameOk || !pinOk} loading={isPending} onClick={() => apply(pin)} data-save-pin>
-                        {profile.hasPin ? "Change PIN" : "Set PIN"}
                     </Button>
                 </div>
             </div>

@@ -33,7 +33,7 @@ func newWiredServer(t *testing.T) *wiredServer {
 	database, err := seanimedb.OpenForTests("", "seanime", &logger)
 	require.NoError(t, err)
 	ws := events.NewWSEventManager(&logger)
-	parts, err := openProfiles(t.TempDir(), ws, &logger)
+	parts, err := openProfiles(t.TempDir(), nil, ws, &logger)
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = parts.Close() })
 

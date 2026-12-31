@@ -92,6 +92,9 @@ var (
 	ErrNotDeleted      = errors.New("PROFILE_NOT_DELETED")
 	ErrInvalidToken    = errors.New("PROFILE_INVALID_TOKEN")
 	ErrNoClientID      = errors.New("PROFILE_NO_CLIENT_ID")
+	// ErrNotYours: a profile's name, avatar and PIN can only be changed from a session of that
+	// profile (#101).
+	ErrNotYours = errors.New("PROFILE_NOT_YOURS")
 	// ErrPlaybackBusy is returned when another profile is using the (single, phase 1) playback
 	// lane.
 	ErrPlaybackBusy = errors.New("PLAYBACK_BUSY")

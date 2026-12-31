@@ -4980,6 +4980,20 @@ export type ProfileAnilistOverrides = {
  * - Filename: settings.go
  * - Package: modules/profiles/contracts/settings
  * @description
+ *  ProfileDebridOverrides are the debrid streaming preferences of a profile (#101; nil = the
+ *  server's value). The service, its key and whether it is on stay server settings.
+ */
+export type ProfileDebridOverrides = {
+    streamAutoSelect?: boolean
+    streamPreferredResolution?: string
+    includeDebridStreamInLibrary?: boolean
+}
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/settings/settings.go
+ * - Filename: settings.go
+ * - Package: modules/profiles/contracts/settings
+ * @description
  *  Library overrides (nil = use the global value).
  */
 export type ProfileLibraryOverrides = {
@@ -4987,6 +5001,8 @@ export type ProfileLibraryOverrides = {
     autoPlayNextEpisode?: boolean
     enableWatchContinuity?: boolean
     defaultPlaybackSource?: string
+    disableAnimeCardTrailers?: boolean
+    showTorrentAvailability?: boolean
 }
 
 /**
@@ -4999,9 +5015,25 @@ export type ProfileLibraryOverrides = {
 export type ProfileSettings = {
     library?: ProfileLibraryOverrides
     anilist?: ProfileAnilistOverrides
+    torrentstream?: ProfileTorrentstreamOverrides
+    debrid?: ProfileDebridOverrides
     markWatchingOnStart?: boolean
     completedAction?: string
     player?: Record<string, any>
+}
+
+/**
+ * - Filepath: internal/modules/profiles/contracts/settings/settings.go
+ * - Filename: settings.go
+ * - Package: modules/profiles/contracts/settings
+ * @description
+ *  ProfileTorrentstreamOverrides are the torrent streaming preferences of a profile (#101; nil =
+ *  the server's value). The torrent client itself stays a server setting.
+ */
+export type ProfileTorrentstreamOverrides = {
+    autoSelect?: boolean
+    preferredResolution?: string
+    includeInLibrary?: boolean
 }
 
 /**
@@ -5021,6 +5053,7 @@ export type SharedPlayerPrefs = {
     preferredAudioLanguages?: string
     skipFillerEpisodes?: boolean
     timeZone?: string
+    autoTranslateSubtitles?: boolean
 }
 
 /**

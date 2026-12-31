@@ -65,6 +65,9 @@ type (
 		startCancel           context.CancelFunc
 		startCancelId         uint64
 		shouldPreloadStream   atomic.Bool // Flag on whether the client should prepare a stream
+		// streamResolution reads the preferred resolution of the profile a start is for (#101,
+		// SetStreamResolution); nil: the server's.
+		streamResolution atomic.Pointer[func(ctx context.Context) (string, bool)]
 
 		acceleratedStartup bool
 		// hooks is the server's hook manager (S-18b (d); nil: no plugin hears them, tests only).
@@ -101,6 +104,30 @@ type (
 		HookManager hook.Manager
 	}
 )
+
+// SetStreamResolution sets the profiles-hook that returns the preferred resolution of the profile
+// a start is for (#101); ok false: the server's value. nil removes it.
+func (r *Repository) SetStreamResolution(f func(ctx context.Context) (string, bool)) {
+	if f == nil {
+		r.streamResolution.Store(nil)
+		return
+	}
+	r.streamResolution.Store(&f)
+}
+
+// preferredResolution is the resolution a start for the profile in ctx looks for: the profile's
+// own (#101), else the server's ("" = the highest).
+func (r *Repository) preferredResolution(ctx context.Context) string {
+	if f := r.streamResolution.Load(); f != nil {
+		if v, ok := (*f)(ctx); ok {
+			return v
+		}
+	}
+	if s, ok := r.settings.Get(); ok {
+		return s.PreferredResolution
+	}
+	return ""
+}
 
 // NewRepository creates a new injectable Repository instance
 func NewRepository(opts *NewRepositoryOptions) *Repository {

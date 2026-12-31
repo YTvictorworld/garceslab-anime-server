@@ -16,6 +16,7 @@ type (
 	FilePreview                   = playback.FilePreview
 	GetTorrentFilePreviewsOptions = playback.GetTorrentFilePreviewsOptions
 	TrackPreferenceFunc           = playback.TrackPreferenceFunc
+	StreamResolutionFunc          = playback.StreamResolutionFunc
 )
 
 const (

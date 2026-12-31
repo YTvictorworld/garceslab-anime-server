@@ -42,6 +42,11 @@ type SharedPlayerPrefs struct {
 	PreferredAudioLanguages    *string `json:"preferredAudioLanguages,omitempty"`
 	SkipFillerEpisodes         *bool   `json:"skipFillerEpisodes,omitempty"`
 	TimeZone                   *string `json:"timeZone,omitempty"`
+	// AutoTranslateSubtitles is the profile's automatic subtitle translation on/off (#101; nil =
+	// the server's default, on). The portal writes it here, the TV in tv.autoTranslateSubtitles:
+	// a change in either is the profile's choice, and reading copies it into the TV section, which
+	// is where the TV app reads it. The web has no copy of its own.
+	AutoTranslateSubtitles *bool `json:"autoTranslateSubtitles,omitempty"`
 }
 
 // The web section's own copies of the shared values (the web player's setting names).
@@ -53,7 +58,7 @@ const (
 
 func (s *SharedPlayerPrefs) isEmpty() bool {
 	return s == nil || (s.PreferredSubtitleLanguages == nil && s.PreferredAudioLanguages == nil &&
-		s.SkipFillerEpisodes == nil && s.TimeZone == nil)
+		s.SkipFillerEpisodes == nil && s.TimeZone == nil && s.AutoTranslateSubtitles == nil)
 }
 
 func (s *SharedPlayerPrefs) validate() error {
@@ -81,6 +86,7 @@ func tvShared(t *TVPlayerPrefs) SharedPlayerPrefs {
 		PreferredAudioLanguages:    t.PreferredAudioLanguages,
 		SkipFillerEpisodes:         t.SkipFillerEpisodes,
 		TimeZone:                   t.TimeZone,
+		AutoTranslateSubtitles:     t.AutoTranslateSubtitles,
 	}
 }
 
@@ -160,6 +166,9 @@ func (p *PlayerPrefs) resolveShared() {
 	if sh.TimeZone == nil {
 		sh.TimeZone = resolveCopy(tv.TimeZone, web.TimeZone, rankTimeZone)
 	}
+	if sh.AutoTranslateSubtitles == nil {
+		sh.AutoTranslateSubtitles = tv.AutoTranslateSubtitles // only the TV kept a copy
+	}
 	p.setShared(sh)
 }
 
@@ -224,6 +233,9 @@ func (p *PlayerPrefs) copySharedToTV() {
 	if sh.TimeZone != nil {
 		p.TV.TimeZone = sh.TimeZone
 	}
+	if sh.AutoTranslateSubtitles != nil {
+		p.TV.AutoTranslateSubtitles = sh.AutoTranslateSubtitles
+	}
 }
 
 // sharedPatch is what one PATCH sends for the shared values, from each section.
@@ -253,7 +265,21 @@ func (sp *sharedPatch) apply(p *PlayerPrefs, before SharedPlayerPrefs) {
 	sh.PreferredAudioLanguages = pick(before.PreferredAudioLanguages, sp.explicit.PreferredAudioLanguages, sp.tv.PreferredAudioLanguages, sp.web.PreferredAudioLanguages, sp.tvFirstCopy)
 	sh.SkipFillerEpisodes = pick(before.SkipFillerEpisodes, sp.explicit.SkipFillerEpisodes, sp.tv.SkipFillerEpisodes, sp.web.SkipFillerEpisodes, sp.tvFirstCopy)
 	sh.TimeZone = pick(before.TimeZone, sp.explicit.TimeZone, sp.tv.TimeZone, sp.web.TimeZone, sp.tvFirstZone)
+	// TV apps never send it in their first copy (tvHasSettingsBesidesTimeZone): a TV value always
+	// counts when it differs; `shared` wins in the same request.
+	sh.AutoTranslateSubtitles = pick(before.AutoTranslateSubtitles, sp.explicit.AutoTranslateSubtitles, sp.tv.AutoTranslateSubtitles, nil, false)
 	p.setShared(sh)
+	p.mirrorAutoTranslateToTV()
+}
+
+// mirrorAutoTranslateToTV keeps the stored TV copy of the translation choice equal to the shared
+// one (#101), so a TV section that has one never holds an older choice than the portal's.
+func (p *PlayerPrefs) mirrorAutoTranslateToTV() {
+	if p.TV == nil || p.TV.AutoTranslateSubtitles == nil || p.Shared == nil || p.Shared.AutoTranslateSubtitles == nil {
+		return
+	}
+	v := *p.Shared.AutoTranslateSubtitles
+	p.TV.AutoTranslateSubtitles = &v
 }
 
 // pick is one shared value after a patch.
@@ -277,6 +303,7 @@ func (p *PlayerPrefs) clearDeviceCopies() {
 		t.PreferredAudioLanguages = nil
 		t.SkipFillerEpisodes = nil
 		t.TimeZone = nil
+		t.AutoTranslateSubtitles = nil
 	}
 	if w := p.Web; w != nil {
 		w.VideoCore = withoutKeys(w.VideoCore, webSubtitleLanguagesKey, webAudioLanguagesKey)

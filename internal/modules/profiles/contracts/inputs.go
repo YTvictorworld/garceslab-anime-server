@@ -13,6 +13,10 @@ const (
 	MaxNameLength = 32
 	// MaxTokenTTL is the hard upper bound of a profile session (§3.2).
 	MaxTokenTTL = 24 * time.Hour
+	// RecentPinSession is how long, after a device entered a profile with its PIN, that device
+	// may change the profile's PIN without sending the old one (#101: the TV asks for the PIN to
+	// open the profile, then lets you change it).
+	RecentPinSession = 10 * time.Minute
 
 	// EnforceEnvVar turns on `401 PROFILE_REQUIRED` for user-data routes.
 	// Off by default until the local platform (M2) routes user data per profile.
@@ -33,6 +37,17 @@ type UpdateInput struct {
 	SortOrder     *int    `json:"sortOrder,omitempty"`
 	ScoreFormat   *string `json:"scoreFormat,omitempty"`
 	TitleLanguage *string `json:"titleLanguage,omitempty"`
+}
+
+// ChangePinInput is a profile's own PIN change (#101).
+type ChangePinInput struct {
+	// NewPin is the new PIN (4-6 digits); nil or "" removes it.
+	NewPin *string
+	// CurrentPin is the PIN the profile has now. A profile with a PIN needs it, unless ClientID
+	// entered the profile with the PIN less than RecentPinSession ago.
+	CurrentPin string
+	// ClientID is the device asking (its verified client id).
+	ClientID string
 }
 
 // PinLockedError carries when the lock ends. errors.Is(err, ErrPinLocked) is true.

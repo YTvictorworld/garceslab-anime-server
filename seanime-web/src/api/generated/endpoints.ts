@@ -2126,7 +2126,7 @@ export const API_ENDPOINTS = {
         /**
          *  @description
          *  Route updates a profile (name, avatar, color, order, score format, title language).
-         *  Any profile can edit any profile (no roles).
+         *  Only from a session of that profile (#101): another profile's answers 403 PROFILE_NOT_YOURS, none 403 PROFILE_REQUIRED.
          */
         UpdateProfile: {
             key: "PROFILES-update-profile",
@@ -2152,6 +2152,8 @@ export const API_ENDPOINTS = {
          *  @description
          *  Route sets, changes or removes (pin: null) a profile's PIN.
          *  Any change closes the profile's open sessions.
+         *  Only from a session of that profile (#101). If it has a PIN, send it as currentPin, unless this device entered the profile with the PIN less than 10 minutes ago (the TV's edit screen); a missing or old one answers 403 PROFILE_PIN_REQUIRED, a wrong one 403 PROFILE_WRONG_PIN (it counts towards the lock).
+         *  Removing another profile's PIN (pin: null) is still allowed, as before: it is how a forgotten PIN is reset until the admin panel takes it over. Setting or changing another profile's PIN answers 403 PROFILE_NOT_YOURS.
          */
         SetProfilePin: {
             key: "PROFILES-set-profile-pin",
@@ -2216,6 +2218,11 @@ export const API_ENDPOINTS = {
             methods: ["GET"],
             endpoint: "/api/v1/profiles/me/settings",
         },
+        /**
+         *  @description
+         *  Route updates the current profile's settings. Only the fields sent change; null resets a field to the global value.
+         *  Sections: library, anilist, torrentstream and debrid (#101: the streaming preferences), markWatchingOnStart, completedAction, player. Inside library, anilist, torrentstream and debrid only the keys sent change (null removes one); "section": null removes the whole section.
+         */
         PatchMyProfileSettings: {
             key: "PROFILES-DATA-patch-my-profile-settings",
             methods: ["PATCH"],

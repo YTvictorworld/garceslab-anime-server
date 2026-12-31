@@ -255,6 +255,29 @@ GET /api/v1/profiles -> OK
   ]
 }
 
+POST /api/v1/profiles/1/select -> OK
+Set-Cookie: Seanime-Profile=<token>; Path=/; HttpOnly; SameSite=Lax
+{
+  "data": {
+    "expiresAt": "\u003ctime\u003e",
+    "profile": {
+      "avatarId": "gl-lorelei-01",
+      "avatarUrl": "/profile-avatars/gl-lorelei-01.svg",
+      "color": "#ff8800",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 1,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Ana",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 0,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "profileToken": "\u003cvolatile\u003e"
+  }
+}
+
 PATCH /api/v1/profiles/1 -> OK
 {
   "data": {
@@ -263,6 +286,7 @@ PATCH /api/v1/profiles/1 -> OK
     "createdAt": "\u003ctime\u003e",
     "hasPin": false,
     "id": 1,
+    "lastUsedAt": "\u003ctime\u003e",
     "name": "Ana María",
     "scoreFormat": "POINT_100",
     "sortOrder": 5,
@@ -299,6 +323,7 @@ PATCH /api/v1/profiles/1 -> OK
     "createdAt": "\u003ctime\u003e",
     "hasPin": false,
     "id": 1,
+    "lastUsedAt": "\u003ctime\u003e",
     "name": "Ana María",
     "scoreFormat": "POINT_100",
     "sortOrder": 5,
@@ -307,9 +332,19 @@ PATCH /api/v1/profiles/1 -> OK
   }
 }
 
-PATCH /api/v1/profiles/999 -> Not Found
+PATCH /api/v1/profiles/1 -> Forbidden
 {
-  "error": "PROFILE_NOT_FOUND"
+  "error": "PROFILE_REQUIRED"
+}
+
+PATCH /api/v1/profiles/2 -> Forbidden
+{
+  "error": "PROFILE_NOT_YOURS"
+}
+
+PATCH /api/v1/profiles/999 -> Forbidden
+{
+  "error": "PROFILE_NOT_YOURS"
 }
 
 PATCH /api/v1/profiles/abc -> Not Found
@@ -912,14 +947,46 @@ PUT /api/v1/profiles/3/pin -> OK
   "data": true
 }
 
+PUT /api/v1/profiles/3/pin -> Forbidden
+{
+  "error": "PROFILE_REQUIRED"
+}
+
+PUT /api/v1/profiles/3/pin -> Forbidden
+{
+  "error": "PROFILE_NOT_YOURS"
+}
+
+POST /api/v1/profiles/3/select -> OK
+Set-Cookie: Seanime-Profile=<token>; Path=/; HttpOnly; SameSite=Lax
+{
+  "data": {
+    "expiresAt": "\u003ctime\u003e",
+    "profile": {
+      "avatarId": "gl-planets-01",
+      "avatarUrl": "/profile-avatars/gl-planets-01.svg",
+      "createdAt": "\u003ctime\u003e",
+      "hasPin": false,
+      "id": 3,
+      "lastUsedAt": "\u003ctime\u003e",
+      "name": "Carl",
+      "scoreFormat": "POINT_10_DECIMAL",
+      "sortOrder": 2,
+      "titleLanguage": "ROMAJI",
+      "updatedAt": "\u003ctime\u003e"
+    },
+    "profileToken": "\u003cvolatile\u003e"
+  }
+}
+
 PUT /api/v1/profiles/3/pin -> OK
 {
   "data": true
 }
 
-PUT /api/v1/profiles/999/pin -> Not Found
+PUT /api/v1/profiles/999/pin -> Forbidden
 {
-  "error": "PROFILE_NOT_FOUND"
+  "error": "PROFILE_REQUIRED"
 }
 
 POST /api/v1/profiles/3/select -> Forbidden
@@ -1209,14 +1276,14 @@ POST /api/v1/profiles/2/select -> Not Found
   "error": "PROFILE_NOT_FOUND"
 }
 
-PATCH /api/v1/profiles/2 -> Conflict
+PATCH /api/v1/profiles/2 -> Forbidden
 {
-  "error": "PROFILE_DELETED"
+  "error": "PROFILE_REQUIRED"
 }
 
-PUT /api/v1/profiles/2/pin -> Conflict
+PUT /api/v1/profiles/2/pin -> Forbidden
 {
-  "error": "PROFILE_DELETED"
+  "error": "PROFILE_REQUIRED"
 }
 
 GET /api/v1/profiles -> OK
@@ -1228,6 +1295,7 @@ GET /api/v1/profiles -> OK
       "createdAt": "\u003ctime\u003e",
       "hasPin": true,
       "id": 3,
+      "lastUsedAt": "\u003ctime\u003e",
       "name": "Carl",
       "scoreFormat": "POINT_10_DECIMAL",
       "sortOrder": 2,
@@ -1273,6 +1341,7 @@ GET /api/v1/profiles?deleted=true -> OK
       "createdAt": "\u003ctime\u003e",
       "hasPin": true,
       "id": 3,
+      "lastUsedAt": "\u003ctime\u003e",
       "name": "Carl",
       "scoreFormat": "POINT_10_DECIMAL",
       "sortOrder": 2,
@@ -1344,6 +1413,7 @@ GET /api/v1/profiles -> OK
       "createdAt": "\u003ctime\u003e",
       "hasPin": true,
       "id": 3,
+      "lastUsedAt": "\u003ctime\u003e",
       "name": "Carl",
       "scoreFormat": "POINT_10_DECIMAL",
       "sortOrder": 2,
@@ -1386,6 +1456,7 @@ GET /api/v1/profiles/audit -> OK
     },
     {
       "action": "pin_set",
+      "actorProfileId": 3,
       "createdAt": "\u003ctime\u003e",
       "id": 9,
       "targetName": "Carl",
@@ -1408,6 +1479,7 @@ GET /api/v1/profiles/audit -> OK
     },
     {
       "action": "update",
+      "actorProfileId": 1,
       "createdAt": "\u003ctime\u003e",
       "detail": "avatar, colour, order, score format, title language",
       "id": 6,
@@ -1416,6 +1488,7 @@ GET /api/v1/profiles/audit -> OK
     },
     {
       "action": "rename",
+      "actorProfileId": 1,
       "createdAt": "\u003ctime\u003e",
       "detail": "Ana → Ana María",
       "id": 5,
@@ -1473,6 +1546,7 @@ GET /api/v1/profiles/audit?limit=3 -> OK
     },
     {
       "action": "pin_set",
+      "actorProfileId": 3,
       "createdAt": "\u003ctime\u003e",
       "id": 9,
       "targetName": "Carl",

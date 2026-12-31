@@ -216,6 +216,7 @@ one, follow [modifications/README.md](modifications/README.md). The list below i
 - [2026-12 · A plugin can stop an episode progress update with an error from its hook (#192)](modifications/profiles/2026-12-progress-hook-errors-192.md)
 - [2026-12 · Subtitle and audio languages, skip filler and the time zone are shared by the TV and the web (#393)](modifications/profiles/2026-12-shared-player-prefs-393.md)
 - [2026-12 · A start whose viewing session ended says so, and a late replaced start keeps the newer start's options (#263)](modifications/profiles/2026-12-start-session-ended-message-263.md)
+- [2026-12 · Each profile keeps its own viewing preferences; viewers edit their own profile (#404)](modifications/profiles/2026-12-viewer-preferences-per-profile-404.md)
 - [2026-12 · Web seasons row, per-profile time zone, Upcoming like the TV, tag in the player, refresh on reconnect (#388)](modifications/profiles/2026-12-web-seasons-time-zone-388.md)
 - [2026-11 · Plugin list writes act for the profile of the playback (#26)](modifications/profiles/2026-11-plugin-list-writes-26.md)
 - [2026-11 · Profiles phase 2: up to three people watching at once](modifications/profiles/2026-11-profiles-phase-2.md)

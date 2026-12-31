@@ -3,7 +3,16 @@
 import { buildSeaQuery, useServerMutation, useServerQuery } from "@/api/client/requests"
 import { API_ENDPOINTS } from "@/api/generated/endpoints"
 import { PatchMyPlayerPrefs_Variables } from "@/api/generated/endpoint.types"
-import { Avatar, PlayerPrefs, Profile, ProfileAuditEntry, ProfileImportResult, ProfileSession, ViewerSessionsResponse } from "@/api/generated/types"
+import {
+    Avatar,
+    PlayerPrefs,
+    Profile,
+    ProfileAuditEntry,
+    ProfileImportResult,
+    ProfileSession,
+    ProfileSettingsResponse,
+    ViewerSessionsResponse,
+} from "@/api/generated/types"
 import { serverAuthTokenAtom } from "@/app/(main)/_atoms/server-status.atoms"
 import { useQueryClient } from "@tanstack/react-query"
 import { useAtomValue } from "jotai"
@@ -268,6 +277,27 @@ export function patchMyPlayerPrefsRequest(patch: PatchMyPlayerPrefs_Variables, p
         endpoint: API_ENDPOINTS.PROFILES_PLAYER.PatchMyPlayerPrefs.endpoint,
         method: "PATCH",
         data: patch,
+        password,
+    })
+}
+
+// #101: the tab's profile's own viewer preferences ("Preferences") and PIN ("My profile").
+
+export function patchMyProfileSettingsRequest(patch: Record<string, unknown>, password?: string) {
+    return buildSeaQuery<ProfileSettingsResponse>({
+        endpoint: PD.PatchMyProfileSettings.endpoint,
+        method: "PATCH",
+        data: patch,
+        password,
+    })
+}
+
+/** Changes the tab's own profile's PIN (the old one is sent when the profile has one). */
+export function setMyPinRequest(id: number, body: { pin: string | null, currentPin?: string }, password?: string) {
+    return buildSeaQuery<boolean>({
+        endpoint: P.SetProfilePin.endpoint.replace("{id}", String(id)),
+        method: "PUT",
+        data: body,
         password,
     })
 }

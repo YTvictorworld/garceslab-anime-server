@@ -338,7 +338,7 @@ func NewApp(configOpts *ConfigOptions, selfupdater *updater.SelfUpdater) *App {
 
 	// profiles-hook: open profiles.db and build the profiles module (fails startup if foreign
 	// keys are off; internal/host's hook, refactor step S-12)
-	profilesParts := openProfiles(configOpts.OpenProfiles, cfg, wsEventManager, logger)
+	profilesParts := openProfiles(configOpts.OpenProfiles, cfg, database, wsEventManager, logger)
 	var profilesService profiles.Service
 	if profilesParts != nil {
 		profilesService = profilesParts.Service

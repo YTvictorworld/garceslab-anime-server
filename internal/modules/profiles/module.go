@@ -11,6 +11,7 @@ package profiles
 
 import (
 	"context"
+	"seanime/internal/database/models"
 	"seanime/internal/events"
 	"seanime/internal/modules/profiles/application/avatars"
 	appsessions "seanime/internal/modules/profiles/application/sessions"
@@ -204,9 +205,18 @@ type Ports = webapi.Ports
 // ProfilesDBSchema is the module's versioned migrations in profiles.db (refactor step S-20).
 // internal/host runs it first, then the library's and the catalog's. others are the statements
 // of the library's and the catalog's tables in the file's old list (their ProfilesDBLegacyTables),
-// which its version 1 runs on a file made before S-20.
-func ProfilesDBSchema(others ProfilesDBOtherTables) sqlitex.ModuleSchema {
-	return sqlite.Schema(others)
+// which its version 1 runs on a file made before S-20. viewerDefaults returns the server's values
+// of the per-profile settings, which its version 3 copies into every profile once (#101; see
+// ViewerDefaults); nil copies nothing.
+func ProfilesDBSchema(others ProfilesDBOtherTables, viewerDefaults func() *settings.ProfileSettings) sqlitex.ModuleSchema {
+	return sqlite.Schema(others, viewerDefaults)
+}
+
+// ViewerDefaults are the server's values of every per-profile field, read from the global, debrid
+// and torrent streaming settings (nil ones are skipped): what a new profile starts with, and what
+// every existing profile got once when these settings became per profile (#101).
+func ViewerDefaults(global *models.Settings, debrid *models.DebridSettings, ts *models.TorrentstreamSettings) *settings.ProfileSettings {
+	return settings.ViewerDefaults(global, debrid, ts)
 }
 
 // ProfilesDBOtherTables are the other modules' statements in profiles.db's old list.

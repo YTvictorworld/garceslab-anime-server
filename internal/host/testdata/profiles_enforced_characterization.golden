@@ -1529,7 +1529,6 @@ GET /api/v1/profiles/me/settings -> OK
     },
     "markWatchingOnStart": false,
     "profile": {
-      "anilist": {},
       "completedAction": "CURRENT",
       "library": {
         "autoPlayNextEpisode": true,
@@ -2246,7 +2245,6 @@ GET /api/v1/profiles/1/export -> OK
       "titleLanguage": "ROMAJI"
     },
     "settings": {
-      "anilist": {},
       "completedAction": "CURRENT",
       "library": {
         "autoPlayNextEpisode": true,

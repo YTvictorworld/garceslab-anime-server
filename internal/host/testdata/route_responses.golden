@@ -274,7 +274,7 @@ GET /api/v1/playlists -> 200 application/json {data:[]}
 GET /api/v1/profiles -> 200 application/json {data:[]}
 POST /api/v1/profiles -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/profiles/:id -> 404 application/json {error="PROFILE_NOT_FOUND"}
-PATCH /api/v1/profiles/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+PATCH /api/v1/profiles/:id -> 403 application/json {error="PROFILE_REQUIRED"}
 GET /api/v1/profiles/:id/export -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/anilist -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/json -> 404 application/json {error="PROFILE_NOT_FOUND"}
@@ -1496,7 +1496,7 @@ GET /api/v1/playlists -> 200 application/json {data:[]}
 GET /api/v1/profiles -> 200 application/json {data:[]}
 POST /api/v1/profiles -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/profiles/:id -> 404 application/json {error="PROFILE_NOT_FOUND"}
-PATCH /api/v1/profiles/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+PATCH /api/v1/profiles/:id -> 403 application/json {error="PROFILE_REQUIRED"}
 GET /api/v1/profiles/:id/export -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/anilist -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/json -> 404 application/json {error="PROFILE_NOT_FOUND"}
@@ -1845,7 +1845,7 @@ GET /api/v1/playlists -> 200 application/json {data:[]}
 GET /api/v1/profiles -> 200 application/json {data:[]}
 POST /api/v1/profiles -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/profiles/:id -> 404 application/json {error="PROFILE_NOT_FOUND"}
-PATCH /api/v1/profiles/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+PATCH /api/v1/profiles/:id -> 403 application/json {error="PROFILE_REQUIRED"}
 GET /api/v1/profiles/:id/export -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/anilist -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/json -> 404 application/json {error="PROFILE_NOT_FOUND"}
@@ -2095,7 +2095,7 @@ PATCH /api/v1/playlist -> 400 application/json {error="code=400, message=unexpec
 POST /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/profiles -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/profiles/:id -> 404 application/json {error="PROFILE_NOT_FOUND"}
-PATCH /api/v1/profiles/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+PATCH /api/v1/profiles/:id -> 403 application/json {error="PROFILE_REQUIRED"}
 POST /api/v1/profiles/:id/import/anilist -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/json -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/server-account -> 404 application/json {error="PROFILE_NOT_FOUND"}
@@ -4488,7 +4488,7 @@ PATCH /api/v1/playlist -> 400 application/json {error="code=400, message=unexpec
 POST /api/v1/playlist -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 POST /api/v1/profiles -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/profiles/:id -> 404 application/json {error="PROFILE_NOT_FOUND"}
-PATCH /api/v1/profiles/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+PATCH /api/v1/profiles/:id -> 403 application/json {error="PROFILE_REQUIRED"}
 POST /api/v1/profiles/:id/import/anilist -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/json -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/server-account -> 404 application/json {error="PROFILE_NOT_FOUND"}
@@ -4820,7 +4820,7 @@ GET /api/v1/playlists -> 200 application/json {data:[]}
 GET /api/v1/profiles -> 200 application/json {data:[]}
 POST /api/v1/profiles -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/profiles/:id -> 404 application/json {error="PROFILE_NOT_FOUND"}
-PATCH /api/v1/profiles/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+PATCH /api/v1/profiles/:id -> 403 application/json {error="PROFILE_REQUIRED"}
 GET /api/v1/profiles/:id/export -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/anilist -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/json -> 404 application/json {error="PROFILE_NOT_FOUND"}
@@ -5185,7 +5185,7 @@ GET /api/v1/playlists -> 200 application/json {data:[]}
 GET /api/v1/profiles -> 200 application/json {data:[]}
 POST /api/v1/profiles -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/profiles/:id -> 404 application/json {error="PROFILE_NOT_FOUND"}
-PATCH /api/v1/profiles/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+PATCH /api/v1/profiles/:id -> 403 application/json {error="PROFILE_REQUIRED"}
 GET /api/v1/profiles/:id/export -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/anilist -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/json -> 404 application/json {error="PROFILE_NOT_FOUND"}
@@ -5534,7 +5534,7 @@ GET /api/v1/playlists -> 200 application/json {data:[]}
 GET /api/v1/profiles -> 200 application/json {data:[]}
 POST /api/v1/profiles -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
 DELETE /api/v1/profiles/:id -> 404 application/json {error="PROFILE_NOT_FOUND"}
-PATCH /api/v1/profiles/:id -> 400 application/json {error="code=400, message=unexpected EOF, internal=unexpected EOF"}
+PATCH /api/v1/profiles/:id -> 403 application/json {error="PROFILE_REQUIRED"}
 GET /api/v1/profiles/:id/export -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/anilist -> 404 application/json {error="PROFILE_NOT_FOUND"}
 POST /api/v1/profiles/:id/import/json -> 404 application/json {error="PROFILE_NOT_FOUND"}

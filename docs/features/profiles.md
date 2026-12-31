@@ -1,5 +1,5 @@
 # Profiles
-<!-- summary: "Who's watching?", avatars, PINs, per-profile data and player preferences, AniList import and JSON export, Recent changes -->
+<!-- summary: "Who's watching?", avatars, PINs, your own profile and viewing preferences, per-profile data and player preferences, AniList import and JSON export, Recent changes -->
 
 Garceslab Anime replaces Seanime's single AniList account with **local profiles**, like a
 streaming service: everyone in the house picks their own profile on launch, and each profile
@@ -17,9 +17,11 @@ keeps its own data on your server. No profile needs an AniList account.
   without a profile.
 - A server without profiles starts with **Create your profile**: a name, an avatar, an
   optional PIN and an optional AniList import.
-- Profiles can be created, renamed, given another avatar or colour, re-PINned and deleted on
-  the web (**Settings → Profiles**) and on the TV ("Who's watching?" → *Edit*). Deleted
-  profiles go to a **trash** and can be restored for 30 days.
+- Profiles can be created and deleted on the web (**Settings → Profiles**) and on the TV
+  ("Who's watching?" → *Edit*). A profile's name, avatar, colour and PIN are changed **only from
+  that profile** (#101): on the web in **Settings → My profile**, on the TV after opening the
+  profile (with its PIN) from *Edit*. Deleted profiles go to a **trash** and can be restored for
+  30 days.
 - Clients send the profile's session token with every request (`X-Seanime-Profile`, or
   `?profile=` on the websocket). Sessions last at most 24 hours and end when the PIN changes
   or the profile is deleted.
@@ -38,8 +40,84 @@ licence. There are no uploads.
 
 A PIN (4 to 6 digits) is optional. After five wrong tries the profile is locked for five
 minutes. A PIN stops someone entering your profile by mistake; it is **not** a security
-barrier (anyone who can use the server can remove it from Settings → Profiles, and that shows
-in Recent changes). The server password protects the server.
+barrier. The server password protects the server.
+
+### Your own profile (#101)
+
+`PATCH /api/v1/profiles/:id` (name, avatar, colour...) and `PUT /api/v1/profiles/:id/pin` only
+work from a session of profile `:id`. From another profile's session they answer
+`403 PROFILE_NOT_YOURS`; without a profile, `403 PROFILE_REQUIRED`.
+
+Changing or removing the PIN of a profile that has one needs the current PIN, sent as
+`currentPin` (`{"pin": "5678", "currentPin": "1234"}`; `"pin": null` removes it), or a session the
+same device opened **with the PIN less than ten minutes ago**: that is the TV's flow, which asks
+for the PIN to open the profile in *Edit* and then lets you change it. Without either the answer
+is `403 PROFILE_PIN_REQUIRED`; a wrong `currentPin` is `403 PROFILE_WRONG_PIN` and counts towards
+the lock. The web always asks for the current PIN (**Settings → My profile → PIN**). Setting the
+first PIN of a profile needs nothing else. The "recent PIN session" is kept in memory only: after
+a restart the current PIN is asked again.
+
+**A forgotten PIN.** It is reset by the server's owner. Until the admin panel (#101, part 2) takes
+it over, removing another profile's PIN stays possible as before (`PUT /pin` with `"pin": null`
+from any session, or none): on the web it is **Settings → Profiles → Reset PIN**, confirmed with
+the profile's name, and it shows in Recent changes. Setting or changing another profile's PIN is
+refused.
+
+Creating and deleting profiles doesn't change: the TV and the web can still add and delete
+profiles (the owner decided so until accounts exist).
+
+## Your viewing preferences (#101)
+
+The settings that say **how you watch** belong to each profile. Before #101 some of them were
+server settings, so one person's choice changed everybody's. Now each profile has its own:
+
+| Where in the web | Setting | Stored as (`PATCH /api/v1/profiles/me/settings`) |
+|---|---|---|
+| Episodes | Update progress, play the next episode, continue where you left off | `library.autoUpdateProgress`, `library.autoPlayNextEpisode`, `library.enableWatchContinuity` |
+| Anime display | Spoilers (blur thumbnails, hide titles and descriptions) | the profile's theme (already per profile) |
+| Anime display | Don't play trailers on anime cards | `library.disableAnimeCardTrailers` |
+| Anime display | Audience score, adult content | `anilist.hideAudienceScore`, `anilist.enableAdultContent`, `anilist.blurAdultContent` |
+| Streaming | Show whether episodes are available | `library.showTorrentAvailability` |
+| Streaming | Debrid: choose the release automatically, preferred resolution, show in my library | `debrid.streamAutoSelect`, `debrid.streamPreferredResolution`, `debrid.includeDebridStreamInLibrary` |
+| Streaming | Torrent: choose the release automatically, preferred resolution, show in my library | `torrentstream.autoSelect`, `torrentstream.preferredResolution`, `torrentstream.includeInLibrary` |
+| Subtitles | Translate subtitles automatically | `shared.autoTranslateSubtitles` in the player preferences (see below) |
+
+The preferred resolution is `""` (the highest), `480`, `720`, `1080` or `2160` (with or without
+`p`); anything else is refused (400). Which debrid service, its key, whether torrent or debrid
+streaming is on and the torrent client stay server settings.
+
+- **Writing.** The web's **Settings → Preferences** saves through `PATCH /profiles/me/settings`.
+  Inside `library`, `anilist`, `torrentstream` and `debrid` only the keys sent change (`null`
+  removes one: the server's value applies again); `"debrid": null` removes the whole section.
+  Unknown keys are refused (400). Before #101 a section sent replaced the whole stored section.
+- **Reading.** `/status` gives each profile its own values in the same fields as before
+  (`settings.library.*`, `debridSettings.*`, `torrentstreamSettings.*`), so the TV app reads them
+  without a change. So do `GET /settings`, `GET /debrid/settings` and `GET /torrentstream/settings`.
+- **Where they are used.** A debrid or torrent stream start looks for the resolution of the
+  profile it is for, and so does "prepare the next episode" in the background (and the release it
+  prepared is only used while the profile's resolution is the same). The library shows the
+  streaming entries and the availability by the profile's choices.
+- **The server's values** are the defaults: a new profile starts with a copy of them, and every
+  profile that existed got a copy of them **once**, when the server was updated (profiles.db
+  migration `profiles` 3; a value the profile already had was kept). Later changes of the
+  server's values don't reach existing profiles.
+- **The old global routes keep working** for now (they move to the admin panel in #101 part 2).
+  `PATCH /settings`, `PATCH /settings/path`, `PATCH /debrid/settings` and
+  `PATCH /torrentstream/settings` save the viewing preferences in them to the request's
+  profile and keep the server's values. **Without a profile** they may not change them at all:
+  `403 PROFILE_REQUIRED` (a viewer never writes the server's values); the other settings save as
+  before.
+- Saves of one profile's settings never get lost when two arrive at the same time (the portal
+  and a TV, or a player preference and a setting): they are written one after the other.
+
+<img src="../images/web-settings-preferences.webp" alt="Settings → Preferences: your own episodes, anime display, streaming and subtitle preferences" width="800"/>
+
+Code: `internal/modules/profiles/contracts/settings/settings.go` (the fields and their rules),
+`internal/modules/profiles/infrastructure/settings/settings.go` and `bodies.go` (effective values
+and the global routes), `internal/modules/profiles/infrastructure/sqlite/schema.go` (the copy),
+`internal/core/profiles.go` (`EffectiveDebrid`, `EffectiveTorrentstream`); the web in
+`seanime-web/src/app/(main)/_features/profiles/profile-preferences*.ts(x)` and
+`my-profile-settings.tsx`.
 
 ## What belongs to a profile
 
@@ -59,7 +137,8 @@ in Recent changes). The server password protects the server.
 
 Four player settings are kept **once per profile** and apply on the TV and the web: change the
 subtitle language on the TV and the web player uses it too (#393). Everything else (subtitle
-size and style, volume, speed, quality...) stays per device.
+size and style, volume, speed, quality...) stays per device. A fifth, automatic subtitle
+translation on/off (`autoTranslateSubtitles`), joined them in #101: see below.
 
 They are the `shared` section of `GET/PATCH /api/v1/profiles/me/player-prefs`. Every field is
 optional (missing = not saved yet: the device keeps its own value or default). A profile with
@@ -86,6 +165,15 @@ has the section:
 | `preferredAudioLanguages` | string, up to 200 characters | Audio languages in order of preference, comma-separated |
 | `skipFillerEpisodes` | boolean | "Next episode" jumps over filler and recap episodes ([Episode tags](episode-tags.md)) |
 | `timeZone` | string | IANA name (`America/Santo_Domingo`), or `""` for Automatic (the device's own zone); the server only checks the shape |
+| `autoTranslateSubtitles` | boolean | Translate subtitles automatically when a file has none in Spanish (#101; missing = the server's default, on) |
+
+**Automatic translation (#101).** The portal writes `shared.autoTranslateSubtitles`; the TV keeps
+writing and reading `tv.autoTranslateSubtitles`. A change in either is the profile's choice: a TV
+value that differs from the shared one replaces it, `shared` wins in the same request, the stored
+TV copy (when there is one) follows the portal's, and reading copies the shared value into the TV
+section. A profile saved before only has the TV's copy, which becomes the shared value. It isn't
+part of an older TV app's first copy (TV apps don't send it in their snapshot), and
+`"shared": null` clears it too. The subtitle translation reads the shared value.
 
 The names are the TV's. In the web player they are the video core's `preferredSubtitleLanguage`
 and `preferredAudioLanguage`, the media core's `skipFillerEpisodes` and the Time zone setting.
@@ -242,7 +330,7 @@ imported into or exported which profile, and who changed a PIN, with the time
 (`profile_audit` table, `GET /api/v1/profiles/audit`). The same page has **Now watching**
 (see [phase2-direct-play.md](phase2-direct-play.md)).
 
-<img src="../images/web-settings-profiles.webp" alt="Settings → Profiles with Recent changes" width="800"/>
+<img src="../images/web-settings-profiles.webp" alt="Settings → Profiles: Edit and PIN only on your own profile, Reset PIN on the others, and Recent changes" width="800"/>
 
 ## Where it lives in the code
 

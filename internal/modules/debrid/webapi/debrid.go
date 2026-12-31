@@ -11,6 +11,8 @@ import (
 	debrid "seanime/internal/modules/debrid/contracts"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	playback "seanime/internal/modules/playback/contracts"
+	profiles "seanime/internal/modules/profiles/contracts"
+	profilesettings "seanime/internal/modules/profiles/contracts/settings"
 	"seanime/internal/shared/httpx"
 	"seanime/internal/shared/logging"
 	"strings"
@@ -37,7 +39,8 @@ func (h *Handler) HandleGetDebridSettings(c echo.Context) error {
 		return httpx.Error(c, errors.New("debrid settings not found"))
 	}
 
-	return httpx.Data(c, debridSettings.ForClient())
+	// #101: the streaming preferences are the profile's.
+	return httpx.Data(c, h.App.EffectiveDebrid(c.Request().Context(), debridSettings.ForClient()))
 }
 
 // HandleSaveDebridSettings
@@ -60,6 +63,19 @@ func (h *Handler) HandleSaveDebridSettings(c echo.Context) error {
 		return httpx.Error(c, logging.RedactServiceError(err))
 	}
 
+	// #101: the streaming preferences go to the request's profile; the global values stay.
+	ctx := c.Request().Context()
+	prev, _ := h.App.Database().GetDebridSettings()
+	if err := h.App.SaveProfileDebridFromBody(ctx, prev, &b.Settings); err != nil {
+		switch {
+		case errors.Is(err, profiles.ErrProfileRequired):
+			return httpx.StatusError(c, http.StatusForbidden, err)
+		case errors.Is(err, profilesettings.ErrInvalidSetting):
+			return httpx.StatusError(c, http.StatusBadRequest, err)
+		}
+		return httpx.Error(c, err)
+	}
+
 	// An empty key keeps the stored one (#277); read, merge and write happen under one lock.
 	settings, err := h.App.Database().SaveDebridSettingsKeepingKey(&b.Settings)
 	if err != nil {
@@ -68,7 +84,7 @@ func (h *Handler) HandleSaveDebridSettings(c echo.Context) error {
 
 	h.App.InitOrRefreshDebridSettings()
 
-	return httpx.Data(c, settings.ForClient())
+	return httpx.Data(c, h.App.EffectiveDebrid(ctx, settings.ForClient()))
 }
 
 // HandleGetDummyDebridSettings

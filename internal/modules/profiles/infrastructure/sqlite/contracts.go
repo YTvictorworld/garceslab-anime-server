@@ -12,16 +12,18 @@ type (
 	UpdateInput       = profiles.UpdateInput
 	ProfileSession    = profiles.ProfileSession
 	PinLockedError    = profiles.PinLockedError
+	ChangePinInput    = profiles.ChangePinInput
 )
 
 const (
-	TrashRetention  = profiles.TrashRetention
-	PinLockDuration = profiles.PinLockDuration
-	MaxPinFailures  = profiles.MaxPinFailures
-	MaxNameLength   = profiles.MaxNameLength
-	MaxTokenTTL     = profiles.MaxTokenTTL
-	MaxLanes        = profiles.MaxLanes
-	MaxAuditDetail  = profiles.MaxAuditDetail
+	TrashRetention   = profiles.TrashRetention
+	PinLockDuration  = profiles.PinLockDuration
+	MaxPinFailures   = profiles.MaxPinFailures
+	MaxNameLength    = profiles.MaxNameLength
+	MaxTokenTTL      = profiles.MaxTokenTTL
+	RecentPinSession = profiles.RecentPinSession
+	MaxLanes         = profiles.MaxLanes
+	MaxAuditDetail   = profiles.MaxAuditDetail
 
 	AuditCreate    = profiles.AuditCreate
 	AuditUpdate    = profiles.AuditUpdate

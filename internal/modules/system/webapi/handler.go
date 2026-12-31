@@ -60,6 +60,10 @@ type App interface {
 	HasProfilesRuntime() bool
 	ProfileUser(p *profiles.Profile) *user.User
 	EffectiveSettings(ctx context.Context, global *models.Settings) *models.Settings
+	// EffectiveDebrid and EffectiveTorrentstream return the settings with the streaming
+	// preferences of the profile in ctx (#101).
+	EffectiveDebrid(ctx context.Context, global *models.DebridSettings) *models.DebridSettings
+	EffectiveTorrentstream(ctx context.Context, global *models.TorrentstreamSettings) *models.TorrentstreamSettings
 	ViewerSessions() sessions.Registry
 }
 

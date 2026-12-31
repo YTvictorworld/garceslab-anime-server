@@ -47,6 +47,10 @@ each owner reproduces that exactly, so an existing file only gains the `schema_v
     at its last version (and rebuilds `profile_audit` on a file from before phase 4, as before);
     on a new file it creates its tables and fills in `profiles_schema_version` with the old
     versions, so an older build opens the file as one of its own. That table stays, frozen.
+    Its version 2 drops the retired per-profile translation choices; version 3 (#101) copies the
+    server's viewing preferences (read from seanime.db's settings, debrid and torrent streaming
+    settings, so seanime.db is opened first) into every profile once, keeping the values a
+    profile already had (see [Profiles](../features/profiles.md#your-viewing-preferences-101)).
   - `library` and `catalog` (`infrastructure/sqlite/schema.go` of each): on a file made before
     S-20 all their tables already exist, so version 1 is recorded without running
     (`ModuleSchema.AdoptTables`); on a new file it creates them.

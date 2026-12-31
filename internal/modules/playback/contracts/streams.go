@@ -39,6 +39,9 @@ type Streams interface {
 	// SetTrackPreference sets where a start reads the requesting profile's TV player languages
 	// for the subtitle-aware auto-select (profiles-hook).
 	SetTrackPreference(f TrackPreferenceFunc)
+	// SetStreamResolution sets where a start (and a release chosen ahead) reads the preferred
+	// stream resolution of the profile in its context (#101; profiles-hook).
+	SetStreamResolution(f StreamResolutionFunc)
 }
 
 // DebridTorrents is the rest of the debrid client: the active provider, the torrents on the
@@ -64,6 +67,10 @@ type DebridClient interface {
 // (comma-separated subtitle and audio languages, ignored subtitle labels); ok is false when the
 // profile has none.
 type TrackPreferenceFunc func(ctx context.Context) (subtitles, audio, ignored string, ok bool)
+
+// StreamResolutionFunc returns the preferred stream resolution of the profile in ctx ("" = the
+// highest); ok is false when there is no profile or it has none (the server's value applies).
+type StreamResolutionFunc func(ctx context.Context) (resolution string, ok bool)
 
 // ErrDownloadAlreadyActive is DownloadTorrent's error for an item already downloading.
 var ErrDownloadAlreadyActive = errors.New("debrid: download already active")

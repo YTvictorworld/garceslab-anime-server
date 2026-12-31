@@ -10,8 +10,10 @@ import (
 	"strings"
 )
 
-// CurrentVersion is profile_settings.version.
-const CurrentVersion = 1
+// CurrentVersion is profile_settings.version. Version 2 (#101) added the viewer settings that
+// were global before (trailers, availability, the streaming preferences), copied once from the
+// global values into every profile (the profiles schema's migration 3).
+const CurrentVersion = 2
 
 // MaxPlayerPrefsBytes caps the free-form player preferences.
 const MaxPlayerPrefsBytes = 16 << 10
@@ -24,6 +26,25 @@ type ProfileLibraryOverrides struct {
 	AutoPlayNextEpisode   *bool   `json:"autoPlayNextEpisode,omitempty"`
 	EnableWatchContinuity *bool   `json:"enableWatchContinuity,omitempty"`
 	DefaultPlaybackSource *string `json:"defaultPlaybackSource,omitempty"`
+	// #101: viewer settings that were global.
+	DisableAnimeCardTrailers *bool `json:"disableAnimeCardTrailers,omitempty"`
+	ShowTorrentAvailability  *bool `json:"showTorrentAvailability,omitempty"`
+}
+
+// ProfileTorrentstreamOverrides are the torrent streaming preferences of a profile (#101; nil =
+// the server's value). The torrent client itself stays a server setting.
+type ProfileTorrentstreamOverrides struct {
+	AutoSelect          *bool   `json:"autoSelect,omitempty"`
+	PreferredResolution *string `json:"preferredResolution,omitempty"`
+	IncludeInLibrary    *bool   `json:"includeInLibrary,omitempty"`
+}
+
+// ProfileDebridOverrides are the debrid streaming preferences of a profile (#101; nil = the
+// server's value). The service, its key and whether it is on stay server settings.
+type ProfileDebridOverrides struct {
+	StreamAutoSelect             *bool   `json:"streamAutoSelect,omitempty"`
+	StreamPreferredResolution    *string `json:"streamPreferredResolution,omitempty"`
+	IncludeDebridStreamInLibrary *bool   `json:"includeDebridStreamInLibrary,omitempty"`
 }
 
 // Anilist overrides (display preferences; AniList itself is anonymous).
@@ -37,6 +58,9 @@ type ProfileAnilistOverrides struct {
 type ProfileSettings struct {
 	Library *ProfileLibraryOverrides `json:"library,omitempty"`
 	Anilist *ProfileAnilistOverrides `json:"anilist,omitempty"`
+	// Torrentstream and Debrid are the streaming preferences (#101).
+	Torrentstream *ProfileTorrentstreamOverrides `json:"torrentstream,omitempty"`
+	Debrid        *ProfileDebridOverrides        `json:"debrid,omitempty"`
 	// MarkWatchingOnStart replaces the auto-watching plugin (default on).
 	MarkWatchingOnStart *bool `json:"markWatchingOnStart,omitempty"`
 	// CompletedAction is the status for a COMPLETED anime when playback starts:
@@ -53,10 +77,36 @@ func ProfileFields() []string {
 		"library.autoPlayNextEpisode",
 		"library.enableWatchContinuity",
 		"library.defaultPlaybackSource",
+		"library.disableAnimeCardTrailers",
+		"library.showTorrentAvailability",
 		"anilist.hideAudienceScore",
 		"anilist.enableAdultContent",
 		"anilist.blurAdultContent",
+		"torrentstream.autoSelect",
+		"torrentstream.preferredResolution",
+		"torrentstream.includeInLibrary",
+		"debrid.streamAutoSelect",
+		"debrid.streamPreferredResolution",
+		"debrid.includeDebridStreamInLibrary",
 	}
+}
+
+// StreamResolutions are the preferred stream resolutions a profile can choose ("" = the highest).
+// The web sends the number, the TV and older builds the number with "p".
+func StreamResolutions() []string {
+	return []string{"", "480", "720", "1080", "2160", "480p", "720p", "1080p", "2160p"}
+}
+
+func checkResolution(name string, v *string) error {
+	if v == nil {
+		return nil
+	}
+	for _, r := range StreamResolutions() {
+		if *v == r {
+			return nil
+		}
+	}
+	return fmt.Errorf("%w: %s must be one of 480, 720, 1080, 2160 or empty (the highest)", ErrInvalidSetting, name)
 }
 
 // IsProfileField reports whether a settings path is stored per profile.
@@ -113,6 +163,16 @@ func (s *ProfileSettings) Validate() error {
 	if s.Library != nil && s.Library.DefaultPlaybackSource != nil && len(*s.Library.DefaultPlaybackSource) > 200 {
 		return fmt.Errorf("%w: defaultPlaybackSource is too long", ErrInvalidSetting)
 	}
+	if t := s.Torrentstream; t != nil {
+		if err := checkResolution("torrentstream.preferredResolution", t.PreferredResolution); err != nil {
+			return err
+		}
+	}
+	if d := s.Debrid; d != nil {
+		if err := checkResolution("debrid.streamPreferredResolution", d.StreamPreferredResolution); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -120,9 +180,13 @@ func (s *ProfileSettings) Validate() error {
 func (s *ProfileSettings) SetPath(path string, value any) error {
 	b, isBool := value.(bool)
 	str, isStr := value.(string)
-	switch strings.ToLower(strings.TrimSpace(path)) {
+	key := strings.ToLower(strings.TrimSpace(path))
+	switch key {
 	case "library.autoupdateprogress", "library.autoplaynextepisode", "library.enablewatchcontinuity",
-		"anilist.hideaudiencescore", "anilist.enableadultcontent", "anilist.bluradultcontent":
+		"library.disableanimecardtrailers", "library.showtorrentavailability",
+		"anilist.hideaudiencescore", "anilist.enableadultcontent", "anilist.bluradultcontent",
+		"torrentstream.autoselect", "torrentstream.includeinlibrary",
+		"debrid.streamautoselect", "debrid.includedebridstreaminlibrary":
 		if !isBool {
 			return fmt.Errorf("%w: %s must be a boolean", ErrInvalidSetting, path)
 		}
@@ -130,16 +194,35 @@ func (s *ProfileSettings) SetPath(path string, value any) error {
 		if !isStr {
 			return fmt.Errorf("%w: %s must be a string", ErrInvalidSetting, path)
 		}
+	case "torrentstream.preferredresolution", "debrid.streampreferredresolution":
+		if !isStr {
+			return fmt.Errorf("%w: %s must be a string", ErrInvalidSetting, path)
+		}
+		if err := checkResolution(path, &str); err != nil {
+			return err
+		}
 	default:
 		return fmt.Errorf("%w: %s is not a profile setting", ErrInvalidSetting, path)
 	}
-	if s.Library == nil {
-		s.Library = &ProfileLibraryOverrides{}
+	switch strings.SplitN(key, ".", 2)[0] {
+	case "library":
+		if s.Library == nil {
+			s.Library = &ProfileLibraryOverrides{}
+		}
+	case "anilist":
+		if s.Anilist == nil {
+			s.Anilist = &ProfileAnilistOverrides{}
+		}
+	case "torrentstream":
+		if s.Torrentstream == nil {
+			s.Torrentstream = &ProfileTorrentstreamOverrides{}
+		}
+	case "debrid":
+		if s.Debrid == nil {
+			s.Debrid = &ProfileDebridOverrides{}
+		}
 	}
-	if s.Anilist == nil {
-		s.Anilist = &ProfileAnilistOverrides{}
-	}
-	switch strings.ToLower(strings.TrimSpace(path)) {
+	switch key {
 	case "library.autoupdateprogress":
 		s.Library.AutoUpdateProgress = &b
 	case "library.autoplaynextepisode":
@@ -148,14 +231,88 @@ func (s *ProfileSettings) SetPath(path string, value any) error {
 		s.Library.EnableWatchContinuity = &b
 	case "library.defaultplaybacksource":
 		s.Library.DefaultPlaybackSource = &str
+	case "library.disableanimecardtrailers":
+		s.Library.DisableAnimeCardTrailers = &b
+	case "library.showtorrentavailability":
+		s.Library.ShowTorrentAvailability = &b
 	case "anilist.hideaudiencescore":
 		s.Anilist.HideAudienceScore = &b
 	case "anilist.enableadultcontent":
 		s.Anilist.EnableAdultContent = &b
 	case "anilist.bluradultcontent":
 		s.Anilist.BlurAdultContent = &b
+	case "torrentstream.autoselect":
+		s.Torrentstream.AutoSelect = &b
+	case "torrentstream.preferredresolution":
+		s.Torrentstream.PreferredResolution = &str
+	case "torrentstream.includeinlibrary":
+		s.Torrentstream.IncludeInLibrary = &b
+	case "debrid.streamautoselect":
+		s.Debrid.StreamAutoSelect = &b
+	case "debrid.streampreferredresolution":
+		s.Debrid.StreamPreferredResolution = &str
+	case "debrid.includedebridstreaminlibrary":
+		s.Debrid.IncludeDebridStreamInLibrary = &b
 	}
 	return nil
+}
+
+// WithDefaults returns a copy of s where every per-profile field s doesn't have takes the value
+// of defaults (the profile's own values win). It is how a new profile, and every profile once
+// when the viewer settings became per profile (#101), gets the server's values.
+func (s *ProfileSettings) WithDefaults(defaults *ProfileSettings) *ProfileSettings {
+	ret := s.Clone()
+	if defaults == nil {
+		return ret
+	}
+	d := defaults.Clone()
+	if d.Library != nil {
+		if ret.Library == nil {
+			ret.Library = &ProfileLibraryOverrides{}
+		}
+		l, dl := ret.Library, d.Library
+		fill(&l.AutoUpdateProgress, dl.AutoUpdateProgress)
+		fill(&l.AutoPlayNextEpisode, dl.AutoPlayNextEpisode)
+		fill(&l.EnableWatchContinuity, dl.EnableWatchContinuity)
+		fill(&l.DefaultPlaybackSource, dl.DefaultPlaybackSource)
+		fill(&l.DisableAnimeCardTrailers, dl.DisableAnimeCardTrailers)
+		fill(&l.ShowTorrentAvailability, dl.ShowTorrentAvailability)
+	}
+	if d.Anilist != nil {
+		if ret.Anilist == nil {
+			ret.Anilist = &ProfileAnilistOverrides{}
+		}
+		a, da := ret.Anilist, d.Anilist
+		fill(&a.HideAudienceScore, da.HideAudienceScore)
+		fill(&a.EnableAdultContent, da.EnableAdultContent)
+		fill(&a.BlurAdultContent, da.BlurAdultContent)
+	}
+	if d.Torrentstream != nil {
+		if ret.Torrentstream == nil {
+			ret.Torrentstream = &ProfileTorrentstreamOverrides{}
+		}
+		t, dt := ret.Torrentstream, d.Torrentstream
+		fill(&t.AutoSelect, dt.AutoSelect)
+		fill(&t.PreferredResolution, dt.PreferredResolution)
+		fill(&t.IncludeInLibrary, dt.IncludeInLibrary)
+	}
+	if d.Debrid != nil {
+		if ret.Debrid == nil {
+			ret.Debrid = &ProfileDebridOverrides{}
+		}
+		x, dx := ret.Debrid, d.Debrid
+		fill(&x.StreamAutoSelect, dx.StreamAutoSelect)
+		fill(&x.StreamPreferredResolution, dx.StreamPreferredResolution)
+		fill(&x.IncludeDebridStreamInLibrary, dx.IncludeDebridStreamInLibrary)
+	}
+	return ret
+}
+
+func fill[T any](dst **T, v *T) {
+	if *dst == nil && v != nil {
+		c := *v
+		*dst = &c
+	}
 }
 
 // Clone returns a deep copy (an empty value for nil).

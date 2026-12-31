@@ -23,8 +23,17 @@ func (h *Handler) fillProfilesStatus(c echo.Context, status *Status) {
 	}
 	// The server's AniList account is never exposed: the user is the profile.
 	status.User = h.App.ProfileUser(status.CurrentProfile)
+	ctx := c.Request().Context()
 	if status.Settings != nil {
-		status.Settings = h.App.EffectiveSettings(c.Request().Context(), status.Settings)
+		status.Settings = h.App.EffectiveSettings(ctx, status.Settings)
+	}
+	// #101: the streaming preferences (auto-select, preferred resolution, include in the library)
+	// are the profile's; the TV reads them here, in the same fields as before.
+	if status.DebridSettings != nil {
+		status.DebridSettings = h.App.EffectiveDebrid(ctx, status.DebridSettings)
+	}
+	if status.TorrentstreamSettings != nil {
+		status.TorrentstreamSettings = h.App.EffectiveTorrentstream(ctx, status.TorrentstreamSettings)
 	}
 	if t, ok := h.Profiles.ProfileTheme(c); ok {
 		cp := *t

@@ -6749,7 +6749,7 @@
       "HandleUpdateProfile",
       "",
       "\t@summary updates a profile (name, avatar, color, order, score format, title language).",
-      "\t@desc Any profile can edit any profile (no roles).",
+      "\t@desc Only from a session of that profile (#101): another profile's answers 403 PROFILE_NOT_YOURS, none 403 PROFILE_REQUIRED.",
       "\t@route /api/v1/profiles/{id} [PATCH]",
       "\t@param id - int - true - \"The profile ID\"",
       "\t@returns profiles.Profile",
@@ -6760,7 +6760,7 @@
     "api": {
       "summary": "updates a profile (name, avatar, color, order, score format, title language).",
       "descriptions": [
-        "Any profile can edit any profile (no roles)."
+        "Only from a session of that profile (#101): another profile's answers 403 PROFILE_NOT_YOURS, none 403 PROFILE_REQUIRED."
       ],
       "endpoint": "/api/v1/profiles/{id}",
       "methods": [
@@ -6876,6 +6876,8 @@
       "",
       "\t@summary sets, changes or removes (pin: null) a profile's PIN.",
       "\t@desc Any change closes the profile's open sessions.",
+      "\t@desc Only from a session of that profile (#101). If it has a PIN, send it as currentPin, unless this device entered the profile with the PIN less than 10 minutes ago (the TV's edit screen); a missing or old one answers 403 PROFILE_PIN_REQUIRED, a wrong one 403 PROFILE_WRONG_PIN (it counts towards the lock).",
+      "\t@desc Removing another profile's PIN (pin: null) is still allowed, as before: it is how a forgotten PIN is reset until the admin panel takes it over. Setting or changing another profile's PIN answers 403 PROFILE_NOT_YOURS.",
       "\t@route /api/v1/profiles/{id}/pin [PUT]",
       "\t@param id - int - true - \"The profile ID\"",
       "\t@returns bool",
@@ -6886,7 +6888,9 @@
     "api": {
       "summary": "sets, changes or removes (pin: null) a profile's PIN.",
       "descriptions": [
-        "Any change closes the profile's open sessions."
+        "Any change closes the profile's open sessions.",
+        "Only from a session of that profile (#101). If it has a PIN, send it as currentPin, unless this device entered the profile with the PIN less than 10 minutes ago (the TV's edit screen); a missing or old one answers 403 PROFILE_PIN_REQUIRED, a wrong one 403 PROFILE_WRONG_PIN (it counts towards the lock).",
+        "Removing another profile's PIN (pin: null) is still allowed, as before: it is how a forgotten PIN is reset until the admin panel takes it over. Setting or changing another profile's PIN answers 403 PROFILE_NOT_YOURS."
       ],
       "endpoint": "/api/v1/profiles/{id}/pin",
       "methods": [
@@ -6909,6 +6913,15 @@
         {
           "name": "Pin",
           "jsonName": "pin",
+          "goType": "string",
+          "usedStructType": "",
+          "typescriptType": "string",
+          "required": false,
+          "descriptions": []
+        },
+        {
+          "name": "CurrentPin",
+          "jsonName": "currentPin",
           "goType": "string",
           "usedStructType": "",
           "typescriptType": "string",
@@ -7064,6 +7077,7 @@
       "HandlePatchMyProfileSettings",
       "",
       "\t@summary updates the current profile's settings. Only the fields sent change; null resets a field to the global value.",
+      "\t@desc Sections: library, anilist, torrentstream and debrid (#101: the streaming preferences), markWatchingOnStart, completedAction, player. Inside library, anilist, torrentstream and debrid only the keys sent change (null removes one); \"section\": null removes the whole section.",
       "\t@route /api/v1/profiles/me/settings [PATCH]",
       "\t@returns webapi.ProfileSettingsResponse",
       ""
@@ -7072,7 +7086,9 @@
     "filename": "profiles_data.go",
     "api": {
       "summary": "updates the current profile's settings. Only the fields sent change; null resets a field to the global value.",
-      "descriptions": [],
+      "descriptions": [
+        "Sections: library, anilist, torrentstream and debrid (#101: the streaming preferences), markWatchingOnStart, completedAction, player. Inside library, anilist, torrentstream and debrid only the keys sent change (null removes one); \"section\": null removes the whole section."
+      ],
       "endpoint": "/api/v1/profiles/me/settings",
       "methods": [
         "PATCH"

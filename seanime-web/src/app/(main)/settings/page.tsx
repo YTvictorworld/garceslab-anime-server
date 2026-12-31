@@ -70,7 +70,7 @@ import {
     LuTabletSmartphone,
     LuWandSparkles,
 } from "react-icons/lu"
-import { LuCode, LuLanguages, LuRefreshCw, LuTv, LuUsers } from "react-icons/lu"
+import { LuCode, LuLanguages, LuRefreshCw, LuSlidersHorizontal, LuTv, LuUserRound, LuUsers } from "react-icons/lu"
 import { MdOutlineConnectWithoutContact, MdOutlineDownloading, MdOutlinePalette } from "react-icons/md"
 import { RiFolderDownloadFill } from "react-icons/ri"
 import { SiBittorrent, SiQbittorrent, SiTransmission } from "react-icons/si"
@@ -79,6 +79,8 @@ import { VscDebugAlt } from "react-icons/vsc"
 import { toast } from "sonner"
 import { TimeZoneSetting } from "@/app/(main)/_features/profiles/time-zone-setting"
 import { SettingsCard, SettingsNavCard, SettingsPageHeader } from "./_components/settings-card"
+import { MyProfileSettings } from "@/app/(main)/_features/profiles/my-profile-settings"
+import { PreferencesSettings } from "@/app/(main)/_features/profiles/profile-preferences-settings"
 import { ProfilesSettings } from "@/app/(main)/_features/profiles/profiles-settings"
 import { SubtitleTranslationSettings } from "@/app/(main)/settings/_containers/subtitle-translation-settings"
 import { TvUpdatesSettings } from "@/app/(main)/settings/_containers/tv-updates-settings"
@@ -207,6 +209,16 @@ export default function Page() {
                                         value="ui"
                                         className="group"
                                     ><MdOutlinePalette className="text-base mr-2 transition-transform duration-200" /> User Interface</TabsTrigger>
+                                    {status?.profiles?.enabled && !!status?.currentProfile && <TabsTrigger
+                                        value="my-profile"
+                                        className="group"
+                                        data-settings-tab-my-profile
+                                    ><LuUserRound className="text-base mr-2 transition-transform duration-200" /> My profile</TabsTrigger>}
+                                    {status?.profiles?.enabled && !!status?.currentProfile && <TabsTrigger
+                                        value="preferences"
+                                        className="group"
+                                        data-settings-tab-preferences
+                                    ><LuSlidersHorizontal className="text-base mr-2 transition-transform duration-200" /> Preferences</TabsTrigger>}
                                     {status?.profiles?.enabled && <TabsTrigger
                                         value="profiles"
                                         className="group"
@@ -1051,11 +1063,35 @@ export default function Page() {
 
                         </TabsContent>
 
+                        {status?.profiles?.enabled && <TabsContent value="my-profile" className={tabContentClass}>
+
+                            <SettingsPageHeader
+                                title="My profile"
+                                description="Your name, avatar and PIN"
+                                icon={LuUserRound}
+                            />
+
+                            <MyProfileSettings />
+
+                        </TabsContent>}
+
+                        {status?.profiles?.enabled && <TabsContent value="preferences" className={tabContentClass}>
+
+                            <SettingsPageHeader
+                                title="Preferences"
+                                description="How you watch: episodes, what anime show, streaming and subtitles. Only for your profile."
+                                icon={LuSlidersHorizontal}
+                            />
+
+                            <PreferencesSettings />
+
+                        </TabsContent>}
+
                         {status?.profiles?.enabled && <TabsContent value="profiles" className={tabContentClass}>
 
                             <SettingsPageHeader
                                 title="Profiles"
-                                description="Create, edit, delete, import and export profiles"
+                                description="Add, delete, import and export profiles"
                                 icon={LuUsers}
                             />
 

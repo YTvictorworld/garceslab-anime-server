@@ -10,6 +10,8 @@ import (
 	"seanime/internal/modules/catalog/contracts/metadata"
 	hibiketorrent "seanime/internal/modules/extensions/contracts/hibike/torrent"
 	playback "seanime/internal/modules/playback/contracts"
+	profiles "seanime/internal/modules/profiles/contracts"
+	profilesettings "seanime/internal/modules/profiles/contracts/settings"
 	"seanime/internal/shared/httpx"
 	"seanime/internal/shared/logging"
 	"seanime/internal/shared/parking"
@@ -31,7 +33,8 @@ func (h *WebHandler) HandleGetTorrentstreamSettings(c echo.Context) error {
 		return httpx.Error(c, errors.New("torrent streaming settings not found"))
 	}
 
-	return httpx.Data(c, torrentstreamSettings)
+	// #101: auto-select, the preferred resolution and "include in library" are the profile's.
+	return httpx.Data(c, h.App.EffectiveTorrentstream(c.Request().Context(), torrentstreamSettings))
 }
 
 // HandleSaveTorrentstreamSettings
@@ -72,6 +75,18 @@ func (h *WebHandler) HandleSaveTorrentstreamSettings(c echo.Context) error {
 		}
 	}
 
+	// #101: the profile's preferences go to the request's profile; the global values stay.
+	ctx := c.Request().Context()
+	if err := h.App.SaveProfileTorrentstreamFromBody(ctx, prevSettings, &b.Settings); err != nil {
+		switch {
+		case errors.Is(err, profiles.ErrProfileRequired):
+			return httpx.StatusError(c, http.StatusForbidden, err)
+		case errors.Is(err, profilesettings.ErrInvalidSetting):
+			return httpx.StatusError(c, http.StatusBadRequest, err)
+		}
+		return httpx.Error(c, err)
+	}
+
 	settings, err := h.App.Database().UpsertTorrentstreamSettings(&b.Settings)
 	if err != nil {
 		return httpx.Error(c, err)
@@ -79,7 +94,7 @@ func (h *WebHandler) HandleSaveTorrentstreamSettings(c echo.Context) error {
 
 	h.App.InitOrRefreshTorrentstreamSettings()
 
-	return httpx.Data(c, settings)
+	return httpx.Data(c, h.App.EffectiveTorrentstream(ctx, settings))
 }
 
 // HandleGetTorrentstreamTorrentFilePreviews

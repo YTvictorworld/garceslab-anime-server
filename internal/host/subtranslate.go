@@ -87,8 +87,15 @@ func (p subtranslatePrefs) Prefs(ctx context.Context, profileID int64) (subtrans
 	if sh := prefs.Shared; sh != nil && sh.PreferredSubtitleLanguages != nil {
 		v.SubtitleLanguages = *sh.PreferredSubtitleLanguages
 	}
+	// Automatic translation on/off is shared too (#101): the portal writes it in `shared`, the TV
+	// in `tv`, and the resolved shared value is the profile's latest choice.
+	if sh := prefs.Shared; sh != nil {
+		v.AutoTranslate = sh.AutoTranslateSubtitles
+	}
 	if tv := prefs.TV; tv != nil {
-		v.AutoTranslate = tv.AutoTranslateSubtitles
+		if v.AutoTranslate == nil {
+			v.AutoTranslate = tv.AutoTranslateSubtitles
+		}
 		v.AutoSkipOpening = tv.AutoSkipOpEd
 		if tv.IgnoredSubtitleLabels != nil {
 			v.IgnoredLabels = *tv.IgnoredSubtitleLabels

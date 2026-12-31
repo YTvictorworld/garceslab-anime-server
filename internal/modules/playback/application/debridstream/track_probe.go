@@ -29,6 +29,30 @@ func (r *Repository) SetTrackPreference(f TrackPreferenceFunc) {
 	r.trackPreferenceFunc.Store(&f)
 }
 
+// SetStreamResolution sets the profiles-hook that returns the preferred stream resolution of the
+// profile in ctx (#101). nil: the server's value for everyone.
+func (r *Repository) SetStreamResolution(f StreamResolutionFunc) {
+	if f == nil {
+		r.streamResolutionFunc.Store(nil)
+		return
+	}
+	r.streamResolutionFunc.Store(&f)
+}
+
+// preferredResolution is the stream resolution for a start of the profile in ctx: the profile's
+// own (#101), else the server's ("" = the highest).
+func (r *Repository) preferredResolution(ctx context.Context) string {
+	if hook := r.streamResolutionFunc.Load(); hook != nil {
+		if v, ok := (*hook)(ctx); ok {
+			return v
+		}
+	}
+	if st := r.sett(); st != nil {
+		return st.StreamPreferredResolution
+	}
+	return ""
+}
+
 // probeTopN reads ProbeTopEnvVar.
 func probeTopN() int {
 	v := strings.TrimSpace(os.Getenv(ProbeTopEnvVar))

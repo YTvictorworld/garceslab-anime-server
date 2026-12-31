@@ -25,7 +25,9 @@ type HooksApp interface {
 type HookSettingsStore interface {
 	Get(ctx context.Context, profileID int64) (*settings.ProfileSettings, error)
 	Save(ctx context.Context, profileID int64, v *settings.ProfileSettings) error
-	Split(prevGlobal, next *models.Settings, current *settings.ProfileSettings) *settings.ProfileSettings
+	Update(ctx context.Context, profileID int64, change func(*settings.ProfileSettings) error) (*settings.ProfileSettings, error)
+	// ApplySettingsBody takes the per-profile fields out of a full settings body (#101).
+	ApplySettingsBody(ctx context.Context, profileID int64, prev, next *models.Settings) error
 	Theme(ctx context.Context, profileID int64) (*models.Theme, bool, error)
 	SaveTheme(ctx context.Context, profileID int64, t *models.Theme) error
 	AutoSelect(ctx context.Context, profileID int64) (*anime.AutoSelectProfile, bool, error)
