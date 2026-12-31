@@ -194,15 +194,21 @@ func TestCharacterizationProfileManagementEndpoints(t *testing.T) {
 	anaID, bobID, carlID := itoa(dataID(t, ana)), itoa(dataID(t, bob)), itoa(dataID(t, carl))
 	r.do("GET", "/api/v1/profiles", "tv", "", nil)
 
-	// Edit: every field, the errors, a deleted or unknown profile.
-	r.do("PATCH", "/api/v1/profiles/"+anaID, "tv", "", map[string]any{"name": "Ana María", "avatarId": "gl-sprouts-01", "color": "", "sortOrder": 5, "scoreFormat": "POINT_100", "titleLanguage": "ENGLISH"})
-	r.do("PATCH", "/api/v1/profiles/"+anaID, "tv", "", map[string]any{"name": "Bob"})
-	r.do("PATCH", "/api/v1/profiles/"+anaID, "tv", "", map[string]any{"scoreFormat": "POINT_7"})
-	r.do("PATCH", "/api/v1/profiles/"+anaID, "tv", "", map[string]any{"titleLanguage": "KLINGON"})
-	r.do("PATCH", "/api/v1/profiles/"+anaID, "tv", "", map[string]any{"avatarId": "nope"})
-	r.do("PATCH", "/api/v1/profiles/"+anaID, "tv", "", map[string]any{})
-	r.do("PATCH", "/api/v1/profiles/999", "tv", "", map[string]any{"name": "X"})
-	r.do("PATCH", "/api/v1/profiles/abc", "tv", "", map[string]any{"name": "X"})
+	// Edit: every field, the errors, a deleted or unknown profile. Since #101 only from the
+	// profile's own session (the TV opens one for the profile it edits): without one 403
+	// PROFILE_REQUIRED, from another profile's 403 PROFILE_NOT_YOURS.
+	_, anaEdit := r.do("POST", "/api/v1/profiles/"+anaID+"/select", "tv-edit", "", nil)
+	anaEditTok := dataToken(t, anaEdit)
+	r.do("PATCH", "/api/v1/profiles/"+anaID, "tv-edit", anaEditTok, map[string]any{"name": "Ana María", "avatarId": "gl-sprouts-01", "color": "", "sortOrder": 5, "scoreFormat": "POINT_100", "titleLanguage": "ENGLISH"})
+	r.do("PATCH", "/api/v1/profiles/"+anaID, "tv-edit", anaEditTok, map[string]any{"name": "Bob"})
+	r.do("PATCH", "/api/v1/profiles/"+anaID, "tv-edit", anaEditTok, map[string]any{"scoreFormat": "POINT_7"})
+	r.do("PATCH", "/api/v1/profiles/"+anaID, "tv-edit", anaEditTok, map[string]any{"titleLanguage": "KLINGON"})
+	r.do("PATCH", "/api/v1/profiles/"+anaID, "tv-edit", anaEditTok, map[string]any{"avatarId": "nope"})
+	r.do("PATCH", "/api/v1/profiles/"+anaID, "tv-edit", anaEditTok, map[string]any{})
+	r.do("PATCH", "/api/v1/profiles/"+anaID, "tv", "", map[string]any{"name": "Anita"})
+	r.do("PATCH", "/api/v1/profiles/"+bobID, "tv-edit", anaEditTok, map[string]any{"name": "Bobby"})
+	r.do("PATCH", "/api/v1/profiles/999", "tv-edit", anaEditTok, map[string]any{"name": "X"})
+	r.do("PATCH", "/api/v1/profiles/abc", "tv-edit", anaEditTok, map[string]any{"name": "X"})
 
 	// Select: no client id, no PIN, the PIN (required, wrong, right), the cookie, unknown profile.
 	r.do("POST", "/api/v1/profiles/"+anaID+"/select", "", "", nil)
@@ -227,7 +233,11 @@ func TestCharacterizationProfileManagementEndpoints(t *testing.T) {
 	r.do("GET", "/api/v1/status", "web", bobTok, nil)
 	r.do("PUT", "/api/v1/profiles/"+bobID+"/pin", "web", "", map[string]any{"pin": nil})
 	r.do("PUT", "/api/v1/profiles/"+carlID+"/pin", "web", "", map[string]any{"pin": nil})
+	// #101: setting a PIN needs the profile's own session; another profile's answers 403.
 	r.do("PUT", "/api/v1/profiles/"+carlID+"/pin", "web", "", map[string]any{"pin": "123456"})
+	r.do("PUT", "/api/v1/profiles/"+carlID+"/pin", "tv-edit", anaEditTok, map[string]any{"pin": "123456"})
+	_, carlSel := r.do("POST", "/api/v1/profiles/"+carlID+"/select", "tv-edit", "", nil)
+	r.do("PUT", "/api/v1/profiles/"+carlID+"/pin", "tv-edit", dataToken(t, carlSel), map[string]any{"pin": "123456"})
 	r.do("PUT", "/api/v1/profiles/999/pin", "web", "", map[string]any{"pin": "1234"})
 
 	// Five wrong PINs lock the profile (429 with Retry-After), even for the right PIN.

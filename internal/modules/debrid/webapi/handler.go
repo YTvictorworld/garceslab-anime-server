@@ -6,6 +6,7 @@
 package webapi
 
 import (
+	"context"
 	"seanime/internal/catalog/metadata_provider"
 	"seanime/internal/database/db"
 	"seanime/internal/database/models"
@@ -35,6 +36,11 @@ type App interface {
 	DebridClientRepository() playback.DebridClient
 	TorrentRepository() *torrent.Repository
 	MetadataProviderRef() *util.Ref[metadata_provider.Provider]
+	// EffectiveDebrid returns the debrid settings with the streaming preferences of the profile in
+	// ctx; SaveProfileDebridFromBody moves them out of a body to that profile (#101: without a
+	// profile they may not change, profiles.ErrProfileRequired).
+	EffectiveDebrid(ctx context.Context, global *models.DebridSettings) *models.DebridSettings
+	SaveProfileDebridFromBody(ctx context.Context, prev, next *models.DebridSettings) error
 }
 
 // Security is what the routes need from the security module's checks. A guard answers the

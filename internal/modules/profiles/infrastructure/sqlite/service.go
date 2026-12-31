@@ -63,6 +63,12 @@ type Service struct {
 
 	lane *application.PlaybackLane
 
+	// pinSessionMu guards pinSessions: when each device last entered each profile with its PIN
+	// (clientID + "\x00" + profileID), for a PIN change without the old PIN (ChangePin). Kept in
+	// memory only: after a restart the old PIN is asked again.
+	pinSessionMu sync.Mutex
+	pinSessions  map[string]time.Time
+
 	// colorRe matches a profile color, "#rgb" or "#rrggbb" (compiled once, in New).
 	colorRe *regexp.Regexp
 }
@@ -89,16 +95,17 @@ func New(db *sqlitex.DB, opts Options) (*Service, error) {
 	}
 
 	s := &Service{
-		db:        db.Gorm(),
-		avatars:   opts.Avatars,
-		enforce:   opts.Enforce,
-		tokenTTL:  ttl,
-		logger:    logger,
-		now:       now,
-		lastTouch: map[string]time.Time{},
-		stopPurge: make(chan struct{}),
-		lane:      application.NewPlaybackLaneAt(now),
-		colorRe:   regexp.MustCompile(colorPattern),
+		db:          db.Gorm(),
+		avatars:     opts.Avatars,
+		enforce:     opts.Enforce,
+		tokenTTL:    ttl,
+		logger:      logger,
+		now:         now,
+		lastTouch:   map[string]time.Time{},
+		stopPurge:   make(chan struct{}),
+		lane:        application.NewPlaybackLaneAt(now),
+		pinSessions: map[string]time.Time{},
+		colorRe:     regexp.MustCompile(colorPattern),
 	}
 
 	secret, err := s.loadOrCreateSecret()
@@ -690,6 +697,79 @@ func (s *Service) SetPin(ctx context.Context, id int64, pin *string) error {
 	})
 }
 
+// ChangePin is a profile's own PIN change (see the contract).
+func (s *Service) ChangePin(ctx context.Context, id int64, in ChangePinInput) error {
+	if in.NewPin != nil && *in.NewPin != "" {
+		if err := ValidatePinFormat(*in.NewPin); err != nil {
+			return err
+		}
+	}
+	p, err := s.Get(ctx, id)
+	if err != nil {
+		return err
+	}
+	if p.IsDeleted() {
+		return ErrDeleted
+	}
+	if p.PinHash != nil && *p.PinHash != "" {
+		switch {
+		case in.CurrentPin != "":
+			if err := s.checkPin(ctx, p, in.CurrentPin); err != nil {
+				return err
+			}
+		case !s.recentPinSession(strings.TrimSpace(in.ClientID), id):
+			return ErrPinRequired
+		}
+	}
+	if err := s.SetPin(ctx, id, in.NewPin); err != nil {
+		return err
+	}
+	s.forgetPinSessions(id)
+	return nil
+}
+
+func pinSessionKey(clientID string, profileID int64) string {
+	return clientID + "\x00" + strconv.FormatInt(profileID, 10)
+}
+
+// rememberPinSession records that clientID entered profileID with its PIN now, and forgets the
+// entries too old to count.
+func (s *Service) rememberPinSession(clientID string, profileID int64) {
+	now := s.now()
+	s.pinSessionMu.Lock()
+	defer s.pinSessionMu.Unlock()
+	for k, t := range s.pinSessions {
+		if now.Sub(t) >= RecentPinSession {
+			delete(s.pinSessions, k)
+		}
+	}
+	s.pinSessions[pinSessionKey(clientID, profileID)] = now
+}
+
+// recentPinSession reports whether clientID entered profileID with its PIN less than
+// RecentPinSession ago.
+func (s *Service) recentPinSession(clientID string, profileID int64) bool {
+	if clientID == "" {
+		return false
+	}
+	s.pinSessionMu.Lock()
+	defer s.pinSessionMu.Unlock()
+	t, ok := s.pinSessions[pinSessionKey(clientID, profileID)]
+	return ok && s.now().Sub(t) < RecentPinSession
+}
+
+// forgetPinSessions drops a profile's entries (its PIN changed: its sessions are closed).
+func (s *Service) forgetPinSessions(profileID int64) {
+	suffix := "\x00" + strconv.FormatInt(profileID, 10)
+	s.pinSessionMu.Lock()
+	defer s.pinSessionMu.Unlock()
+	for k := range s.pinSessions {
+		if strings.HasSuffix(k, suffix) {
+			delete(s.pinSessions, k)
+		}
+	}
+}
+
 // checkPin verifies the PIN with lockout. Profiles without PIN always pass.
 func (s *Service) checkPin(ctx context.Context, p *Profile, pin string) error {
 	if p.PinHash == nil || *p.PinHash == "" {
@@ -755,6 +835,9 @@ func (s *Service) Select(ctx context.Context, id int64, pin string, clientID, pl
 	}
 	if err := s.checkPin(ctx, p, pin); err != nil {
 		return nil, err
+	}
+	if p.PinHash != nil && *p.PinHash != "" {
+		s.rememberPinSession(clientID, id)
 	}
 
 	now := s.now()

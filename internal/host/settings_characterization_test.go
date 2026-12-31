@@ -468,32 +468,44 @@ func TestSettingsSavedThroughTheAPI(t *testing.T) {
 	}
 
 	// 3. The settings page (PATCH /settings, the whole form): the next GET sees the new value.
+	// #101: a viewer setting (here "play the next episode automatically") is the profile's: a
+	// request without a profile may not change it globally (403), only the server's own settings.
 	code, answer = s.call(http.MethodPatch, "/api/v1/settings", `{"library":{"torrentProvider":"none","autoPlayNextEpisode":false},`+
 		`"mediaPlayer":{"default":"mpv","host":"127.0.0.1"},"torrent":{"default":"qbittorrent"},`+
 		`"anilist":{},"discord":{},"manga":{},"notifications":{},"nakama":{}}`)
-	if code != http.StatusOK || libraryField(t, answer, true, "autoPlayNextEpisode") != false {
+	if code != http.StatusForbidden || answer["error"] != "PROFILE_REQUIRED" {
+		t.Fatalf("PATCH /settings changing a viewer setting without a profile = %d %v, want 403 PROFILE_REQUIRED", code, answer)
+	}
+	code, answer = s.call(http.MethodPatch, "/api/v1/settings", `{"library":{"torrentProvider":"none","autoPlayNextEpisode":true,"disableUpdateCheck":true},`+
+		`"mediaPlayer":{"default":"mpv","host":"127.0.0.1"},"torrent":{"default":"qbittorrent"},`+
+		`"anilist":{},"discord":{},"manga":{},"notifications":{},"nakama":{}}`)
+	if code != http.StatusOK || libraryField(t, answer, true, "disableUpdateCheck") != true {
 		t.Fatalf("PATCH /settings = %d %v", code, answer)
 	}
-	if ev := events.waitForSettingsEvent(t, 2); ev["library"].(map[string]any)["autoPlayNextEpisode"] != false {
+	if ev := events.waitForSettingsEvent(t, 2); ev["library"].(map[string]any)["disableUpdateCheck"] != true {
 		t.Fatalf("settings event after PATCH /settings = %v", ev)
 	}
 	s.waitForLog(refreshed, 3)
 	_, answer = s.call(http.MethodGet, "/api/v1/settings", "")
-	if libraryField(t, answer, false, "autoPlayNextEpisode") != false {
+	if libraryField(t, answer, false, "disableUpdateCheck") != true || libraryField(t, answer, false, "autoPlayNextEpisode") != true {
 		t.Fatalf("GET /settings after PATCH /settings = %v", answer)
 	}
 
-	// 4. One setting (PATCH /settings/path).
-	code, answer = s.call(http.MethodPatch, "/api/v1/settings/path", `{"path":"library.autoPlayNextEpisode","value":true}`)
-	if code != http.StatusOK || libraryField(t, answer, true, "autoPlayNextEpisode") != true {
+	// 4. One setting (PATCH /settings/path); a viewer setting without a profile: 403.
+	code, answer = s.call(http.MethodPatch, "/api/v1/settings/path", `{"path":"library.autoPlayNextEpisode","value":false}`)
+	if code != http.StatusForbidden || answer["error"] != "PROFILE_REQUIRED" {
+		t.Fatalf("PATCH /settings/path of a viewer setting without a profile = %d %v, want 403 PROFILE_REQUIRED", code, answer)
+	}
+	code, answer = s.call(http.MethodPatch, "/api/v1/settings/path", `{"path":"library.disableUpdateCheck","value":false}`)
+	if code != http.StatusOK || libraryField(t, answer, true, "disableUpdateCheck") != false {
 		t.Fatalf("PATCH /settings/path = %d %v", code, answer)
 	}
-	if ev := events.waitForSettingsEvent(t, 3); ev["library"].(map[string]any)["autoPlayNextEpisode"] != true {
+	if ev := events.waitForSettingsEvent(t, 3); ev["library"].(map[string]any)["disableUpdateCheck"] != false {
 		t.Fatalf("settings event after PATCH /settings/path = %v", ev)
 	}
 	s.waitForLog(refreshed, 4)
 	_, answer = s.call(http.MethodGet, "/api/v1/settings", "")
-	if libraryField(t, answer, false, "autoPlayNextEpisode") != true {
+	if libraryField(t, answer, false, "disableUpdateCheck") != false || libraryField(t, answer, false, "autoPlayNextEpisode") != true {
 		t.Fatalf("GET /settings after PATCH /settings/path = %v", answer)
 	}
 	if n := strings.Count(s.out.String(), noMediaPlayer); n != 1 {

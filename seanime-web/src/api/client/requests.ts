@@ -380,6 +380,8 @@ export function getProfileErrorMessage(err: string): string {
             return "Choose a profile first."
         case "PROFILE_NOT_FOUND":
             return "This profile doesn't exist anymore."
+        case "PROFILE_NOT_YOURS":
+            return "You can only change your own profile."
         case "PROFILE_NAME_TAKEN":
             return "Another profile already has this name."
         case "PROFILE_INVALID_NAME":

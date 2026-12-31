@@ -5,6 +5,7 @@ package webapi
 // the library module's (internal/modules/library/webapi/profiles_data.go). See ../HOOKS.md.
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -98,6 +99,7 @@ func (h *Handler) respondMyProfileSettings(c echo.Context, p *profiles.Profile) 
 // HandlePatchMyProfileSettings
 //
 //	@summary updates the current profile's settings. Only the fields sent change; null resets a field to the global value.
+//	@desc Sections: library, anilist, torrentstream and debrid (#101: the streaming preferences), markWatchingOnStart, completedAction, player. Inside library, anilist, torrentstream and debrid only the keys sent change (null removes one); "section": null removes the whole section.
 //	@route /api/v1/profiles/me/settings [PATCH]
 //	@returns webapi.ProfileSettingsResponse
 func (h *Handler) HandlePatchMyProfileSettings(c echo.Context) error {
@@ -113,43 +115,76 @@ func (h *Handler) HandlePatchMyProfileSettings(c echo.Context) error {
 	if err := json.Unmarshal(body, &patch); err != nil {
 		return httpx.StatusError(c, http.StatusBadRequest, fmt.Errorf("%w: %v", settings.ErrInvalidSetting, err))
 	}
-	ctx := c.Request().Context()
-	store := h.settings
-	current, err := store.Get(ctx, p.ID)
-	if err != nil {
-		return httpx.Error(c, err)
+	for k := range patch {
+		switch k {
+		case "library", "anilist", "torrentstream", "debrid", "markWatchingOnStart", "completedAction", "player":
+		default:
+			return httpx.StatusError(c, http.StatusBadRequest, fmt.Errorf("%w: unknown field %q", settings.ErrInvalidSetting, k))
+		}
 	}
-	// Merge the top-level keys of the patch into the current JSON.
-	curJSON, _ := json.Marshal(current)
+	_, err = h.settings.Update(c.Request().Context(), p.ID, func(cur *settings.ProfileSettings) error {
+		next, err := mergeSettingsPatch(cur, patch)
+		if err != nil {
+			return err
+		}
+		*cur = *next
+		return nil
+	})
+	if err != nil {
+		return h.respondProfileSettingsError(c, err)
+	}
+	return h.respondMyProfileSettings(c, p)
+}
+
+// mergeSettingsPatch applies a settings patch to cur: the object sections (library, anilist,
+// torrentstream, debrid) change key by key, the other fields as a whole; null removes.
+func mergeSettingsPatch(cur *settings.ProfileSettings, patch map[string]json.RawMessage) (*settings.ProfileSettings, error) {
+	curJSON, _ := json.Marshal(cur)
 	var merged map[string]json.RawMessage
 	_ = json.Unmarshal(curJSON, &merged)
 	if merged == nil {
 		merged = map[string]json.RawMessage{}
 	}
 	for k, v := range patch {
-		switch k {
-		case "library", "anilist", "markWatchingOnStart", "completedAction", "player":
-		default:
-			return httpx.StatusError(c, http.StatusBadRequest, fmt.Errorf("%w: unknown field %q", settings.ErrInvalidSetting, k))
-		}
 		if k == "player" {
 			v = settings.WithoutPlayerBookkeeping(v)
 		}
-		if string(v) == "null" {
+		if string(bytes.TrimSpace(v)) == "null" {
 			delete(merged, k)
-		} else {
+			continue
+		}
+		switch k {
+		case "library", "anilist", "torrentstream", "debrid":
+			var in map[string]json.RawMessage
+			if err := json.Unmarshal(v, &in); err != nil || in == nil {
+				return nil, fmt.Errorf("%w: %s must be an object", settings.ErrInvalidSetting, k)
+			}
+			var section map[string]json.RawMessage
+			_ = json.Unmarshal(merged[k], &section)
+			if section == nil {
+				section = map[string]json.RawMessage{}
+			}
+			for sk, sv := range in {
+				if string(bytes.TrimSpace(sv)) == "null" {
+					delete(section, sk)
+				} else {
+					section[sk] = sv
+				}
+			}
+			data, _ := json.Marshal(section)
+			merged[k] = data
+		default:
 			merged[k] = v
 		}
 	}
 	data, _ := json.Marshal(merged)
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
 	var next settings.ProfileSettings
-	if err := json.Unmarshal(data, &next); err != nil {
-		return httpx.StatusError(c, http.StatusBadRequest, fmt.Errorf("%w: %v", settings.ErrInvalidSetting, err))
+	if err := dec.Decode(&next); err != nil {
+		return nil, fmt.Errorf("%w: %v", settings.ErrInvalidSetting, err)
 	}
-	if err := store.Save(ctx, p.ID, &next); err != nil {
-		return h.respondProfileSettingsError(c, err)
-	}
-	return h.respondMyProfileSettings(c, p)
+	return &next, nil
 }
 
 //----------------------------------------------------------------------------------------------------------------------

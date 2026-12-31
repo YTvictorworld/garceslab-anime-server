@@ -1979,6 +1979,7 @@ export type RestoreProfile_Variables = {
  */
 export type SetProfilePin_Variables = {
     pin?: string
+    currentPin?: string
 }
 
 /**

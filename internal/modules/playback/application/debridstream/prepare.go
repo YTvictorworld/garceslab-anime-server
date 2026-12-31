@@ -151,8 +151,8 @@ func (r *Repository) NextEpisodeInfo(ctx context.Context, mediaID int) (total, n
 }
 
 // SelectionKey sums up what decides the auto-select's choice for the profile in ctx: its
-// auto-select profile, its TV player languages and the stream resolution. A release prepared
-// with another key isn't used.
+// auto-select profile, its TV player languages and its stream resolution (#101: the profile's
+// own). A release prepared with another key isn't used.
 func (r *Repository) SelectionKey(ctx context.Context) string {
 	key := struct {
 		Profile    any    `json:"p"`
@@ -169,9 +169,7 @@ func (r *Repository) SelectionKey(ctx context.Context) string {
 	if hook := r.trackPreferenceFunc.Load(); hook != nil {
 		key.Subtitles, key.Audio, key.Ignored, _ = (*hook)(ctx)
 	}
-	if st := r.sett(); st != nil {
-		key.Resolution = st.StreamPreferredResolution
-	}
+	key.Resolution = r.preferredResolution(ctx)
 	data, _ := json.Marshal(key)
 	return string(data)
 }

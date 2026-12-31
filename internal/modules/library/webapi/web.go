@@ -39,6 +39,11 @@ type WebApp interface {
 	Settings() *models.Settings
 	TorrentstreamSettings() *models.TorrentstreamSettings
 	DebridSettings() *models.DebridSettings
+	// EffectiveSettings, EffectiveDebrid and EffectiveTorrentstream return the settings with the
+	// viewer preferences of the profile in ctx (#101; the global values without a profile).
+	EffectiveSettings(ctx context.Context, global *models.Settings) *models.Settings
+	EffectiveDebrid(ctx context.Context, global *models.DebridSettings) *models.DebridSettings
+	EffectiveTorrentstream(ctx context.Context, global *models.TorrentstreamSettings) *models.TorrentstreamSettings
 	HookManager() hook.Manager
 	FileCacher() *filecache.Cacher
 	AnilistPlatformRef() *util.Ref[platform.Platform]

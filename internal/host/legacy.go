@@ -20,6 +20,7 @@ import (
 	lists "seanime/internal/modules/library/contracts/lists"
 	"seanime/internal/modules/playback"
 	"seanime/internal/modules/profiles"
+	profilesettings "seanime/internal/modules/profiles/contracts/settings"
 	"seanime/internal/modules/releases"
 	releasescontracts "seanime/internal/modules/releases/contracts"
 	"seanime/internal/modules/security"
@@ -89,10 +90,39 @@ func legacyDeps(app *core.App, bus *eventbus.Bus, guards *security.Guards) Deps 
 
 // profilesDBSchemas are the versioned migrations of profiles.db, one per module with tables in
 // it (refactor step S-20): the profiles module's first (the others' tables reference
-// profiles(id)), then the library's and the catalog's.
-func profilesDBSchemas() []sqlitex.ModuleSchema {
+// profiles(id)), then the library's and the catalog's. database is seanime.db (nil: none), from
+// which the profiles' version 3 copies the server's viewer settings into every profile (#101).
+func profilesDBSchemas(database *db.Database) []sqlitex.ModuleSchema {
+	return profilesDBSchemasWith(viewerDefaultsOf(database))
+}
+
+// profilesDBSchemasWith is profilesDBSchemas with the viewer settings' source given (nil: none).
+func profilesDBSchemasWith(viewerDefaults func() *profilesettings.ProfileSettings) []sqlitex.ModuleSchema {
 	others := profiles.ProfilesDBOtherTables{Library: library.ProfilesDBLegacyTables(), Catalog: catalog.ProfilesDBLegacyTables()}
-	return []sqlitex.ModuleSchema{profiles.ProfilesDBSchema(others), library.ProfilesDBSchema(), catalog.ProfilesDBSchema()}
+	return []sqlitex.ModuleSchema{profiles.ProfilesDBSchema(others, viewerDefaults), library.ProfilesDBSchema(), catalog.ProfilesDBSchema()}
+}
+
+// viewerDefaultsOf reads the server's values of the per-profile settings from seanime.db (#101):
+// the global, debrid and torrent streaming settings (nil without a database).
+func viewerDefaultsOf(database *db.Database) func() *profilesettings.ProfileSettings {
+	if database == nil {
+		return nil
+	}
+	return func() *profilesettings.ProfileSettings {
+		global, err := database.GetSettings()
+		if err != nil || global == nil || global.ID == 0 {
+			global = nil
+		}
+		debrid, found := database.GetDebridSettings()
+		if !found {
+			debrid = nil
+		}
+		ts, found := database.GetTorrentstreamSettings()
+		if !found {
+			ts = nil
+		}
+		return profiles.ViewerDefaults(global, debrid, ts)
+	}
 }
 
 // openProfiles opens profiles.db and builds the profiles module on it (refactor step S-12): the
@@ -100,7 +130,7 @@ func profilesDBSchemas() []sqlitex.ModuleSchema {
 // of the modules with tables in it run (profilesDBSchemas, refactor step S-20), and the module
 // and core.NewApp share the handle, as the library module does. core.NewApp calls it
 // (ConfigOptions.OpenProfiles) with its data dir, websocket event manager and logger.
-func openProfiles(dataDir string, ws events.WSEventManagerInterface, logger *zerolog.Logger) (*core.ProfilesParts, error) {
+func openProfiles(dataDir string, database *db.Database, ws events.WSEventManagerInterface, logger *zerolog.Logger) (*core.ProfilesParts, error) {
 	path, err := profiles.ProfilesDBPath(dataDir)
 	if err != nil {
 		return nil, err
@@ -109,7 +139,7 @@ func openProfiles(dataDir string, ws events.WSEventManagerInterface, logger *zer
 	if err != nil {
 		return nil, fmt.Errorf("profiles store: %w", err)
 	}
-	if err := sqlitex.Migrate(context.Background(), db.Gorm(), profilesDBSchemas()...); err != nil {
+	if err := sqlitex.Migrate(context.Background(), db.Gorm(), profilesDBSchemas(database)...); err != nil {
 		_ = db.Close()
 		return nil, fmt.Errorf("profiles store: %w", err)
 	}
@@ -161,6 +191,8 @@ func profilesPorts(app *core.App, guards *security.Guards) profiles.Ports {
 			return app.ServerAccountAnimeCollection(ctx)
 		},
 		GlobalSettings: func() (*models.Settings, error) { return app.Database.GetSettings() },
+		// A new profile starts with the server's viewer settings (#101).
+		ViewerDefaults: viewerDefaultsOf(app.Database),
 		ClientID:       security.RequestClientID,
 		ClientPlatform: security.RequestClientPlatform,
 		TrustedHTTPS:   guards.RequestUsesTrustedHTTPS,

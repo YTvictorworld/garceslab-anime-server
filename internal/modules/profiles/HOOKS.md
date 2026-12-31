@@ -137,6 +137,19 @@ New files: `internal/profiles/sessions/**`, `internal/handlers/profiles_viewers.
 | `internal/core/profiles.go` | Builds the track preference from `Settings.PlayerPrefs(ctx, profile).TV` and gives it to the debrid client (`SetTrackPreference`) in `InstallProfilesRuntime` |
 | `internal/modules/playback/application/debridstream/finder.go`, `stream.go` | `findBestTorrent` passes `autoselect.WithTrackProbe(...)` (preference of the profile in ctx) and an `onProgress` that only reaches the requesting client |
 
+## Viewing preferences per profile (#101)
+
+| File | Hook |
+|---|---|
+| `internal/core/profiles.go` | `EffectiveDebrid`, `EffectiveTorrentstream` (the debrid and torrent streaming settings with the profile's preferences), `SaveProfileDebridFromBody`, `SaveProfileTorrentstreamFromBody`; `InstallProfilesRuntime` gives the debrid client and the torrent streaming repository the profile's preferred resolution (`SetStreamResolution`) |
+| `internal/modules/playback/application/debridstream/track_probe.go`, `finder.go`, `prepare.go` | `SetStreamResolution` (the `Streams` contract): the auto-select and `SelectionKey` use the resolution of the profile in ctx (also "prepare the next episode") |
+| `internal/torrentstream/repository.go`, `finder.go` | `SetStreamResolution`: the resolution of the profile the stream is for (the lane owner) |
+| `internal/modules/system/webapi/status_profiles.go` | `/status` gives `debridSettings` and `torrentstreamSettings` with the profile's preferences |
+| `internal/modules/library/webapi/anime_collection.go`, `anime_entries.go` | the library's streaming entries, default source and availability by the profile's preferences |
+| `internal/modules/debrid/webapi/debrid.go`, `internal/modules/playback/webapi/torrentstream.go` | `GET` answers with the profile's preferences; `PATCH` saves them to the profile (none: `403 PROFILE_REQUIRED` if they change) |
+| `internal/modules/profiles/webapi/profiles_hooks.go` | `PATCH /settings` and `/settings/path`: a viewing preference without a profile is `403 PROFILE_REQUIRED` |
+| `internal/host/subtranslate.go` | automatic translation on/off from the shared player preferences |
+
 ## Runtime switches
 
 - `SEANIME_MAX_VIEWERS` (default 3), `SEANIME_VIEWER_IDLE_TIMEOUT` (default `15m`),

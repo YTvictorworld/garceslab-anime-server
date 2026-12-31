@@ -50,6 +50,11 @@ type WebApp interface {
 	// Playlists saves the playlists (nil: none, the mobile server).
 	Playlists() anime.PlaylistStore
 	GetAnimeCollectionCtx(ctx context.Context, bypassCache bool) (*anilist.AnimeCollection, error)
+	// EffectiveTorrentstream returns the torrent streaming settings with the preferences of the
+	// profile in ctx; SaveProfileTorrentstreamFromBody moves them out of a body to that profile
+	// (#101: without a profile they may not change, profiles.ErrProfileRequired).
+	EffectiveTorrentstream(ctx context.Context, global *models.TorrentstreamSettings) *models.TorrentstreamSettings
+	SaveProfileTorrentstreamFromBody(ctx context.Context, prev, next *models.TorrentstreamSettings) error
 }
 
 // WebSecurity is what the routes need from the security module's checks. A guard answers the

@@ -42,8 +42,13 @@ func (h *Hooks) profilesRuntimeOn() bool {
 }
 
 func (h *Hooks) RespondProfileSettingsError(c echo.Context, err error) error {
-	if errors.Is(err, settings.ErrInvalidSetting) {
+	switch {
+	case errors.Is(err, settings.ErrInvalidSetting):
 		return httpx.StatusError(c, http.StatusBadRequest, err)
+	case errors.Is(err, profiles.ErrProfileRequired):
+		// #101: a viewer setting can only change for a profile, never globally. 403, not 401:
+		// the web treats 401 as "server password needed".
+		return httpx.StatusError(c, http.StatusForbidden, err)
 	}
 	return httpx.Error(c, err)
 }
@@ -52,44 +57,30 @@ func (h *Hooks) RespondProfileSettingsError(c echo.Context, err error) error {
 // Settings (hooks in settings.go)
 
 // SaveProfileSettingsFromBody moves the per-profile fields of a full settings body
-// to the request's profile and restores their global values in the body.
+// to the request's profile and restores their global values in the body. Without a profile
+// they may not change (#101: profiles.ErrProfileRequired, answered 403 by
+// RespondProfileSettingsError).
 func (h *Hooks) SaveProfileSettingsFromBody(c echo.Context, prev *models.Settings, lib *models.LibrarySettings, al *models.AnilistSettings) error {
 	if !h.profilesRuntimeOn() {
 		return nil
 	}
-	pid := requestProfileID(c)
-	if pid <= 0 {
-		return nil
-	}
-	ctx := c.Request().Context()
-	store := h.settings
-	current, err := store.Get(ctx, pid)
-	if err != nil {
-		return err
-	}
-	next := store.Split(prev, &models.Settings{Library: lib, Anilist: al}, current)
-	return store.Save(ctx, pid, next)
+	return h.settings.ApplySettingsBody(c.Request().Context(), requestProfileID(c), prev, &models.Settings{Library: lib, Anilist: al})
 }
 
-// PatchProfileSetting handles PATCH /settings/path for per-profile fields.
+// PatchProfileSetting handles PATCH /settings/path for per-profile fields. Without a profile
+// such a field isn't written to the global settings either (#101: 403 PROFILE_REQUIRED).
 func (h *Hooks) PatchProfileSetting(c echo.Context, path string, value any) (bool, error) {
 	if !h.profilesRuntimeOn() || !settings.IsProfileField(path) {
 		return false, nil
 	}
 	pid := requestProfileID(c)
 	if pid <= 0 {
-		return false, nil
+		return true, h.RespondProfileSettingsError(c, profiles.ErrProfileRequired)
 	}
-	ctx := c.Request().Context()
-	store := h.settings
-	current, err := store.Get(ctx, pid)
+	_, err := h.settings.Update(c.Request().Context(), pid, func(cur *settings.ProfileSettings) error {
+		return cur.SetPath(path, value)
+	})
 	if err != nil {
-		return true, httpx.Error(c, err)
-	}
-	if err := current.SetPath(path, value); err != nil {
-		return true, h.RespondProfileSettingsError(c, err)
-	}
-	if err := store.Save(ctx, pid, current); err != nil {
 		return true, h.RespondProfileSettingsError(c, err)
 	}
 	// No module refresh: the per-profile values are read when they are used.

@@ -7,6 +7,7 @@ package core
 
 import (
 	"context"
+	"seanime/internal/database/db"
 	"seanime/internal/database/models"
 	"seanime/internal/events"
 	catalogcontracts "seanime/internal/modules/catalog/contracts"
@@ -21,7 +22,9 @@ import (
 
 // OpenProfilesFunc opens profiles.db in dataDir ("" for an in-memory one) and builds the
 // profiles module on it, with the app's websocket event manager.
-type OpenProfilesFunc func(dataDir string, ws events.WSEventManagerInterface, logger *zerolog.Logger) (*ProfilesParts, error)
+// database is the app database (seanime.db), already open: profiles.db's migrations read the
+// server's viewer settings from it (#101).
+type OpenProfilesFunc func(dataDir string, database *db.Database, ws events.WSEventManagerInterface, logger *zerolog.Logger) (*ProfilesParts, error)
 
 // ProfilesParts are the profiles module's pieces the legacy code uses.
 type ProfilesParts struct {
@@ -67,4 +70,12 @@ type ProfileSettingsStore interface {
 	// out of a full settings body (see the store's package).
 	Effective(global *models.Settings, p *settings.ProfileSettings) *models.Settings
 	Split(prevGlobal, next *models.Settings, current *settings.ProfileSettings) *settings.ProfileSettings
+	// EffectiveDebrid and EffectiveTorrentstream return the debrid and torrent streaming settings
+	// with the profile's streaming preferences (#101).
+	EffectiveDebrid(global *models.DebridSettings, p *settings.ProfileSettings) *models.DebridSettings
+	EffectiveTorrentstream(global *models.TorrentstreamSettings, p *settings.ProfileSettings) *models.TorrentstreamSettings
+	// ApplyDebridBody and ApplyTorrentstreamBody take the profile's preferences out of a full
+	// settings body (profileID 0: they may not change, profiles.ErrProfileRequired).
+	ApplyDebridBody(ctx context.Context, profileID int64, prev, next *models.DebridSettings) error
+	ApplyTorrentstreamBody(ctx context.Context, profileID int64, prev, next *models.TorrentstreamSettings) error
 }

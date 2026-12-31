@@ -1,6 +1,7 @@
 package webapi
 
 import (
+	"context"
 	"errors"
 	profiles "seanime/internal/modules/profiles/contracts"
 	"seanime/internal/shared/httpx"
@@ -55,23 +56,17 @@ func (h *WebHandler) HandleGetLibraryCollection(c echo.Context) error {
 		return httpx.Error(c, err)
 	}
 
-	// Streaming entries (torrent, debrid, online) in the library.
-	torrentstreamSettings, debridSettings := h.App.TorrentstreamSettings(), h.App.DebridSettings()
-	appSettings := h.App.Settings()
-	includeTorrentstream := torrentstreamSettings != nil && torrentstreamSettings.Enabled && torrentstreamSettings.IncludeInLibrary
-	includeDebridstream := debridSettings != nil && debridSettings.Enabled && debridSettings.IncludeDebridStreamInLibrary
-	if includeTorrentstream ||
-		(appSettings.GetLibrary() != nil && appSettings.GetLibrary().EnableOnlinestream && appSettings.GetLibrary().IncludeOnlineStreamingInLibrary) ||
-		includeDebridstream {
+	// Streaming entries (torrent, debrid, online) in the library. Whether they are included, the
+	// default source and the availability are the profile's own (#101).
+	inc := h.streamingInLibrary(c.Request().Context())
+	if inc.torrent || inc.online || inc.debrid {
 		h.App.TorrentstreamRepository().HydrateStreamCollection(&torrentstream.HydrateStreamCollectionOptions{
 			AnimeCollection:     animeCollection,
 			LibraryCollection:   libraryCollection,
 			MetadataProviderRef: h.App.MetadataProviderRef(),
 		})
 
-		defaultSource := appSettings.GetLibrary().DefaultPlaybackSource
-		usesOnlineSource := defaultSource == "onlinestream" || strings.HasPrefix(defaultSource, "ext:")
-		if appSettings.GetLibrary().ShowTorrentAvailability && !usesOnlineSource && (includeTorrentstream || includeDebridstream) && libraryCollection.Stream != nil {
+		if inc.availability && libraryCollection.Stream != nil {
 			libraryCollection.Stream.ContinueWatchingList = h.App.WithEpisodeAvailability(
 				libraryCollection.Stream.ContinueWatchingList,
 			)
@@ -153,4 +148,28 @@ func (h *WebHandler) HandleAddUnknownMedia(c echo.Context) error {
 
 	return httpx.Data(c, animeCollection)
 
+}
+
+// libraryStreams is which streaming entries the library collection shows.
+type libraryStreams struct {
+	torrent, debrid, online bool
+	// availability: the continue watching list shows whether each episode is available.
+	availability bool
+}
+
+// streamingInLibrary reads, for the profile in ctx (#101: its own preferences over the server's
+// values), which streaming entries the library collection shows. Torrent and debrid streaming
+// must also be on for the server.
+func (h *WebHandler) streamingInLibrary(ctx context.Context) libraryStreams {
+	ts := h.App.EffectiveTorrentstream(ctx, h.App.TorrentstreamSettings())
+	debrid := h.App.EffectiveDebrid(ctx, h.App.DebridSettings())
+	lib := h.App.EffectiveSettings(ctx, h.App.Settings()).GetLibrary()
+	ret := libraryStreams{
+		torrent: ts != nil && ts.Enabled && ts.IncludeInLibrary,
+		debrid:  debrid != nil && debrid.Enabled && debrid.IncludeDebridStreamInLibrary,
+		online:  lib.EnableOnlinestream && lib.IncludeOnlineStreamingInLibrary,
+	}
+	usesOnlineSource := lib.DefaultPlaybackSource == "onlinestream" || strings.HasPrefix(lib.DefaultPlaybackSource, "ext:")
+	ret.availability = lib.ShowTorrentAvailability && !usesOnlineSource && (ret.torrent || ret.debrid)
+	return ret
 }

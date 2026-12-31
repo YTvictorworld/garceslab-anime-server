@@ -52,7 +52,7 @@ func (r *Repository) findBestTorrent(ctx context.Context, media *anilist.Complet
 
 	profile, found := db_bridge.FindAutoSelectProfile(r.db)
 	if !found {
-		resolution := r.settings.MustGet().PreferredResolution
+		resolution := r.preferredResolution(ctx) // #101: the profile's
 		if resolution == "" {
 			resolution = "1080p"
 		}

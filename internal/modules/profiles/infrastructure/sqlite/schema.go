@@ -1,8 +1,12 @@
 package sqlite
 
 import (
+	"encoding/json"
+	"fmt"
+	settings "seanime/internal/modules/profiles/contracts/settings"
 	"seanime/internal/modules/profiles/infrastructure/store"
 	"seanime/internal/shared/sqlitex"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -17,13 +21,18 @@ import (
 //     old table, so an older build opens the file as one of its own.
 //
 // It runs before the library's and the catalog's (their tables reference profiles(id)).
-// others are the old list's statements of the library's and the catalog's tables.
-func Schema(others store.OtherTables) sqlitex.ModuleSchema {
+// others are the old list's statements of the library's and the catalog's tables. viewerDefaults
+// returns the server's values of the per-profile settings (read from seanime.db), which version 3
+// copies into every profile; nil (tests, a build without them) copies nothing.
+func Schema(others store.OtherTables, viewerDefaults func() *settings.ProfileSettings) sqlitex.ModuleSchema {
 	return sqlitex.ModuleSchema{
 		Module: "profiles",
 		Migrations: []sqlitex.Migration{
 			{Version: 1, Name: "snapshot of the profiles tables", Apply: func(tx *gorm.DB) error { return applySchemaV1(tx, others) }},
 			{Version: 2, Name: "drop the retired per-profile translation preferences", Apply: dropRetiredTranslationPrefs},
+			{Version: 3, Name: "copy the server's viewer settings into every profile", Apply: func(tx *gorm.DB) error {
+				return copyViewerDefaults(tx, viewerDefaults)
+			}},
 		},
 	}
 }
@@ -115,6 +124,48 @@ func dropRetiredTranslationPrefs(tx *gorm.DB) error {
 		path := "$.player.tv." + k
 		if err := tx.Exec(`UPDATE profile_settings SET value = json_remove(value, ?)
 WHERE json_valid(value) AND json_type(value, ?) IS NOT NULL`, path, path).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// copyViewerDefaults gives every profile (in the trash too) the server's values of the settings
+// that became per profile (#101: trailers, availability, the streaming preferences, and the older
+// per-profile fields it didn't have its own value for), once. A value the profile already has
+// stays. The rows become profile_settings version 2. A row that can't be read is left as it is
+// (the store refuses it as before, rather than lose it).
+func copyViewerDefaults(tx *gorm.DB, viewerDefaults func() *settings.ProfileSettings) error {
+	if viewerDefaults == nil {
+		return nil
+	}
+	defaults := viewerDefaults()
+	if defaults == nil {
+		return nil
+	}
+	var ids []int64
+	if err := tx.Raw("SELECT id FROM profiles ORDER BY id").Scan(&ids).Error; err != nil {
+		return err
+	}
+	now := time.Now().Unix()
+	for _, id := range ids {
+		var values []string
+		if err := tx.Raw("SELECT value FROM profile_settings WHERE profile_id = ?", id).Scan(&values).Error; err != nil {
+			return err
+		}
+		cur := &settings.ProfileSettings{}
+		if len(values) > 0 {
+			if err := json.Unmarshal([]byte(values[0]), cur); err != nil {
+				continue
+			}
+		}
+		data, err := json.Marshal(cur.WithDefaults(defaults))
+		if err != nil {
+			return fmt.Errorf("profile %d: %w", id, err)
+		}
+		if err := tx.Exec(`INSERT INTO profile_settings (profile_id, version, value, updated_at) VALUES (?, ?, ?, ?)
+ON CONFLICT(profile_id) DO UPDATE SET version = excluded.version, value = excluded.value, updated_at = excluded.updated_at`,
+			id, settings.CurrentVersion, string(data), now).Error; err != nil {
 			return err
 		}
 	}

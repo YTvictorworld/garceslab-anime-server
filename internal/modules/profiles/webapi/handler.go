@@ -24,6 +24,8 @@ import (
 type SettingsStore interface {
 	Get(ctx context.Context, profileID int64) (*settings.ProfileSettings, error)
 	Save(ctx context.Context, profileID int64, v *settings.ProfileSettings) error
+	// Update changes and saves a profile's settings as one step (no lost update, #101).
+	Update(ctx context.Context, profileID int64, change func(*settings.ProfileSettings) error) (*settings.ProfileSettings, error)
 	Forget(profileID int64)
 	PlayerPrefs(ctx context.Context, profileID int64) (*settings.PlayerPrefs, error)
 	PatchPlayerPrefs(ctx context.Context, profileID int64, patch settings.PlayerPrefsPatch) (*settings.PlayerPrefs, error)
@@ -54,6 +56,9 @@ type Ports struct {
 	// TrustedHTTPS reports whether the request reached the server over trusted HTTPS (the
 	// profile cookie's Secure flag).
 	TrustedHTTPS func(r *http.Request) bool
+	// ViewerDefaults returns the server's values of the per-profile settings, which a new profile
+	// starts with (#101; nil: none, the fields follow the server's values).
+	ViewerDefaults func() *settings.ProfileSettings
 	// ImportSources replaces the AniList readers of the AniList import in tests (nil, or false:
 	// the real ones).
 	ImportSources func() (lists.AnilistSources, bool)
@@ -163,7 +168,8 @@ func (h *Handler) respondProfilesError(c echo.Context, err error) error {
 		errors.Is(err, profiles.ErrInvalidColor), errors.Is(err, profiles.ErrInvalidField),
 		errors.Is(err, profiles.ErrInvalidPin), errors.Is(err, profiles.ErrNoClientID):
 		code = http.StatusBadRequest
-	case errors.Is(err, profiles.ErrPinRequired), errors.Is(err, profiles.ErrWrongPin):
+	case errors.Is(err, profiles.ErrPinRequired), errors.Is(err, profiles.ErrWrongPin),
+		errors.Is(err, profiles.ErrNotYours), errors.Is(err, profiles.ErrProfileRequired):
 		// 403, not 401: the web client treats 401 as "server password needed".
 		code = http.StatusForbidden
 	case errors.Is(err, profiles.ErrPinLocked):

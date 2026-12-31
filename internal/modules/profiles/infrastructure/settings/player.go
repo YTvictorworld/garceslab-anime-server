@@ -25,8 +25,10 @@ func (s *Store) PlayerPrefs(ctx context.Context, profileID int64) (*PlayerPrefs,
 // PatchPlayerPrefs applies a partial update to the profile's player
 // preferences and returns the result. The other settings are kept.
 func (s *Store) PatchPlayerPrefs(ctx context.Context, profileID int64, patch PlayerPrefsPatch) (*PlayerPrefs, error) {
-	s.playerMu.Lock()
-	defer s.playerMu.Unlock()
+	// The same lock as Update: a player patch and a settings patch of one profile at the same
+	// time both rewrite the whole row, so one of them was lost (#101).
+	s.updateMu.Lock()
+	defer s.updateMu.Unlock()
 	st, err := s.Get(ctx, profileID)
 	if err != nil {
 		return nil, err

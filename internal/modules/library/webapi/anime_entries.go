@@ -1,6 +1,7 @@
 package webapi
 
 import (
+	"context"
 	"errors"
 	"path/filepath"
 	"seanime/internal/catalog/anilistapi"
@@ -304,7 +305,7 @@ func (h *WebHandler) HandleGetMissingEpisodes(c echo.Context) error {
 	})
 
 	if missingEpisodesCache, ok := anime.GetMissingEpisodesCacheFor(profiles.IDFromContext(c.Request().Context())); ok { // profiles-hook
-		return httpx.Data(c, h.withMissingEpisodeAvailability(missingEpisodesCache))
+		return httpx.Data(c, h.withMissingEpisodeAvailability(c.Request().Context(), missingEpisodesCache))
 	}
 
 	// Get the user's anilist collection
@@ -339,11 +340,12 @@ func (h *WebHandler) HandleGetMissingEpisodes(c echo.Context) error {
 	}
 	anime.SetMissingEpisodesCacheFor(profiles.IDFromContext(c.Request().Context()), event.MissingEpisodes) // profiles-hook
 
-	return httpx.Data(c, h.withMissingEpisodeAvailability(event.MissingEpisodes))
+	return httpx.Data(c, h.withMissingEpisodeAvailability(c.Request().Context(), event.MissingEpisodes))
 }
 
-func (h *WebHandler) withMissingEpisodeAvailability(missing *anime.MissingEpisodes) *anime.MissingEpisodes {
-	if missing == nil || !h.App.Settings().GetLibrary().ShowTorrentAvailability {
+// withMissingEpisodeAvailability adds the availability when the profile in ctx shows it (#101).
+func (h *WebHandler) withMissingEpisodeAvailability(ctx context.Context, missing *anime.MissingEpisodes) *anime.MissingEpisodes {
+	if missing == nil || !h.App.EffectiveSettings(ctx, h.App.Settings()).GetLibrary().ShowTorrentAvailability {
 		return missing
 	}
 

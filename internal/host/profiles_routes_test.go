@@ -149,6 +149,7 @@ func (env *profilesTestEnv) mount() {
 		RefreshCollection:       refresh,
 		ServerAccountCollection: app.ServerAccountAnimeCollection,
 		GlobalSettings:          func() (*models.Settings, error) { return app.Database.GetSettings() },
+		ViewerDefaults:          viewerDefaultsOf(app.Database),
 		ClientID:                RequestClientID,
 		ClientPlatform:          RequestClientPlatform,
 		TrustedHTTPS:            RequestUsesTrustedHTTPS,

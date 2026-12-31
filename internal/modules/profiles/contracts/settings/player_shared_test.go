@@ -423,3 +423,45 @@ func TestSharedPlayerPrefsMixedTVVersions(t *testing.T) {
 	got = applyPatch(t, cur, `{"tv": {"timeZone": ""}}`)
 	assert.Equal(t, "", *got.Shared.TimeZone, "no shared zone: filled")
 }
+
+// #101: automatic translation on/off is the profile's choice on the TV and the portal: the
+// portal writes `shared.autoTranslateSubtitles`, the TV `tv.autoTranslateSubtitles`, and each
+// change shows on the other side (the TV still reads tv.*).
+func TestAutoTranslateMirroredBetweenSharedAndTV(t *testing.T) {
+	// Old data: only the TV had it; reading moves it into shared.
+	p := parsedPrefs(t, `{"tv":{"autoTranslateSubtitles":false,"subtitleFontSize":40}}`).Resolved()
+	require.NotNil(t, p.Shared.AutoTranslateSubtitles)
+	assert.False(t, *p.Shared.AutoTranslateSubtitles)
+
+	// The portal turns it on: the TV section reads it, stored and resolved.
+	next := applyPatch(t, parsedPrefs(t, `{"tv":{"autoTranslateSubtitles":false,"subtitleFontSize":40}}`), `{"shared":{"autoTranslateSubtitles":true}}`)
+	assert.True(t, *next.Shared.AutoTranslateSubtitles)
+	assert.True(t, *next.TV.AutoTranslateSubtitles, "the stored TV copy follows the portal")
+	assert.True(t, *next.Resolved().TV.AutoTranslateSubtitles)
+
+	// The TV turns it off again: shared follows.
+	next = applyPatch(t, next, `{"tv":{"autoTranslateSubtitles":false}}`)
+	assert.False(t, *next.Shared.AutoTranslateSubtitles)
+	assert.False(t, *next.Resolved().TV.AutoTranslateSubtitles)
+
+	// A profile without a TV section: the portal's choice is kept in shared only, and a TV
+	// joining later reads it from its section once it has one.
+	web := applyPatch(t, &PlayerPrefs{}, `{"shared":{"autoTranslateSubtitles":false}}`)
+	assert.Nil(t, web.TV, "no TV section is made up")
+	assert.False(t, *web.Shared.AutoTranslateSubtitles)
+	joined := applyPatch(t, web, `{"tv":{"subtitleFontSize":30}}`).Resolved()
+	assert.False(t, *joined.TV.AutoTranslateSubtitles)
+
+	// In one request `shared` wins over `tv`.
+	both := applyPatch(t, &PlayerPrefs{}, `{"shared":{"autoTranslateSubtitles":true},"tv":{"autoTranslateSubtitles":false}}`)
+	assert.True(t, *both.Shared.AutoTranslateSubtitles)
+
+	// "shared": null clears it everywhere (back to the server's default).
+	cleared := applyPatch(t, next, `{"shared":null}`)
+	assert.Nil(t, cleared.Resolved().Shared.AutoTranslateSubtitles)
+	assert.Nil(t, cleared.Resolved().TV.AutoTranslateSubtitles)
+
+	// It isn't part of an older TV app's first copy: such a copy still fills the languages.
+	first := applyPatch(t, parsedPrefs(t, `{"tv":{"autoTranslateSubtitles":true}}`), `{"tv":{"preferredSubtitleLanguages":"eng"}}`)
+	assert.Equal(t, "eng", *first.Shared.PreferredSubtitleLanguages)
+}

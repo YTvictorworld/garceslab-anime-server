@@ -24,6 +24,10 @@ type Service interface {
 	// SetPin sets, changes or removes (nil or "") the PIN; any change closes the profile's
 	// sessions.
 	SetPin(ctx context.Context, id int64, pin *string) error
+	// ChangePin is a profile's own PIN change (#101): a profile with a PIN needs the current PIN
+	// (wrong: ErrWrongPin, counted towards the lock) or a session the device opened with the PIN
+	// less than RecentPinSession ago (else ErrPinRequired). Then it is SetPin.
+	ChangePin(ctx context.Context, id int64, in ChangePinInput) error
 
 	// Select checks the PIN and issues a session token bound to clientID.
 	Select(ctx context.Context, id int64, pin string, clientID, platform string) (*ProfileSession, error)

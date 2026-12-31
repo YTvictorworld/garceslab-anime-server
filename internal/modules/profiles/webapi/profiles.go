@@ -3,9 +3,11 @@ package webapi
 // Garceslab Anime: local profiles endpoints (plan §3.11). See ../HOOKS.md.
 
 import (
+	"context"
 	"net/http"
 	"seanime/internal/modules/profiles/application/avatars"
 	profiles "seanime/internal/modules/profiles/contracts"
+	"seanime/internal/modules/profiles/contracts/settings"
 	"seanime/internal/shared/httpx"
 	"strconv"
 
@@ -73,13 +75,44 @@ func (h *Handler) HandleCreateProfile(c echo.Context) error {
 	if err != nil {
 		return h.respondProfilesError(c, err)
 	}
+	h.seedViewerSettings(c.Request().Context(), p)
 	return httpx.Data(c, p)
+}
+
+// seedViewerSettings gives a new profile the server's values of the per-profile settings (#101).
+// If they can't be saved the profile still exists and those fields follow the server's values.
+func (h *Handler) seedViewerSettings(ctx context.Context, p *profiles.Profile) {
+	if h.ports.ViewerDefaults == nil || h.settings == nil || p == nil {
+		return
+	}
+	defaults := h.ports.ViewerDefaults()
+	if defaults == nil {
+		return
+	}
+	_, _ = h.settings.Update(ctx, p.ID, func(cur *settings.ProfileSettings) error {
+		*cur = *cur.WithDefaults(defaults)
+		return nil
+	})
+}
+
+// ownProfile returns the request's profile when it is profile id (#101: a profile's name, avatar
+// and PIN are changed from its own session), else writes 403 PROFILE_REQUIRED (no profile) or
+// PROFILE_NOT_YOURS.
+func (h *Handler) ownProfile(c echo.Context, id int64) (*profiles.Profile, error) {
+	cur := profiles.FromContext(c.Request().Context())
+	if cur == nil {
+		return nil, h.respondProfilesError(c, profiles.ErrProfileRequired)
+	}
+	if cur.ID != id {
+		return nil, h.respondProfilesError(c, profiles.ErrNotYours)
+	}
+	return cur, nil
 }
 
 // HandleUpdateProfile
 //
 //	@summary updates a profile (name, avatar, color, order, score format, title language).
-//	@desc Any profile can edit any profile (no roles).
+//	@desc Only from a session of that profile (#101): another profile's answers 403 PROFILE_NOT_YOURS, none 403 PROFILE_REQUIRED.
 //	@route /api/v1/profiles/{id} [PATCH]
 //	@param id - int - true - "The profile ID"
 //	@returns profiles.Profile
@@ -90,6 +123,9 @@ func (h *Handler) HandleUpdateProfile(c echo.Context) error {
 	id, err := profileIDParam(c)
 	if err != nil {
 		return h.respondProfilesError(c, err)
+	}
+	if cur, err := h.ownProfile(c, id); cur == nil {
+		return err
 	}
 	var b profiles.UpdateInput
 	if err := c.Bind(&b); err != nil {
@@ -159,6 +195,8 @@ func (h *Handler) HandleRestoreProfile(c echo.Context) error {
 //
 //	@summary sets, changes or removes (pin: null) a profile's PIN.
 //	@desc Any change closes the profile's open sessions.
+//	@desc Only from a session of that profile (#101). If it has a PIN, send it as currentPin, unless this device entered the profile with the PIN less than 10 minutes ago (the TV's edit screen); a missing or old one answers 403 PROFILE_PIN_REQUIRED, a wrong one 403 PROFILE_WRONG_PIN (it counts towards the lock).
+//	@desc Removing another profile's PIN (pin: null) is still allowed, as before: it is how a forgotten PIN is reset until the admin panel takes it over. Setting or changing another profile's PIN answers 403 PROFILE_NOT_YOURS.
 //	@route /api/v1/profiles/{id}/pin [PUT]
 //	@param id - int - true - "The profile ID"
 //	@returns bool
@@ -171,13 +209,32 @@ func (h *Handler) HandleSetProfilePin(c echo.Context) error {
 		return h.respondProfilesError(c, err)
 	}
 	type body struct {
-		Pin *string `json:"pin"`
+		Pin        *string `json:"pin"`
+		CurrentPin *string `json:"currentPin"`
 	}
 	var b body
 	if err := c.Bind(&b); err != nil {
 		return httpx.StatusError(c, http.StatusBadRequest, err)
 	}
-	if err := h.svc.SetPin(c.Request().Context(), id, b.Pin); err != nil {
+	ctx := c.Request().Context()
+	removing := b.Pin == nil || *b.Pin == ""
+	if cur := profiles.FromContext(ctx); cur == nil || cur.ID != id {
+		if !removing {
+			_, err := h.ownProfile(c, id)
+			return err
+		}
+		// A forgotten PIN: removing it stays possible without the profile's session until the
+		// admin panel (#101, PR 2) takes it over. It shows in Recent changes.
+		if err := h.svc.SetPin(ctx, id, nil); err != nil {
+			return h.respondProfilesError(c, err)
+		}
+		return httpx.Data(c, true)
+	}
+	currentPin := ""
+	if b.CurrentPin != nil {
+		currentPin = *b.CurrentPin
+	}
+	if err := h.svc.ChangePin(ctx, id, profiles.ChangePinInput{NewPin: b.Pin, CurrentPin: currentPin, ClientID: h.clientID(c)}); err != nil {
 		return h.respondProfilesError(c, err)
 	}
 	return httpx.Data(c, true)

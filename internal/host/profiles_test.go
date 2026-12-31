@@ -22,7 +22,7 @@ import (
 func TestOpenProfilesOpensProfilesDBAndBuildsTheModule(t *testing.T) {
 	logger := zerolog.Nop()
 	dir := t.TempDir()
-	parts, err := openProfiles(dir, events.NewMockWSEventManager(&logger), &logger)
+	parts, err := openProfiles(dir, nil, events.NewMockWSEventManager(&logger), &logger)
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = parts.Close() })
 
@@ -70,7 +70,7 @@ func TestOpenProfilesFailsWithoutItsFolder(t *testing.T) {
 	logger := zerolog.Nop()
 	file := filepath.Join(t.TempDir(), "not-a-dir")
 	require.NoError(t, os.WriteFile(file, nil, 0o600))
-	_, err := openProfiles(filepath.Join(file, "data"), events.NewMockWSEventManager(&logger), &logger)
+	_, err := openProfiles(filepath.Join(file, "data"), nil, events.NewMockWSEventManager(&logger), &logger)
 	require.Error(t, err)
 }
 

@@ -42,7 +42,7 @@ import (
 // Startup fails if it can't be opened, if foreign keys aren't enforced or if a migration fails:
 // running without the profile store would silently mix user data. nil without the hook (mobile/:
 // no profiles).
-func openProfiles(open OpenProfilesFunc, cfg *Config, ws events.WSEventManagerInterface, logger *zerolog.Logger) *ProfilesParts {
+func openProfiles(open OpenProfilesFunc, cfg *Config, database *db.Database, ws events.WSEventManagerInterface, logger *zerolog.Logger) *ProfilesParts {
 	if open == nil {
 		return nil
 	}
@@ -50,7 +50,7 @@ func openProfiles(open OpenProfilesFunc, cfg *Config, ws events.WSEventManagerIn
 	if os.Getenv("TEST_ENV") == "true" {
 		dataDir = "" // in-memory, like seanime.db in tests
 	}
-	parts, err := open(dataDir, ws, logger)
+	parts, err := open(dataDir, database, ws, logger)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("app: Failed to initialize profiles database")
 	}
@@ -256,6 +256,25 @@ func (a *App) InstallProfilesRuntime() {
 	}
 	if a.DebridClientRepository != nil {
 		a.DebridClientRepository.SetTrackPreference(rt.trackPreference)
+		// #101: a start (and a release chosen ahead) uses the preferred resolution of the
+		// profile in its context.
+		a.DebridClientRepository.SetStreamResolution(func(ctx context.Context) (string, bool) {
+			st := a.profileSettingsOf(ctx)
+			if st == nil || st.Debrid == nil || st.Debrid.StreamPreferredResolution == nil {
+				return "", false
+			}
+			return *st.Debrid.StreamPreferredResolution, true
+		})
+	}
+	if a.TorrentstreamRepository != nil {
+		a.TorrentstreamRepository.SetStreamResolution(func(ctx context.Context) (string, bool) {
+			// The relayed torrent stream belongs to the lane owner when ctx has no profile.
+			st := a.profileSettingsOf(rt.Lane.Context(ctx))
+			if st == nil || st.Torrentstream == nil || st.Torrentstream.PreferredResolution == nil {
+				return "", false
+			}
+			return *st.Torrentstream.PreferredResolution, true
+		})
 	}
 	rt.Lane.SetOnAcquire(func(p *profiles.Profile) {
 		// The playback modules get the collection of the profile that plays.
@@ -424,6 +443,64 @@ func (a *App) EffectiveSettings(ctx context.Context, global *models.Settings) *m
 		return global
 	}
 	return a.ProfilesRuntime.Settings.Effective(global, st)
+}
+
+// profileSettingsOf returns the settings of the profile in ctx (nil: no profiles runtime, no
+// profile, or they can't be read; the global values apply).
+func (a *App) profileSettingsOf(ctx context.Context) *settings.ProfileSettings {
+	if a.ProfilesRuntime == nil {
+		return nil
+	}
+	pid := profiles.IDFromContext(ctx)
+	if pid <= 0 {
+		return nil
+	}
+	st, err := a.ProfilesRuntime.Settings.Get(ctx, pid)
+	if err != nil {
+		return nil
+	}
+	return st
+}
+
+// EffectiveDebrid returns the debrid settings with the streaming preferences of the profile in
+// ctx (#101: auto-select, preferred resolution, include in the library). Without a profile, the
+// global values.
+func (a *App) EffectiveDebrid(ctx context.Context, global *models.DebridSettings) *models.DebridSettings {
+	st := a.profileSettingsOf(ctx)
+	if st == nil || global == nil {
+		return global
+	}
+	return a.ProfilesRuntime.Settings.EffectiveDebrid(global, st)
+}
+
+// EffectiveTorrentstream returns the torrent streaming settings with the preferences of the
+// profile in ctx (#101). Without a profile, the global values.
+func (a *App) EffectiveTorrentstream(ctx context.Context, global *models.TorrentstreamSettings) *models.TorrentstreamSettings {
+	st := a.profileSettingsOf(ctx)
+	if st == nil || global == nil {
+		return global
+	}
+	return a.ProfilesRuntime.Settings.EffectiveTorrentstream(global, st)
+}
+
+// SaveProfileDebridFromBody takes the streaming preferences of the profile in ctx out of a debrid
+// settings body (next) before it is saved globally: they go to the profile and next keeps prev's
+// values. Without a profile they may not change (profiles.ErrProfileRequired). Without the
+// profiles runtime it does nothing.
+func (a *App) SaveProfileDebridFromBody(ctx context.Context, prev, next *models.DebridSettings) error {
+	if a.ProfilesRuntime == nil {
+		return nil
+	}
+	return a.ProfilesRuntime.Settings.ApplyDebridBody(ctx, profiles.IDFromContext(ctx), prev, next)
+}
+
+// SaveProfileTorrentstreamFromBody is SaveProfileDebridFromBody for the torrent streaming
+// settings.
+func (a *App) SaveProfileTorrentstreamFromBody(ctx context.Context, prev, next *models.TorrentstreamSettings) error {
+	if a.ProfilesRuntime == nil {
+		return nil
+	}
+	return a.ProfilesRuntime.Settings.ApplyTorrentstreamBody(ctx, profiles.IDFromContext(ctx), prev, next)
 }
 
 //----------------------------------------------------------------------------------------------------------------------

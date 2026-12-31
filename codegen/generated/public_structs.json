@@ -66005,6 +66005,15 @@
         "comments": []
       },
       {
+        "name": "streamResolutionFunc",
+        "jsonName": "streamResolutionFunc",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
+      },
+      {
         "name": "ocrTrigger",
         "jsonName": "ocrTrigger",
         "goType": "",
@@ -85855,6 +85864,45 @@
   {
     "filepath": "../internal/modules/profiles/contracts/inputs.go",
     "filename": "inputs.go",
+    "name": "ChangePinInput",
+    "formattedName": "ChangePinInput",
+    "package": "modules/profiles/contracts",
+    "fields": [
+      {
+        "name": "NewPin",
+        "jsonName": "NewPin",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "CurrentPin",
+        "jsonName": "CurrentPin",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ClientID",
+        "jsonName": "ClientID",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": true,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ChangePinInput is a profile's own PIN change (#101)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/inputs.go",
+    "filename": "inputs.go",
     "name": "PinLockedError",
     "formattedName": "PinLockedError",
     "package": "modules/profiles/contracts",
@@ -86944,6 +86992,15 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "AutoTranslateSubtitles",
+        "jsonName": "autoTranslateSubtitles",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
@@ -86997,10 +87054,108 @@
         "required": false,
         "public": true,
         "comments": []
+      },
+      {
+        "name": "DisableAnimeCardTrailers",
+        "jsonName": "disableAnimeCardTrailers",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ShowTorrentAvailability",
+        "jsonName": "showTorrentAvailability",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
       }
     ],
     "comments": [
       " Library overrides (nil = use the global value)."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/settings/settings.go",
+    "filename": "settings.go",
+    "name": "ProfileTorrentstreamOverrides",
+    "formattedName": "ProfileTorrentstreamOverrides",
+    "package": "modules/profiles/contracts/settings",
+    "fields": [
+      {
+        "name": "AutoSelect",
+        "jsonName": "autoSelect",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "PreferredResolution",
+        "jsonName": "preferredResolution",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IncludeInLibrary",
+        "jsonName": "includeInLibrary",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileTorrentstreamOverrides are the torrent streaming preferences of a profile (#101; nil =",
+      " the server's value). The torrent client itself stays a server setting."
+    ]
+  },
+  {
+    "filepath": "../internal/modules/profiles/contracts/settings/settings.go",
+    "filename": "settings.go",
+    "name": "ProfileDebridOverrides",
+    "formattedName": "ProfileDebridOverrides",
+    "package": "modules/profiles/contracts/settings",
+    "fields": [
+      {
+        "name": "StreamAutoSelect",
+        "jsonName": "streamAutoSelect",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "StreamPreferredResolution",
+        "jsonName": "streamPreferredResolution",
+        "goType": "string",
+        "typescriptType": "string",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "IncludeDebridStreamInLibrary",
+        "jsonName": "includeDebridStreamInLibrary",
+        "goType": "bool",
+        "typescriptType": "boolean",
+        "required": false,
+        "public": true,
+        "comments": []
+      }
+    ],
+    "comments": [
+      " ProfileDebridOverrides are the debrid streaming preferences of a profile (#101; nil = the",
+      " server's value). The service, its key and whether it is on stay server settings."
     ]
   },
   {
@@ -87067,6 +87222,28 @@
         "typescriptType": "ProfileAnilistOverrides",
         "usedTypescriptType": "ProfileAnilistOverrides",
         "usedStructName": "modules/profiles/contracts/settings.ProfileAnilistOverrides",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Torrentstream",
+        "jsonName": "torrentstream",
+        "goType": "ProfileTorrentstreamOverrides",
+        "typescriptType": "ProfileTorrentstreamOverrides",
+        "usedTypescriptType": "ProfileTorrentstreamOverrides",
+        "usedStructName": "modules/profiles/contracts/settings.ProfileTorrentstreamOverrides",
+        "required": false,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "Debrid",
+        "jsonName": "debrid",
+        "goType": "ProfileDebridOverrides",
+        "typescriptType": "ProfileDebridOverrides",
+        "usedTypescriptType": "ProfileDebridOverrides",
+        "usedStructName": "modules/profiles/contracts/settings.ProfileDebridOverrides",
         "required": false,
         "public": true,
         "comments": []
@@ -87279,8 +87456,8 @@
         "comments": []
       },
       {
-        "name": "playerMu",
-        "jsonName": "playerMu",
+        "name": "updateMu",
+        "jsonName": "updateMu",
         "goType": "sync.Mutex",
         "typescriptType": "Mutex",
         "usedTypescriptType": "Mutex",
@@ -87495,6 +87672,27 @@
         "typescriptType": "PlaybackLane",
         "usedTypescriptType": "PlaybackLane",
         "usedStructName": "modules/profiles/application.PlaybackLane",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "pinSessionMu",
+        "jsonName": "pinSessionMu",
+        "goType": "sync.Mutex",
+        "typescriptType": "Mutex",
+        "usedTypescriptType": "Mutex",
+        "usedStructName": "sync.Mutex",
+        "required": false,
+        "public": false,
+        "comments": []
+      },
+      {
+        "name": "pinSessions",
+        "jsonName": "pinSessions",
+        "goType": "map[string]time.Time",
+        "typescriptType": "Record\u003cstring, string\u003e",
+        "usedStructName": "time.Time",
         "required": false,
         "public": false,
         "comments": []
@@ -87919,6 +88117,15 @@
       {
         "name": "TrustedHTTPS",
         "jsonName": "TrustedHTTPS",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": true,
+        "comments": []
+      },
+      {
+        "name": "ViewerDefaults",
+        "jsonName": "ViewerDefaults",
         "goType": "",
         "typescriptType": "any",
         "required": true,
@@ -117802,6 +118009,15 @@
         "comments": [
           " Flag on whether the client should prepare a stream"
         ]
+      },
+      {
+        "name": "streamResolution",
+        "jsonName": "streamResolution",
+        "goType": "",
+        "typescriptType": "any",
+        "required": true,
+        "public": false,
+        "comments": []
       },
       {
         "name": "acceleratedStartup",
